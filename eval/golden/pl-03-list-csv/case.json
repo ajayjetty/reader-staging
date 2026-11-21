@@ -3,6 +3,28 @@
  "schema": "price_list",
  "file": "document.csv",
  "layout": "list-csv",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "item_code",
+   "description": "item_name",
+   "category": "Category",
+   "pack_size": "per_pack",
+   "unit_price": {
+    "heading": "usd_each",
+    "unit": "usd_per_each"
+   },
+   "lead_time": {
+    "heading": "Lead time",
+    "unitWords": {
+     "days": "days",
+     "day": "days",
+     "weeks": "weeks",
+     "week": "weeks"
+    }
+   }
+  }
+ },
  "rows": [
   {
    "sku": "FS-111",

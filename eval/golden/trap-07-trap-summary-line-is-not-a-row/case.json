@@ -3,6 +3,18 @@
  "schema": "invoice_lines",
  "file": "document.csv",
  "layout": "trap-summary-line-is-not-a-row",
+ "map": {
+  "schema": "invoice_lines",
+  "columns": {
+   "invoice_number": "invoice_number",
+   "vendor": "vendor",
+   "line_number": "Line",
+   "description": "Description",
+   "quantity": "Qty",
+   "unit_price": "Unit price",
+   "line_total": "Amount"
+  }
+ },
  "rows": [
   {
    "invoice_number": "HT-707",

@@ -1,0 +1,45 @@
+{
+ "schema": "price_list",
+ "sheet": "Stock",
+ "reportDate": "2026-10-15",
+ "columns": {
+  "sku": "Item No.",
+  "description": "Item",
+  "pack_size": "Qty/Pack",
+  "unit_price": {
+   "heading": "Net $",
+   "unit": "usd_per_each",
+   "basis": "net"
+  },
+  "weight": {
+   "heading": "Wt (lbs)",
+   "unit": "lbs"
+  },
+  "lead_time": {
+   "heading": "Ships in",
+   "unitWords": {
+    "day": "days",
+    "days": "days",
+    "week": "weeks",
+    "weeks": "weeks"
+   }
+  },
+  "in_stock": {
+   "heading": "Avail?",
+   "yes": [
+    "Y"
+   ],
+   "no": [
+    "N"
+   ]
+  }
+ },
+ "sections": {
+  "field": "category",
+  "values": {
+   "FASTENERS": "fastener",
+   "FITTINGS": "fitting",
+   "TOOLS": "tool"
+  }
+ }
+}

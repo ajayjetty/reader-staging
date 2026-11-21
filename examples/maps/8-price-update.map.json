@@ -1,0 +1,13 @@
+{
+ "schema": "price_list",
+ "reportDate": "2026-10-15",
+ "columns": {
+  "sku": "sku",
+  "description": "description",
+  "unit_price": {
+   "heading": "price_usd_each",
+   "unit": "usd_per_each",
+   "basis": "net"
+  }
+ }
+}

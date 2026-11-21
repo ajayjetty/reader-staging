@@ -14,6 +14,7 @@ import type { Conflict, Store } from "./store";
 import { fileText } from "./text";
 import { capUsd, costSaid, noUsage, startable, type Usage } from "./model/prices";
 import { STANDIN_NAME } from "./model/standin";
+import { mapModel, parseMap } from "./mapread";
 
 export type ReadResult = {
   status: "saved" | "review" | "failed";
@@ -28,12 +29,14 @@ export type ReadResult = {
 
 export type ReadInput = { schema: Schema; file: string | { name: string; bytes: Buffer };
   /** What kind of source this file is, one of the schema's `sources`; decides which file shows when two of the same day disagree. */ sourceKind?: string | null;
+  /** Read by the user's own column map, in code, with no model call (mapread.ts). For a sheet, a CSV or a text table. */ map?: unknown;
   signal?: AbortSignal; onStep?: (s: string) => void };
 
 /** What a page with this little text is taken as: no text layer (a scan). Counted, never read: there is no OCR here. */
 const NO_TEXT_BELOW = 20;
 
-export async function readOne(store: Store, model: Model, input: ReadInput): Promise<ReadResult> {
+export async function readOne(store: Store, given: Model, input: ReadInput): Promise<ReadResult> {
+  let model = given;
   const t0 = Date.now();
   const name = typeof input.file === "string" ? basename(input.file) : input.file.name;
   const onStep = input.onStep ?? (() => undefined);
@@ -47,8 +50,9 @@ export async function readOne(store: Store, model: Model, input: ReadInput): Pro
   try {
     if (input.sourceKind && input.schema.sources && !input.schema.sources.includes(input.sourceKind))
       return fail(`"${input.sourceKind}" is not one of the schema's kinds of source (${input.schema.sources.join(", ")}).`);
+    if (input.map != null) model = mapModel(parseMap(input.map, input.schema));
     const noStart = startable(model.name, capUsd());
-    if (noStart && model.name !== STANDIN_NAME) return fail(`${noStart}.`);
+    if (noStart && model.name !== STANDIN_NAME && input.map == null) return fail(`${noStart}.`);
     const bytes = typeof input.file === "string" ? readFileSync(input.file) : input.file.bytes;
     // The text of each page, stored.
     onStep("Reading the file's text");
@@ -66,7 +70,8 @@ export async function readOne(store: Store, model: Model, input: ReadInput): Pro
     store.patchRun(runId, { pages: pages.length, fingerprint });
     // Extract, the loop inside it, then the fallback.
     const got = await extract({ schema: input.schema, model, fileName: name, bytes, pages, fingerprint, summary: summarizeSheets(name, text), noText: scanned, signal, onStep,
-      cache: { get: (f) => store.cachedParser(f, input.schema), keep: (f, program, hit) => { store.keepParser(f, input.schema, program, hit); } } });
+      // A column map is the user's own, given with each read: it is not kept as a layout's parser, and a kept parser is not for it.
+      cache: input.map != null ? { get: () => null, keep: () => undefined } : { get: (f) => store.cachedParser(f, input.schema), keep: (f, program, hit) => { store.keepParser(f, input.schema, program, hit); } } });
     const flags = [...got.flags];
     if (scanned.length) flags.unshift(`page${scanned.length === 1 ? "" : "s"} ${scanned.join(", ")} had no text layer and ${scanned.length === 1 ? "was" : "were"} not read (there is no OCR here)`);
     const ms = { text: textMs, parser: got.ms.parser, fixRounds: got.ms.fixRounds, fallback: got.ms.fallback };

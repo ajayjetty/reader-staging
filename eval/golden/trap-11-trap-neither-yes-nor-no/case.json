@@ -3,6 +3,18 @@
  "schema": "price_list",
  "file": "document.csv",
  "layout": "trap-neither-yes-nor-no",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "SKU",
+   "description": "Description",
+   "unit_price": {
+    "heading": "Price each (USD)",
+    "unit": "usd_per_each"
+   },
+   "in_stock": "In stock"
+  }
+ },
  "rows": [
   {
    "sku": "HF-70",

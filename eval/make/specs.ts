@@ -24,6 +24,9 @@ const LINES: Array<[string, number, number, number]> = [
   ["Business cards, 500", 4, 22, 5], ["A2 poster print", 40, 3.1, 5], ["Site survey, half day", 1, 380, 20], ["Calibration certificate", 6, 35, 20],
   ["Cable ties, bag of 100", 15, 2.4, 20], ["Safety signage kit", 2, 129.99, 20], ["Lab consumables pack", 8, 17.75, 0], ["Return freight", 1, 60, 0],
 ];
+const DAY_MAP = new Map<unknown, Record<string, unknown>>([[longDay, { dateFormat: "D MMMM YYYY" }], [shortDay, { dateFormat: "MMM D, YYYY" }]]);
+const YES_NO = new Map<unknown, Record<string, unknown>>([[passFail, { yes: ["PASS"], no: ["FAIL"] }], [tick, { yes: ["Y"], no: ["N"] }]]);
+
 type Inv = { n: number; format: Format; layout: string; day: (v: string | number | boolean) => string; cols: Array<"line" | "desc" | "qty" | "price" | "total" | "tax">; heads?: Partial<Record<string, string>>; price?: Column["as"]; opts?: Spec["opts"]; twist?: (items: Item[]) => void; take?: number };
 const invoice = (a: Inv): Spec => {
   const first = (a.n * 3 + SHIFT * 5) % LINES.length, take = (a.take ?? 4) + SHIFT;
@@ -36,7 +39,7 @@ const invoice = (a: Inv): Spec => {
   const id = `inv-${String(a.n).padStart(2, "0")}`, day = `2026-${String(((a.n * 2) % 9) + 1).padStart(2, "0")}-${String(a.n + 9).padStart(2, "0")}`, due = `2026-${String(((a.n * 2) % 9) + 2).padStart(2, "0")}-${String(a.n + 9).padStart(2, "0")}`;
   return { id, schema: "invoice_lines", layout: a.layout, format: a.format, title: [`${VENDORS[a.n % VENDORS.length]}`, "Invoice"],
     shared: [{ label: a.heads?.number ?? "Invoice number", field: "invoice_number", value: `INV-${4100 + a.n * 7 + SHIFT * 313}` }, { label: "Vendor", field: "vendor", value: VENDORS[a.n % VENDORS.length] },
-      { label: a.heads?.date ?? "Invoice date", field: "invoice_date", value: day, as: a.day }, ...(a.n % 3 === 0 ? [] : [{ label: "Payment due", field: "due_date", value: due as Held, as: a.day }])],
+      { label: a.heads?.date ?? "Invoice date", field: "invoice_date", value: day, as: a.day, map: DAY_MAP.get(a.day) }, ...(a.n % 3 === 0 ? [] : [{ label: "Payment due", field: "due_date", value: due as Held, as: a.day, map: DAY_MAP.get(a.day) }])],
     columns: a.cols.map((c) => col[c]), items, counted: a.cols.includes("line") ? undefined : "line_number", opts: a.opts };
 };
 const INVOICES = (): Spec[] => [
@@ -66,12 +69,12 @@ const sheet = (a: Eq): Spec => {
   const items: Item[] = Array.from({ length: take }, (_, i) => { const [id, m, r, lo, hi, ok, loc] = READINGS[(first + i) % READINGS.length]; return { equipment_id: id, measure: m, read_on: day, reading: r, limit_low: lo, limit_high: hi, passed: ok, location: loc }; });
   a.twist?.(items);
   const col: Record<string, Column> = {
-    id: { head: a.heads?.id ?? "Tag", field: "equipment_id" }, measure: { head: a.heads?.measure ?? "Measure", field: "measure" }, day: { head: "Date", field: "read_on", as: a.day }, reading: { head: a.heads?.reading ?? "Reading", field: "reading" },
-    low: { head: a.heads?.low ?? "Min", field: "limit_low" }, high: { head: a.heads?.high ?? "Max", field: "limit_high" }, passed: { head: a.heads?.passed ?? "Result", field: "passed", as: a.pass }, location: { head: "Location", field: "location" },
+    id: { head: a.heads?.id ?? "Tag", field: "equipment_id" }, measure: { head: a.heads?.measure ?? "Measure", field: "measure" }, day: { head: "Date", field: "read_on", as: a.day, map: DAY_MAP.get(a.day) }, reading: { head: a.heads?.reading ?? "Reading", field: "reading" },
+    low: { head: a.heads?.low ?? "Min", field: "limit_low" }, high: { head: a.heads?.high ?? "Max", field: "limit_high" }, passed: { head: a.heads?.passed ?? "Result", field: "passed", as: a.pass, map: YES_NO.get(a.pass) }, location: { head: "Location", field: "location" },
   };
   const inspector = `inspector${a.n}@example.com`;
   return { id: `eq-${String(a.n).padStart(2, "0")}`, schema: "equipment_readings", layout: a.layout, format: a.format, title: ["Marrowgate Site Services", "Inspection record"],
-    shared: [{ label: "Inspector", field: "inspector_email", value: inspector }, ...(a.sharedDay ? [{ label: "Inspected on", field: "read_on", value: day as Held, as: a.day }] : [])],
+    shared: [{ label: "Inspector", field: "inspector_email", value: inspector }, ...(a.sharedDay ? [{ label: "Inspected on", field: "read_on", value: day as Held, as: a.day, map: DAY_MAP.get(a.day) }] : [])],
     columns: a.cols.filter((c) => !(a.sharedDay && c === "day")).map((c) => col[c]), items, opts: a.opts };
 };
 const SHEETS = (): Spec[] => [
@@ -104,8 +107,8 @@ const list = (a: Pl): Spec => {
   a.twist?.(items);
   const col: Record<string, Column> = {
     sku: { head: a.heads?.sku ?? "SKU", field: "sku" }, desc: { head: a.heads?.desc ?? "Description", field: "description" }, cat: { head: "Category", field: "category", as: a.cat ?? cap }, pack: { head: a.heads?.pack ?? "Pack", field: "pack_size" },
-    price: { head: a.heads?.price ?? "Price each (USD)", field: "unit_price", as: a.price ?? money }, weight: { head: a.lbs ? "Weight (lb)" : "Weight (kg)", field: "weight", printedUnit: a.lbs ? "lbs" : "kg", as: (v) => `${v} ${a.lbs ? "lb" : "kg"}` },
-    lead: { head: "Lead time", field: "lead_time", printedUnit: a.weeks ? "weeks" : "days", as: (v) => `${v} ${a.weeks ? (v === 1 ? "week" : "weeks") : "days"}` }, stock: { head: a.heads?.stock ?? "In stock", field: "in_stock", as: a.stock },
+    price: { head: a.heads?.price ?? "Price each (USD)", field: "unit_price", as: a.price ?? money, map: { unit: "usd_per_each" } }, weight: { head: a.lbs ? "Weight (lb)" : "Weight (kg)", field: "weight", printedUnit: a.lbs ? "lbs" : "kg", as: (v) => `${v} ${a.lbs ? "lb" : "kg"}`, map: { unitWords: { kg: "kg", lb: "lbs" } } },
+    lead: { head: "Lead time", field: "lead_time", printedUnit: a.weeks ? "weeks" : "days", as: (v) => `${v} ${a.weeks ? (v === 1 ? "week" : "weeks") : "days"}`, map: { unitWords: { days: "days", day: "days", weeks: "weeks", week: "weeks" } } }, stock: { head: a.heads?.stock ?? "In stock", field: "in_stock", as: a.stock, map: a.stock ? YES_NO.get(a.stock) : undefined },
   };
   return { id: `pl-${String(a.n).padStart(2, "0")}`, schema: "price_list", layout: a.layout, format: a.format, title: ["Thistlecombe Trade Supply", `Price list ${a.n}, effective 2026-${String((a.n % 9) + 1).padStart(2, "0")}-01`], columns: a.cols.map((c) => col[c]), items, opts: a.opts };
 };

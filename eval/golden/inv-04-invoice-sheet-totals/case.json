@@ -3,6 +3,22 @@
  "schema": "invoice_lines",
  "file": "document.xlsx",
  "layout": "invoice-sheet-totals",
+ "map": {
+  "schema": "invoice_lines",
+  "columns": {
+   "description": "Description",
+   "quantity": "Qty",
+   "unit_price": "Unit price",
+   "line_total": "Amount"
+  },
+  "shared": {
+   "invoice_number": "Invoice number",
+   "vendor": "Vendor",
+   "invoice_date": "Invoice date",
+   "due_date": "Payment due"
+  },
+  "counted": "line_number"
+ },
  "rows": [
   {
    "invoice_number": "INV-4128",

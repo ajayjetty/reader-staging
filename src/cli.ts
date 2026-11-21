@@ -14,6 +14,7 @@ const HELP = `reader: messy files into typed rows
   reader demo                                   read the four example files with no key, and show what came out
   reader read <file...> --schema <name|path>    read files against a schema and save their rows
          [--source <kind>]                      what kind of source the files are (one of the schema's "sources")
+         [--map <map.json>]                     read a sheet, CSV or text table by your own column map: no model, no key, no cost
          [--dry-run] [--show-instruction]       show what would be sent to the model; no call is made, nothing is stored
          [--log <folder>]                       write a dated record of each read (no values, no text of the file)
   reader rows --schema <s>                      the rows now showing
@@ -23,7 +24,7 @@ const HELP = `reader: messy files into typed rows
   reader runs [--detail <run>]                  every read so far; one run's stages, times, model use and flags
   reader compare <run> <key.json> --schema <s>  score one read against an answer key: right, kept raw, wrong, missed, invented
   reader release <run> --schema <s>             save a read held for review, as it is
-  reader eval [--golden eval/golden] [--out eval/scorecards] [--name <n>] [--only <id prefix>]
+  reader eval [--golden eval/golden] [--out eval/scorecards] [--name <n>] [--only <id prefix>] [--by-map]
                                                 read the golden set from nothing and write a scorecard
   reader doctor                                 check the setup and the key before a first real read (reads no file, uses no tokens)
   reader schemas                                the starter schemas
@@ -103,15 +104,16 @@ async function main(): Promise<void> {
     const reader = await openReader({ dataDir: mkdtempSync(join(tmpdir(), "reader-eval-")) });
     const all = loadGolden(resolve(flags.golden ?? "eval/golden"));
     // The stand-in knows the example files only, so with it the eval reads those and says so.
-    const only = flags.only ?? (reader.model.startsWith("stand-in") ? "ex-" : "");
-    const cases = all.filter((c) => c.id.startsWith(only));
-    if (cases.length < all.length) console.log(`${all.length - cases.length} of the ${all.length} golden documents are left out (only "${only}"${flags.only ? "" : ": the stand-in model cannot read the others; they wait for a real model"}).`);
-    console.log(`Reading ${cases.length} golden documents with ${reader.model}.`);
-    const card = await runEval(reader, cases, (r) => console.log(`  ${r.id}: ${r.refusal === "expected" ? "refused, as it should be" : r.status}${r.score ? `; right ${r.score.right + r.score.keptRaw}, wrong ${r.score.wrong}, missed ${r.score.missed}, invented ${r.score.invented}` : ""}`));
+    const byMap = flags["by-map"] === "true";
+    const only = flags.only ?? (byMap ? "" : reader.model.startsWith("stand-in") ? "ex-" : "");
+    const cases = all.filter((c) => c.id.startsWith(only) && (!byMap || c.map != null));
+    if (cases.length < all.length) console.log(`${all.length - cases.length} of the ${all.length} golden documents are left out (${byMap ? "read by column map: only sheets, CSVs and text tables have one" : `only "${only}"${flags.only ? "" : ": the stand-in model cannot read the others; they wait for a real model"}`}).`);
+    console.log(`Reading ${cases.length} golden documents with ${byMap ? "their column maps, no model" : reader.model}.`);
+    const card = await runEval(reader, cases, (r) => console.log(`  ${r.id}: ${r.refusal === "expected" ? "refused, as it should be" : r.status}${r.score ? `; right ${r.score.right + r.score.keptRaw}, wrong ${r.score.wrong}, missed ${r.score.missed}, invented ${r.score.invented}` : ""}`), { byMap });
     reader.close();
     const t = card.totals;
     console.log(`Right ${t.right}, kept raw ${t.keptRaw}, wrong ${t.wrong}, missed ${t.missed}, invented ${t.invented}. ${t.failed} failed that should not have.`);
-    console.log(`Wrote ${writeScorecard(resolve(flags.out ?? "eval/scorecards"), flags.name ?? (reader.model.startsWith("stand-in") ? "stand-in" : reader.model), card).join(" and ")}`);
+    console.log(`Wrote ${writeScorecard(resolve(flags.out ?? "eval/scorecards"), flags.name ?? (byMap ? "column-map" : reader.model.startsWith("stand-in") ? "stand-in" : reader.model), card).join(" and ")}`);
     if (t.wrong + t.missed + t.invented + t.failed + t.refusalsMissed) process.exitCode = 1;
     return;
   }
@@ -155,7 +157,7 @@ async function main(): Promise<void> {
           break;
         }
         let bad = 0;
-        for (const f of rest) { const r = await reader.read({ file: f, schema, sourceKind: flags.source ?? null, onStep: (s) => console.error(`  · ${s}`) }); printResult(r); if (r.status === "failed") bad++;
+        for (const f of rest) { const r = await reader.read({ file: f, schema, sourceKind: flags.source ?? null, map: flags.map ? JSON.parse(readFileSync(flags.map, "utf8")) : undefined, onStep: (s) => console.error(`  · ${s}`) }); printResult(r); if (r.status === "failed") bad++;
           if (flags.log && r.runId != null) console.log(`    record: ${writeRunLog(flags.log, reader.runs(1, r.runId)[0])}`); }
         if (bad) process.exitCode = 1;
         break;

@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { loadGolden, runEval, scorecardMarkdown } from "../src/eval";
+import { openReader, standInModel } from "../src/index";
+import { cellValue, dayOf, parseMap, readByMap } from "../src/mapread";
+import { loadSchema } from "../src/schema";
+import { score } from "../src/score";
+import { fakeModel, FILES, line, PARTS, tmp } from "./helpers";
+
+const ROOT = join(import.meta.dirname, "..");
+const one = (text: string) => [{ pageNo: 1, text }];
+const field = (n: string) => PARTS.fields.find((f) => f.name === n)!;
+const map = (m: Record<string, unknown>) => parseMap({ schema: "parts", ...m }, PARTS);
+
+test("task 044: a day is read by the one format the map names, and by no other", () => {
+  assert.deepEqual([dayOf("2026-03-09"), dayOf("3/9/2026", "MM/DD/YYYY"), dayOf("3/9/2026", "DD/MM/YYYY"), dayOf("9 March 2026", "D MMMM YYYY"), dayOf("Mar 9, 2026", "MMM D, YYYY")],
+    ["2026-03-09", "2026-03-09", "2026-09-03", "2026-03-09", "2026-03-09"]);
+  assert.deepEqual([dayOf("3/9/2026"), dayOf("9 Marzo 2026", "D MMMM YYYY"), dayOf("soon", "MMM D, YYYY")], [null, null, null]);
+});
+
+test("task 044: a cell is typed by its field and the map, or kept as words with no value; nothing is guessed", () => {
+  const v = (f: string, col: Record<string, unknown>, cell: string) => cellValue(field(f), col, cell, 1) as { value: unknown; unit: string | null; raw: string } | undefined;
+  assert.equal(v("price", {}, "  "), undefined);
+  assert.deepEqual([v("price", {}, "$1,204.50")!.value, v("price", {}, "$1,204.50")!.unit, v("price", {}, "TBD")!.value, v("price", {}, "TBD")!.raw], [1204.5, "usd_per_each", null, "TBD"]);
+  assert.deepEqual([v("weight", { unit: "lbs" }, "3.5")!.unit, v("weight", {}, "3.5")!.unit], ["lbs", "kg"]);
+  // A unit word after the number is read only when the map lists it.
+  const words = { unitWords: { kg: "kg", lb: "lbs" } };
+  assert.deepEqual([v("weight", words, "2.2 lb")!.value, v("weight", words, "2.2 lb")!.unit, v("weight", words, "2.2 stone")!.value, v("weight", words, "3")!.value], [2.2, "lbs", null, null]);
+  assert.deepEqual([v("stocked", {}, "Yes")!.value, v("stocked", { yes: ["Y"], no: ["N"] }, "N")!.value, v("stocked", { yes: ["Y"], no: ["N"] }, "Yes")!.value, v("stocked", {}, "limited")!.value], [true, false, null, null]);
+  assert.deepEqual([v("grade", {}, "B")!.value, v("grade", { values: { Premium: "a" } }, "premium")!.value, v("grade", {}, "Z")!.value], ["b", "a", null]);
+  assert.deepEqual([v("seen", { dateFormat: "MM/DD/YYYY" }, "10/15/2026")!.value, v("seen", {}, "10/15/2026")!.value], ["2026-10-15", null]);
+});
+
+test("task 044: the row of headings is found wherever it sits; lines that are not rows are passed over and named", () => {
+  const text = "Parts of the week\n\nCode\tWhat\tCost\tKilos\nGROUP A\nA-1\tBolt\t1.50\t2\nA-2\tNut\tcall us\t\n\tGroup count: 2\nGROUP B\nB-1\tPin\t0.20\t0.5\nTotal: 3";
+  const got = readByMap(PARTS, map({ columns: { sku: "code", price: "Cost", weight: "Kilos" }, sections: { field: "grade", values: { "GROUP A": "a", "GROUP B": "b" } } }), one(`# Sheet: S\n${text}`), "p.xlsx");
+  const rows = got.rows as Array<Record<string, { value: unknown; raw: string }>>;
+  assert.deepEqual(rows.map((r) => [r.sku.value, r.price.value, r.price.raw, r.weight?.value, r.grade.value]), [["A-1", 1.5, "1.50", 2, "a"], ["A-2", null, "call us", undefined, "a"], ["B-1", 0.2, "0.20", 0.5, "b"]]);
+  // The line numbers are the sheet's own rows.
+  assert.deepEqual(got.notes.map((n) => n.split(" and was")[0]), ["line 7 is not a row (its key column is empty)", "line 10 is not a row (only its key column is filled)"]);
+  // A heading the map names that the file does not have: said, with which one.
+  assert.match(readByMap(PARTS, map({ columns: { sku: "Code", price: "Price" } }), one(`# Sheet: S\n${text}`), "p.xlsx").why!, /not found anywhere: "price"/);
+  assert.match(readByMap(PARTS, map({ sheet: "Other", columns: { sku: "Code" } }), one(`# Sheet: S\n${text}`), "p.xlsx").why!, /no sheet named "Other" \(it has S\)/);
+  assert.match(readByMap(PARTS, map({ columns: { sku: "Code" } }), [{ pageNo: 1, text: "a" }, { pageNo: 2, text: "b" }], "p.pdf").why!, /cannot be told apart by code/);
+});
+
+test("task 044: separators, a fixed-width table with an empty cell, a file with no headings, and facts printed once above the table", () => {
+  const csv = readByMap(PARTS, map({ separator: ";", columns: { sku: "code", price: "cost" } }), one('code;cost\n"A;1";2,50\nB-1;3.00'), "p.csv").rows as Array<Record<string, { value: unknown }>>;
+  assert.deepEqual(csv.map((r) => [r.sku.value, r.price.value]), [["A;1", null], ["B-1", 3]]);
+  // Fixed width: the empty cost in the first row does not pull the weight into its place.
+  const fixed = "Seen: 9 March 2026\n\nCode   What        Cost   Kilos\nA-1    Bolt               2\nA-2    Long nut    1.25   0.5\n";
+  const fx = readByMap(PARTS, map({ separator: "fixed", columns: { sku: "Code", price: "Cost", weight: "Kilos" }, shared: { seen: { label: "Seen", dateFormat: "D MMMM YYYY" } } }), one(fixed), "p.txt").rows as Array<Record<string, { value: unknown } | undefined>>;
+  assert.deepEqual(fx.map((r) => [r.sku!.value, r.price?.value, r.weight!.value, r.seen!.value]), [["A-1", undefined, 2, "2026-03-09"], ["A-2", 1.25, 0.5, "2026-03-09"]]);
+  const bare = readByMap(PARTS, map({ firstRow: 2, counted: "qty", columns: { sku: { column: 1 }, price: { column: 3 } } }), one("A title line, not a row\nA-1,Bolt,1.50\nB-1,Pin,0.20"), "p.csv").rows as Array<Record<string, { value: unknown }>>;
+  assert.deepEqual(bare.map((r) => [r.sku.value, r.price.value, r.qty.value]), [["A-1", 1.5, 1], ["B-1", 0.2, 2]]);
+  const lost = readByMap(PARTS, map({ columns: { sku: "Code", price: "Cost" }, shared: { seen: "Printed on" } }), one("Code,Cost\nA-1,1"), "p.csv");
+  assert.match(lost.notes[0], /"Printed on:" was not found above the table; seen is not stated/);
+});
+
+test("task 044: a map that cannot be used says why", () => {
+  assert.throws(() => map({ columns: { nope: "X" } }), /names "nope", which is no field of parts/);
+  assert.throws(() => parseMap({ schema: "other", columns: { sku: "X" } }, PARTS), /for the schema "other", not "parts"/);
+  assert.throws(() => map({ columns: { sku: { heading: "X", column: 1 } } }), /by its heading or by its place, one of the two/);
+  assert.throws(() => map({ columns: { sku: { column: 1 }, price: "Cost" } }), /by heading or by place, not some of each/);
+  assert.throws(() => map({ columns: { sku: "X" }, guess: true }), /cannot be used/);
+});
+
+test("task 044: a read by map makes no model call, keeps no parser, and goes through the same check, save and conflicts as any read", async () => {
+  const calls = { sandbox: 0, page: [] as number[], cached: [] as boolean[] };
+  const reader = await openReader({ dataDir: tmp(), model: fakeModel({ rows: line("A", 1), calls }) });
+  const schema = loadSchema("price_list");
+  const m = JSON.parse(readFileSync(join(ROOT, "examples", "maps", "2-stock-export-quorrin.map.json"), "utf8"));
+  const r = await reader.read({ file: join(FILES, "2-stock-export-quorrin.xlsx"), schema, sourceKind: "supplier_sheet", map: m });
+  assert.deepEqual([r.status, r.rows.length, calls.sandbox, r.usage.calls, r.cacheHit], ["saved", 8, 0, 0, false]);
+  assert.equal(reader.runs()[0].model, "column map (no model)");
+  assert.equal((reader.store.db.prepare("SELECT COUNT(*) AS n FROM parsers").get() as { n: number }).n, 0);
+  // Against the answer key: everything right, the pounds in kilograms, "TBD" kept as words, the section rows giving the category.
+  const key = JSON.parse(readFileSync(join(ROOT, "examples", "keys", "2-stock-export-quorrin.xlsx.key.json"), "utf8"));
+  const s = score(schema, key, reader.store.readingsOfRun(r.runId!));
+  assert.deepEqual([s.wrong, s.missed, s.invented, s.keptRaw], [0, 0, 0, 1]);
+  assert.equal(r.flags.filter((f) => f.includes("was passed over")).length, 4);
+  // The CSV of the same day disagrees with the sheet on one price: recorded, as with any two reads.
+  const c = await reader.read({ file: join(FILES, "8-price-update.csv"), schema, sourceKind: "supplier_sheet", map: JSON.parse(readFileSync(join(ROOT, "examples", "maps", "8-price-update.map.json"), "utf8")) });
+  assert.deepEqual([c.status, c.conflicts.map((x) => [x.rowKey, x.field])], ["saved", [["qh-0101", "unit_price"]]]);
+  // A PDF cannot be read by a map, and says so.
+  const pdf = await reader.read({ file: join(FILES, "1-price-list-brindlewick.pdf"), schema, map: m });
+  assert.match(pdf.message, /The column map could not read "1-price-list-brindlewick.pdf"/);
+  reader.close();
+});
+
+test("task 044: the golden sheets, CSVs and text tables read by their maps; the committed scorecard is what a fresh run gives", async () => {
+  const cases = loadGolden(join(ROOT, "eval", "golden")).filter((c) => c.map != null);
+  assert.equal(cases.length, 24);
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const card = await runEval(reader, cases, undefined, { byMap: true });
+  reader.close();
+  assert.deepEqual([card.totals.wrong, card.totals.invented, card.totals.missed, card.totals.failed], [0, 0, 0, 0]);
+  assert.equal(scorecardMarkdown(card), readFileSync(join(ROOT, "eval", "scorecards", "column-map.md"), "utf8"), "the column-map scorecard changed: run npm run eval -- --by-map, and say why in the commit");
+});

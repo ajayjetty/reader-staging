@@ -3,6 +3,20 @@
  "schema": "invoice_lines",
  "file": "document.csv",
  "layout": "invoice-words-for-amounts",
+ "map": {
+  "schema": "invoice_lines",
+  "columns": {
+   "invoice_number": "invoice_number",
+   "vendor": "vendor",
+   "invoice_date": "invoice_date",
+   "due_date": "payment_due",
+   "line_number": "#",
+   "description": "Description",
+   "quantity": "Qty",
+   "unit_price": "Unit price",
+   "line_total": "Amount"
+  }
+ },
  "rows": [
   {
    "invoice_number": "INV-4170",

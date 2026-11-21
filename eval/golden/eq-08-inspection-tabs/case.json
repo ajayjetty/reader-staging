@@ -3,6 +3,26 @@
  "schema": "equipment_readings",
  "file": "document.csv",
  "layout": "inspection-tabs",
+ "map": {
+  "schema": "equipment_readings",
+  "columns": {
+   "inspector_email": "inspector",
+   "read_on": "Date",
+   "equipment_id": "Tag",
+   "measure": "Measure",
+   "reading": "Reading",
+   "passed": {
+    "heading": "Result",
+    "yes": [
+     "PASS"
+    ],
+    "no": [
+     "FAIL"
+    ]
+   }
+  },
+  "separator": "\t"
+ },
  "rows": [
   {
    "equipment_id": "FAN-3",

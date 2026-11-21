@@ -3,6 +3,18 @@
  "schema": "price_list",
  "file": "document.xlsx",
  "layout": "trap-zero-is-not-blank",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "SKU",
+   "description": "Description",
+   "pack_size": "Pack",
+   "unit_price": {
+    "heading": "Price each (USD)",
+    "unit": "usd_per_each"
+   }
+  }
+ },
  "rows": [
   {
    "sku": "HF-30",

@@ -3,6 +3,21 @@
  "schema": "invoice_lines",
  "file": "document.csv",
  "layout": "invoice-semicolon",
+ "map": {
+  "schema": "invoice_lines",
+  "columns": {
+   "invoice_number": "invoice_number",
+   "vendor": "vendor",
+   "invoice_date": "invoice_date",
+   "due_date": "payment_due",
+   "line_number": "pos",
+   "description": "text",
+   "quantity": "menge",
+   "unit_price": "preis",
+   "line_total": "summe"
+  },
+  "separator": ";"
+ },
  "rows": [
   {
    "invoice_number": "INV-4135",

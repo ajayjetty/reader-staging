@@ -3,6 +3,20 @@
  "schema": "equipment_readings",
  "file": "document.csv",
  "layout": "inspection-csv",
+ "map": {
+  "schema": "equipment_readings",
+  "columns": {
+   "inspector_email": "inspector",
+   "equipment_id": "equipment",
+   "measure": "Measure",
+   "read_on": "Date",
+   "reading": "value",
+   "limit_low": "lo",
+   "limit_high": "hi",
+   "passed": "ok",
+   "location": "Location"
+  }
+ },
  "rows": [
   {
    "equipment_id": "TK-12",

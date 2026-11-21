@@ -3,6 +3,27 @@
  "schema": "price_list",
  "file": "document.txt",
  "layout": "trap-as-above",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "SKU",
+   "description": "Description",
+   "unit_price": {
+    "heading": "Price each (USD)",
+    "unit": "usd_per_each"
+   },
+   "lead_time": {
+    "heading": "Lead time",
+    "unitWords": {
+     "days": "days",
+     "day": "days",
+     "weeks": "weeks",
+     "week": "weeks"
+    }
+   }
+  },
+  "separator": "fixed"
+ },
  "rows": [
   {
    "sku": "HF-40",

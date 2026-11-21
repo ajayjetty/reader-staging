@@ -20,12 +20,13 @@ export type Held = string | number | boolean | null | { printed: string };
 export type Item = Record<string, Held>;
 export type Column = { head: string; field: string;
   /** How the value is printed. Default: the value as it is. */ as?: (v: string | number | boolean) => string;
-  /** The unit the number is printed in, when it is not the schema field's own (the key holds it converted). */ printedUnit?: string };
+  /** The unit the number is printed in, when it is not the schema field's own (the key holds it converted). */ printedUnit?: string;
+  /** What a user would put in a column map for this column, beyond its heading (unit words, the words for yes and no, the date's format). */ map?: Record<string, unknown> };
 export type Format = "pdf-table" | "pdf-blocks" | "xlsx" | "csv" | "txt";
 export type Spec = {
   id: string; schema: string; layout: string; format: Format;
   /** Lines at the top. */ title: string[];
-  /** Facts printed once at the top and true of every row (an invoice's number and date): the label, the field, the value. */ shared?: Array<{ label: string; field: string; value: Held; as?: Column["as"] }>;
+  /** Facts printed once at the top and true of every row (an invoice's number and date): the label, the field, the value. */ shared?: Array<{ label: string; field: string; value: Held; as?: Column["as"]; map?: Record<string, unknown> }>;
   columns: Column[]; items: Item[];
   /** A field the document does not print but a reader is told to count from 1 down the rows (a line number). */ counted?: string;
   opts?: { /** Rows on a PDF page. */ perPage?: number; /** What an empty cell shows. */ blank?: string; /** CSV separator. */ sep?: string; /** Rows above the headings in a sheet, beyond the title. */ padRows?: number;
@@ -136,11 +137,36 @@ export async function selfCheck(spec: Spec, path: string): Promise<string[]> {
   return printedWords(spec).filter((w) => !flat.includes(w.replace(/\s+/g, " ")));
 }
 
+/**
+ * THE COLUMN MAP A USER WOULD WRITE for this document (src/mapread.ts): each heading with its field, and what the column's
+ * `map` hint says. Null for a PDF, which a column map cannot read. It is written from the spec's headings, not from its
+ * values, as a person would write it from looking at the file.
+ */
+export function mapOf(spec: Spec): Record<string, unknown> | null {
+  if (spec.format === "pdf-table" || spec.format === "pdf-blocks") return null;
+  const o = spec.opts ?? {}, csv = spec.format === "csv";
+  const sharedCols = csv ? (spec.shared ?? []).map((s) => ({ head: s.label.toLowerCase().replace(/ /g, "_"), field: s.field, map: s.map, printedUnit: undefined as string | undefined })) : [];
+  const cols = [...sharedCols, ...spec.columns];
+  const columns: Record<string, unknown> = {};
+  cols.forEach((c, i) => {
+    const more = { ...(c.printedUnit && !(c.map && "unitWords" in c.map) ? { unit: c.printedUnit } : {}), ...(c.map ?? {}) };
+    columns[c.field] = o.noHeadings ? { column: i + 1, ...more } : Object.keys(more).length ? { heading: c.head, ...more } : c.head;
+  });
+  const map: Record<string, unknown> = { schema: spec.schema, columns };
+  if (csv && o.sep && o.sep !== ",") map.separator = o.sep;
+  if (spec.format === "txt") map.separator = o.noHeadings ? "spaces" : "fixed";
+  if (!csv && spec.shared?.length) map.shared = Object.fromEntries(spec.shared.map((s) => [s.field, s.map ? { label: s.label, ...s.map } : s.label]));
+  // With no headings, the table starts under the title block: its lines, then the padding rows of a sheet or the blank line of a text file.
+  if (o.noHeadings && !csv) map.firstRow = spec.title.length + (spec.shared?.length ?? 0) + (spec.format === "xlsx" ? (o.padRows ?? 1) : 1) + 1;
+  if (spec.counted) map.counted = spec.counted;
+  return map;
+}
+
 /** One golden case made in its folder: the document (left as it is when already there, unless forced) and its case.json. */
 export async function makeCase(root: string, spec: Spec, force = false): Promise<{ dir: string; file: string; notFound: string[] }> {
   const dir = join(root, `${spec.id}-${spec.layout}`), name = `document.${EXT[spec.format]}`, file = join(dir, name);
   mkdirSync(dir, { recursive: true });
   if (force || !existsSync(file)) await write(spec, file);
-  writeFileSync(join(dir, "case.json"), JSON.stringify({ id: spec.id, schema: spec.schema, file: name, layout: spec.layout, rows: keyRows(spec) }, null, 1) + "\n");
+  writeFileSync(join(dir, "case.json"), JSON.stringify({ id: spec.id, schema: spec.schema, file: name, layout: spec.layout, ...(mapOf(spec) ? { map: mapOf(spec) } : {}), rows: keyRows(spec) }, null, 1) + "\n");
   return { dir, file, notFound: await selfCheck(spec, file) };
 }

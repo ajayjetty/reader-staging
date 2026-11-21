@@ -3,6 +3,43 @@
  "schema": "price_list",
  "file": "document.xlsx",
  "layout": "list-sheet-pounds",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "SKU",
+   "description": "Description",
+   "pack_size": "Pack",
+   "unit_price": {
+    "heading": "Price each (USD)",
+    "unit": "usd_per_each"
+   },
+   "weight": {
+    "heading": "Weight (lb)",
+    "unitWords": {
+     "kg": "kg",
+     "lb": "lbs"
+    }
+   },
+   "lead_time": {
+    "heading": "Lead time",
+    "unitWords": {
+     "days": "days",
+     "day": "days",
+     "weeks": "weeks",
+     "week": "weeks"
+    }
+   },
+   "in_stock": {
+    "heading": "In stock",
+    "yes": [
+     "Y"
+    ],
+    "no": [
+     "N"
+    ]
+   }
+  }
+ },
  "rows": [
   {
    "sku": "TL-302B",

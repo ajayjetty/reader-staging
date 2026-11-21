@@ -12,7 +12,7 @@ const P = (printed: string) => ({ printed });
 
 const LIST: Record<string, Column> = {
   sku: { head: "SKU", field: "sku" }, desc: { head: "Description", field: "description" }, cat: { head: "Category", field: "category", as: (v) => String(v)[0].toUpperCase() + String(v).slice(1) },
-  pack: { head: "Pack", field: "pack_size" }, price: { head: "Price each (USD)", field: "unit_price", as: money }, weight: { head: "Weight", field: "weight", as: kg }, lead: { head: "Lead time", field: "lead_time", as: days }, stock: { head: "In stock", field: "in_stock" },
+  pack: { head: "Pack", field: "pack_size" }, price: { head: "Price each (USD)", field: "unit_price", as: money, map: { unit: "usd_per_each" } }, weight: { head: "Weight", field: "weight", as: kg, map: { unitWords: { kg: "kg", lb: "lbs" } } }, lead: { head: "Lead time", field: "lead_time", as: days, map: { unitWords: { days: "days", day: "days", weeks: "weeks", week: "weeks" } } }, stock: { head: "In stock", field: "in_stock" },
 };
 const INV: Record<string, Column> = {
   line: { head: "Line", field: "line_number" }, desc: { head: "Description", field: "description" }, qty: { head: "Qty", field: "quantity" }, price: { head: "Unit price", field: "unit_price", as: money }, total: { head: "Amount", field: "line_total", as: money },

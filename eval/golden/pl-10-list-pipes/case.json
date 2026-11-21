@@ -3,6 +3,37 @@
  "schema": "price_list",
  "file": "document.csv",
  "layout": "list-pipes",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "SKU",
+   "description": "Description",
+   "category": "Category",
+   "pack_size": "Pack",
+   "unit_price": {
+    "heading": "Price each (USD)",
+    "unit": "usd_per_each"
+   },
+   "weight": {
+    "heading": "Weight (kg)",
+    "unitWords": {
+     "kg": "kg",
+     "lb": "lbs"
+    }
+   },
+   "lead_time": {
+    "heading": "Lead time",
+    "unitWords": {
+     "days": "days",
+     "day": "days",
+     "weeks": "weeks",
+     "week": "weeks"
+    }
+   },
+   "in_stock": "In stock"
+  },
+  "separator": "|"
+ },
  "rows": [
   {
    "sku": "TL-301B",

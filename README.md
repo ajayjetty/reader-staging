@@ -127,6 +127,34 @@ Note that `npm run reader` uses the folder `.reader` and the demo uses `.reader-
 
 It reads PDF (with a text layer), `.xlsx`, `.xlsm`, `.csv`, `.tsv`, `.txt`, `.md` and `.json`.
 
+## Read with no model at all: a column map
+
+For a sheet, a CSV or a text table, you can skip the model. You say which heading is which field, and code reads the file the same way every time. No key, no cost, nothing sent anywhere.
+
+```json
+{
+  "schema": "price_list",
+  "sheet": "Stock",
+  "columns": {
+    "sku": "Item No.",
+    "description": "Item",
+    "unit_price": { "heading": "Net $", "unit": "usd_per_each", "basis": "net" },
+    "weight": { "heading": "Wt (lbs)", "unit": "lbs" },
+    "lead_time": { "heading": "Ships in", "unitWords": { "days": "days", "week": "weeks", "weeks": "weeks" } },
+    "in_stock": { "heading": "Avail?", "yes": ["Y"], "no": ["N"] }
+  },
+  "sections": { "field": "category", "values": { "FASTENERS": "fastener", "FITTINGS": "fitting", "TOOLS": "tool" } }
+}
+```
+
+```bash
+npm run reader -- read examples/files/2-stock-export-quorrin.xlsx --schema price_list --map examples/maps/2-stock-export-quorrin.map.json
+```
+
+The map is your word and code guesses nothing: a heading is matched as you spell it, a cell that is not of its field's type is stored as none with its words kept, and every line passed over (a section name, a subtotal) is named in a flag. Everything after the reading is the same as with a model: the check against the schema, units, the trust order, the record of disagreements. A column map cannot read a PDF.
+
+Scored on the 24 golden documents that are sheets, CSVs or text tables: 969 values right, 9 kept as printed words, none wrong, none missed, none invented ([scorecard](eval/scorecards/column-map.md)). Those maps were written by the document generator, so that is the best case.
+
 ## Three ways to use it
 
 **As a command.** `npm run reader -- help` lists everything: `read`, `rows`, `export`, `conflicts`, `history`, `runs`, `release`, `schemas`, `serve`, `demo`.

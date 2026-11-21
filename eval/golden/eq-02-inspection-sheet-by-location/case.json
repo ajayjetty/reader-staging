@@ -3,6 +3,29 @@
  "schema": "equipment_readings",
  "file": "document.xlsx",
  "layout": "inspection-sheet-by-location",
+ "map": {
+  "schema": "equipment_readings",
+  "columns": {
+   "equipment_id": "Tag",
+   "measure": "Measure",
+   "reading": "Reading",
+   "limit_low": "Min",
+   "limit_high": "Max",
+   "passed": {
+    "heading": "Result",
+    "yes": [
+     "Y"
+    ],
+    "no": [
+     "N"
+    ]
+   }
+  },
+  "shared": {
+   "inspector_email": "Inspector",
+   "read_on": "Inspected on"
+  }
+ },
  "rows": [
   {
    "equipment_id": "HX-07",

@@ -3,6 +3,36 @@
  "schema": "equipment_readings",
  "file": "document.xlsx",
  "layout": "inspection-no-headings",
+ "map": {
+  "schema": "equipment_readings",
+  "columns": {
+   "equipment_id": {
+    "column": 1
+   },
+   "measure": {
+    "column": 2
+   },
+   "read_on": {
+    "column": 3
+   },
+   "reading": {
+    "column": 4
+   },
+   "passed": {
+    "column": 5,
+    "yes": [
+     "Y"
+    ],
+    "no": [
+     "N"
+    ]
+   }
+  },
+  "shared": {
+   "inspector_email": "Inspector"
+  },
+  "firstRow": 5
+ },
  "rows": [
   {
    "equipment_id": "P-101",

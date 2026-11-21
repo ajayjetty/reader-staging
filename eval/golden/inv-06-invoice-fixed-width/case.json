@@ -3,6 +3,25 @@
  "schema": "invoice_lines",
  "file": "document.txt",
  "layout": "invoice-fixed-width",
+ "map": {
+  "schema": "invoice_lines",
+  "columns": {
+   "quantity": "Qty",
+   "description": "Description",
+   "unit_price": "Unit price",
+   "line_total": "Amount"
+  },
+  "separator": "fixed",
+  "shared": {
+   "invoice_number": "Invoice number",
+   "vendor": "Vendor",
+   "invoice_date": {
+    "label": "Invoice date",
+    "dateFormat": "MMM D, YYYY"
+   }
+  },
+  "counted": "line_number"
+ },
  "rows": [
   {
    "invoice_number": "INV-4142",

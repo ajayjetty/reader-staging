@@ -3,6 +3,26 @@
  "schema": "price_list",
  "file": "document.csv",
  "layout": "trap-price-range",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "SKU",
+   "description": "Description",
+   "unit_price": {
+    "heading": "Price each (USD)",
+    "unit": "usd_per_each"
+   },
+   "lead_time": {
+    "heading": "Lead time",
+    "unitWords": {
+     "days": "days",
+     "day": "days",
+     "weeks": "weeks",
+     "week": "weeks"
+    }
+   }
+  }
+ },
  "rows": [
   {
    "sku": "HF-20",

@@ -3,6 +3,32 @@
  "schema": "equipment_readings",
  "file": "document.txt",
  "layout": "inspection-fixed-width",
+ "map": {
+  "schema": "equipment_readings",
+  "columns": {
+   "equipment_id": "Tag",
+   "measure": "Measure",
+   "reading": "Reading",
+   "limit_high": "Max",
+   "passed": {
+    "heading": "Result",
+    "yes": [
+     "PASS"
+    ],
+    "no": [
+     "FAIL"
+    ]
+   }
+  },
+  "separator": "fixed",
+  "shared": {
+   "inspector_email": "Inspector",
+   "read_on": {
+    "label": "Inspected on",
+    "dateFormat": "MMM D, YYYY"
+   }
+  }
+ },
  "rows": [
   {
    "equipment_id": "P-101",

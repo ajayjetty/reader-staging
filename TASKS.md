@@ -55,7 +55,7 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [ ] **041.** Hidden rows, hidden columns and hidden sheets: read, and flagged as hidden. Proof: test file.
 - [ ] **042.** Dates and numbers as the sheet formats them: a date cell is a date, a percent is a percent, a number stored as text is flagged. Proof: test file with each case.
 - [ ] **043.** Currency and number formats in raw: the raw keeps what the user saw ("$1,204.50"), not the stored float. Proof: test.
-- [ ] **044.** The no-model path: a sheet whose heading row maps cleanly onto the schema (by the user's own column map, never by guessed synonyms) is read by code alone. Proof: `reader read --map map.json`; a test that makes no model call.
+- [x] **044.** (Brought forward to November 2026.) The no-model path: a sheet, CSV or text table is read by code alone from the user's own column map (headings to fields, units, the words for yes and no, a date's format, section rows), never by guessed synonyms. Proof: `reader read --map map.json`; tests that make no model call; `eval/scorecards/column-map.md` over the 24 golden documents that are not PDFs.
 - [ ] **045.** A column-map builder in the web screen: show the headings, let the user tie each to a field, save the map with the layout fingerprint. Proof: browser check; the map reused on the next file.
 - [ ] **046.** Very large sheets: a 200,000-row made-up CSV and workbook read in bounded memory. Proof: a test that records peak memory and time; the numbers in `docs/`.
 - [ ] **047.** CSV dialects: semicolon and tab separators, quoted newlines, a byte-order mark, Latin-1. Proof: one made-up file each.

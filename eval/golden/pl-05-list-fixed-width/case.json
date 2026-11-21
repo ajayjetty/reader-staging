@@ -3,6 +3,20 @@
  "schema": "price_list",
  "file": "document.txt",
  "layout": "list-fixed-width",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "SKU",
+   "description": "Description",
+   "pack_size": "Pack",
+   "unit_price": {
+    "heading": "Price each (USD)",
+    "unit": "usd_per_each"
+   },
+   "in_stock": "In stock"
+  },
+  "separator": "fixed"
+ },
  "rows": [
   {
    "sku": "FT-021",

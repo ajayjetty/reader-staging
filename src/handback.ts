@@ -167,7 +167,7 @@ function fieldsRead<K extends string>(o: Record<string, unknown>, read: Record<K
     if (ok.success) out[k] = ok.data;
     else { out[k] = null; flags.push(`${where}: "${k}" ${JSON.stringify(x)} is not of its type; taken as none`); }
   }
-  const more = Object.keys(o).filter((k) => !(k in read) && k !== "rounds");
+  const more = Object.keys(o).filter((k) => !(k in read) && k !== "rounds" && k !== "notes");
   if (more.length) flags.push(`${where} carried keys not read: ${more.map((k) => `${k} = ${JSON.stringify(o[k])}`).join("; ")}`);
   return out;
 }
@@ -191,6 +191,8 @@ export function readReport(text: string | null, flags: string[]): Report {
       pages_with_zero_rows: (f.pages_with_zero_rows as number[] | null) ?? [], extracted_rows: f.extracted_rows as number | null, failures: f.failures as number | null });
   });
   else if (o != null) flags.push(`${REPORT_FILE}: "rounds" is not a list; no round is on the run`);
+  // What the reader of the file wanted said about the read (a line it passed over): each is a flag.
+  if (Array.isArray(top.notes)) for (const n of top.notes) if (typeof n === "string" && n) flags.push(n.slice(0, 400));
   return { pages: r.pages as number | null, stated_rows: r.stated_rows as number | null, report_date: r.report_date as string | null, rounds,
     flagged_pages: (r.flagged_pages as number[] | null) ?? [], no_rows: r.no_rows === true };
 }

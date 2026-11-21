@@ -3,6 +3,34 @@
  "schema": "price_list",
  "file": "document.xlsx",
  "layout": "list-sheet-sections",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "SKU",
+   "description": "Description",
+   "pack_size": "Pack",
+   "unit_price": {
+    "heading": "Price each (USD)",
+    "unit": "usd_per_each"
+   },
+   "weight": {
+    "heading": "Weight (kg)",
+    "unitWords": {
+     "kg": "kg",
+     "lb": "lbs"
+    }
+   },
+   "in_stock": {
+    "heading": "In stock",
+    "yes": [
+     "Y"
+    ],
+    "no": [
+     "N"
+    ]
+   }
+  }
+ },
  "rows": [
   {
    "sku": "FS-110",

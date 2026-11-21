@@ -3,6 +3,32 @@
  "schema": "price_list",
  "file": "document.txt",
  "layout": "list-no-headings",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": {
+    "column": 1
+   },
+   "description": {
+    "column": 2
+   },
+   "unit_price": {
+    "column": 3,
+    "unit": "usd_per_each"
+   },
+   "in_stock": {
+    "column": 4,
+    "yes": [
+     "Y"
+    ],
+    "no": [
+     "N"
+    ]
+   }
+  },
+  "separator": "spaces",
+  "firstRow": 4
+ },
  "rows": [
   {
    "sku": "FS-112B",

@@ -3,6 +3,29 @@
  "schema": "equipment_readings",
  "file": "document.xlsx",
  "layout": "inspection-sheet-notes",
+ "map": {
+  "schema": "equipment_readings",
+  "columns": {
+   "equipment_id": "Tag",
+   "measure": "Measure",
+   "read_on": "Date",
+   "reading": "Reading",
+   "limit_low": "Min",
+   "limit_high": "Max",
+   "passed": {
+    "heading": "Result",
+    "yes": [
+     "Y"
+    ],
+    "no": [
+     "N"
+    ]
+   }
+  },
+  "shared": {
+   "inspector_email": "Inspector"
+  }
+ },
  "rows": [
   {
    "equipment_id": "HX-07",

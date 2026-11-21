@@ -3,6 +3,31 @@
  "schema": "invoice_lines",
  "file": "document.xlsx",
  "layout": "invoice-no-headings",
+ "map": {
+  "schema": "invoice_lines",
+  "columns": {
+   "description": {
+    "column": 1
+   },
+   "quantity": {
+    "column": 2
+   },
+   "unit_price": {
+    "column": 3
+   },
+   "line_total": {
+    "column": 4
+   }
+  },
+  "shared": {
+   "invoice_number": "Invoice number",
+   "vendor": "Vendor",
+   "invoice_date": "Invoice date",
+   "due_date": "Payment due"
+  },
+  "firstRow": 8,
+  "counted": "line_number"
+ },
  "rows": [
   {
    "invoice_number": "INV-4156",
