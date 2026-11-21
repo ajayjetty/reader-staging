@@ -7,7 +7,7 @@ Reader measured against `QUALITY.md`, the OpenJetty standard, in three levels. T
 | | Pass | Partly | Fail | Not run | Does not apply |
 |---|---|---|---|---|---|
 | Level 1 (19 checks) | 12 | 4 | 0 | 0 | 3 |
-| Level 2 (43 checks) | 9 | 20 | 2 | 5 | 7 |
+| Level 2 (43 checks) | 9 | 21 | 2 | 4 | 7 |
 | Level 3 (18 checks) | not audited and none is claimed; two were looked at early and are listed below | | | | |
 
 ## Worst first
@@ -22,7 +22,7 @@ What a person deciding whether to adopt this should read before anything else.
 6. **K3: `forget` deletes for real.** Partly. See below.
 7. **B3: readings are stored as JSON.** Partly. See below.
 8. **J5: no health endpoint.** Was a fail when this audit began; a health endpoint and a hung-call test were added since. Logs are still plain lines.
-9. **H1, L5, M1: tools not yet run.** `gitleaks`, a link checker and an accessibility checker have not been run (`knip` has, since the audit began, and is clean). The repo's own secret scan (`scripts/scan.sh`) runs on every commit; it is not `gitleaks`.
+9. **H1, M1: tools not yet run.** `gitleaks` and an accessibility checker have not been run, and links to the web have not been fetched (`knip` has run since the audit began, and is clean; links inside the repository are checked). The repo's own secret scan (`scripts/scan.sh`) runs on every commit; it is not `gitleaks`.
 
 ## Level 1: private build
 
@@ -91,7 +91,7 @@ What a person deciding whether to adopt this should read before anything else.
 | L2 README promises nothing unbuilt | Partly | Reworded in this audit: the parser step, the time a first read takes, what the vendor keeps, and the fingerprint (which the README had described wrongly). The README still describes the model flow, which is built and not run |
 | L3 Quick start from a clean machine | Partly | CI installs and tests from a clean clone. It does not run `sh setup.sh`, the documented quick start |
 | L4 Settings documented | Pass | A check in CI; it found three undocumented settings |
-| L5 Links work | Not run | |
+| L5 Links work | Partly | Every link from one of the repository's Markdown files to another file in it is checked in CI (`scripts/check-paths.mjs`). The 53 links to the web are not fetched: `lychee` has not been run |
 | L6 Standard files | Partly | All five files are there now. No maintainer is named and no contact address is written, in `SECURITY.md` or in `CODE_OF_CONDUCT.md`: the owner's step before publishing |
 | M1 Accessibility | Not run | |
 
@@ -112,6 +112,6 @@ In commit order, each with its test: readings deleted on a re-read are now kept 
 2. Done since the audit began: `ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`.
 3. Split `src/store.ts` behind the same boundary (A8).
 4. Done since the audit began: a health endpoint, and a test that a stuck call ends with a clear sentence.
-5. Run a link checker and an accessibility checker; record the results (L5, M1). `knip` is done and in CI.
+5. Run an accessibility checker and fetch the links to the web; record the results (M1, L5). `knip` and the check of links inside the repository are done and in CI.
 6. A request id on corrections (J1). CI runs `setup.sh` (L3).
 7. Owner's steps, which no build lane can do: a key for this project and the first recorded real-model run (C6, D2, and every "unproven for a real model" above); the real-name sweep (H4); `gitleaks` before any publishing (H1).
