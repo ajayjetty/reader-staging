@@ -9,7 +9,8 @@ import Anthropic, { toFile } from "@anthropic-ai/sdk";
 import { roundsCap, type Model, type SandboxFile } from "../extract";
 import { FIX_ROUNDS_MOST, fixMinutesMost } from "../prompt";
 import { extOf, MIME } from "../text";
-import { addUsage, noUsage, type Usage } from "./prices";
+import { addUsage, capUsd, estimateUsd, noUsage, overCap, type Usage } from "./prices";
+import { explainModelError, maxRetries, ModelError } from "./errors";
 
 /** The model, the effort, and how long a silent stream is taken as stuck. All may be set in .env. */
 const modelId = () => process.env.READER_MODEL || "claude-opus-5-5";
@@ -30,7 +31,7 @@ export function fileIdsWritten(content: unknown): string[] {
 }
 
 export function anthropicModel(): Model {
-  const client = new Anthropic();
+  const client = new Anthropic({ maxRetries: maxRetries() });
   const download = async (id: string): Promise<SandboxFile> => {
     const meta = await client.beta.files.retrieveMetadata(id);
     const got = await client.beta.files.download(id);
@@ -64,6 +65,7 @@ export function anthropicModel(): Model {
         const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content }];
         const written: string[] = [];
         let usage = noUsage(modelId());
+        let spent = false;
         alive();
         try {
           // A long turn in the sandbox may pause; it is resumed with what it has said so far, a few times at most.
@@ -74,7 +76,12 @@ export function anthropicModel(): Model {
             stream.on("text", (piece: string) => { sinceRun += piece; alive(); });
             stream.on("streamEvent", (event: unknown) => {
               alive();
-              const e = event as { type?: string; content_block?: unknown };
+              const e = event as { type?: string; content_block?: unknown; usage?: { input_tokens?: number | null; output_tokens?: number | null } };
+              // THE SPENDING CAP, WATCHED AS THE CALL RUNS: the stream reports its tokens so far; at the cap the call is ended.
+              if (e.type === "message_delta" && e.usage && overCap(addUsage(usage, { calls: 0, inputTokens: e.usage.input_tokens ?? 0, outputTokens: e.usage.output_tokens ?? 0 }), capUsd())) {
+                spent = true;
+                ctl.abort(new Error(`the spending cap of $${capUsd()} for one read was reached`));
+              }
               if (e.type !== "content_block_start") return;
               const ids = fileIdsWritten([e.content_block]);
               if (!ids.length) return;
@@ -88,11 +95,13 @@ export function anthropicModel(): Model {
             refused(message);
             written.push(...fileIdsWritten(message.content));
             if (message.stop_reason !== "pause_turn") break;
+            if (overCap(usage, capUsd())) throw new Error(`the spending cap of $${capUsd()} for one read was reached (about $${estimateUsd(usage)}) while the model was still working; nothing was saved`);
             messages.push({ role: "assistant", content: message.content as Anthropic.Beta.BetaContentBlockParam[] });
           }
         } catch (e) {
+          if (spent) throw new Error(`the spending cap of $${capUsd()} for one read was reached while the model was still working; nothing was saved. Raise READER_MAX_USD_PER_READ or unset it`);
           const hit = cap.hit;
-          if (!hit) throw e;
+          if (!hit) throw new ModelError(explainModelError(e), e);
           // The call was ended from our side before it reported its use: what is on file is short, and says so.
           usage = addUsage(usage, { calls: 1, complete: false });
           if (hit.by === "no-round") return { files: [], callMs: Date.now() - t0, capped: hit, usage };
@@ -113,7 +122,7 @@ export function anthropicModel(): Model {
 
     async page({ instruction, signal }) {
       const stream = client.beta.messages.stream({ model: modelId(), max_tokens: 32_000, betas: BETAS, fallbacks: "default", output_config: { effort: "low" }, messages: [{ role: "user", content: instruction }] }, { signal });
-      const message = await stream.finalMessage();
+      const message = await stream.finalMessage().catch((e: unknown) => { throw new ModelError(explainModelError(e), e); });
       refused(message);
       return { text: message.content.map((b) => (b.type === "text" ? b.text : "")).join(""), usage: used(message) };
     },

@@ -11,8 +11,8 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [x] **003.** A price table in one file (`src/model/prices.ts`), dated and sourced, that turns tokens into an estimated cost per run; say "estimate" wherever it is shown. Proof: unit test; the source link in the file.
 - [x] **004.** `reader runs --detail <id>`: one run's stages, times, tokens, estimated cost and every flag. Proof: test on a stand-in run.
 - [x] **005.** A run log writer: `reader read --log docs/runs/` saves a dated Markdown record of a read (file, schema, status, times, flags; never file contents). Proof: test; one stand-in log committed.
-- [ ] **006.** A spending guard: `READER_MAX_USD_PER_READ` stops a read before a call when the estimate of the instruction alone exceeds it, and ends the stream when the running total passes it. Proof: test with a fake usage stream.
-- [ ] **007.** A connection check: `reader doctor` says whether a key is set, whether the vendor answers, and whether code execution and file upload are allowed for the key, without reading any file. Proof: test of each message with a fake client. (Live half needs a key.)
+- [x] **006.** A spending guard: `READER_MAX_USD_PER_READ` ends a call when the stream's running estimate passes it, makes no further call once a read has reached it, and will not start a read on a model with no price on file. (Changed while building: there is no check before the first call, because that would need a token count we would have to guess.) Proof: test with a fake model that reports its use.
+- [x] **007.** A connection check: `reader doctor` says whether a key is set, whether the vendor answers and knows the model, and whether its files service answers, without reading any file or using tokens. Whether the key may run code cannot be known without a read, and it says so. Proof: test of each message with a fake vendor. (The live half needs a key.)
 - [ ] **008.** (Needs a key.) Read example file 1 with the real model. Proof: run log committed; `KNOWN_ISSUES.md` item 1 rewritten with exactly what happened.
 - [ ] **009.** (Needs a key.) Fix whatever task 8 breaks in `src/model/anthropic.ts` (output folder, file ids, paused turns). Proof: a second run log that ends "saved".
 - [ ] **010.** (Needs a key.) Read example file 4 and confirm the kept parser is used. Proof: run log shows the cache hit and both times side by side.
@@ -20,7 +20,7 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [ ] **012.** (Needs a key, and the owner's own files.) Three real files of the owner's, read on his machine, results judged by him. Proof: his notes, with no content of the files, in `docs/runs/`.
 - [ ] **013.** Compare a live read's rows with an answer key automatically (`reader compare <run> <key.json>`): right, wrong, missed, extra. Proof: test with made-up keys for example files 1 to 4.
 - [ ] **014.** Answer keys for the nine example files, generated from `examples/make.ts` so they cannot drift. Proof: a test that the stand-in scores full marks against them.
-- [ ] **015.** Retry rules for the model edge: which errors are tried again, how many times, and what the user is told. Proof: tests with a fake client for rate limit, overload, timeout and refusal.
+- [x] **015.** Retry rules for the model edge: which errors are tried again, how many times, and what the user is told. Proof: tests with a fake client for rate limit, overload, timeout and refusal.
 - [ ] **016.** Write `docs/FIRST-REAL-READ.md`: what happened in month 1, with the measured times and costs, and nothing rounded in our favour. Proof: the file, every figure traceable to a run log.
 - [ ] **017.** Replace the README's "no figure" limits with the measured ones, or keep "not measured" where month 1 did not measure. Proof: README diff reviewed against the run logs.
 

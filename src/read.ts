@@ -12,7 +12,8 @@ import type { Schema } from "./schema";
 import { summarizeSheets } from "./sheetSummary";
 import type { Conflict, Store } from "./store";
 import { fileText } from "./text";
-import { costSaid, noUsage, type Usage } from "./model/prices";
+import { capUsd, costSaid, noUsage, startable, type Usage } from "./model/prices";
+import { STANDIN_NAME } from "./model/standin";
 
 export type ReadResult = {
   status: "saved" | "review" | "failed";
@@ -46,6 +47,8 @@ export async function readOne(store: Store, model: Model, input: ReadInput): Pro
   try {
     if (input.sourceKind && input.schema.sources && !input.schema.sources.includes(input.sourceKind))
       return fail(`"${input.sourceKind}" is not one of the schema's kinds of source (${input.schema.sources.join(", ")}).`);
+    const noStart = startable(model.name, capUsd());
+    if (noStart && model.name !== STANDIN_NAME) return fail(`${noStart}.`);
     const bytes = typeof input.file === "string" ? readFileSync(input.file) : input.file.bytes;
     // The text of each page, stored.
     onStep("Reading the file's text");

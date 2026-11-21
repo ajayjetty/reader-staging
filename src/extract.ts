@@ -17,7 +17,7 @@ import { checkHandBack, PARSER_FILE, readReport, REPORT_FILE, ROWS_FILE, rowsOfL
 import { textOfPages, type Page } from "./pages";
 import { extractionPrompt, FIX_ROUNDS_MOST, fixMinutesMost, pagePrompt } from "./prompt";
 import type { Schema } from "./schema";
-import { addUsage, noUsage, type Usage } from "./model/prices";
+import { addUsage, capUsd, estimateUsd, noUsage, overCap, type Usage } from "./model/prices";
 
 /** What the sandbox call hands back: the files it left in its output folder. */
 export type SandboxFile = { name: string; text: string };
@@ -188,6 +188,8 @@ export async function extract(a: { schema: Schema; model: Model; fileName: strin
   if (fallbackPages.length) {
     a.onStep(`Reading ${fallbackPages.length} page${fallbackPages.length === 1 ? "" : "s"} one at a time`);
     for (const pageNo of fallbackPages) {
+      // THE SPENDING CAP: once the read's estimate has reached it, no further call is made; the parser's rows of the pages left are kept.
+      if (overCap(usage, capUsd())) { flags.push(`the spending cap of $${capUsd()} for one read was reached (about $${estimateUsd(usage)} so far); page ${pageNo} was not read one at a time and the parser's rows of it are kept`); continue; }
       const pg = a.pages[pageNo - 1];
       let lines: ReturnType<typeof pageRowsOf>;
       try {

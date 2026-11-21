@@ -39,3 +39,15 @@ export function costSaid(u: Usage): string {
   const tokens = `${u.inputTokens.toLocaleString("en-US")} tokens in, ${u.outputTokens.toLocaleString("en-US")} out${u.cacheReadTokens ? `, ${u.cacheReadTokens.toLocaleString("en-US")} read from cache` : ""}, ${u.calls} call${u.calls === 1 ? "" : "s"}`;
   return `${tokens}; ${usd == null ? `no price on file for ${u.model}, so no estimate` : `about $${usd.toFixed(4)} (an estimate at the prices listed on ${PRICES_AS_OF}; the vendor's bill is the truth)`}${u.complete ? "" : "; a call was ended before it reported its use, so this is short"}`;
 }
+
+/** THE SPENDING CAP FOR ONE READ, in US dollars (READER_MAX_USD_PER_READ); none when it is not set. */
+export function capUsd(): number | null { const n = Number(process.env.READER_MAX_USD_PER_READ); return Number.isFinite(n) && n > 0 ? n : null; }
+
+/**
+ * Whether a read has reached its cap. A cap needs a price: with a cap set and no price on file for the model, the read is not
+ * started at all (startable), since a cap that cannot be kept is worse than none. Pure.
+ */
+export function overCap(u: Usage, cap: number | null): boolean { const usd = estimateUsd(u); return cap != null && usd != null && usd >= cap; }
+export function startable(model: string, cap: number | null): string | null {
+  return cap != null && !PRICES[model] ? `a spending cap is set (READER_MAX_USD_PER_READ) but no price is on file for ${model}, so the cap could not be kept. Unset the cap or choose a model with a price on file` : null;
+}

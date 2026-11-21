@@ -65,3 +65,70 @@ test("tasks 004 and 005: one run in plain words, and a dated record that holds n
   assert.equal(reader.runs(1, 999).length, 0);
   reader.close();
 });
+
+test("task 006: the spending cap stops further calls once a read's estimate reaches it, and will not start a read it cannot price", async () => {
+  const { capUsd, overCap, startable } = await import("../src/model/prices");
+  const before = process.env.READER_MAX_USD_PER_READ;
+  try {
+    delete process.env.READER_MAX_USD_PER_READ;
+    assert.equal(capUsd(), null);
+    process.env.READER_MAX_USD_PER_READ = "0.50";
+    assert.equal(capUsd(), 0.5);
+    const pages: number[] = [];
+    const inner = fakeModel({ rows: line("A", 1), page: () => line("Z", 9),
+      report: { pages: 4, flagged_pages: [2, 3, 4], rounds: [{ round: 1, started_at: 1, ended_at: 2, unparsed_lines: 0, pages_with_zero_rows: [2, 3, 4], extracted_rows: 1, failures: 3 }] } });
+    const text = [1, 2, 3, 4].map((n) => `page ${n} has some words on it\n\n-- ${n} of 4 --\n`).join("\n");
+    const priced = (name: string) => ({ name, sandbox: async (a: Parameters<typeof inner.sandbox>[0]) => ({ ...(await inner.sandbox(a)), usage: { inputTokens: 100_000, outputTokens: 2_000 } }),
+      page: async (a: Parameters<typeof inner.page>[0]) => { pages.push(a.pageNo); return { text: (await inner.page(a)) as string, usage: { inputTokens: 10_000, outputTokens: 2_000 } }; } });
+    // $0.44 after the parser call; page 2 takes it to $0.52, over the cap, so pages 3 and 4 are not sent.
+    const reader = await openReader({ dataDir: tmp(), model: priced("claude-opus-5-5") });
+    const r = await reader.read({ file: { name: "four.txt", bytes: Buffer.from(text) }, schema: PARTS });
+    assert.deepEqual([r.status, pages, r.fallbackPages], ["saved", [2], [2, 3, 4]]);
+    assert.equal(r.flags.filter((f) => f.includes("spending cap of $0.5")).length, 2);
+    assert.ok(overCap(r.usage, 0.5) && !overCap(r.usage, 5) && !overCap(r.usage, null));
+    reader.close();
+    // A model with no price on file: the cap could not be kept, so the read is not started.
+    const unpriced = await openReader({ dataDir: tmp(), model: priced("some-other-model") });
+    const no = await unpriced.read({ file: { name: "four.txt", bytes: Buffer.from(text) }, schema: PARTS });
+    assert.deepEqual([no.status, pages.length], ["failed", 1]);
+    assert.match(no.message, /a spending cap is set .* but no price is on file for some-other-model/);
+    assert.equal(startable("claude-opus-5-5", 0.5), null);
+    unpriced.close();
+  } finally { if (before === undefined) delete process.env.READER_MAX_USD_PER_READ; else process.env.READER_MAX_USD_PER_READ = before; }
+});
+
+test("task 015: each kind of model error is said in one plain sentence, with whether trying again can help", async () => {
+  const { default: Anthropic } = await import("@anthropic-ai/sdk");
+  const { explainModelError, maxRetries } = await import("../src/model/errors");
+  const api = (status: number) => Anthropic.APIError.generate(status, { error: { message: "raw vendor words" } }, "raw vendor words", new Headers());
+  const cases: Array<[unknown, RegExp, boolean]> = [
+    [api(401), /did not accept the key/, false], [api(403), /not allowed to do this/, false], [api(404), /does not know that model/, false],
+    [api(429), /rate limit was reached/, true], [api(400), /badly formed/, false], [api(413), /too large/, false], [api(529), /fault of its own \(529\)/, true], [api(500), /fault of its own \(500\)/, true],
+    [new Anthropic.APIConnectionTimeoutError(), /did not answer in time/, true], [new Anthropic.APIConnectionError({ message: "x" }), /could not be reached/, true],
+    [new Anthropic.APIUserAbortError(), /was stopped/, true], [new Error("something else"), /something else/, false],
+  ];
+  for (const [e, said, again] of cases) { const x = explainModelError(e); assert.match(x.said, said); assert.equal(x.tryAgain, again, x.said); }
+  assert.equal(maxRetries(), 2);
+});
+
+test("task 007: the doctor says what it checked, what failed, and what it cannot know without a read", async () => {
+  const { doctor } = await import("../src/doctor");
+  const { default: Anthropic } = await import("@anthropic-ai/sdk");
+  const keep = { key: process.env.ANTHROPIC_API_KEY, mode: process.env.READER_MODE, token: process.env.ANTHROPIC_AUTH_TOKEN };
+  const by = (checks: Awaited<ReturnType<typeof doctor>>) => Object.fromEntries(checks.map((c) => [c.name, c]));
+  try {
+    delete process.env.ANTHROPIC_API_KEY; delete process.env.ANTHROPIC_AUTH_TOKEN; delete process.env.READER_MODE;
+    const none = by(await doctor({ dataDir: tmp() }));
+    assert.deepEqual([none.Node.ok, none["Data folder"].ok, none.Key.ok, "Vendor and model" in none], [true, true, null, false]);
+    assert.match(none.Mode.said, /stand-in model reads; nothing leaves this machine/);
+    process.env.ANTHROPIC_API_KEY = "test-value-not-a-key";
+    const good = by(await doctor({ dataDir: tmp(), vendor: { model: async () => ({}), files: async () => ({}) } }));
+    assert.deepEqual([good.Key.ok, good["Vendor and model"].ok, good["Files service"].ok, good["Code execution"].ok], [true, true, true, null]);
+    assert.ok(!JSON.stringify(good).includes("test-value-not-a-key"));
+    const bad = by(await doctor({ dataDir: tmp(), vendor: { model: async () => { throw Anthropic.APIError.generate(401, {}, "no", new Headers()); }, files: async () => { throw Anthropic.APIError.generate(403, {}, "no", new Headers()); } } }));
+    assert.deepEqual([bad["Vendor and model"].ok, bad["Files service"].ok], [false, false]);
+    assert.match(bad["Vendor and model"].said, /did not accept the key/);
+  } finally {
+    for (const [k, v] of [["ANTHROPIC_API_KEY", keep.key], ["READER_MODE", keep.mode], ["ANTHROPIC_AUTH_TOKEN", keep.token]] as const) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+});

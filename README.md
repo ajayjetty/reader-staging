@@ -103,7 +103,19 @@ Note that `npm run reader` uses the folder `.reader` and the demo uses `.reader-
    - `unit` is the unit a number is stored in. A value printed in another unit of the same measure is converted (the table is in [`src/units.ts`](src/units.ts)). `units` lists units a number may be stored in as stated.
    - `sources` is optional: the kinds of file you have, most trusted first.
 
-3. Read:
+3. Check the setup, and look at what would be sent, before spending anything:
+
+   ```bash
+   npm run reader -- doctor
+   ```
+
+   ```bash
+   npm run reader -- read prices.pdf --schema ./my-schema.json --dry-run
+   ```
+
+   To cap what one read may cost, set `READER_MAX_USD_PER_READ` in `.env`. Every read prints the tokens the model said it used and an estimated cost; the vendor's bill is the truth.
+
+4. Read:
 
    ```bash
    npm run reader -- read prices.pdf stock.xlsx --schema ./my-schema.json --source supplier_sheet

@@ -21,6 +21,7 @@ const HELP = `reader: messy files into typed rows
   reader history --schema <s> --key <key>       every reading of one row
   reader runs [--detail <run>]                  every read so far; one run's stages, times, model use and flags
   reader release <run> --schema <s>             save a read held for review, as it is
+  reader doctor                                 check the setup and the key before a first real read (reads no file, uses no tokens)
   reader schemas                                the starter schemas
   reader serve [--port 4380]                    the web screen, on this machine only
 
@@ -90,6 +91,13 @@ async function main(): Promise<void> {
   const { flags, rest } = args(more);
   if (!cmd || cmd === "help" || cmd === "--help" || cmd === "-h") { console.log(HELP); return; }
   if (cmd === "demo") return demo();
+  if (cmd === "doctor") {
+    const { doctor } = await import("./doctor");
+    const checks = await doctor();
+    for (const c of checks) console.log(`${c.ok === true ? "ok  " : c.ok === false ? "FAIL" : "note"} ${c.name}: ${c.said}`);
+    if (checks.some((c) => c.ok === false)) process.exitCode = 1;
+    return;
+  }
   if (cmd === "schemas") { for (const n of starterSchemas()) { const s = loadSchema(n); console.log(`${n}: ${s.description ?? ""} (${s.fields.length} fields, key ${s.key.join(" + ")})`); } return; }
   if (cmd === "serve") { const { serve } = await import("./web/server"); await serve(flags.port ? Number(flags.port) : 4380); return; }
   let reader: Reader | null = null;
