@@ -1,7 +1,7 @@
 /**
  * READER, AS A LIBRARY.
  *
- *   import { openReader, loadSchema } from "reader";
+ *   import { openReader, loadSchema } from "./src/index.ts";   // from a checkout; run with tsx
  *   const reader = await openReader();                       // .reader/ on local disk; the model from .env, or the stand-in
  *   const result = await reader.read({ file: "prices.pdf", schema: loadSchema("price_list") });
  *   const rows = reader.rows(loadSchema("price_list"));      // the table: one row per key, typed, with unit, basis, raw, page

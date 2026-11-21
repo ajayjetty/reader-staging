@@ -121,4 +121,6 @@ async function main(): Promise<void> {
   } finally { reader?.close(); }
 }
 
+// Piped into a command that stops reading early (head): end quietly.
+process.stdout.on("error", (e: NodeJS.ErrnoException) => { if (e.code === "EPIPE") process.exit(0); throw e; });
 main().catch((e: unknown) => { console.error((e as Error)?.message ?? e); process.exit(1); });

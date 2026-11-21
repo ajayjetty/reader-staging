@@ -1,6 +1,7 @@
 {
   "name": "reader",
   "version": "0.1.0",
+  "private": true,
   "description": "Messy files into typed rows: PDFs and spreadsheets read against a schema you define, each value with its unit, basis, raw words and page.",
   "type": "module",
   "license": "MIT",
@@ -16,7 +17,8 @@
     "examples": "tsx examples/make.ts",
     "check": "tsc --noEmit",
     "test": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx --test --test-concurrency=1 test/*.test.ts",
-    "scan": "sh scripts/scan.sh"
+    "scan": "sh scripts/scan.sh",
+    "licences": "node scripts/licences.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.12.0",

@@ -44,7 +44,7 @@ export function anthropicModel(): Model {
     async sandbox({ instruction, file, extra, signal, onStep }) {
       const uploaded: string[] = [];
       const put = async (bytes: Buffer, name: string, type: string) => {
-        const f = await client.beta.files.upload({ file: await toFile(bytes, name, { type }), expires_in_seconds: EXPIRES_SECONDS } as never);
+        const f = await client.beta.files.upload({ file: await toFile(bytes, name, { type }), expires_in_seconds: EXPIRES_SECONDS });
         uploaded.push(f.id);
         return f.id;
       };
@@ -66,7 +66,7 @@ export function anthropicModel(): Model {
           for (let turn = 0; turn < 8; turn++) {
             let sinceRun = "";
             const stream = client.beta.messages.stream({ model: modelId(), max_tokens: 64_000, betas: BETAS, fallbacks: "default", output_config: { effort: effort() },
-              tools: [{ type: "code_execution_20260521", name: "code_execution" }], messages } as never, { signal: ctl.signal });
+              tools: [{ type: "code_execution_20260521", name: "code_execution" }], messages }, { signal: ctl.signal });
             stream.on("text", (piece: string) => { sinceRun += piece; alive(); });
             stream.on("streamEvent", (event: unknown) => {
               alive();
@@ -83,7 +83,7 @@ export function anthropicModel(): Model {
             refused(message);
             written.push(...fileIdsWritten(message.content));
             if (message.stop_reason !== "pause_turn") break;
-            messages.push({ role: "assistant", content: message.content as never });
+            messages.push({ role: "assistant", content: message.content as Anthropic.Beta.BetaContentBlockParam[] });
           }
         } catch (e) {
           const hit = cap.hit;
@@ -105,7 +105,7 @@ export function anthropicModel(): Model {
     },
 
     async page({ instruction, signal }) {
-      const stream = client.beta.messages.stream({ model: modelId(), max_tokens: 32_000, betas: BETAS, fallbacks: "default", output_config: { effort: "low" }, messages: [{ role: "user", content: instruction }] } as never, { signal });
+      const stream = client.beta.messages.stream({ model: modelId(), max_tokens: 32_000, betas: BETAS, fallbacks: "default", output_config: { effort: "low" }, messages: [{ role: "user", content: instruction }] }, { signal });
       const message = await stream.finalMessage();
       refused(message);
       return message.content.map((b) => (b.type === "text" ? b.text : "")).join("");

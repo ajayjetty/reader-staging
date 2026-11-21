@@ -1,0 +1,45 @@
+# Known issues
+
+Written 2026-11-20, for version 0.1.0. Nothing here is hidden to make the tool look better. "Open" means not fixed.
+
+## Not yet proven
+
+1. **The real-model path has never been run.** (Open, blocks any claim that Reader reads real files.) `src/model/anthropic.ts` is written against the vendor's SDK (version 1.12.0) and passes the type check. No key was used while building this repository, so no call was made. The first live read may fail on a detail the types do not show: the name of the sandbox's output folder, how files written by the sandbox come back, how a paused turn resumes. `MANUAL_TEST.md` part B is the test to run.
+2. **The stand-in model is not a reader.** It is code that knows the four example files and the `price_list` schema. It proves the pipeline around the model (pages, fingerprint, cache, check, fallback, save, trust order, conflicts, exports). It proves nothing about how well a model reads a file.
+3. **The two other starter schemas have never been read against.** `invoice_lines` and `equipment_readings` load and pass the schema check. No file has been read with them.
+4. **Run on one machine only.** macOS, Node 22.20. Not run on Linux or Windows. `setup.sh` is a POSIX shell script; on Windows use `npm install` and `npm run demo`.
+5. **No measurement of speed or cost.** The limits in the README are stated in words because there are no figures yet.
+
+## Limits by design
+
+6. **Slow and costly on the first sight of a layout.** The model writes, runs and fixes a parser. The loop is capped at 3 fix rounds or 12 minutes.
+7. **A cache hit still calls the model.** The kept parser is run in the vendor's sandbox, never on your machine. That is the safe choice (see SECURITY.md) and it means the second file of a layout is cheaper, not free.
+8. **One model vendor.** Anthropic's API, Files API and code execution tool.
+9. **No OCR.** A PDF with no text layer is refused. A page with no text inside a PDF that otherwise has text is flagged and not read.
+10. **File kinds.** PDF with a text layer, `.xlsx`, `.xlsm`, `.csv`, `.tsv`, `.txt`, `.md`, `.json`. No Word, no `.xls`, no images, no slides.
+11. **One reader, one machine.** Reads run one at a time. The store is one SQLite file. There are no accounts and no access control. The web screen answers on 127.0.0.1 only and has no sign-in.
+
+## Weak spots
+
+12. **The layout fingerprint is loose.** For a document of two pages or more it is made from the lines printed again on several pages (titles, column headings, footers). For a one-page file (every spreadsheet) it is made from the shapes of the first six lines and the usual number of cells in a line. Two different one-page layouts can share a fingerprint, and two exports of one template can differ. A wrong match is safe (a kept parser goes through the same checks as a new one and is fixed if it fails) but it costs a round. A missed match costs a full first read.
+13. **A row's key is compared as plain text, lower-cased.** "BW-1001" and "BW 1001" are two rows. Reader does not guess that they are the same.
+14. **The same row twice in one file: the first printed shows.** Reader records the disagreement and does not judge between two sources inside one document. The schema's trust order applies between files, not inside one.
+15. **A document with no date of its own takes the day it was read.** That decides which file is "newer". It is flagged on the run.
+16. **Field-by-field merge can mix files in one row.** A row can show a price from the newest file and a weight from an older one. Each field names its file (`<field>__file`), but a reader of the plain CSV (`--plain`) does not see that.
+17. **Conversions round to six decimal places** (2.2 lb is stored as 0.997903 kg). The printed text is kept beside it.
+18. **Currency is not converted.** A price field lists the units it may be stored in (`usd_per_each`); a price in another currency is stored as none with its raw, and flagged. There is no exchange-rate table, on purpose.
+19. **Short documents are never held for review by share alone.** In a document of five pages or fewer, any number of failing pages up to ten is read one at a time. The source pipeline held a two-page document with one odd page; this one does not.
+20. **A failed read leaves the file on disk.** The original bytes and the page text of a file whose read failed stay in `.reader/`. No row of it is stored.
+21. **The demo empties its own folder.** `reader demo` deletes `.reader-demo` at its start, and only a folder of that name.
+22. **`node:sqlite` is marked experimental on Node 22.** Node prints a warning; the command quiets that one warning. If the API changes in a later Node, the store needs a small change.
+
+## Licences of what it installs
+
+23. **One package states no licence.** `buffers@0.1.1` comes in through `exceljs` (MIT) by way of `unzipper` and `binary`. Its own `package.json` has no licence field. `npm run licences` lists it as a note. The owner should look at it before publishing; the fix, if one is wanted, is to read spreadsheets with another library.
+24. **`jszip` is offered under MIT or GPL-3.0-or-later.** It is used under MIT.
+
+## Before publishing (the owner's steps)
+
+25. **The real-name sweep has not been run.** The people who built this do not hold the list of real names, by rule. Run `sh scripts/name-sweep.sh <your list>` (part D of `MANUAL_TEST.md`). `npm run scan` covers secrets, emails, phone numbers, addresses and words left from the source application; it cannot know a customer's name.
+26. **The name "Reader" is a working name.** The package is marked private so that it cannot be published to npm by accident (another package already holds that name there).
+27. **`SECURITY.md` names no contact address.** No personal address was written into the repository. Add one before publishing.

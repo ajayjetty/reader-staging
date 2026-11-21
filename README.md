@@ -1,0 +1,220 @@
+# Reader
+
+**Messy files into typed rows.**
+
+You say what rows you want. You drop in PDFs and spreadsheets. You get typed rows back, and every value carries five things with it: its **unit**, its **basis**, the **words exactly as printed**, the **page**, and the **file** it came from.
+
+A value the file does not state is stored as **"Not stated"**. It is never guessed, worked out, or carried over from the row above.
+
+Reader is an open-source tool from OpenJetty, under the MIT licence. Use it as a library, as a command, or through a small web screen that runs on your own machine.
+
+> Status: first cut, version 0.1.0. The whole pipeline runs and is tested with a stand-in model. The path that calls the real model has not been run in this repository yet. Read [KNOWN_ISSUES.md](KNOWN_ISSUES.md) before you depend on it.
+
+## Try it in one command
+
+You need Node 22.13 or newer. No key is needed for the demo.
+
+```bash
+sh setup.sh
+```
+
+That installs, makes a `.env` file for your key (left empty), and reads four example files with the stand-in model. Every company, item and figure in the example files is made up.
+
+## What you will see
+
+The four example files are different layouts of the same kind of thing, a supplier's prices:
+
+| File | Layout |
+|---|---|
+| `1-price-list-brindlewick.pdf` | A two-page PDF table. One price says "Call for quote". One weight is in pounds. |
+| `2-stock-export-quorrin.xlsx` | A messy sheet: title rows, headings on row 4, section rows, blank rows, counts, "TBD" where a price goes. |
+| `3-price-survey.pdf` | A survey that gathers two suppliers' quotes for the same items. They disagree. Page 2 is a quote written as a sentence. |
+| `4-price-list-brindlewick-november.pdf` | The first supplier's next list, on the same template. |
+
+All four are read against one schema, `price_list`, and land in one table:
+
+```text
+sku      description                     category  pack_size  unit_price           weight       lead_time   in_stock
+BW-1001  Hex bolt M6 x 30, zinc          fastener  100        0.19 usd_per_each    0.9 kg       3 days      true
+BW-1003  Hex bolt M10 x 50, stainless    fastener  50         0.42 usd_per_each    0.997903 kg  5 days      true
+BW-2003  Compression coupling 22 mm      fitting   10         [Call for quote]     1 kg         not stated  false
+BW-9001  Assorted shim pack              [Shims]   25         4.1 usd_per_each     0.3 kg       3 days      true
+QH-0104  Anchor bolt M12 x 110           fastener  25         [TBD]                4.445205 kg  7 days      false
+```
+
+What happened on the way:
+
+- **"Call for quote" and "TBD" are not prices.** The value is stored as none and the printed words are kept beside it. Nothing was invented.
+- **The lead time that was not printed is "not stated".**
+- **"2.2 lb" became 0.997903 kg**, because the schema says weight is in kilograms. The conversion is done by a table in code, never by the model. The printed "2.2 lb" is still there beside the value.
+- **"Shims" is not one of the schema's categories.** The stand-in hands it over as a value on purpose, the way a model can slip. The check in code caught it, stored none, kept the word, and flagged it.
+- **The survey prints item BW-1003 twice with two prices** (0.42 from one supplier, 0.39 from the other). Both are kept. The disagreement is on record with both values, both sources and the page. It is flagged for you to settle; Reader does not pick silently.
+- **BW-1001 has three prices in three files.** The newest file's price shows. The other two are on record as disagreements, with why the one that shows was chosen.
+- **BW-1005 is priced by two files of the same day.** The schema says a supplier's own sheet is trusted over a survey, so the sheet shows.
+- **Page 2 of the survey did not fit the parser.** That one page was read by itself, and its row is marked as such.
+- **The fourth file has the same layout as the first**, so the parser kept for that layout was used again.
+
+Ask for the record of disagreements:
+
+```bash
+npm run reader -- conflicts --schema price_list
+```
+
+(One line of the output, wrapped here.)
+
+```text
+in one file: bw-1003 unit_price: 0.42 usd_per_each "$0.42" (3-price-survey.pdf, Brindlewick Supply, p.1, shown)
+  against 0.39 usd_per_each "$0.39" (3-price-survey.pdf, Pellham-Voss Fittings, p.1);
+  the file prints this row twice with different values; the first printed shows; check which is right
+```
+
+Note that `npm run reader` uses the folder `.reader` and the demo uses `.reader-demo`. To look at the demo's data with the other commands, put `READER_DATA=.reader-demo` in front.
+
+## Read your own files
+
+1. Put your Anthropic API key in `.env` (the one place for it), after the equals sign on this line:
+
+   ```text
+   ANTHROPIC_API_KEY=
+   ```
+
+2. Write a schema, or start from one in [`schemas/`](schemas/):
+
+   ```json
+   {
+     "name": "price_list",
+     "row": "one priced item as one source prices it",
+     "key": ["sku"],
+     "sources": ["supplier_sheet", "supplier_price_list", "survey"],
+     "fields": [
+       { "name": "sku", "type": "text", "description": "The item's own code, exactly as printed." },
+       { "name": "unit_price", "type": "number", "units": ["usd_per_each", "usd_per_kg"] },
+       { "name": "weight", "type": "number", "unit": "kg" },
+       { "name": "lead_time", "type": "number", "unit": "days" },
+       { "name": "in_stock", "type": "boolean" }
+     ]
+   }
+   ```
+
+   - `row` says what one row is. `key` says which fields make two rows the same row.
+   - Field types: `text`, `number`, `integer`, `boolean`, `date`, `email`, `enum` (with `values`).
+   - `unit` is the unit a number is stored in. A value printed in another unit of the same measure is converted (the table is in [`src/units.ts`](src/units.ts)). `units` lists units a number may be stored in as stated.
+   - `sources` is optional: the kinds of file you have, most trusted first.
+
+3. Read:
+
+   ```bash
+   npm run reader -- read prices.pdf stock.xlsx --schema ./my-schema.json --source supplier_sheet
+   ```
+
+   ```bash
+   npm run reader -- export --schema ./my-schema.json --format csv --out rows.csv
+   ```
+
+It reads PDF (with a text layer), `.xlsx`, `.xlsm`, `.csv`, `.tsv`, `.txt`, `.md` and `.json`.
+
+## Three ways to use it
+
+**As a command.** `npm run reader -- help` lists everything: `read`, `rows`, `export`, `conflicts`, `history`, `runs`, `release`, `schemas`, `serve`, `demo`.
+
+**As a web screen.** `npm run serve`, then open `http://127.0.0.1:4380`. Pick a schema, drop files, point at a value to see the printed words, the page and the file. It answers on your own machine only.
+
+**As a library.**
+
+Reader is not on npm yet. From a checkout, import `src/index.ts` and run your script with `tsx` (the code is TypeScript, run as it is).
+
+```ts
+import { openReader, loadSchema } from "./src/index.ts";
+
+const reader = await openReader();                 // data in ./.reader, model from .env
+const schema = loadSchema("price_list");           // or parseSchema({...}) for your own
+const result = await reader.read({ file: "prices.pdf", schema, sourceKind: "supplier_price_list" });
+
+result.status;      // "saved", "review" or "failed"
+result.message;     // one or two plain sentences
+result.rows;        // this file's rows: every field is { value, unit, basis, raw, page }
+result.flags;       // everything the check noticed
+result.conflicts;   // where this file disagrees with itself or with another file
+
+reader.rows(schema);             // the table: one row per key
+reader.export(schema, "json");   // or "csv"
+reader.close();
+```
+
+`read` does not throw for a file it cannot read. The result says why, in one sentence.
+
+## Where the rows go
+
+- **A database table.** A local SQLite file at `.reader/reader.db`. Each schema gets a table `rows_<name>`: one row per key, a typed column per field, and beside each field `__unit`, `__basis`, `__raw`, `__page`, `__file`. Any SQLite tool can query it.
+- **CSV** and **JSON**, from `export`.
+
+Also kept: every reading every file gave (`readings`), every disagreement (`conflicts`), every read with its flags and timings (`runs`), the text of every page (`pages`), the parser for each layout (`parsers`), and the original files (`.reader/files`). Nothing leaves your disk except what is sent to the model when a key is set.
+
+## How it works
+
+1. **Text.** The file's text is taken page by page. No word is cut.
+2. **Layout fingerprint.** A hash of the layout's shape (letters and digits reduced to marks), not of its words. Two reports from one template share it.
+3. **Parser.** The model is given the file in its code sandbox and writes a small parser for that layout, runs it, checks its own output (lines it missed, pages with no rows, the count the document states), and fixes it. The loop is capped in code at 3 fix rounds or 12 minutes, whichever comes first.
+4. **Check.** Every line that comes back is checked in code against your schema. A value of the wrong type is stored as none with its printed words, and flagged. Nothing refuses the whole file.
+5. **Page fallback.** A page the parser left failing is read by itself. If too many pages fail (more than 10, or more than a fifth of a document longer than 5 pages), nothing is saved and the read is held for you to look at.
+6. **Save.** One transaction per document. If any part fails, nothing of that document is stored.
+7. **Cache.** The parser is kept under the layout fingerprint and the schema. The next file of that layout starts from the kept parser.
+
+When two files read the same row, the row that shows is put together field by field: the newer file wins; on the same day the more trusted kind of source wins; a field the winner does not state is taken from the next file that states it. Each field says which file it came from. Every disagreement is recorded.
+
+## Use cases
+
+- Supplier price lists and stock exports, in whatever layout each supplier sends, into one table.
+- Invoices and statements into lines you can total and check (`schemas/invoice_lines.json`).
+- Inspection reports, test sheets and equipment schedules into readings (`schemas/equipment_readings.json`).
+- Market reports and surveys that gather several sources, where you need to see who said what.
+- Any monthly report that arrives as the same PDF with new numbers.
+
+## Who it is for
+
+**For builders.** One small dependency list, TypeScript run as it is, no build step, no hosted service. The model is behind two functions in one file ([`src/model/anthropic.ts`](src/model/anthropic.ts)); the stand-in ([`src/model/standin.ts`](src/model/standin.ts)) shows what a replacement must do. The tests run with no key.
+
+**For startups.** A file-import step you do not have to design: your users' files become your rows, and when a customer asks "where did this number come from" you have the printed words, the page and the file. You bring your own model key and pay the model vendor directly.
+
+**For enterprises.** It runs on your own machine or server and keeps its data on local disk. Read the limits first: there are no user accounts, no access control and no audit of who read what; the files you read are sent to the model vendor; it has been run on one laptop, not at volume. It is a building block to put behind your own controls, not a finished system.
+
+## Honest limits
+
+- **Slow and costly the first time it sees a layout.** The model writes and tests a program for that layout, which is minutes, not seconds, and uses a capable model with a code sandbox. We have not measured cost in this repository, so we give no figure.
+- **A kept parser is not free.** The next file of the same layout skips the writing, but the kept parser is still run in the model's sandbox, so it is still one model call.
+- **One model vendor.** Anthropic's API, with its Files API and code execution tool. No other vendor is supported.
+- **No OCR of its own.** A scanned PDF with no text layer is refused with a sentence saying so. Run it through an OCR tool first.
+- **The real-model path is untested here.** It is written against the vendor's SDK and type-checked. It was not run, because no key was used while building this. The stand-in model only reads the example files.
+- **Not for decisions nobody checks.** A model can misread a page. The raw words, the page and the flags are there so that a person can check. Use them.
+- No Word files, no old `.xls`, no images, no slides.
+- One reader at a time, one machine, local disk.
+
+More in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+## Your data and your key
+
+- Your key lives in `.env`, which git ignores. It is read once and sent only to the model vendor's API.
+- With a key set, each file you read, and its text, is uploaded to the model vendor so its sandbox can open it. Reader asks the vendor to delete those copies when the read ends.
+- With no key, nothing leaves your machine.
+
+See [SECURITY.md](SECURITY.md).
+
+## Develop
+
+```bash
+npm test
+```
+
+```bash
+npm run check
+```
+
+```bash
+npm run scan
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [MANUAL_TEST.md](MANUAL_TEST.md).
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
