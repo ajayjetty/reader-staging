@@ -11,7 +11,7 @@ import { openReader } from "../index";
 import { loadSchema, parseSchema, starterSchemas, type Schema } from "../schema";
 import { valueFromText } from "../handback";
 import { parseMap } from "../mapread";
-import { fingerprintOf, headingKeyOf, pagesOf } from "../pages";
+import { fingerprintOf, pagesOf } from "../pages";
 import { csvLines, splitRow } from "../rowCells";
 import { fileText } from "../text";
 import { pagePicture } from "../pdfwords";
@@ -24,8 +24,6 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
   const reader = await openReader({ dataDir: opts.dataDir });
   const own = join(reader.store.dir, "schemas");
   mkdirSync(own, { recursive: true });
-  const maps = join(reader.store.dir, "maps");
-  mkdirSync(maps, { recursive: true });
   const schemas = (): Schema[] => [
     ...starterSchemas().map((n) => loadSchema(n)),
     ...readdirSync(own).filter((f) => f.endsWith(".json")).map((f) => parseSchema(JSON.parse(readFileSync(join(own, f), "utf8")))),
@@ -126,8 +124,7 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
           const pages = pagesOf(text);
           if ((pages.length > 1 && !pages.every((pg) => pg.label != null)) || /\.pdf$/i.test(fileName)) return json(res, 200, { mappable: false, why: "A column map reads a sheet, a CSV or a text table. A PDF needs a model." });
           const fingerprint = fingerprintOf(pages);
-          const head = headingKeyOf(pages);
-          const saved = [join(maps, `${fingerprint.slice(0, 24)}-${s.name}.json`), ...(head ? [join(maps, `h-${head.slice(0, 24)}-${s.name}.json`)] : [])].find((x) => existsSync(x)) ?? "";
+          const savedMap = reader.store.savedMap(s, pages);
           const sheets = pages[0].label != null
             ? pages.map((pg) => ({ name: pg.label!, separator: null as string | null, lines: pg.text.split("\n").slice(1, 41).map((l) => l.split("\t").map((c) => c.trim())) }))
             : [(() => {
@@ -137,7 +134,7 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
               const sep = best.top >= 2 ? best.sep : "fixed";
               return { name: "", separator: sep, lines: sep === "fixed" ? lines.slice(0, 40).map((l) => l.trim().split(/\s{2,}/).map((c) => c.trim())) : csvLines(lines.join("\n"), sep).slice(0, 40).map((l) => splitRow(l.text, sep)) };
             })()];
-          return json(res, 200, { mappable: true, fingerprint, sheets, savedMap: saved ? JSON.parse(readFileSync(saved, "utf8")) : null });
+          return json(res, 200, { mappable: true, fingerprint, sheets, savedMap });
         }
         if (p === "/api/read") {
           const s = schemaOf(name), fileName = (url.searchParams.get("name") ?? "file").replace(/[\\/]/g, "-").slice(0, 200);
@@ -146,11 +143,7 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
           const bytes = await body(req, MAX_FILE_MB * 1024 * 1024);
           const result = await reader.read({ file: { name: fileName, bytes }, schema: s, sourceKind: url.searchParams.get("source") || null, map });
           // A map that read its file is kept for the layout, so the next file of that layout is read with one click.
-          if (map && result.status === "saved") {
-            const pages = pagesOf((await fileText(fileName, bytes)).text), head = headingKeyOf(pages);
-            writeFileSync(join(maps, `${fingerprintOf(pages).slice(0, 24)}-${s.name}.json`), JSON.stringify(map, null, 1));
-            if (head) writeFileSync(join(maps, `h-${head.slice(0, 24)}-${s.name}.json`), JSON.stringify(map, null, 1));
-          }
+          if (map && result.status === "saved") reader.store.saveMap(s, pagesOf((await fileText(fileName, bytes)).text), map);
           return json(res, 200, result);
         }
       }

@@ -157,6 +157,16 @@ If a sheet has notes or totals under its table, add `"keyPattern": "^[A-Z]{2}-[0
 
 Scored on the 24 golden documents that are sheets, CSVs or text tables: 969 values right, 9 kept as printed words, none wrong, none missed, none invented ([scorecard](eval/scorecards/column-map.md)). Those maps were written by the document generator, so that is the best case.
 
+## A folder that reads itself
+
+Point Reader at a folder and it reads what lands there:
+
+```bash
+npm run reader -- watch ./inbox --schema price_list
+```
+
+Each file that is read moves to `inbox/done/`; one that cannot be read moves to `inbox/failed/` with a note beside it saying why, in one sentence. A file whose layout already has a saved column map is read by that map, with no model and no key; `--map` gives one map for the whole folder. `--once` reads what is waiting and stops.
+
 ## Three ways to use it
 
 **As a command.** `npm run reader -- help` lists everything: `read`, `rows`, `export`, `conflicts`, `history`, `runs`, `release`, `schemas`, `serve`, `demo`.

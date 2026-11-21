@@ -147,7 +147,7 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 ## July 2027: volume
 
 - [ ] **120.** A job queue on disk: many files queued, read one or several at a time by setting, each resumable. Proof: tests; a kill mid-read and a restart.
-- [ ] **121.** `reader watch <folder>`: read what arrives, move or mark what is done. Proof: test with a temp folder.
+- [x] **121.** (Brought forward.) `reader watch <folder>`: read what arrives, move what is read to `done/` and what is not to `failed/` with a note saying why. A file is read by the folder's column map, or by a map saved for its layout (no model), or by the model. A file still being copied in waits until its size stops changing. Proof: tests with a temp folder.
 - [ ] **122.** Batch reading by layout: group files by fingerprint, write one parser, run it over the group. Proof: one model call for twenty files of one made-up layout.
 - [ ] **123.** Postgres as a store, behind the same store tests. Proof: the store suite passes on both; run against a local Postgres in a container.
 - [ ] **124.** Migrations for the store, numbered and reversible. Proof: upgrade and downgrade tests from version 0.1.0's database.
@@ -155,7 +155,7 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [ ] **126.** Backpressure and limits: rate limits respected, a daily spend cap. Proof: tests with a fake clock.
 - [ ] **127.** A soak test: a thousand made-up files across fifty layouts. Proof: the run's numbers (time, memory, failures) in `docs/`, as measured on the named machine.
 - [ ] **128.** Find the slow parts with a profiler and fix the worst three. Proof: before and after numbers.
-- [ ] **129.** Duplicate and near-duplicate files: the same report exported twice. Proof: same-text detection with a test.
+- [x] **129.** (Brought forward.) Duplicate and near-duplicate files: the same report saved twice under other bytes is found by its text and said on the read; nothing is merged or removed for it. Proof: test. (Files that are nearly but not exactly the same text are not found.)
 - [ ] **130.** Structured logs and a metrics endpoint. Proof: tests.
 - [x] **131.** (Brought forward.) Clean-up: delete a document and everything read from it (`reader forget <file> --yes`); delete every file added before a date (`--older-than`). Rows it fed are put together again from the files that are left; a person's corrections are kept. Proof: tests that no row, no page, no run and no file of it is left.
 - [ ] **132.** Back up and restore the store. Proof: a restore test.

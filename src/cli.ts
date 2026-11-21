@@ -18,6 +18,8 @@ const HELP = `reader: messy files into typed rows
          [--map <map.json>]                     read a sheet, CSV or text table by your own column map: no model, no key, no cost
          [--dry-run] [--show-instruction]       show what would be sent to the model; no call is made, nothing is stored
          [--log <folder>]                       write a dated record of each read (no values, no text of the file)
+  reader watch <folder> --schema <s> [--map <map.json>] [--source <kind>] [--once]
+                                                read files as they arrive in a folder; read ones go to done/, others to failed/ with why
   reader rows --schema <s>                      the rows now showing
   reader export --schema <s> --format csv|json  the rows out [--plain: values only] [--out <file>]
   reader series --schema <s> [--shape wide|long] [--every-reading] [--format csv|json] [--out <file>]
@@ -190,6 +192,19 @@ async function main(): Promise<void> {
         for (const f of rest) { const r = await reader.read({ file: f, schema, sourceKind: flags.source ?? null, map: flags.map ? JSON.parse(readFileSync(flags.map, "utf8")) : undefined, onStep: (s) => console.error(`  · ${s}`) }); printResult(r); if (r.status === "failed") bad++;
           if (flags.log && r.runId != null) console.log(`    record: ${writeRunLog(flags.log, reader.runs(1, r.runId)[0])}`); }
         if (bad) process.exitCode = 1;
+        break;
+      }
+      case "watch": {
+        const dir = rest[0];
+        if (!dir || !existsSync(dir)) throw new Error("Say which folder to watch: reader watch <folder> --schema <s>.");
+        const { watch, watchOnce } = await import("./watch");
+        const o = { schema, sourceKind: flags.source ?? null, map: flags.map ? JSON.parse(readFileSync(flags.map, "utf8")) : undefined,
+          onResult: (r: { file: string; how: string; said: string; movedTo: string }) => console.log(`${r.said}\n    read by ${r.how}; moved to ${r.movedTo}`) };
+        if (flags.once === "true") { const got = await watchOnce(reader, dir, o); if (!got.length) console.log("Nothing is waiting in that folder."); break; }
+        const stop = new AbortController();
+        process.on("SIGINT", () => stop.abort());
+        console.log(`Watching ${resolve(dir)} for ${schema.name} files. Model: ${reader.model}. Process ${process.pid}; stop it with Ctrl-C.`);
+        await watch(reader, dir, { ...o, signal: stop.signal });
         break;
       }
       case "rows": printRows(schema, reader.rows(schema)); break;

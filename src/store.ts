@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { checkCell, keyOf, NOT_STATED, notStated, type Cell, type Row } from "./handback";
-import type { Page } from "./pages";
+import { fingerprintOf, headingKeyOf, type Page } from "./pages";
 import { schemaHash, type Field, type Schema } from "./schema";
 import { compareTrust, differingFields, whyShown, type Candidate } from "./trust";
 import { extOf } from "./text";
@@ -67,6 +67,7 @@ export class Store {
     const have = new Set((this.db.prepare("PRAGMA table_info(runs)").all() as Array<{ name: string }>).map((c) => c.name));
     for (const [col, type] of [["usage", "TEXT"], ["est_cost_usd", "REAL"], ["schema_hash", "TEXT"]]) if (!have.has(col)) this.db.exec(`ALTER TABLE runs ADD COLUMN ${col} ${type}`);
     if (!(this.db.prepare("PRAGMA table_info(documents)").all() as Array<{ name: string }>).some((c) => c.name === "given_name")) this.db.exec("ALTER TABLE documents ADD COLUMN given_name TEXT");
+    if (!(this.db.prepare("PRAGMA table_info(documents)").all() as Array<{ name: string }>).some((c) => c.name === "text_sha")) this.db.exec("ALTER TABLE documents ADD COLUMN text_sha TEXT");
     if (!(this.db.prepare("PRAGMA table_info(parsers)").all() as Array<{ name: string }>).some((c) => c.name === "heading_key")) this.db.exec("ALTER TABLE parsers ADD COLUMN heading_key TEXT");
     if (!(this.db.prepare("PRAGMA table_info(pages)").all() as Array<{ name: string }>).some((c) => c.name === "label")) this.db.exec("ALTER TABLE pages ADD COLUMN label TEXT");
   }
@@ -486,6 +487,32 @@ export class Store {
     rmSync(join(this.dir, "files", doc.stored_as), { force: true });
     return out;
   }
+  /**
+   * THE SAME REPORT, SAVED TWICE: two files whose bytes differ (exported again, saved by another program) and whose text is the
+   * same. The text's hash is kept with the document; this gives the other files on file with that same text. Nothing is
+   * removed or merged because of it: the read says so, and the person decides.
+   */
+  sameText(docId: number, text: string): string[] {
+    const sha = createHash("sha256").update(text.replace(/\s+/g, " ").trim()).digest("hex");
+    this.db.prepare("UPDATE documents SET text_sha = ? WHERE id = ?").run(sha, docId);
+    return (this.db.prepare("SELECT name FROM documents WHERE text_sha = ? AND id <> ? ORDER BY id").all(sha, docId) as Array<{ name: string }>).map((d) => d.name);
+  }
+  /**
+   * A COLUMN MAP KEPT FOR A LAYOUT (and a schema): saved each time a map reads a file, found again for the next file of that
+   * layout by its fingerprint, or failing that by its row of headings. Kept as files under the data folder's `maps/`.
+   */
+  saveMap(schema: Schema, pages: Page[], map: unknown): void {
+    const dir = join(this.dir, "maps"), head = headingKeyOf(pages);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `${fingerprintOf(pages).slice(0, 24)}-${schema.name}.json`), JSON.stringify(map, null, 1));
+    if (head) writeFileSync(join(dir, `h-${head.slice(0, 24)}-${schema.name}.json`), JSON.stringify(map, null, 1));
+  }
+  savedMap(schema: Schema, pages: Page[]): unknown | null {
+    const dir = join(this.dir, "maps"), head = headingKeyOf(pages);
+    const path = [join(dir, `${fingerprintOf(pages).slice(0, 24)}-${schema.name}.json`), ...(head ? [join(dir, `h-${head.slice(0, 24)}-${schema.name}.json`)] : [])].find((x) => existsSync(x));
+    return path ? JSON.parse(readFileSync(path, "utf8")) : null;
+  }
+
   /** Every file on file, oldest first, with when it was added. */
   documents(): Array<{ name: string; addedAt: string; bytes: number }> {
     return (this.db.prepare("SELECT name, added_at, bytes FROM documents ORDER BY id").all() as Array<{ name: string; added_at: string; bytes: number }>).map((d) => ({ name: d.name, addedAt: d.added_at, bytes: d.bytes }));

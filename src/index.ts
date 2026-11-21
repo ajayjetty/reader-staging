@@ -80,6 +80,7 @@ export { type Cell, type Row, NOT_STATED } from "./handback";
 export { type Conflict } from "./store";
 export { type Model, type SandboxCall, type PageCall } from "./extract";
 export { standInModel } from "./model/standin";
+export { watch, watchOnce, type WatchOptions, type WatchResult } from "./watch";
 export { mapModel, parseMap, readByMap, type ColumnMap } from "./mapread";
 export { convertUnit, UNIT_TABLE } from "./units";
 export { expectedDates, type Expect } from "./series";

@@ -220,3 +220,18 @@ test("task 131: a file is forgotten with everything read from it; rows it fed ar
   assert.deepEqual([reader.rows(PARTS).map((r) => r.sku), reader.corrections(PARTS).length, existsSync(join(dir, "files"))], [["A-1", "A-3"], 1, true]);
   reader.close();
 });
+
+test("task 129: the same report saved twice (other bytes, the same text) is said on the read; nothing is merged or removed for it", async () => {
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  await read(reader, "prices.csv", "2026-10-01", "A-1,1.00,2,Yes\n");
+  // Saved again by another program: other line ends and a trailing space, so other bytes; the same words.
+  const again = await reader.read({ file: { name: "prices-copy.csv", bytes: Buffer.from("code,cost,kilos,stocked\r\nA-1,1.00,2,Yes \r\n") }, schema: PARTS, map: { ...MAP, reportDate: "2026-10-01" } });
+  assert.equal(again.status, "saved");
+  assert.ok(again.flags[0].startsWith('this file has the same text as "prices.csv", already on file'), again.flags.join("\n"));
+  assert.deepEqual([reader.documents().length, reader.history(PARTS, "a-1").length, reader.conflicts(PARTS).length], [2, 2, 0]);
+  // A file with other text says nothing of the kind; forgetting the copy leaves the first as it was.
+  assert.equal((await read(reader, "other.csv", "2026-11-01", "A-1,1.20,2,Yes\n")).flags.filter((f) => f.includes("same text")).length, 0);
+  reader.forget("prices-copy.csv");
+  assert.equal(reader.history(PARTS, "a-1").length, 2);
+  reader.close();
+});

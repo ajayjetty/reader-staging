@@ -71,6 +71,7 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
     // A PDF's words with their places, for boxing a value on its page later. A PDF whose places cannot be read is still read.
     let noPlaces = false;
     if (pdfPages) { try { store.storeRuns(doc.id, await pdfRuns(bytes)); } catch { noPlaces = true; } }
+    const twins = store.sameText(doc.id, text);
     const schemaChanged = store.schemaChanges(input.schema);
     runId = store.startRun(doc.id, input.schema, model.name);
     const scanned = scannedPages(pages, pdfPages);
@@ -84,6 +85,7 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
     // What the file itself has to say (a hidden sheet, a merge down a column, a formula with no result) comes first.
     const flags = [...(fileNotes ?? []), ...got.flags];
     if (schemaChanged.length) flags.unshift(...schemaChanged.map((c) => `the schema ${input.schema.name} has changed since it was last read against: ${c}`));
+    if (twins.length) flags.unshift(`this file has the same text as ${twins.map((t) => `"${t}"`).join(", ")}, already on file (the same report saved again?); both are kept, and each value says which file it is from. To keep one, forget the other`);
     if (noPlaces) flags.push("where the words sit on this PDF's pages could not be read; its values have a page but no box");
     if (doc.name !== name) flags.unshift(`another file named "${name}" is already on file with other contents; this one is kept as "${doc.name}", and its values say so`);
     if (scanned.length) flags.unshift(`page${scanned.length === 1 ? "" : "s"} ${scanned.join(", ")} had no text layer and ${scanned.length === 1 ? "was" : "were"} not read (there is no OCR here)`);
@@ -114,6 +116,8 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
     if (got.report.report_date == null) flags.push("the document states no date of its own; the day it was read is used");
     const notStatedKeys = got.rows.filter((r) => input.schema.key.some((k) => r.cells[k]?.value == null)).length;
     if (notStatedKeys) flags.push(`${notStatedKeys} row${notStatedKeys === 1 ? " has" : "s have"} no ${input.schema.key.join(" + ")} stated and ${notStatedKeys === 1 ? "is" : "are"} kept as ${notStatedKeys === 1 ? "its" : "their"} own row${notStatedKeys === 1 ? "" : "s"}`);
+    // A column map that read its file is kept for the layout, so the next file of that layout can be read by it with no model.
+    if (input.map != null) store.saveMap(input.schema, pages, input.map);
     const total = Date.now() - t0;
     const within = saved.conflicts.filter((c) => c.kind === "within_file").length, across = saved.conflicts.length - within;
     const message = `Finished ${name}: ${got.rows.length} rows read, ${saved.stored} kept; ${store.tableOf(input.schema)} now holds ${saved.tableRows} rows.${doc.seenBefore ? " This file was read before; this read replaces its earlier one." : ""}${
