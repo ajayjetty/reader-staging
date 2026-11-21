@@ -6,11 +6,11 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 
 ## December 2026: the first real read
 
-- [ ] **001.** Print the exact instruction and file list a read would send, with no call made (`reader read --dry-run`). Proof: a test that the dry run makes no model call and prints the schema's fields.
-- [ ] **002.** Record on every run what the model reported using: input, output and cached tokens, and the model's name. Proof: columns on `runs`, filled by the stand-in with zeros and tested.
-- [ ] **003.** A price table in one file (`src/model/prices.ts`), dated and sourced, that turns tokens into an estimated cost per run; say "estimate" wherever it is shown. Proof: unit test; the source link in the file.
-- [ ] **004.** `reader runs --detail <id>`: one run's stages, times, tokens, estimated cost and every flag. Proof: test on a stand-in run.
-- [ ] **005.** A run log writer: `reader read --log docs/runs/` saves a dated Markdown record of a read (file, schema, status, times, flags; never file contents). Proof: test; one stand-in log committed.
+- [x] **001.** Print the exact instruction and file list a read would send, with no call made (`reader read --dry-run`). Proof: a test that the dry run makes no model call and prints the schema's fields.
+- [x] **002.** Record on every run what the model reported using: input, output and cached tokens, and the model's name. Proof: columns on `runs`, filled by the stand-in with zeros and tested.
+- [x] **003.** A price table in one file (`src/model/prices.ts`), dated and sourced, that turns tokens into an estimated cost per run; say "estimate" wherever it is shown. Proof: unit test; the source link in the file.
+- [x] **004.** `reader runs --detail <id>`: one run's stages, times, tokens, estimated cost and every flag. Proof: test on a stand-in run.
+- [x] **005.** A run log writer: `reader read --log docs/runs/` saves a dated Markdown record of a read (file, schema, status, times, flags; never file contents). Proof: test; one stand-in log committed.
 - [ ] **006.** A spending guard: `READER_MAX_USD_PER_READ` stops a read before a call when the estimate of the instruction alone exceeds it, and ends the stream when the running total passes it. Proof: test with a fake usage stream.
 - [ ] **007.** A connection check: `reader doctor` says whether a key is set, whether the vendor answers, and whether code execution and file upload are allowed for the key, without reading any file. Proof: test of each message with a fake client. (Live half needs a key.)
 - [ ] **008.** (Needs a key.) Read example file 1 with the real model. Proof: run log committed; `KNOWN_ISSUES.md` item 1 rewritten with exactly what happened.

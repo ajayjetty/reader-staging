@@ -10,18 +10,19 @@
 import type { Model } from "./extract";
 import { pickModel } from "./env";
 import { toCsv, toJson } from "./export";
-import { readOne, release, type ReadInput, type ReadResult } from "./read";
+import { planRead, readOne, release, type ReadInput, type ReadPlan, type ReadResult } from "./read";
 import type { Schema } from "./schema";
 import { Store, type Conflict } from "./store";
 
 export type Reader = {
   /** The model that reads: its name ("stand-in (no model)" with no key). */ model: string;
   /** One file read against a schema and saved. Never throws for a file it cannot read: the result says why. */ read: (input: ReadInput) => Promise<ReadResult>;
+  /** What a read would send to the model, with no call made and nothing stored. */ plan: (input: ReadInput) => Promise<ReadPlan>;
   /** The schema's table: one row per key, the reading that shows. */ rows: (schema: Schema) => Array<Record<string, unknown>>;
   /** Where two readings of one row disagree, and which shows. */ conflicts: (schema: Schema) => Conflict[];
   /** Every reading of one row, newest first. */ history: (schema: Schema, rowKey: string) => Array<Record<string, unknown>>;
   export: (schema: Schema, format: "csv" | "json", opts?: { plain?: boolean }) => string;
-  /** Every read so far, newest first: its status, flags and timings. */ runs: (limit?: number) => Array<Record<string, unknown>>;
+  /** Every read so far, newest first: its status, flags and timings. */ runs: (limit?: number, id?: number) => Array<Record<string, unknown>>;
   /** A read held for review, saved as it is, with no model call. */ release: (schema: Schema, runId: number) => { stored: number; conflicts: Conflict[] };
   store: Store;
   close: () => void;
@@ -35,11 +36,12 @@ export async function openReader(opts: { dataDir?: string; model?: Model } = {})
   return {
     model: model.name,
     read: (input) => { const next = last.then(() => readOne(store, model, input)); last = next.catch(() => undefined); return next; },
+    plan: (input) => planRead(store, model, input),
     rows: (schema) => store.rows(schema),
     conflicts: (schema) => store.conflicts(schema),
     history: (schema, key) => store.history(schema, key),
     export: (schema, format, o) => (format === "csv" ? toCsv(schema, store.rows(schema), o?.plain) : toJson(schema, store.rows(schema))),
-    runs: (limit) => store.runs(limit),
+    runs: (limit, id) => store.runs(limit, id),
     release: (schema, runId) => release(store, schema, runId),
     store,
     close: () => store.close(),
@@ -47,7 +49,8 @@ export async function openReader(opts: { dataDir?: string; model?: Model } = {})
 }
 
 export { loadSchema, parseSchema, starterSchemas, type Schema, type Field } from "./schema";
-export { type ReadInput, type ReadResult } from "./read";
+export { type ReadInput, type ReadPlan, type ReadResult } from "./read";
+export { estimateUsd, costSaid, PRICES, PRICES_AS_OF, type Usage } from "./model/prices";
 export { type Cell, type Row, NOT_STATED } from "./handback";
 export { type Conflict } from "./store";
 export { type Model, type SandboxCall, type PageCall } from "./extract";

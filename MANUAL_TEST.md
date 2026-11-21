@@ -51,7 +51,7 @@ Four parts. Part A needs no key and takes a few minutes. Part B needs your key a
    npm test
    ```
 
-   - [ ] 31 pass, 0 fail.
+   - [ ] Every test passes, 0 fail.
 
    ```bash
    npm run scan
@@ -68,6 +68,14 @@ Four parts. Part A needs no key and takes a few minutes. Part B needs your key a
 ## Part B: with your key (this has never been run; expect to find things)
 
 Put your key in `.env` as `ANTHROPIC_API_KEY=...`. Each first read of a layout can take several minutes.
+
+Before spending anything, look at what would be sent (no call is made):
+
+```bash
+npm run reader -- read examples/files/1-price-list-brindlewick.pdf --schema price_list --dry-run --show-instruction
+```
+
+Add `--log docs/runs` to each read below. It writes a dated record of the read (times, model use, an estimated cost, flags; no content of the file). Those records are the evidence month 1 of the roadmap asks for.
 
 1. One example file, so you know the right answer:
 

@@ -5,13 +5,14 @@
  */
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
-import { extract, NoRoundInTime, type Model } from "./extract";
+import { extract, NoRoundInTime, planExtract, type Model } from "./extract";
 import type { Row } from "./handback";
 import { fingerprintOf, pagesOf } from "./pages";
 import type { Schema } from "./schema";
 import { summarizeSheets } from "./sheetSummary";
 import type { Conflict, Store } from "./store";
 import { fileText } from "./text";
+import { costSaid, noUsage, type Usage } from "./model/prices";
 
 export type ReadResult = {
   status: "saved" | "review" | "failed";
@@ -21,6 +22,7 @@ export type ReadResult = {
   /** How many of them were kept as readings (the same row printed twice in the file counts once). */ stored: number;
   conflicts: Conflict[]; flags: string[]; cacheHit: boolean; fallbackPages: number[];
   ms: Record<string, number | number[]>;
+  /** What the model said it used, and what that is estimated to cost (model/prices.ts). */ usage: Usage; cost: string;
 };
 
 export type ReadInput = { schema: Schema; file: string | { name: string; bytes: Buffer };
@@ -35,7 +37,7 @@ export async function readOne(store: Store, model: Model, input: ReadInput): Pro
   const name = typeof input.file === "string" ? basename(input.file) : input.file.name;
   const onStep = input.onStep ?? (() => undefined);
   const signal = input.signal ?? new AbortController().signal;
-  const empty = { file: name, rows: [] as Row[], stored: 0, conflicts: [] as Conflict[], cacheHit: false, fallbackPages: [] as number[] };
+  const empty = { file: name, rows: [] as Row[], stored: 0, conflicts: [] as Conflict[], cacheHit: false, fallbackPages: [] as number[], usage: noUsage(model.name), cost: costSaid(noUsage(model.name)) };
   let runId: number | null = null, docId: number | null = null;
   const fail = (why: string): ReadResult => {
     if (runId != null) store.patchRun(runId, { status: "failed", failedWhy: why.slice(0, 4000), timings: { total: Date.now() - t0 } }, true);
@@ -65,11 +67,12 @@ export async function readOne(store: Store, model: Model, input: ReadInput): Pro
     const flags = [...got.flags];
     if (scanned.length) flags.unshift(`page${scanned.length === 1 ? "" : "s"} ${scanned.join(", ")} had no text layer and ${scanned.length === 1 ? "was" : "were"} not read (there is no OCR here)`);
     const ms = { text: textMs, parser: got.ms.parser, fixRounds: got.ms.fixRounds, fallback: got.ms.fallback };
-    const base = { cacheHit: got.cacheHit, rounds: got.report.rounds.length, fallbackPages: got.fallbackPages, rowsExtracted: got.rows.length, statedRows: got.report.stated_rows };
+    const spent = { usage: got.usage, cost: costSaid(got.usage) };
+    const base = { usage: got.usage, cacheHit: got.cacheHit, rounds: got.report.rounds.length, fallbackPages: got.fallbackPages, rowsExtracted: got.rows.length, statedRows: got.report.stated_rows };
     if (got.report.no_rows && !got.rows.length) {
       const message = `Finished ${name}: it holds no ${input.schema.name} rows, so nothing was added.`;
       store.patchRun(runId, { ...base, status: "saved", rowsStored: 0, flags, timings: { ...ms, total: Date.now() - t0 }, message }, true);
-      return { ...empty, status: "saved", message, documentId: doc.id, runId, flags, cacheHit: got.cacheHit, ms: { ...ms, total: Date.now() - t0 } };
+      return { ...empty, status: "saved", message, documentId: doc.id, runId, flags, cacheHit: got.cacheHit, ...spent, ms: { ...ms, total: Date.now() - t0 } };
     }
     // HELD FOR REVIEW, NOTHING SAVED: too many pages failed the parser's own check. The checked hand-back is kept, so it can
     // be released later with no model call (release below).
@@ -77,7 +80,7 @@ export async function readOne(store: Store, model: Model, input: ReadInput): Pro
       store.hold(runId, doc.id, input.schema, { rows: got.rows, fromFallback: got.fromFallback, reportDate: got.report.report_date, sourceKind: input.sourceKind ?? null });
       const message = `${name} is held for review: ${got.flaggedPages.length} of ${pages.length} pages failed the parser's check, so nothing was saved. Look at run ${runId}; release it to save the ${got.rows.length} rows as they are.`;
       store.patchRun(runId, { ...base, status: "review", rowsStored: 0, flags, timings: { ...ms, total: Date.now() - t0 }, message }, true);
-      return { ...empty, status: "review", message, documentId: doc.id, runId, rows: got.rows, flags, cacheHit: got.cacheHit, ms: { ...ms, total: Date.now() - t0 } };
+      return { ...empty, status: "review", message, documentId: doc.id, runId, rows: got.rows, flags, cacheHit: got.cacheHit, ...spent, ms: { ...ms, total: Date.now() - t0 } };
     }
     // The save, one transaction.
     onStep(`Saving ${got.rows.length.toLocaleString("en-US")} rows`);
@@ -96,7 +99,7 @@ export async function readOne(store: Store, model: Model, input: ReadInput): Pro
       saved.conflicts.length ? ` ${saved.conflicts.length} value${saved.conflicts.length === 1 ? "" : "s"} disagree${saved.conflicts.length === 1 ? "s" : ""} with another reading (${within} inside this file, ${across} against other files); both are kept.` : ""}${
       got.cacheHit ? " The parser kept for this layout was used." : ""}`;
     store.patchRun(runId, { ...base, status: "saved", rowsStored: saved.stored, flags, timings: { ...ms, save: saveMs, total }, message }, true);
-    return { status: "saved", message, file: name, documentId: doc.id, runId, rows: got.rows, stored: saved.stored, conflicts: saved.conflicts, flags, cacheHit: got.cacheHit, fallbackPages: got.fallbackPages, ms: { ...ms, save: saveMs, total } };
+    return { status: "saved", message, file: name, documentId: doc.id, runId, rows: got.rows, stored: saved.stored, conflicts: saved.conflicts, flags, cacheHit: got.cacheHit, fallbackPages: got.fallbackPages, ...spent, ms: { ...ms, save: saveMs, total } };
   } catch (e) {
     if (e instanceof NoRoundInTime && runId != null) {
       const message = `${name} is held for review: ${e.message}. Read it again.`;
@@ -106,6 +109,21 @@ export async function readOne(store: Store, model: Model, input: ReadInput): Pro
     const why = (e as Error)?.message ?? String(e);
     return fail(/[.!?]$/.test(why) ? why : `${why}.`);
   }
+}
+
+export type ReadPlan = { file: string; pages: number; noTextPages: number[]; fingerprint: string; parserKept: boolean; model: string; instruction: string;
+  /** What would be uploaded to the model's sandbox: each file's name and size in bytes. */ uploads: Array<{ name: string; bytes: number }> };
+
+/** WHAT A READ WOULD SEND, WITH NO CALL MADE AND NOTHING STORED: for looking before spending. */
+export async function planRead(store: Store, model: Model, input: ReadInput): Promise<ReadPlan> {
+  const name = typeof input.file === "string" ? basename(input.file) : input.file.name;
+  const bytes = typeof input.file === "string" ? readFileSync(input.file) : input.file.bytes;
+  const { text, pdfPages } = await fileText(name, bytes);
+  if (text.trim().length < NO_TEXT_BELOW) throw new Error(pdfPages ? `${name} has no text layer (a scan), and this tool has no OCR of its own.` : `${name} holds no text.`);
+  const pages = pagesOf(text), fingerprint = fingerprintOf(pages);
+  const plan = planExtract({ schema: input.schema, fileName: name, bytes, pages, fingerprint, summary: summarizeSheets(name, text), cache: { get: (f) => store.cachedParser(f, input.schema) } });
+  return { file: name, pages: pages.length, noTextPages: pages.filter((p) => p.text.trim().length < NO_TEXT_BELOW).map((p) => p.pageNo), fingerprint, parserKept: !!plan.hit, model: model.name, instruction: plan.instruction,
+    uploads: [{ name: plan.sandboxName, bytes: bytes.length }, ...plan.extra.map((f) => ({ name: f.name, bytes: Buffer.byteLength(f.text) }))] };
 }
 
 /** A read held for review, saved as it is from its kept hand-back, with no model call. */

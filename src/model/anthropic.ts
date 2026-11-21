@@ -9,6 +9,7 @@ import Anthropic, { toFile } from "@anthropic-ai/sdk";
 import { roundsCap, type Model, type SandboxFile } from "../extract";
 import { FIX_ROUNDS_MOST, fixMinutesMost } from "../prompt";
 import { extOf, MIME } from "../text";
+import { addUsage, noUsage, type Usage } from "./prices";
 
 /** The model, the effort, and how long a silent stream is taken as stuck. All may be set in .env. */
 const modelId = () => process.env.READER_MODEL || "claude-opus-5-5";
@@ -36,6 +37,8 @@ export function anthropicModel(): Model {
     return { name: String(meta.filename ?? ""), text: Buffer.from(await got.arrayBuffer()).toString("utf8") };
   };
   const nameOf = async (id: string) => String((await client.beta.files.retrieveMetadata(id)).filename ?? "");
+  const used = (m: { usage?: { input_tokens?: number | null; output_tokens?: number | null; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null } }): Partial<Usage> =>
+    ({ calls: 1, inputTokens: m.usage?.input_tokens ?? 0, outputTokens: m.usage?.output_tokens ?? 0, cacheReadTokens: m.usage?.cache_read_input_tokens ?? 0, cacheWriteTokens: m.usage?.cache_creation_input_tokens ?? 0 });
   const refused = (m: { stop_reason: string | null }) => { if (m.stop_reason === "refusal") throw new Error("the model declined to read this file"); };
 
   return {
@@ -60,6 +63,7 @@ export function anthropicModel(): Model {
         for (const f of extra) content.push({ type: "container_upload", file_id: await put(Buffer.from(f.text, "utf8"), f.name, "text/plain") });
         const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content }];
         const written: string[] = [];
+        let usage = noUsage(modelId());
         alive();
         try {
           // A long turn in the sandbox may pause; it is resumed with what it has said so far, a few times at most.
@@ -80,6 +84,7 @@ export function anthropicModel(): Model {
               cap.onResult(ids);
             });
             const message = await stream.finalMessage();
+            usage = addUsage(usage, used(message));
             refused(message);
             written.push(...fileIdsWritten(message.content));
             if (message.stop_reason !== "pause_turn") break;
@@ -88,14 +93,16 @@ export function anthropicModel(): Model {
         } catch (e) {
           const hit = cap.hit;
           if (!hit) throw e;
-          if (hit.by === "no-round") return { files: [], callMs: Date.now() - t0, capped: hit };
+          // The call was ended from our side before it reported its use: what is on file is short, and says so.
+          usage = addUsage(usage, { calls: 1, complete: false });
+          if (hit.by === "no-round") return { files: [], callMs: Date.now() - t0, capped: hit, usage };
           const files = await cap.handBack();
           if (!files.length) throw new Error(`the loop's cap (${hit.by}) ended the parser call after ${hit.rounds} round${hit.rounds === 1 ? "" : "s"}, before it wrote any file`);
-          return { files, callMs: Date.now() - t0, capped: hit };
+          return { files, callMs: Date.now() - t0, capped: hit, usage };
         }
         const files: SandboxFile[] = [];
         for (const id of written) files.push(await download(id));
-        return { files, callMs: Date.now() - t0 };
+        return { files, callMs: Date.now() - t0, usage };
       } finally {
         if (quiet) clearTimeout(quiet);
         cap.stop();
@@ -108,7 +115,7 @@ export function anthropicModel(): Model {
       const stream = client.beta.messages.stream({ model: modelId(), max_tokens: 32_000, betas: BETAS, fallbacks: "default", output_config: { effort: "low" }, messages: [{ role: "user", content: instruction }] }, { signal });
       const message = await stream.finalMessage();
       refused(message);
-      return message.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+      return { text: message.content.map((b) => (b.type === "text" ? b.text : "")).join(""), usage: used(message) };
     },
   };
 }

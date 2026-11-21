@@ -22,7 +22,8 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - Nine made-up example files: PDF table (two of one template), messy sheet, multi-source survey with a conflict, a scan, a half-scanned PDF, merged headings, a same-day CSV that disagrees, an old `.xls`.
 - Web screen on 127.0.0.1: drop files, see rows, click a value to see its words marked on the page text and the row's other readings. Checked at desktop and phone width in a browser.
 - `setup.sh` from a fresh clone. Secret scan clean. Licence check clean but for one noted package.
-- 31 tests pass.
+- `TASKS.md` 001 to 005: a dry run that shows what would be sent with no call; the model's reported token use on every run; a cost estimate from a dated, sourced price table (called an estimate everywhere); `reader runs --detail`; a dated run record with no file content (`--log`).
+- 34 tests pass.
 
 ## Not proven
 
@@ -45,7 +46,7 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-Task 001: `reader read --dry-run`.
+Task 006: the spending guard (`READER_MAX_USD_PER_READ`). Then 007, 013, 014, 015 (none needs a key). Tasks 008 to 012 need a key and wait.
 
 ## Rules for whoever continues
 

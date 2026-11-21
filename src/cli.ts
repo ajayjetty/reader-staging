@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { loadEnv } from "./env";
 import { openReader, type Reader } from "./index";
 import type { ReadResult } from "./read";
+import { runDetail, writeRunLog } from "./runlog";
 import { loadSchema, starterSchemas, type Schema } from "./schema";
 
 const HELP = `reader: messy files into typed rows
@@ -12,11 +13,13 @@ const HELP = `reader: messy files into typed rows
   reader demo                                   read the four example files with no key, and show what came out
   reader read <file...> --schema <name|path>    read files against a schema and save their rows
          [--source <kind>]                      what kind of source the files are (one of the schema's "sources")
+         [--dry-run] [--show-instruction]       show what would be sent to the model; no call is made, nothing is stored
+         [--log <folder>]                       write a dated record of each read (no values, no text of the file)
   reader rows --schema <s>                      the rows now showing
   reader export --schema <s> --format csv|json  the rows out [--plain: values only] [--out <file>]
   reader conflicts --schema <s>                 where two readings of one row disagree, and which shows
   reader history --schema <s> --key <key>       every reading of one row
-  reader runs                                   every read so far: status, flags, timings
+  reader runs [--detail <run>]                  every read so far; one run's stages, times, model use and flags
   reader release <run> --schema <s>             save a read held for review, as it is
   reader schemas                                the starter schemas
   reader serve [--port 4380]                    the web screen, on this machine only
@@ -51,6 +54,7 @@ function valueSaid(r: Record<string, unknown>, name: string): string {
 
 function printResult(r: ReadResult): void {
   console.log(`\n${r.status === "saved" ? "✓" : r.status === "review" ? "!" : "✗"} ${r.message}`);
+  if (r.usage.calls) console.log(`    model use: ${r.cost}`);
   for (const f of r.flags) console.log(`    flag: ${f}`);
   for (const c of r.conflicts.slice(0, MOST_SHOWN)) console.log(`    differs: ${c.rowKey} ${c.field}: ${c.shown.value}${c.shown.unit ? ` ${c.shown.unit}` : ""} (${c.shown.source ?? c.shown.file}, shown) against ${c.other.value}${c.other.unit ? ` ${c.other.unit}` : ""} (${c.other.source ?? c.other.file}); ${c.why}`);
   if (r.conflicts.length > MOST_SHOWN) console.log(`    and ${r.conflicts.length - MOST_SHOWN} more (reader conflicts --schema <s>)`);
@@ -93,6 +97,12 @@ async function main(): Promise<void> {
   try {
     if (cmd === "runs") {
       reader = await openReader();
+      if (flags.detail) {
+        const [run] = reader.runs(1, Number(flags.detail));
+        if (!run) throw new Error(`There is no run ${flags.detail}.`);
+        console.log(runDetail(run).join("\n"));
+        return;
+      }
       for (const r of reader.runs(Number(flags.limit) || 20)) console.log(`#${r.id} ${r.status} ${r.file} [${r.schema}] ${r.rows_stored ?? 0} stored${r.cache_hit ? ", kept parser" : ""}${(r.flags as string[]).length ? `, ${(r.flags as string[]).length} flags` : ""}${r.failed_why ? `: ${r.failed_why}` : ""}`);
       return;
     }
@@ -101,8 +111,20 @@ async function main(): Promise<void> {
     switch (cmd) {
       case "read": {
         if (!rest.length) throw new Error("Say which files to read.");
+        if (flags["dry-run"]) {
+          for (const f of rest) {
+            const p = await reader.plan({ file: f, schema, sourceKind: flags.source ?? null });
+            console.log(`${p.file}: ${p.pages} page${p.pages === 1 ? "" : "s"}${p.noTextPages.length ? ` (no text on ${p.noTextPages.join(", ")})` : ""}; layout ${p.fingerprint.slice(0, 12)}; ${p.parserKept ? "a parser is kept for this layout and would be sent to run first" : "no parser is kept for this layout, so one would be written"}.`);
+            console.log(`  Model: ${p.model}. The instruction is ${p.instruction.length.toLocaleString("en-US")} characters. Sent to the model's sandbox:`);
+            for (const u of p.uploads) console.log(`    ${u.name} (${u.bytes.toLocaleString("en-US")} bytes)`);
+            if (flags["show-instruction"]) console.log(`\n${p.instruction}\n`);
+          }
+          console.log("Dry run: no call was made and nothing was stored.");
+          break;
+        }
         let bad = 0;
-        for (const f of rest) { const r = await reader.read({ file: f, schema, sourceKind: flags.source ?? null, onStep: (s) => console.error(`  · ${s}`) }); printResult(r); if (r.status === "failed") bad++; }
+        for (const f of rest) { const r = await reader.read({ file: f, schema, sourceKind: flags.source ?? null, onStep: (s) => console.error(`  · ${s}`) }); printResult(r); if (r.status === "failed") bad++;
+          if (flags.log && r.runId != null) console.log(`    record: ${writeRunLog(flags.log, reader.runs(1, r.runId)[0])}`); }
         if (bad) process.exitCode = 1;
         break;
       }

@@ -17,6 +17,7 @@ import { checkHandBack, PARSER_FILE, readReport, REPORT_FILE, ROWS_FILE, rowsOfL
 import { textOfPages, type Page } from "./pages";
 import { extractionPrompt, FIX_ROUNDS_MOST, fixMinutesMost, pagePrompt } from "./prompt";
 import type { Schema } from "./schema";
+import { addUsage, noUsage, type Usage } from "./model/prices";
 
 /** What the sandbox call hands back: the files it left in its output folder. */
 export type SandboxFile = { name: string; text: string };
@@ -33,8 +34,8 @@ export class ExtractionFailed extends Error {
 
 /** THE MODEL'S PART, behind two calls, so a stand-in can take its place (model/standin.ts) and the rest runs whole. */
 export type SandboxCall = (a: { instruction: string; file: { name: string; sandboxName: string; bytes: Buffer }; extra: Array<{ name: string; text: string }>;
-  /** For a stand-in only; the real call reads the instruction. */ schema: Schema; pages: Page[]; signal: AbortSignal; onStep: (s: string) => void }) => Promise<{ files: SandboxFile[]; callMs: number; capped?: CapHit }>;
-export type PageCall = (a: { instruction: string; schema: Schema; fileName: string; pageNo: number; text: string; signal: AbortSignal }) => Promise<string>;
+  /** For a stand-in only; the real call reads the instruction. */ schema: Schema; pages: Page[]; signal: AbortSignal; onStep: (s: string) => void }) => Promise<{ files: SandboxFile[]; callMs: number; capped?: CapHit; /** What the model said it used; none from a stand-in. */ usage?: Partial<Usage> }>;
+export type PageCall = (a: { instruction: string; schema: Schema; fileName: string; pageNo: number; text: string; signal: AbortSignal }) => Promise<string | { text: string; usage?: Partial<Usage> }>;
 export type Model = { name: string; sandbox: SandboxCall; page: PageCall };
 
 /** The files the cap keeps: the three the loop writes after every round. */
@@ -131,6 +132,7 @@ export type Extracted = HandBack & {
   /** Each row's origin: from the page read or the parser, by its place in `rows`. */ fromFallback: boolean[];
   program: string | null; cacheHit: boolean;
   ms: { parser: number; fixRounds: number[]; fallback: number; call: number };
+  /** What the model said it used over every call of this read. */ usage: Usage;
 };
 
 export type ParserCache = { get: (fingerprint: string) => { id: number; program: string } | null; keep: (fingerprint: string, program: string, hit: { id: number; program: string } | null) => void };
@@ -144,16 +146,23 @@ export function safeFileName(name: string): string {
   return ext ? `${safe}.${ext}` : safe;
 }
 
+/** What a read would send, worked out with no call made: the instruction, the files that would go to the sandbox, and whether a parser is kept. */
+export function planExtract(a: { schema: Schema; fileName: string; bytes: Buffer; pages: Page[]; fingerprint: string | null; cache: Pick<ParserCache, "get">; summary?: string | null }) {
+  const hit = a.fingerprint ? a.cache.get(a.fingerprint) : null;
+  const sandboxName = safeFileName(a.fileName), textName = `${sandboxName}.txt`, cachedName = `cached_${PARSER_FILE}`;
+  const instruction = extractionPrompt({ schema: a.schema, fileName: a.fileName, sandboxName, textName, pages: a.pages.length, cached: hit ? cachedName : null, summary: a.summary });
+  const extra = [{ name: textName, text: textOfPages(a.pages) }, ...(hit ? [{ name: cachedName, text: hit.program }] : [])];
+  return { hit, sandboxName, instruction, extra };
+}
+
 /** One document extracted, to its fallback. Throws ExtractionFailed only when the call handed back nothing to save. */
 export async function extract(a: { schema: Schema; model: Model; fileName: string; bytes: Buffer; pages: Page[]; fingerprint: string | null; cache: ParserCache; summary?: string | null;
   /** Pages with no text layer: there is nothing on them to read one at a time. */ noText?: number[];
   signal: AbortSignal; onStep: (s: string) => void }): Promise<Extracted> {
-  const hit = a.fingerprint ? a.cache.get(a.fingerprint) : null;
-  const sandboxName = safeFileName(a.fileName), textName = `${sandboxName}.txt`, cachedName = `cached_${PARSER_FILE}`;
-  const instruction = extractionPrompt({ schema: a.schema, fileName: a.fileName, sandboxName, textName, pages: a.pages.length, cached: hit ? cachedName : null, summary: a.summary });
+  const { hit, sandboxName, instruction, extra } = planExtract(a);
   a.onStep(hit ? "Running the parser kept for this layout" : "Writing a parser for this layout");
-  const got = await a.model.sandbox({ instruction, file: { name: a.fileName, sandboxName, bytes: a.bytes }, schema: a.schema, pages: a.pages, signal: a.signal, onStep: a.onStep,
-    extra: [{ name: textName, text: textOfPages(a.pages) }, ...(hit ? [{ name: cachedName, text: hit.program }] : [])] });
+  const got = await a.model.sandbox({ instruction, file: { name: a.fileName, sandboxName, bytes: a.bytes }, schema: a.schema, pages: a.pages, signal: a.signal, onStep: a.onStep, extra });
+  let usage = got.usage ? addUsage(noUsage(a.model.name), got.usage) : noUsage(a.model.name);
   if (got.capped?.by === "no-round") throw new NoRoundInTime(fixMinutesMost());
   const textOf = (n: string) => fileNamed(got.files, n)?.text ?? null;
   const back = checkHandBack(a.schema, { rows: textOf(ROWS_FILE), report: textOf(REPORT_FILE) });
@@ -183,7 +192,8 @@ export async function extract(a: { schema: Schema; model: Model; fileName: strin
       let lines: ReturnType<typeof pageRowsOf>;
       try {
         const out = await a.model.page({ schema: a.schema, fileName: a.fileName, pageNo, text: pg.text, signal: a.signal, instruction: pagePrompt({ schema: a.schema, fileName: a.fileName, pageNo, text: pg.text }) });
-        lines = pageRowsOf(a.schema, pageNo, out, flags);
+        if (typeof out !== "string") usage = addUsage(usage, out.usage ?? {});
+        lines = pageRowsOf(a.schema, pageNo, typeof out === "string" ? out : out.text, flags);
       } catch (e) { lines = { why: `page ${pageNo}: the page read failed (${(e as Error)?.message ?? e})` }; }
       // A page the page read could not read keeps the parser's rows of that page, flagged: never a reason to refuse the file.
       if ("why" in lines) { flags.push(`${lines.why}; the parser's rows of page ${pageNo} are kept`); continue; }
@@ -195,5 +205,5 @@ export async function extract(a: { schema: Schema; model: Model; fileName: strin
   const fallbackMs = fallbackPages.length ? Date.now() - tF : 0;
   // A read held for review does not keep its parser: its check was failing.
   if (a.fingerprint && program != null && !needsReview) a.cache.keep(a.fingerprint, program, hit);
-  return { rows, report: back.report, refused: back.refused, flags, fallbackPages, flaggedPages, needsReview, fromFallback, program, cacheHit: !!hit, ms: { parser: parserMs, fixRounds, fallback: fallbackMs, call: got.callMs } };
+  return { rows, report: back.report, refused: back.refused, flags, fallbackPages, flaggedPages, needsReview, fromFallback, program, cacheHit: !!hit, usage, ms: { parser: parserMs, fixRounds, fallback: fallbackMs, call: got.callMs } };
 }

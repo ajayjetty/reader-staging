@@ -21,12 +21,13 @@ import type { Page } from "./pages";
 import { schemaHash, type Field, type Schema } from "./schema";
 import { compareTrust, differingFields, whyShown, type Candidate } from "./trust";
 import { extOf } from "./text";
+import { estimateUsd, type Usage } from "./model/prices";
 
 export type Conflict = { kind: "within_file" | "across_files"; rowKey: string; field: string; shown: { file: string; source: string | null; value: Cell["value"]; unit: string | null; raw: string; page: number | null };
   other: { file: string; source: string | null; value: Cell["value"]; unit: string | null; raw: string; page: number | null }; why: string };
 export type Saved = { /** The file's own rows kept (the same row printed twice counts once). */ stored: number; readings: number; sameRowTwice: number; /** The rows in the schema's table now. */ tableRows: number; conflicts: Conflict[] };
 export type RunPatch = Partial<{ status: string; cacheHit: boolean; rounds: number; pages: number; fingerprint: string | null; fallbackPages: number[]; flags: string[]; timings: Record<string, unknown>;
-  rowsExtracted: number; rowsStored: number; statedRows: number | null; failedWhy: string; message: string }>;
+  rowsExtracted: number; rowsStored: number; statedRows: number | null; failedWhy: string; message: string; usage: Usage }>;
 
 const q = (name: string) => `"${name}"`;
 const sqlType = (f: Field) => (f.type === "number" ? "REAL" : f.type === "integer" || f.type === "boolean" ? "INTEGER" : "TEXT");
@@ -47,13 +48,16 @@ export class Store {
       CREATE TABLE IF NOT EXISTS parsers (id INTEGER PRIMARY KEY, fingerprint TEXT NOT NULL, schema_hash TEXT NOT NULL, program TEXT NOT NULL, uses INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL, last_used_at TEXT, fixed_at TEXT, UNIQUE (fingerprint, schema_hash));
       CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, doc_id INTEGER NOT NULL, schema TEXT NOT NULL, model TEXT NOT NULL, status TEXT NOT NULL, cache_hit INTEGER, rounds INTEGER, pages INTEGER,
-        fingerprint TEXT, fallback_pages TEXT, flags TEXT, timings TEXT, rows_extracted INTEGER, rows_stored INTEGER, stated_rows INTEGER, failed_why TEXT, message TEXT, started_at TEXT NOT NULL, finished_at TEXT);
+        fingerprint TEXT, fallback_pages TEXT, flags TEXT, timings TEXT, rows_extracted INTEGER, rows_stored INTEGER, stated_rows INTEGER, failed_why TEXT, message TEXT, started_at TEXT NOT NULL, finished_at TEXT, usage TEXT, est_cost_usd REAL);
       CREATE TABLE IF NOT EXISTS readings (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, row_key TEXT, doc_id INTEGER NOT NULL, run_id INTEGER NOT NULL, page INTEGER, stated_source TEXT, source_kind TEXT,
         observed_on TEXT NOT NULL, from_fallback INTEGER NOT NULL, dup INTEGER NOT NULL DEFAULT 0, cells TEXT NOT NULL, extras TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS readings_key ON readings (schema, row_key);
       CREATE TABLE IF NOT EXISTS conflicts (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, kind TEXT NOT NULL, row_key TEXT NOT NULL, field TEXT NOT NULL, doc_id INTEGER NOT NULL, detail TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS held (run_id INTEGER PRIMARY KEY, doc_id INTEGER NOT NULL, schema TEXT NOT NULL, payload TEXT NOT NULL);
     `);
+    // A store made by an earlier version gets the columns added since.
+    const have = new Set((this.db.prepare("PRAGMA table_info(runs)").all() as Array<{ name: string }>).map((c) => c.name));
+    for (const [col, type] of [["usage", "TEXT"], ["est_cost_usd", "REAL"]]) if (!have.has(col)) this.db.exec(`ALTER TABLE runs ADD COLUMN ${col} ${type}`);
   }
 
   close(): void { this.db.close(); }
@@ -108,15 +112,15 @@ export class Store {
     const cols: Record<string, unknown> = {
       status: p.status, cache_hit: p.cacheHit == null ? undefined : Number(p.cacheHit), rounds: p.rounds, pages: p.pages, fingerprint: p.fingerprint,
       fallback_pages: p.fallbackPages && JSON.stringify(p.fallbackPages), flags: p.flags && JSON.stringify(p.flags), timings: p.timings && JSON.stringify(p.timings),
-      rows_extracted: p.rowsExtracted, rows_stored: p.rowsStored, stated_rows: p.statedRows, failed_why: p.failedWhy, message: p.message, finished_at: finished ? new Date().toISOString() : undefined,
+      rows_extracted: p.rowsExtracted, rows_stored: p.rowsStored, stated_rows: p.statedRows, failed_why: p.failedWhy, message: p.message, usage: p.usage && JSON.stringify(p.usage), est_cost_usd: p.usage ? estimateUsd(p.usage) : undefined, finished_at: finished ? new Date().toISOString() : undefined,
     };
     const set = Object.entries(cols).filter(([, v]) => v !== undefined);
     if (set.length) this.db.prepare(`UPDATE runs SET ${set.map(([k]) => `${k} = ?`).join(", ")} WHERE id = ?`).run(...set.map(([, v]) => v as never), id);
   }
 
-  runs(limit = 50): Array<Record<string, unknown>> {
-    return (this.db.prepare(`SELECT r.*, d.name AS file FROM runs r JOIN documents d ON d.id = r.doc_id ORDER BY r.id DESC LIMIT ?`).all(limit) as Array<Record<string, unknown>>)
-      .map((r) => ({ ...r, flags: JSON.parse(String(r.flags ?? "[]")), fallback_pages: JSON.parse(String(r.fallback_pages ?? "[]")), timings: JSON.parse(String(r.timings ?? "{}")) }));
+  runs(limit = 50, id?: number): Array<Record<string, unknown>> {
+    return (this.db.prepare(`SELECT r.*, d.name AS file FROM runs r JOIN documents d ON d.id = r.doc_id WHERE (? IS NULL OR r.id = ?) ORDER BY r.id DESC LIMIT ?`).all(id ?? null, id ?? null, limit) as Array<Record<string, unknown>>)
+      .map((r) => ({ ...r, flags: JSON.parse(String(r.flags ?? "[]")), fallback_pages: JSON.parse(String(r.fallback_pages ?? "[]")), timings: JSON.parse(String(r.timings ?? "{}")), usage: r.usage ? JSON.parse(String(r.usage)) : null }));
   }
 
   /** The table a schema's rows are saved in. Made on first use; a field added to the schema later gets its columns added. */
