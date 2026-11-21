@@ -127,3 +127,27 @@ test("task 027: the gate bites. A reader that gets one thing wrong, or invents o
   // 3. Left alone, the same harness gives the committed card: the difference above is the fault, not the harness.
   assert.equal(scorecardMarkdown(await run(() => undefined)), committed);
 });
+
+test("task 047: CSV dialects. A byte-order mark, an older Windows encoding, UTF-16, and a line break inside a quoted cell", async () => {
+  const { textOfBytes, fileText } = await import("../src/text");
+  const { csvLines, rowsOf } = await import("../src/rowCells");
+  // The byte-order mark is not part of the first heading.
+  const bom = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from("code,cost\nA-1,2\n")]);
+  assert.ok((await fileText("b.csv", bom)).text.startsWith("code,cost"));
+  // A file saved in Windows-1252: "Café" with one byte for the e-acute, which is not sound UTF-8.
+  assert.equal(textOfBytes(Buffer.from([0x43, 0x61, 0x66, 0xe9, 0x2c, 0x31])), "Café,1");
+  assert.equal(textOfBytes(Buffer.from("Café,1", "utf8")), "Café,1");
+  assert.equal(textOfBytes(Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from("a,b", "utf16le")])), "a,b");
+  // A quoted cell that holds a line break is one cell of one row; the row is numbered by the line it starts on.
+  const text = 'code,what,cost\nA-1,"Bolt,\nlong, with a ""quoted"" word",1.50\nB-1,Pin,0.20\n';
+  assert.deepEqual(csvLines(text).filter((l) => l.text).map((l) => l.line), [1, 2, 4]);
+  assert.deepEqual(rowsOf(text)[1], ["A-1", 'Bolt,\nlong, with a "quoted" word', "1.50"]);
+  // A quote in the middle of a cell (24" clear) opens nothing; a quote opened and never closed loses nothing.
+  assert.deepEqual(rowsOf('A,24" clear,1\nB,x,2').length, 2);
+  assert.deepEqual(csvLines('A,"never closed\nB,2').map((l) => l.text), ['A,"never closed\nB,2']);
+  // Through the map reader: the cell with the line break is read whole, and the next row is still a row.
+  const rows = readByMap(PARTS, map({ columns: { sku: "code", price: "cost" } }), one(text), "p.csv").rows as Array<Record<string, { value: unknown }>>;
+  assert.deepEqual(rows.map((r) => [r.sku.value, r.price.value]), [["A-1", 1.5], ["B-1", 0.2]]);
+  const semi = readByMap(PARTS, map({ separator: "\t", columns: { sku: "code", price: "cost" } }), one("code\tcost\nA-1\t1,250.00"), "p.tsv").rows as Array<Record<string, { value: unknown }>>;
+  assert.equal(semi[0].price.value, 1250);
+});

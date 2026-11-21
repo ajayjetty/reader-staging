@@ -11,7 +11,7 @@ import { openReader } from "../index";
 import { loadSchema, parseSchema, starterSchemas, type Schema } from "../schema";
 import { parseMap } from "../mapread";
 import { fingerprintOf, pagesOf } from "../pages";
-import { splitRow } from "../rowCells";
+import { csvLines, splitRow } from "../rowCells";
 import { fileText } from "../text";
 import { PAGE } from "./page";
 
@@ -97,10 +97,10 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
             ? text.split(/^# Sheet: /m).filter(Boolean).map((x) => ({ name: x.split("\n")[0].trim(), separator: null as string | null, lines: x.split("\n").slice(1, 41).map((l) => l.split("\t").map((c) => c.trim())) }))
             : [(() => {
               // The separator that gives the most lines the same number of cells, of the ones a file is usually written with.
-              const lines = text.split("\n").slice(0, 40);
+              const lines = text.split("\n").slice(0, 60);
               const best = [",", ";", "\t", "|"].map((sep) => { const n = lines.map((l) => splitRow(l, sep).length).filter((c) => c > 1); const top = Math.max(0, ...Array.from(new Set(n)).map((c) => n.filter((x) => x === c).length)); return { sep, top }; }).sort((a, b) => b.top - a.top)[0];
               const sep = best.top >= 2 ? best.sep : "fixed";
-              return { name: "", separator: sep, lines: lines.map((l) => (sep === "fixed" ? l.trim().split(/\s{2,}/).map((c) => c.trim()) : splitRow(l, sep))) };
+              return { name: "", separator: sep, lines: sep === "fixed" ? lines.slice(0, 40).map((l) => l.trim().split(/\s{2,}/).map((c) => c.trim())) : csvLines(lines.join("\n"), sep).slice(0, 40).map((l) => splitRow(l.text, sep)) };
             })()];
           return json(res, 200, { mappable: true, fingerprint, sheets, savedMap: existsSync(saved) ? JSON.parse(readFileSync(saved, "utf8")) : null });
         }

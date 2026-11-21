@@ -77,6 +77,18 @@ export async function spreadsheetText(buffer: Buffer): Promise<string> {
   return out.join("\n\n").trim();
 }
 
+/**
+ * A text file's bytes as text. UTF-8, with its byte-order mark taken off; UTF-16 when the file's first bytes say so; and when
+ * the bytes are not sound UTF-8 (a file saved by an older program), Windows-1252, which reads every byte. Pure.
+ */
+export function textOfBytes(buffer: Buffer): string {
+  if (buffer[0] === 0xff && buffer[1] === 0xfe) return new TextDecoder("utf-16le").decode(buffer.subarray(2));
+  if (buffer[0] === 0xfe && buffer[1] === 0xff) return new TextDecoder("utf-16be").decode(buffer.subarray(2));
+  const from = buffer[0] === 0xef && buffer[1] === 0xbb && buffer[2] === 0xbf ? 3 : 0;
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(from)); }
+  catch { return new TextDecoder("windows-1252").decode(buffer.subarray(from)); }
+}
+
 function looksLikePlainText(buffer: Buffer): boolean {
   const head = buffer.subarray(0, 4096);
   let odd = 0;
@@ -110,6 +122,6 @@ export async function fileText(fileName: string, buffer: Buffer): Promise<{ text
       throw new Error(hasPdfHeader ? `"${fileName}" could not be read: the PDF seems damaged. Export it again.` : `"${fileName}" has a .pdf name but is not a readable PDF.`);
     }
   }
-  if (TEXT_KINDS.includes(ext)) return { text: clean(buffer.toString("utf8").trim()), pdfPages: null };
+  if (TEXT_KINDS.includes(ext)) return { text: clean(textOfBytes(buffer).trim()), pdfPages: null };
   throw new Error(`"${fileName}" is a kind of file that is not read (${ext || "no extension"}). Read: ${READABLE.join(", ")}.`);
 }

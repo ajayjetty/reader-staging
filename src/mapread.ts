@@ -17,7 +17,7 @@ import { z } from "zod";
 import type { Model, SandboxFile } from "./extract";
 import { PARSER_FILE, REPORT_FILE, ROWS_FILE } from "./handback";
 import type { Page } from "./pages";
-import { cellNumber, splitRow } from "./rowCells";
+import { cellNumber, csvLines, splitRow } from "./rowCells";
 import type { Field, Schema } from "./schema";
 
 export const DATE_FORMATS = ["YYYY-MM-DD", "MM/DD/YYYY", "DD/MM/YYYY", "D MMMM YYYY", "MMM D, YYYY"] as const;
@@ -118,7 +118,9 @@ function tableOf(text: string, map: ColumnMap, fileName: string): { lines: Array
     return { lines: body.split("\n").map((l, i) => ({ line: i + 1, raw: l, cells: l.split("\t").map((c) => c.trim()) })) };
   }
   const sep = map.separator ?? (/\.tsv$/i.test(fileName) ? "\t" : ",");
-  return { lines: body.split("\n").map((l, i) => ({ line: i + 1, raw: l, cells: sep === "spaces" || sep === "fixed" ? l.trim().split(/\s{2,}/).map((c) => c.trim()) : splitRow(l, sep) })) };
+  if (sep === "spaces" || sep === "fixed") return { lines: body.split("\n").map((l, i) => ({ line: i + 1, raw: l, cells: l.trim().split(/\s{2,}/).map((c) => c.trim()) })) };
+  // A CSV's rows: a line break inside a quoted cell stays inside its cell.
+  return { lines: csvLines(body, sep).map((l) => ({ line: l.line, raw: l.text, cells: splitRow(l.text, sep) })) };
 }
 
 /** A file read by its map: the lines the hand-back carries, the flags for every line passed over, and why it could not be read at all. Pure. */
