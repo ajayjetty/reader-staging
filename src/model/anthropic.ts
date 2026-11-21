@@ -1,0 +1,114 @@
+/**
+ * THE REAL MODEL: Claude, through Anthropic's API. One vendor; this is the only file that talks to it.
+ *  - sandbox: the file, its text and a kept parser go into Claude's code sandbox (Files API + the code execution tool); one
+ *    streamed call; the files its code leaves in $OUTPUT_DIR come back by id and are downloaded.
+ *  - page: one page's text, its JSON lines back (no sandbox).
+ * The key is read from ANTHROPIC_API_KEY (the project's .env, loaded by env.ts). Nothing else is sent anywhere.
+ */
+import Anthropic, { toFile } from "@anthropic-ai/sdk";
+import { roundsCap, type Model, type SandboxFile } from "../extract";
+import { FIX_ROUNDS_MOST, fixMinutesMost } from "../prompt";
+import { extOf, MIME } from "../text";
+
+/** The model, the effort, and how long a silent stream is taken as stuck. All may be set in .env. */
+const modelId = () => process.env.READER_MODEL || "claude-opus-5-5";
+const effort = () => (process.env.READER_EFFORT || "high") as "low" | "medium" | "high" | "xhigh" | "max";
+const stuckMs = () => Number(process.env.READER_STUCK_MS) || 600_000;
+/** Uploaded copies are deleted by the provider after this long; they are also deleted by us when the read ends. */
+const EXPIRES_SECONDS = 86_400;
+const BETAS = ["server-side-fallback-2026-07-01"];
+
+/** The ids of the files a code run left in its output folder, from a reply's own blocks, in the order written. Pure. */
+export function fileIdsWritten(content: unknown): string[] {
+  const ids: string[] = [];
+  for (const b of Array.isArray(content) ? (content as Array<{ type?: string; content?: { content?: Array<{ file_id?: unknown }> } }>) : []) {
+    if (!String(b?.type ?? "").endsWith("code_execution_tool_result")) continue;
+    for (const f of Array.isArray(b.content?.content) ? b.content!.content! : []) if (typeof f?.file_id === "string" && f.file_id) ids.push(f.file_id);
+  }
+  return ids;
+}
+
+export function anthropicModel(): Model {
+  const client = new Anthropic();
+  const download = async (id: string): Promise<SandboxFile> => {
+    const meta = await client.beta.files.retrieveMetadata(id);
+    const got = await client.beta.files.download(id);
+    return { name: String(meta.filename ?? ""), text: Buffer.from(await got.arrayBuffer()).toString("utf8") };
+  };
+  const nameOf = async (id: string) => String((await client.beta.files.retrieveMetadata(id)).filename ?? "");
+  const refused = (m: { stop_reason: string | null }) => { if (m.stop_reason === "refusal") throw new Error("the model declined to read this file"); };
+
+  return {
+    name: modelId(),
+
+    async sandbox({ instruction, file, extra, signal, onStep }) {
+      const uploaded: string[] = [];
+      const put = async (bytes: Buffer, name: string, type: string) => {
+        const f = await client.beta.files.upload({ file: await toFile(bytes, name, { type }), expires_in_seconds: EXPIRES_SECONDS } as never);
+        uploaded.push(f.id);
+        return f.id;
+      };
+      const ctl = new AbortController();
+      if (signal.aborted) ctl.abort(); else signal.addEventListener("abort", () => ctl.abort(), { once: true });
+      const cap = roundsCap({ name: nameOf, download, abort: (why) => ctl.abort(why), roundsMost: FIX_ROUNDS_MOST, minutesMs: fixMinutesMost() * 60_000, log: (line) => console.error(`[reader] ${line}`) });
+      // THE STUCK-CONNECTION TIMEOUT: the call is ended only when the stream has said nothing for stuckMs.
+      let quiet: ReturnType<typeof setTimeout> | undefined;
+      const alive = () => { if (quiet) clearTimeout(quiet); quiet = setTimeout(() => ctl.abort(new Error(`the connection said nothing for ${Math.round(stuckMs() / 1000)} s`)), stuckMs()); quiet.unref?.(); };
+      const t0 = Date.now();
+      try {
+        const content: Anthropic.Beta.BetaContentBlockParam[] = [{ type: "text", text: instruction }, { type: "container_upload", file_id: await put(file.bytes, file.sandboxName, MIME[extOf(file.name)] ?? "application/octet-stream") }];
+        for (const f of extra) content.push({ type: "container_upload", file_id: await put(Buffer.from(f.text, "utf8"), f.name, "text/plain") });
+        const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content }];
+        const written: string[] = [];
+        alive();
+        try {
+          // A long turn in the sandbox may pause; it is resumed with what it has said so far, a few times at most.
+          for (let turn = 0; turn < 8; turn++) {
+            let sinceRun = "";
+            const stream = client.beta.messages.stream({ model: modelId(), max_tokens: 64_000, betas: BETAS, fallbacks: "default", output_config: { effort: effort() },
+              tools: [{ type: "code_execution_20260521", name: "code_execution" }], messages } as never, { signal: ctl.signal });
+            stream.on("text", (piece: string) => { sinceRun += piece; alive(); });
+            stream.on("streamEvent", (event: unknown) => {
+              alive();
+              const e = event as { type?: string; content_block?: unknown };
+              if (e.type !== "content_block_start") return;
+              const ids = fileIdsWritten([e.content_block]);
+              if (!ids.length) return;
+              const line = sinceRun.split("\n").map((l) => l.trim()).filter(Boolean).pop();
+              if (line) onStep(line.slice(0, 140));
+              sinceRun = "";
+              cap.onResult(ids);
+            });
+            const message = await stream.finalMessage();
+            refused(message);
+            written.push(...fileIdsWritten(message.content));
+            if (message.stop_reason !== "pause_turn") break;
+            messages.push({ role: "assistant", content: message.content as never });
+          }
+        } catch (e) {
+          const hit = cap.hit;
+          if (!hit) throw e;
+          if (hit.by === "no-round") return { files: [], callMs: Date.now() - t0, capped: hit };
+          const files = await cap.handBack();
+          if (!files.length) throw new Error(`the loop's cap (${hit.by}) ended the parser call after ${hit.rounds} round${hit.rounds === 1 ? "" : "s"}, before it wrote any file`);
+          return { files, callMs: Date.now() - t0, capped: hit };
+        }
+        const files: SandboxFile[] = [];
+        for (const id of written) files.push(await download(id));
+        return { files, callMs: Date.now() - t0 };
+      } finally {
+        if (quiet) clearTimeout(quiet);
+        cap.stop();
+        // The copies we sent are deleted now; a delete that fails is left to the provider's own expiry.
+        for (const id of uploaded) await client.beta.files.delete(id).catch(() => undefined);
+      }
+    },
+
+    async page({ instruction, signal }) {
+      const stream = client.beta.messages.stream({ model: modelId(), max_tokens: 32_000, betas: BETAS, fallbacks: "default", output_config: { effort: "low" }, messages: [{ role: "user", content: instruction }] } as never, { signal });
+      const message = await stream.finalMessage();
+      refused(message);
+      return message.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+    },
+  };
+}

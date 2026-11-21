@@ -1,0 +1,124 @@
+/** READER, AS A COMMAND. `reader help` lists what it does. */
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadEnv } from "./env";
+import { openReader, type Reader } from "./index";
+import type { ReadResult } from "./read";
+import { loadSchema, starterSchemas, type Schema } from "./schema";
+
+const HELP = `reader: messy files into typed rows
+
+  reader demo                                   read the four example files with no key, and show what came out
+  reader read <file...> --schema <name|path>    read files against a schema and save their rows
+         [--source <kind>]                      what kind of source the files are (one of the schema's "sources")
+  reader rows --schema <s>                      the rows now showing
+  reader export --schema <s> --format csv|json  the rows out [--plain: values only] [--out <file>]
+  reader conflicts --schema <s>                 where two readings of one row disagree, and which shows
+  reader history --schema <s> --key <key>       every reading of one row
+  reader runs                                   every read so far: status, flags, timings
+  reader release <run> --schema <s>             save a read held for review, as it is
+  reader schemas                                the starter schemas
+  reader serve [--port 4380]                    the web screen, on this machine only
+
+  Data is kept in ./.reader (set READER_DATA to move it). Your key goes in ./.env (see .env.example).
+  With no key, the stand-in model reads the example files only.`;
+
+function args(argv: string[]) {
+  const flags: Record<string, string> = {}, rest: string[] = [];
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i].startsWith("--")) { const k = argv[i].slice(2); const v = argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[++i] : "true"; flags[k] = v; }
+    else rest.push(argv[i]);
+  }
+  return { flags, rest };
+}
+
+const cell = (v: unknown, w: number) => { const s = v == null ? "" : String(v); return (s.length > w ? `${s.slice(0, w - 1)}…` : s).padEnd(w); };
+
+function printRows(schema: Schema, rows: Array<Record<string, unknown>>): void {
+  const shown = schema.fields.slice(0, 8);
+  const w = (n: string) => Math.min(30, Math.max(n.length, ...rows.map((r) => valueSaid(r, n).length)));
+  const widths = shown.map((f) => w(f.name));
+  console.log(shown.map((f, i) => cell(f.name, widths[i])).join("  "));
+  for (const r of rows) console.log(shown.map((f, i) => cell(valueSaid(r, f.name), widths[i])).join("  "));
+}
+/** A value with its unit; a value not stated says what the file printed instead, in brackets. */
+function valueSaid(r: Record<string, unknown>, name: string): string {
+  const v = r[name], unit = r[`${name}__unit`], raw = r[`${name}__raw`];
+  if (v == null) return raw && raw !== "Not stated" ? `[${raw}]` : "not stated";
+  return `${v}${unit ? ` ${unit}` : ""}`;
+}
+
+function printResult(r: ReadResult): void {
+  console.log(`\n${r.status === "saved" ? "✓" : r.status === "review" ? "!" : "✗"} ${r.message}`);
+  for (const f of r.flags) console.log(`    flag: ${f}`);
+  for (const c of r.conflicts.slice(0, MOST_SHOWN)) console.log(`    differs: ${c.rowKey} ${c.field}: ${c.shown.value}${c.shown.unit ? ` ${c.shown.unit}` : ""} (${c.shown.source ?? c.shown.file}, shown) against ${c.other.value}${c.other.unit ? ` ${c.other.unit}` : ""} (${c.other.source ?? c.other.file}); ${c.why}`);
+  if (r.conflicts.length > MOST_SHOWN) console.log(`    and ${r.conflicts.length - MOST_SHOWN} more (reader conflicts --schema <s>)`);
+}
+/** How many disagreements a read prints before it says "and N more". */
+const MOST_SHOWN = 5;
+
+async function demo(): Promise<void> {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const files = join(here, "..", "examples", "files");
+  const dataDir = resolve(process.env.READER_DATA ?? ".reader-demo");
+  // The demo starts from nothing each time: its own folder, and only that folder, is emptied.
+  if (basename(dataDir) === ".reader-demo" && existsSync(dataDir)) rmSync(dataDir, { recursive: true, force: true });
+  process.env.READER_MODE = process.env.READER_MODE || "standin";
+  const reader = await openReader({ dataDir });
+  const schema = loadSchema("price_list");
+  console.log(`Reader demo. Model: ${reader.model}. Schema: price_list (key: ${schema.key.join(", ")}). Data: ${dataDir}\nEvery company, item and figure in the example files is made up.`);
+  const plan: Array<[string, string]> = [["1-price-list-brindlewick.pdf", "supplier_price_list"], ["2-stock-export-quorrin.xlsx", "supplier_sheet"], ["3-price-survey.pdf", "survey"], ["4-price-list-brindlewick-november.pdf", "supplier_price_list"]];
+  for (const [f, kind] of plan) printResult(await reader.read({ file: join(files, f), schema, sourceKind: kind, onStep: (s) => console.log(`  · ${f}: ${s}`) }));
+  const rows = reader.rows(schema);
+  console.log(`\nTHE TABLE (${rows.length} rows, one per sku; a value in [brackets] is what the file printed where no typed value could be stored):\n`);
+  printRows(schema, rows);
+  mkdirSync("out", { recursive: true });
+  writeFileSync("out/price_list.csv", reader.export(schema, "csv"));
+  writeFileSync("out/price_list.json", reader.export(schema, "json"));
+  console.log(`\n${reader.conflicts(schema).length} disagreements are on record (reader conflicts --schema price_list). Wrote out/price_list.csv and out/price_list.json.\nThe same rows are in the SQLite table rows_price_list in ${join(dataDir, "reader.db")}.`);
+  reader.close();
+}
+
+async function main(): Promise<void> {
+  loadEnv();
+  const [cmd, ...more] = process.argv.slice(2);
+  const { flags, rest } = args(more);
+  if (!cmd || cmd === "help" || cmd === "--help" || cmd === "-h") { console.log(HELP); return; }
+  if (cmd === "demo") return demo();
+  if (cmd === "schemas") { for (const n of starterSchemas()) { const s = loadSchema(n); console.log(`${n}: ${s.description ?? ""} (${s.fields.length} fields, key ${s.key.join(" + ")})`); } return; }
+  if (cmd === "serve") { const { serve } = await import("./web/server"); await serve(flags.port ? Number(flags.port) : 4380); return; }
+  let reader: Reader | null = null;
+  const need = () => { if (!flags.schema) throw new Error("Say which schema: --schema <name or path>. `reader schemas` lists the starters."); return loadSchema(flags.schema); };
+  try {
+    if (cmd === "runs") {
+      reader = await openReader();
+      for (const r of reader.runs(Number(flags.limit) || 20)) console.log(`#${r.id} ${r.status} ${r.file} [${r.schema}] ${r.rows_stored ?? 0} stored${r.cache_hit ? ", kept parser" : ""}${(r.flags as string[]).length ? `, ${(r.flags as string[]).length} flags` : ""}${r.failed_why ? `: ${r.failed_why}` : ""}`);
+      return;
+    }
+    const schema = need();
+    reader = await openReader();
+    switch (cmd) {
+      case "read": {
+        if (!rest.length) throw new Error("Say which files to read.");
+        let bad = 0;
+        for (const f of rest) { const r = await reader.read({ file: f, schema, sourceKind: flags.source ?? null, onStep: (s) => console.error(`  · ${s}`) }); printResult(r); if (r.status === "failed") bad++; }
+        if (bad) process.exitCode = 1;
+        break;
+      }
+      case "rows": printRows(schema, reader.rows(schema)); break;
+      case "export": {
+        const format = flags.format === "json" ? "json" : "csv";
+        const out = reader.export(schema, format, { plain: flags.plain === "true" });
+        if (flags.out) { writeFileSync(flags.out, out); console.log(`Wrote ${flags.out}`); } else process.stdout.write(out);
+        break;
+      }
+      case "conflicts": for (const c of reader.conflicts(schema)) console.log(`${c.kind === "within_file" ? "in one file" : "across files"}: ${c.rowKey} ${c.field}: ${c.shown.value}${c.shown.unit ? ` ${c.shown.unit}` : ""} "${c.shown.raw}" (${c.shown.file}${c.shown.source ? `, ${c.shown.source}` : ""}, p.${c.shown.page ?? "?"}, shown) against ${c.other.value}${c.other.unit ? ` ${c.other.unit}` : ""} "${c.other.raw}" (${c.other.file}${c.other.source ? `, ${c.other.source}` : ""}, p.${c.other.page ?? "?"}); ${c.why}`); break;
+      case "history": if (!flags.key) throw new Error("Say which row: --key <key>."); console.log(JSON.stringify(reader.history(schema, flags.key.toLowerCase()), null, 2)); break;
+      case "release": { const id = Number(rest[0]); if (!Number.isInteger(id)) throw new Error("Say which run: reader release <run> --schema <s>."); const r = reader.release(schema, id); console.log(`Released run ${id}: ${r.stored} rows now showing, ${r.conflicts.length} disagreements recorded.`); break; }
+      default: throw new Error(`"${cmd}" is not a command. Try: reader help`);
+    }
+  } finally { reader?.close(); }
+}
+
+main().catch((e: unknown) => { console.error((e as Error)?.message ?? e); process.exit(1); });

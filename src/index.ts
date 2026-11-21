@@ -1,0 +1,55 @@
+/**
+ * READER, AS A LIBRARY.
+ *
+ *   import { openReader, loadSchema } from "reader";
+ *   const reader = await openReader();                       // .reader/ on local disk; the model from .env, or the stand-in
+ *   const result = await reader.read({ file: "prices.pdf", schema: loadSchema("price_list") });
+ *   const rows = reader.rows(loadSchema("price_list"));      // the table: one row per key, typed, with unit, basis, raw, page
+ *   reader.close();
+ */
+import type { Model } from "./extract";
+import { pickModel } from "./env";
+import { toCsv, toJson } from "./export";
+import { readOne, release, type ReadInput, type ReadResult } from "./read";
+import type { Schema } from "./schema";
+import { Store, type Conflict } from "./store";
+
+export type Reader = {
+  /** The model that reads: its name ("stand-in (no model)" with no key). */ model: string;
+  /** One file read against a schema and saved. Never throws for a file it cannot read: the result says why. */ read: (input: ReadInput) => Promise<ReadResult>;
+  /** The schema's table: one row per key, the reading that shows. */ rows: (schema: Schema) => Array<Record<string, unknown>>;
+  /** Where two readings of one row disagree, and which shows. */ conflicts: (schema: Schema) => Conflict[];
+  /** Every reading of one row, newest first. */ history: (schema: Schema, rowKey: string) => Array<Record<string, unknown>>;
+  export: (schema: Schema, format: "csv" | "json", opts?: { plain?: boolean }) => string;
+  /** Every read so far, newest first: its status, flags and timings. */ runs: (limit?: number) => Array<Record<string, unknown>>;
+  /** A read held for review, saved as it is, with no model call. */ release: (schema: Schema, runId: number) => { stored: number; conflicts: Conflict[] };
+  store: Store;
+  close: () => void;
+};
+
+export async function openReader(opts: { dataDir?: string; model?: Model } = {}): Promise<Reader> {
+  const model = opts.model ?? (await pickModel());
+  const store = new Store(opts.dataDir);
+  // One read at a time: the store is one file, and a laptop is not a server farm.
+  let last: Promise<unknown> = Promise.resolve();
+  return {
+    model: model.name,
+    read: (input) => { const next = last.then(() => readOne(store, model, input)); last = next.catch(() => undefined); return next; },
+    rows: (schema) => store.rows(schema),
+    conflicts: (schema) => store.conflicts(schema),
+    history: (schema, key) => store.history(schema, key),
+    export: (schema, format, o) => (format === "csv" ? toCsv(schema, store.rows(schema), o?.plain) : toJson(schema, store.rows(schema))),
+    runs: (limit) => store.runs(limit),
+    release: (schema, runId) => release(store, schema, runId),
+    store,
+    close: () => store.close(),
+  };
+}
+
+export { loadSchema, parseSchema, starterSchemas, type Schema, type Field } from "./schema";
+export { type ReadInput, type ReadResult } from "./read";
+export { type Cell, type Row, NOT_STATED } from "./handback";
+export { type Conflict } from "./store";
+export { type Model, type SandboxCall, type PageCall } from "./extract";
+export { standInModel } from "./model/standin";
+export { convertUnit, UNIT_TABLE } from "./units";

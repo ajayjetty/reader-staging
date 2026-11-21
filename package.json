@@ -1,0 +1,34 @@
+{
+  "name": "reader",
+  "version": "0.1.0",
+  "description": "Messy files into typed rows: PDFs and spreadsheets read against a schema you define, each value with its unit, basis, raw words and page.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.13" },
+  "bin": { "reader": "bin/reader.mjs" },
+  "main": "src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "setup": "sh setup.sh",
+    "reader": "node bin/reader.mjs",
+    "demo": "node bin/reader.mjs demo",
+    "serve": "node bin/reader.mjs serve",
+    "examples": "tsx examples/make.ts",
+    "check": "tsc --noEmit",
+    "test": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx --test --test-concurrency=1 test/*.test.ts",
+    "scan": "sh scripts/scan.sh"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.12.0",
+    "exceljs": "4.4.0",
+    "pdf-parse": "2.4.5",
+    "tsx": "4.20.6",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.8",
+    "pdfkit": "0.17.2",
+    "@types/pdfkit": "0.17.3",
+    "typescript": "5.9.3"
+  }
+}

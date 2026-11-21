@@ -1,0 +1,7 @@
+node_modules/
+.reader/
+.env
+*.log
+.DS_Store
+out/
+.reader-demo/

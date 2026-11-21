@@ -1,0 +1,17 @@
+{
+  "name": "price_list",
+  "description": "Priced items from supplier price lists, stock exports and price surveys.",
+  "row": "one priced item as one source prices it",
+  "key": ["sku"],
+  "sources": ["supplier_sheet", "supplier_price_list", "survey"],
+  "fields": [
+    { "name": "sku", "type": "text", "description": "The item's own code, exactly as printed." },
+    { "name": "description", "type": "text" },
+    { "name": "category", "type": "enum", "values": ["fastener", "fitting", "tool", "other"] },
+    { "name": "pack_size", "type": "integer", "description": "How many pieces in one pack." },
+    { "name": "unit_price", "type": "number", "units": ["usd_per_each", "usd_per_kg", "usd_per_m"], "description": "The price as quoted; basis is its terms as printed (list, net)." },
+    { "name": "weight", "type": "number", "unit": "kg", "description": "The weight of one pack." },
+    { "name": "lead_time", "type": "number", "unit": "days" },
+    { "name": "in_stock", "type": "boolean" }
+  ]
+}

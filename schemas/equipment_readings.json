@@ -1,0 +1,17 @@
+{
+  "name": "equipment_readings",
+  "description": "Readings and ratings from inspection reports, test sheets and equipment schedules.",
+  "row": "one reading or rating of one piece of equipment",
+  "key": ["equipment_id", "measure", "read_on"],
+  "fields": [
+    { "name": "equipment_id", "type": "text", "description": "The tag or serial as printed." },
+    { "name": "measure", "type": "text", "description": "What was measured, as printed (discharge pressure, motor power)." },
+    { "name": "read_on", "type": "date" },
+    { "name": "reading", "type": "number", "description": "The figure, with the unit it is printed in." },
+    { "name": "limit_low", "type": "number" },
+    { "name": "limit_high", "type": "number" },
+    { "name": "passed", "type": "boolean" },
+    { "name": "inspector_email", "type": "email" },
+    { "name": "location", "type": "text" }
+  ]
+}

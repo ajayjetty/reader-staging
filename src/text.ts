@@ -1,0 +1,111 @@
+/**
+ * A FILE AS PLAIN TEXT. A PDF by pdf.js (through pdf-parse), which ends each page with its own line "-- N of M --"; a
+ * workbook by exceljs, one line per row, cells tab-separated, each sheet under its own heading; CSV and plain text as they
+ * are. Whole text kept, no cuts. There is no OCR here: a PDF with no text layer is said as that.
+ */
+import { extname } from "node:path";
+
+export const extOf = (name: string): string => extname(name).slice(1).toLowerCase();
+export const isSpreadsheet = (name: string): boolean => ["xlsx", "xlsm"].includes(extOf(name));
+const TEXT_KINDS = ["txt", "md", "csv", "tsv", "json", "log"];
+/** The kinds of file that can be read. */
+export const READABLE = ["pdf", "xlsx", "xlsm", ...TEXT_KINDS];
+
+export const MIME: Record<string, string> = {
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", xlsm: "application/vnd.ms-excel.sheet.macroEnabled.12",
+  csv: "text/csv", tsv: "text/tab-separated-values", pdf: "application/pdf", txt: "text/plain", md: "text/markdown", json: "application/json", log: "text/plain",
+};
+
+/**
+ * A WORKBOOK'S CELLS, SHEET BY SHEET: each row that holds a value, by its own row number, every cell from the first as text
+ * (a blank one too, so each cell stays under its heading).
+ */
+export async function workbookRows(buffer: Buffer): Promise<Array<{ name: string; rows: Array<{ n: number; cells: string[] }> }>> {
+  const ExcelJS = (await import("exceljs")).default;
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(buffer as never);
+  const out: Array<{ name: string; rows: Array<{ n: number; cells: string[] }> }> = [];
+  wb.eachSheet((sheet) => {
+    const rows: Array<{ n: number; cells: string[] }> = [];
+    let at = 0;
+    sheet.eachRow({ includeEmpty: false }, (row) => {
+      const cells: string[] = [];
+      const width = Math.max(row.cellCount ?? 0, row.actualCellCount ?? 0);
+      for (let c = 1; c <= width; c++) {
+        const v = row.getCell(c)?.value as unknown;
+        let text = "";
+        if (v === null || v === undefined) text = "";
+        else if (typeof v === "object") {
+          // Formulas carry {result}, rich text carries {richText}, dates are Dates.
+          const o = v as { result?: unknown; richText?: Array<{ text: string }>; text?: unknown };
+          if (v instanceof Date) text = v.toISOString().slice(0, 10);
+          else if ("result" in o) text = o.result instanceof Date ? o.result.toISOString().slice(0, 10) : String(o.result ?? "");
+          else if (o.richText) text = o.richText.map((r) => r.text).join("");
+          else if ("text" in o) text = String(o.text ?? "");
+        } else text = String(v);
+        cells.push(text.trim());
+      }
+      while (cells.length && cells[cells.length - 1] === "") cells.pop();
+      if (!cells.some((c) => c !== "")) return;
+      const n = Number(row.number) || at + 1;
+      rows.push({ n, cells });
+      at = n;
+    });
+    out.push({ name: sheet.name, rows });
+  });
+  return out;
+}
+
+/**
+ * A workbook as plain text. A blank row stays as an empty line, so line N under a sheet's heading is the sheet's row N and a
+ * row number the model reads off the text is the sheet's own.
+ */
+export async function spreadsheetText(buffer: Buffer): Promise<string> {
+  const out: string[] = [];
+  for (const sheet of await workbookRows(buffer)) {
+    const rows: string[] = [];
+    let at = 0;
+    for (const { n, cells } of sheet.rows) {
+      for (let gap = Math.min(n - at - 1, 5000); gap > 0; gap--) rows.push("");
+      rows.push(cells.join("\t"));
+      at = n;
+    }
+    if (rows.some((r) => r !== "")) out.push(`# Sheet: ${sheet.name}\n${rows.join("\n")}`);
+  }
+  return out.join("\n\n").trim();
+}
+
+function looksLikePlainText(buffer: Buffer): boolean {
+  const head = buffer.subarray(0, 4096);
+  let odd = 0;
+  for (const b of head) if (b === 0 || (b < 9) || (b > 13 && b < 32)) odd++;
+  return head.length > 0 && odd / head.length < 0.01;
+}
+
+/** The text of a file, and a PDF's own page count. Throws one plain sentence for a file that cannot be read. */
+export async function fileText(fileName: string, buffer: Buffer): Promise<{ text: string; pdfPages: number | null }> {
+  const ext = extOf(fileName);
+  const clean = (t: string) => t.replace(/\u0000/g, "");
+  if (isSpreadsheet(fileName)) {
+    try { return { text: clean(await spreadsheetText(buffer)), pdfPages: null }; }
+    catch { throw new Error(`"${fileName}" could not be opened as a spreadsheet. Save it again as .xlsx and try again.`); }
+  }
+  if (ext === "xls") throw new Error(`"${fileName}" is an older Excel file (.xls), which is not read. Save it as .xlsx or .csv.`);
+  if (ext === "pdf") {
+    // The name says .pdf; the first bytes say what it is. A text file wearing a .pdf name is taken as text.
+    const hasPdfHeader = buffer.subarray(0, 1024).toString("latin1").includes("%PDF-");
+    if (!hasPdfHeader && looksLikePlainText(buffer)) return { text: clean(buffer.toString("utf8").trim()), pdfPages: null };
+    try {
+      const { PDFParse } = await import("pdf-parse");
+      const parser = new PDFParse({ data: new Uint8Array(buffer) });
+      const result = await parser.getText();
+      await parser.destroy?.();
+      const pages = Number.isInteger(result.total) && result.total > 0 ? result.total : null;
+      return { text: clean((result.text || "").replace(/\n{3,}/g, "\n\n").trim()), pdfPages: pages };
+    } catch {
+      throw new Error(hasPdfHeader ? `"${fileName}" could not be read: the PDF seems damaged. Export it again.` : `"${fileName}" has a .pdf name but is not a readable PDF.`);
+    }
+  }
+  if (TEXT_KINDS.includes(ext)) return { text: clean(buffer.toString("utf8").trim()), pdfPages: null };
+  throw new Error(`"${fileName}" is a kind of file that is not read (${ext || "no extension"}). Read: ${READABLE.join(", ")}.`);
+}
