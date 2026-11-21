@@ -101,10 +101,11 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
         // A write must carry the page's own header, which another site's form cannot send.
         if (req.headers["x-reader"] !== "1") return json(res, 403, { error: "Not from this screen." });
         // A PERSON'S OWN WORD ON A VALUE: correct it, confirm it, or take a correction back.
-        if (p === "/api/correct" || p === "/api/confirm" || p === "/api/undo") {
-          const b = JSON.parse((await body(req, 20_000)).toString("utf8")) as { schema?: string; key?: string; field?: string; value?: string; unit?: string; who?: string; why?: string; id?: number };
+        if (p === "/api/correct" || p === "/api/confirm" || p === "/api/undo" || p === "/api/settle") {
+          const b = JSON.parse((await body(req, 20_000)).toString("utf8")) as { schema?: string; key?: string; field?: string; value?: string; unit?: string; who?: string; why?: string; id?: number; file?: string; source?: string | null };
           const s = schemaOf(b.schema ?? null);
           if (p === "/api/undo") { reader.undo(s, Number(b.id)); return json(res, 200, { undone: Number(b.id) }); }
+          if (p === "/api/settle") return json(res, 200, { id: reader.settle(s, String(b.key ?? ""), String(b.field ?? ""), { file: String(b.file ?? ""), source: b.source ?? null }, { who: b.who, why: b.why }) });
           const f = s.fields.find((x) => x.name === b.field);
           if (!f || !b.key) throw new Error("Say which row and which field.");
           const by = { who: b.who, why: b.why };

@@ -90,6 +90,13 @@ test("the web screen: this machine only, writes only from its own page, a file i
     assert.deepEqual((await review()).corrections.map((c) => c.kind).sort(), ["confirm", "correct"]);
     assert.equal((await say("/api/undo", { schema: "price_list", id: fixed.id })).status, 200);
     assert.ok((await review()).kept.some((k) => k.row === "BW-2003" && k.field === "unit_price"));
+    // Settle a disagreement from the screen: the survey prints BW-1003 twice; choose the second supplier's price.
+    await fetch(`${at}/api/read?schema=price_list&name=3-price-survey.pdf&source=survey`, { method: "POST", headers: { "X-Reader": "1" }, body: readFileSync(join(FILES, "3-price-survey.pdf")) });
+    const settled = await say("/api/settle", { schema: "price_list", key: "bw-1003", field: "unit_price", file: "3-price-survey.pdf", source: "Pellham-Voss Fittings", who: "Sam" });
+    assert.equal(settled.status, 200);
+    const now = (await (await fetch(`${at}/api/rows?schema=price_list`)).json()) as { rows: Array<Record<string, unknown>>; conflicts: Array<{ rowKey: string; field: string; kind: string; settled?: { who: string } }> };
+    assert.deepEqual([now.rows.find((r) => r.sku === "BW-1003")!.unit_price__by, now.conflicts.find((c) => c.rowKey === "bw-1003" && c.field === "unit_price" && c.kind === "within_file")!.settled?.who], ["settled", "Sam"]);
+    assert.match((await say("/api/settle", { schema: "price_list", key: "bw-1003", field: "unit_price", file: "no-such.pdf" })).error ?? "", /states no unit_price for "bw-1003"/);
     assert.equal((await fetch(`${at}/nothing`)).status, 404);
   } finally { await s.close(); }
 });

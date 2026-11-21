@@ -199,7 +199,15 @@ npm run reader -- correct --schema price_list --key BW-1001 --field unit_price -
 npm run reader -- confirm --schema price_list --key BW-1002 --field unit_price --who Sam
 ```
 
-A correction is checked like any other value (a price must be a number, in a unit the field takes) and refused with the reason when it does not fit. `reader corrections` lists them all; `reader undo <number>` takes one back. In the table and the exports, each field says whether a person corrected or confirmed it (`<field>__by`). A confirmation holds for as long as the same value shows; if a newer file shows another, the mark comes off and that is recorded.
+When two files disagree and one of them is right, you do not have to type the value: choose the file.
+
+```bash
+npm run reader -- settle --schema price_list --key BW-1001 --field unit_price --file 1-price-list-brindlewick.pdf --who Sam
+```
+
+That disagreement is then marked as settled by you. If a file read later states yet another value, that is a new disagreement, and it stays open.
+
+A correction is checked like any other value (a price must be a number, in a unit the field takes) and refused with the reason when it does not fit. `reader corrections` lists them all (`--format csv` gives a report to sign off); `reader undo <number>` takes one back. In the table and the exports, each field says whether a person corrected or confirmed it (`<field>__by`). A confirmation holds for as long as the same value shows; if a newer file shows another, the mark comes off and that is recorded.
 
 ## Where the rows go
 

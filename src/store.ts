@@ -25,7 +25,8 @@ import { boxOf, type Box, type PageRuns } from "./pdfwords";
 import { estimateUsd, type Usage } from "./model/prices";
 
 export type Conflict = { kind: "within_file" | "across_files"; rowKey: string; field: string; shown: { file: string; source: string | null; value: Cell["value"]; unit: string | null; raw: string; page: number | null };
-  other: { file: string; source: string | null; value: Cell["value"]; unit: string | null; raw: string; page: number | null }; why: string };
+  other: { file: string; source: string | null; value: Cell["value"]; unit: string | null; raw: string; page: number | null }; why: string;
+  /** Set when a person has chosen between these two values (or corrected the field): who, when, and their reason. */ settled?: { who: string; at: string; why: string | null } };
 export type Saved = { /** The file's own rows kept (the same row printed twice counts once). */ stored: number; readings: number; sameRowTwice: number; /** The rows in the schema's table now. */ tableRows: number; conflicts: Conflict[] };
 export type RunPatch = Partial<{ status: string; cacheHit: boolean; rounds: number; pages: number; fingerprint: string | null; fallbackPages: number[]; flags: string[]; timings: Record<string, unknown>;
   rowsExtracted: number; rowsStored: number; statedRows: number | null; failedWhy: string; message: string; usage: Usage }>;
@@ -244,6 +245,8 @@ export class Store {
           const read = at < 0 ? notStated() : cells[at][f.name];
           const fix = fixes.get(f.name);
           if (fix?.kind === "correct") { const c = fix.cell; return [typeof c.value === "boolean" ? Number(c.value) : c.value, c.unit, c.basis, c.raw, null, null, CORRECTION_FILE, "corrected"]; }
+          // Settled: a person chose one file's value. It shows as that file's value, from that file, marked as their choice.
+          if (fix?.kind === "settle") { const c = fix.cell as Cell & { file?: string }; return [typeof c.value === "boolean" ? Number(c.value) : c.value, c.unit, c.basis, c.raw, c.page, c.cell ?? null, c.file ?? null, "settled"]; }
           const confirmed = fix?.kind === "confirm" && same(fix.cell, read);
           return [typeof read.value === "boolean" ? Number(read.value) : read.value, read.unit, read.basis, read.raw, read.page, read.cell ?? null, at < 0 ? null : fileOf(ordered[at].doc_id), confirmed ? "confirmed" : null];
         }));
@@ -251,10 +254,12 @@ export class Store {
         const stating = ordered.map((r, i) => ({ r, c: cells[i][f.name] })).filter((x) => x.c?.value != null);
         const fix = fixes.get(f.name);
         const day = fix ? fix.at.slice(0, 10) : "";
-        if (fix?.kind === "correct") {
-          // Every file that states something other than the correction disagrees with it; the correction shows.
-          for (const o of stating) if (!same(fix.cell, o.c)) record({ kind: "across_files", rowKey: String(top.row_key), field: f.name, shown: side(CORRECTION_FILE, fix.who, fix.cell), other: side(fileOf(o.r.doc_id), o.r.stated_source, o.c),
-            why: `${fix.who} corrected this on ${day}; a person's correction shows over every file` }, o.r.doc_id === docId || docId < 0);
+        if (fix?.kind === "correct" || fix?.kind === "settle") {
+          // Every file that states something other than the person's value disagrees with it; the person's value shows.
+          const chosen = fix.kind === "settle" ? side(String((fix.cell as Cell & { file?: string }).file ?? CORRECTION_FILE), (fix.cell as Cell & { source?: string | null }).source ?? null, fix.cell) : side(CORRECTION_FILE, fix.who, fix.cell);
+          // A choice between two printings in ONE file is already on record as that file's own disagreement; it is not recorded twice.
+          for (const o of stating) if (!same(fix.cell, o.c) && !(fix.kind === "settle" && fileOf(o.r.doc_id) === chosen.file)) record({ kind: "across_files", rowKey: String(top.row_key), field: f.name, shown: chosen, other: side(fileOf(o.r.doc_id), o.r.stated_source, o.c),
+            why: fix.kind === "settle" ? `${fix.who} chose this value on ${day}; it shows until that choice is undone` : `${fix.who} corrected this on ${day}; a person's correction shows over every file` }, o.r.doc_id === docId || docId < 0);
           continue;
         }
         const [w, ...others] = stating;
@@ -300,6 +305,31 @@ export class Store {
   confirm(schema: Schema, rowKey: string, field: string, by: { who?: string; why?: string } = {}): number {
     return this.fix("confirm", schema, rowKey, field, null, by);
   }
+  /**
+   * A PERSON SETTLES A DISAGREEMENT by choosing which file's value shows: the one stated by the named file (and, for a file
+   * that prints the row twice, by the named source inside it). The choice is kept with who, when and why, and with the values
+   * it was chosen over, so that a value no file had stated at the time is not counted as settled by it. It can be undone.
+   */
+  settle(schema: Schema, rowKey: string, field: string, pick: { file: string; source?: string | null }, by: { who?: string; why?: string } = {}): number {
+    this.ensureTable(schema);
+    const key = rowKey.trim().toLowerCase();
+    if (!schema.fields.some((x) => x.name === field)) throw new Error(`"${field}" is no field of ${schema.name}.`);
+    const readings = this.db.prepare("SELECT r.stated_source, r.cells, d.name AS file FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key = ? ORDER BY r.id").all(schema.name, key) as Array<{ stated_source: string | null; cells: string; file: string }>;
+    if (!readings.length) throw new Error(`There is no row "${rowKey}" in ${this.tableOf(schema)}.`);
+    const stating = readings.map((r) => ({ file: r.file, source: r.stated_source, cell: (JSON.parse(r.cells) as Record<string, Cell>)[field] })).filter((r) => r.cell?.value != null);
+    const chosen = stating.find((r) => r.file === pick.file && (pick.source == null || r.source === pick.source));
+    if (!chosen) throw new Error(`"${pick.file}"${pick.source ? ` (${pick.source})` : ""} states no ${field} for "${rowKey}". The files that do: ${Array.from(new Set(stating.map((r) => `${r.file}${r.source ? ` (${r.source})` : ""}`))).join(", ") || "none"}.`);
+    const over = stating.filter((r) => r.cell.value !== chosen.cell.value || (r.cell.unit ?? null) !== (chosen.cell.unit ?? null)).map((r) => ({ value: r.cell.value, unit: r.cell.unit ?? null }));
+    if (!over.length) throw new Error(`Every file that states ${field} for "${rowKey}" states the same value; there is nothing to settle.`);
+    const row = this.db.prepare(`SELECT * FROM ${q(this.tableOf(schema))} WHERE _key = ?`).get(key) as Record<string, unknown>;
+    const showing = { value: row[field] ?? null, unit: row[`${field}__unit`] ?? null, basis: row[`${field}__basis`] ?? null, raw: row[`${field}__raw`] ?? NOT_STATED, page: row[`${field}__page`] ?? null };
+    return this.inOneTransaction(() => {
+      const id = Number(this.db.prepare("INSERT INTO corrections (schema, row_key, field, kind, cell, was, who, why, at) VALUES (?, ?, ?, 'settle', ?, ?, ?, ?, ?)")
+        .run(schema.name, key, field, JSON.stringify({ ...chosen.cell, file: chosen.file, source: chosen.source, over }), JSON.stringify(showing), (by.who ?? "").trim() || "a person", (by.why ?? "").trim() || null, new Date().toISOString()).lastInsertRowid);
+      this.projection(schema, -1, []).key(key);
+      return id;
+    });
+  }
   private fix(kind: "correct" | "confirm", schema: Schema, rowKey: string, field: string, given: { value: unknown; unit?: string | null; basis?: string | null } | null, by: { who?: string; why?: string }): number {
     this.ensureTable(schema);
     const key = rowKey.trim().toLowerCase();
@@ -335,10 +365,10 @@ export class Store {
     this.inOneTransaction(() => { this.db.prepare("UPDATE corrections SET undone_at = ? WHERE id = ?").run(new Date().toISOString(), id); this.projection(schema, -1, []).key(c.row_key); });
   }
   /** Every correction and confirmation of a schema's rows, newest first, the undone ones too. */
-  corrections(schema: Schema): Array<{ id: number; rowKey: string; field: string; kind: "correct" | "confirm"; value: Cell["value"]; unit: string | null; was: Cell; who: string; why: string | null; at: string; undoneAt: string | null }> {
+  corrections(schema: Schema): Array<{ id: number; rowKey: string; field: string; kind: "correct" | "confirm" | "settle"; value: Cell["value"]; unit: string | null; /** For a choice between files: the file whose value was chosen. */ file: string | null; was: Cell; who: string; why: string | null; at: string; undoneAt: string | null }> {
     return (this.db.prepare("SELECT * FROM corrections WHERE schema = ? ORDER BY id DESC").all(schema.name) as Array<Record<string, unknown>>).map((r) => {
-      const cell = JSON.parse(String(r.cell)) as Cell;
-      return { id: Number(r.id), rowKey: String(r.row_key), field: String(r.field), kind: r.kind as "correct" | "confirm", value: cell.value, unit: cell.unit, was: JSON.parse(String(r.was)) as Cell, who: String(r.who), why: (r.why as string | null) ?? null, at: String(r.at), undoneAt: (r.undone_at as string | null) ?? null };
+      const cell = JSON.parse(String(r.cell)) as Cell & { file?: string };
+      return { id: Number(r.id), rowKey: String(r.row_key), field: String(r.field), kind: r.kind as "correct" | "confirm" | "settle", value: cell.value, unit: cell.unit, file: cell.file ?? null, was: JSON.parse(String(r.was)) as Cell, who: String(r.who), why: (r.why as string | null) ?? null, at: String(r.at), undoneAt: (r.undone_at as string | null) ?? null };
     });
   }
 
@@ -353,7 +383,18 @@ export class Store {
   }
 
   conflicts(schema: Schema): Conflict[] {
-    return (this.db.prepare("SELECT detail FROM conflicts WHERE schema = ? ORDER BY row_key, id").all(schema.name) as Array<{ detail: string }>).map((r) => JSON.parse(r.detail) as Conflict);
+    // A person's correction settles every disagreement on its field. A person's choice between files settles the disagreements
+    // with the values it was chosen over; a value stated by a file read since is a new disagreement, and stays open.
+    const fixes = new Map<string, { kind: string; cell: Cell & { over?: Array<{ value: Cell["value"]; unit: string | null }> }; who: string; at: string; why: string | null }>();
+    for (const f of this.db.prepare("SELECT row_key, field, kind, cell, who, at, why FROM corrections WHERE schema = ? AND undone_at IS NULL AND kind IN ('correct', 'settle') ORDER BY id").all(schema.name) as Array<{ row_key: string; field: string; kind: string; cell: string; who: string; at: string; why: string | null }>)
+      fixes.set(`${f.row_key}\u001f${f.field}`, { kind: f.kind, cell: JSON.parse(f.cell), who: f.who, at: f.at, why: f.why });
+    return (this.db.prepare("SELECT detail FROM conflicts WHERE schema = ? ORDER BY row_key, id").all(schema.name) as Array<{ detail: string }>).map((r) => {
+      const c = JSON.parse(r.detail) as Conflict;
+      const fix = fixes.get(`${c.rowKey}\u001f${c.field}`);
+      if (!fix) return c;
+      const covered = fix.kind === "correct" || [c.shown, c.other].every((x) => (x.value === fix.cell.value && (x.unit ?? null) === (fix.cell.unit ?? null)) || (fix.cell.over ?? []).some((o) => o.value === x.value && (o.unit ?? null) === (x.unit ?? null)));
+      return covered ? { ...c, settled: { who: fix.who, at: fix.at, why: fix.why } } : c;
+    });
   }
 
   /** Every reading of one row, newest first: the history behind the row that shows. */

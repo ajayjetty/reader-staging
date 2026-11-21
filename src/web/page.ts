@@ -102,7 +102,7 @@ async function show() {
       td.append(b);
       if (v == null && raw && raw !== "Not stated") td.append(el("small", "printed; no typed value"));
       if (basis) td.append(el("small", basis));
-      if (r[f.name + "__by"]) td.append(el("small", r[f.name + "__by"] === "corrected" ? "corrected by a person" : "checked by a person"));
+      if (r[f.name + "__by"]) td.append(el("small", r[f.name + "__by"] === "corrected" ? "corrected by a person" : r[f.name + "__by"] === "settled" ? "chosen by a person" : "checked by a person"));
       tr.append(td);
     }
     tr.append(el("td", (r._file || "") + (r._page ? " p." + r._page : "")));
@@ -115,7 +115,23 @@ async function show() {
   $("reviewtitle").textContent = "To check (" + (rev.kept.length + rev.flagged.length) + ")";
   $("review").replaceChildren(...(items.length ? items : [el("li", "Nothing waiting.", "soft")]));
   const said = (x) => String(x.value) + (x.unit ? " " + x.unit : "") + ' ("' + x.raw + '", ' + (x.source ? x.source + ", " : "") + x.file + (x.page ? " p." + x.page : "") + ")";
-  $("conflicts").replaceChildren(...(got.conflicts.length ? got.conflicts.map((c) => el("li", c.rowKey + ", " + c.field + ": " + said(c.shown) + " shows, against " + said(c.other) + ". " + c.why + ".")) : [el("li", "None on record.", "soft")]));
+  // Each disagreement, with a way to settle it: choose which file's value shows. One a person has settled says who.
+  const PERSON = "a person's correction";
+  const settle = async (c, side) => {
+    let who = ""; try { who = localStorage.getItem("reader-name") || ""; } catch (e) {}
+    try { await api("/api/settle", { method: "POST", headers: { "X-Reader": "1", "Content-Type": "application/json" }, body: JSON.stringify({ schema: s.name, key: c.rowKey, field: c.field, file: side.file, source: side.source, who: who }) }); await show(); }
+    catch (e) { const card = el("div", null, "card"); card.append(el("p", e.message, "bad")); $("log").prepend(card); }
+  };
+  $("conflicts").replaceChildren(...(got.conflicts.length ? got.conflicts.map((c) => {
+    const li = el("li", c.rowKey + ", " + c.field + ": " + said(c.shown) + " shows, against " + said(c.other) + ". " + c.why + ".");
+    if (c.settled) { li.append(el("span", "settled by " + c.settled.who, "tag")); return li; }
+    for (const side of [c.shown, c.other]) {
+      if (side.file === PERSON) continue;
+      const b = el("button", (side === c.shown ? "Keep " : "Use ") + String(side.value) + (side.source ? " (" + side.source + ")" : " (" + side.file + ")")); b.type = "button"; b.style.marginLeft = "6px";
+      b.addEventListener("click", () => settle(c, side)); li.append(document.createTextNode(" "), b);
+    }
+    return li;
+  }) : [el("li", "None on record.", "soft")]));
 }
 async function source(s, r, field) {
   const body = $("srcbody"); $("srctitle").textContent = field + " of " + (r[s.key[0]] ?? "this row"); body.replaceChildren(el("p", "Looking ...", "soft")); $("src").showModal();
@@ -125,7 +141,7 @@ async function source(s, r, field) {
     pair("Stored value", g.value == null ? "none" : String(g.value) + (g.unit ? " " + g.unit : ""));
     if (g.basis) pair("Basis", g.basis);
     pair("Words as printed", g.raw === "Not stated" ? "Not stated in any file read" : g.raw);
-    if (g.by) pair("A person", g.by === "corrected" ? "corrected this value" : "checked this value");
+    if (g.by) pair("A person", g.by === "corrected" ? "corrected this value" : g.by === "settled" ? "chose this file's value" : "checked this value");
     if (g.file) pair("File", g.file); if (g.sheet) pair("Sheet", g.sheet); if (g.cell) pair("Cell", (g.sheet ? g.sheet + "!" : "") + g.cell); if (g.page) pair(g.sheet ? "Sheet number" : "Page", String(g.page));
     body.replaceChildren(dl);
     // THE PAGE, DRAWN FROM ITS WORDS, WITH THE VALUE BOXED (a PDF only). Not a picture of the page: its text where it sits.

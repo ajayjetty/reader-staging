@@ -115,3 +115,78 @@ test("a figure corrected with no unit given keeps the unit that shows, on a fiel
   assert.equal(reader.box(schema, r._reading_id as number, "unit_price"), null);
   reader.close();
 });
+
+test("task 074: a disagreement is settled by choosing which file's value shows; it stays settled across re-reads, and a value no file had stated then stays open", async () => {
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  await read(reader, "october.csv", "2026-10-01", "A-1,1.00,2,Yes\n");
+  await read(reader, "november.csv", "2026-11-01", "A-1,1.30,2,Yes\n");
+  // By the trust order the newer file shows; the two disagree and nobody has settled it.
+  assert.deepEqual([row(reader).price, reader.conflicts(PARTS).map((c) => [c.field, c.shown.value, c.other.value, c.settled])], [1.3, [["price", 1.3, 1, undefined]]]);
+  // A person says the older file is right.
+  const id = reader.settle(PARTS, "A-1", "price", { file: "october.csv" }, { who: "Sam", why: "the November figure is a typing slip" });
+  let r = row(reader);
+  assert.deepEqual([r.price, r.price__file, r.price__raw, r.price__cell, r.price__by], [1, "october.csv", "1.00", "B2", "settled"]);
+  let [c] = reader.conflicts(PARTS);
+  assert.deepEqual([c.shown.value, c.shown.file, c.other.value, c.other.file, c.settled?.who, c.settled?.why], [1, "october.csv", 1.3, "november.csv", "Sam", "the November figure is a typing slip"]);
+  // Read both files again: still settled, nothing doubled.
+  await read(reader, "november.csv", "2026-11-01", "A-1,1.30,2,Yes\n");
+  await read(reader, "october.csv", "2026-10-01", "A-1,1.00,2,Yes\n");
+  assert.deepEqual([row(reader).price, row(reader).price__by, reader.conflicts(PARTS).length, reader.conflicts(PARTS)[0].settled?.who], [1, "settled", 1, "Sam"]);
+  // A third file states a value nobody had seen when the choice was made: the choice still shows, and that disagreement is open.
+  await read(reader, "december.csv", "2026-12-01", "A-1,1.55,2,Yes\n");
+  assert.equal(row(reader).price, 1);
+  assert.deepEqual(reader.conflicts(PARTS).map((x) => [x.other.value, !!x.settled]).sort(), [[1.3, true], [1.55, false]]);
+  // On record with the rest, and undoable: then the newest file shows again and nothing is settled.
+  assert.deepEqual(reader.corrections(PARTS).map((x) => [x.kind, x.value, x.file, x.who]), [["settle", 1, "october.csv", "Sam"]]);
+  reader.undo(PARTS, id);
+  assert.deepEqual([row(reader).price, row(reader).price__by, reader.conflicts(PARTS).some((x) => x.settled)], [1.55, null, false]);
+  // What cannot be settled says why.
+  assert.throws(() => reader.settle(PARTS, "A-1", "price", { file: "january.csv" }), /"january.csv" states no price for "A-1"\. The files that do: (\w+\.csv(, )?){3}\./);
+  assert.throws(() => reader.settle(PARTS, "A-1", "weight", { file: "october.csv" }), /states the same value; there is nothing to settle/);
+  assert.throws(() => reader.settle(PARTS, "Z-9", "price", { file: "october.csv" }), /There is no row "Z-9"/);
+  reader.close();
+});
+
+test("task 074: a file that prints a row twice is settled by naming the source inside it; a correction settles every disagreement on its field", async () => {
+  const { loadSchema } = await import("../src/schema");
+  const { join } = await import("node:path");
+  const { FILES } = await import("./helpers");
+  const schema = loadSchema("price_list");
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  await reader.read({ file: join(FILES, "3-price-survey.pdf"), schema, sourceKind: "survey" });
+  // The survey prints BW-1003 twice: 0.42 from one supplier, 0.39 from the other. The first printed shows.
+  const open = reader.conflicts(schema).filter((c) => c.rowKey === "bw-1003");
+  assert.deepEqual(open.map((c) => [c.field, c.kind, !!c.settled]).sort(), [["lead_time", "within_file", false], ["unit_price", "within_file", false]]);
+  reader.settle(schema, "BW-1003", "unit_price", { file: "3-price-survey.pdf", source: "Pellham-Voss Fittings" }, { who: "Sam" });
+  const r = reader.rows(schema).find((x) => x.sku === "BW-1003")!;
+  assert.deepEqual([r.unit_price, r.unit_price__basis, r.unit_price__by, r.lead_time], [0.39, "net", "settled", 5]);
+  assert.deepEqual(reader.conflicts(schema).filter((c) => c.rowKey === "bw-1003").map((c) => [c.field, !!c.settled]).sort(), [["lead_time", false], ["unit_price", true]]);
+  // A correction on the other field settles its disagreement too.
+  reader.correct(schema, "BW-1003", "lead_time", { value: 10 }, { who: "Sam" });
+  assert.ok(reader.conflicts(schema).filter((c) => c.rowKey === "bw-1003").every((c) => c.settled?.who === "Sam"));
+  reader.close();
+});
+
+test("task 080: what a person changed, as a report: one line each, with what it was and what it is now", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { join } = await import("node:path");
+  const dir = tmp();
+  const reader = await openReader({ dataDir: dir, model: standInModel() });
+  await read(reader, "october.csv", "2026-10-01", "A-1,1.00,2,Yes\nA-2,ask,1,No\n");
+  await read(reader, "november.csv", "2026-11-01", "A-1,1.30,2,Yes\n");
+  reader.settle(PARTS, "A-1", "price", { file: "october.csv" }, { who: "Sam", why: "a slip, said the supplier" });
+  reader.correct(PARTS, "A-2", "price", { value: 4.5, unit: "usd_per_each" }, { who: "=Lee" });
+  reader.confirm(PARTS, "A-1", "weight", { who: "Sam" });
+  reader.undo(PARTS, reader.corrections(PARTS)[0].id);
+  reader.close();
+  const schemaFile = join(dir, "parts.json");
+  (await import("node:fs")).writeFileSync(schemaFile, JSON.stringify(PARTS));
+  const out = execFileSync(process.execPath, [join(import.meta.dirname, "..", "bin", "reader.mjs"), "corrections", "--schema", schemaFile, "--format", "csv"], { env: { ...process.env, READER_DATA: dir, READER_MODE: "standin" }, encoding: "utf8" });
+  const lines = out.trim().split("\n");
+  assert.equal(lines[0], "number,when,who,what,row,field,was,was_printed_as,now,unit,chosen_from_file,why,undone_at");
+  assert.equal(lines.length, 4);
+  const cells = lines.slice(1).map((l) => l.split(","));
+  // Newest first: the confirmation (undone), the correction, the choice between files.
+  assert.deepEqual(cells.map((c) => [c[2], c[3], c[4], c[5], c[6], c[8]]), [["Sam", "confirmed", "a-1", "weight", "2", "2"], ["'=Lee", "corrected", "a-2", "price", "", "4.5"], ["Sam", "chose between files", "a-1", "price", "1.3", "1"]]);
+  assert.ok(cells[0][12].startsWith("20") && cells[1][7] === "ask" && cells[2][10] === "october.csv" && lines[3].includes('"a slip, said the supplier"'));
+});

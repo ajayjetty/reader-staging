@@ -26,7 +26,10 @@ const HELP = `reader: messy files into typed rows
                                                 correct a value yourself; it shows over every file from then on ("--value none" for no value)
   reader confirm --schema <s> --key <key> --field <f> [--who <name>]
                                                 mark the value that shows as checked by you
-  reader corrections --schema <s>               every correction and confirmation, the undone ones too
+  reader settle --schema <s> --key <key> --field <f> --file <file> [--source <name>] [--who <name>] [--why "<reason>"]
+                                                settle a disagreement: choose which file's value shows
+  reader corrections --schema <s> [--format csv] [--out <file>]
+                                                everything a person corrected, confirmed or settled, the undone ones too
   reader undo <number> --schema <s>             take a correction back
   reader runs [--detail <run>]                  every read so far; one run's stages, times, model use and flags
   reader compare <run> <key.json> --schema <s>  score one read against an answer key: right, kept raw, wrong, missed, invented
@@ -176,7 +179,7 @@ async function main(): Promise<void> {
         if (flags.out) { writeFileSync(flags.out, out); console.log(`Wrote ${flags.out}`); } else process.stdout.write(out);
         break;
       }
-      case "conflicts": for (const c of reader.conflicts(schema)) console.log(`${c.kind === "within_file" ? "in one file" : "across files"}: ${c.rowKey} ${c.field}: ${c.shown.value}${c.shown.unit ? ` ${c.shown.unit}` : ""} "${c.shown.raw}" (${c.shown.file}${c.shown.source ? `, ${c.shown.source}` : ""}, p.${c.shown.page ?? "?"}, shown) against ${c.other.value}${c.other.unit ? ` ${c.other.unit}` : ""} "${c.other.raw}" (${c.other.file}${c.other.source ? `, ${c.other.source}` : ""}, p.${c.other.page ?? "?"}); ${c.why}`); break;
+      case "conflicts": for (const c of reader.conflicts(schema)) console.log(`${c.kind === "within_file" ? "in one file" : "across files"}: ${c.rowKey} ${c.field}: ${c.shown.value}${c.shown.unit ? ` ${c.shown.unit}` : ""} "${c.shown.raw}" (${c.shown.file}${c.shown.source ? `, ${c.shown.source}` : ""}, p.${c.shown.page ?? "?"}, shown) against ${c.other.value}${c.other.unit ? ` ${c.other.unit}` : ""} "${c.other.raw}" (${c.other.file}${c.other.source ? `, ${c.other.source}` : ""}, p.${c.other.page ?? "?"}); ${c.why}${c.settled ? ` [settled by ${c.settled.who}]` : ""}`); break;
       case "history": if (!flags.key) throw new Error("Say which row: --key <key>."); console.log(JSON.stringify(reader.history(schema, flags.key.toLowerCase()), null, 2)); break;
       case "compare": {
         const id = Number(rest[0]);
@@ -201,7 +204,18 @@ async function main(): Promise<void> {
         console.log(`Corrected (number ${id}): ${flags.field} of ${flags.key} now shows ${typed === null ? "no value" : typed}. Every file's own reading is kept. To take it back: reader undo ${id} --schema ${flags.schema}`);
         break;
       }
-      case "corrections": for (const c of reader.corrections(schema)) console.log(`#${c.id} ${c.at.slice(0, 10)} ${c.who} ${c.kind === "confirm" ? "confirmed" : "corrected"} ${c.rowKey} ${c.field}: ${c.kind === "confirm" ? `${c.value}${c.unit ? ` ${c.unit}` : ""}` : `${c.was.value ?? `[${c.was.raw}]`} to ${c.value ?? "no value"}${c.unit ? ` ${c.unit}` : ""}`}${c.why ? ` ("${c.why}")` : ""}${c.undoneAt ? " (undone)" : ""}`); break;
+      case "settle": {
+        if (!flags.key || !flags.field || !flags.file) throw new Error("Say which value and whose: reader settle --schema <s> --key <key> --field <field> --file <the file whose value should show>.");
+        const id = reader.settle(schema, flags.key, flags.field, { file: flags.file, source: flags.source ?? null }, { who: flags.who, why: flags.why });
+        console.log(`Settled (number ${id}): ${flags.field} of ${flags.key} shows the value from ${flags.file}${flags.source ? ` (${flags.source})` : ""}. To take it back: reader undo ${id} --schema ${flags.schema}`);
+        break;
+      }
+      case "corrections": if (flags.format === "csv") {
+        // WHAT A PERSON CHANGED, AS A REPORT: one line each, for whoever has to sign it off.
+        const cell = (v: unknown) => { const t = v == null ? "" : String(v); const safe = /^[=+\-@]/.test(t) ? `'${t}` : t; return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe; };
+        const out = ["number,when,who,what,row,field,was,was_printed_as,now,unit,chosen_from_file,why,undone_at", ...reader.corrections(schema).map((c) => [c.id, c.at, c.who, c.kind === "confirm" ? "confirmed" : c.kind === "settle" ? "chose between files" : "corrected", c.rowKey, c.field, c.was.value, c.was.raw, c.value, c.unit, c.file, c.why, c.undoneAt].map(cell).join(","))].join("\n") + "\n";
+        if (flags.out) { writeFileSync(flags.out, out); console.log(`Wrote ${flags.out}`); } else process.stdout.write(out);
+      } else for (const c of reader.corrections(schema)) console.log(`#${c.id} ${c.at.slice(0, 10)} ${c.who} ${c.kind === "confirm" ? "confirmed" : c.kind === "settle" ? `chose ${c.file}'s value for` : "corrected"} ${c.rowKey} ${c.field}: ${c.kind === "confirm" ? `${c.value}${c.unit ? ` ${c.unit}` : ""}` : `${c.was.value ?? `[${c.was.raw}]`} to ${c.value ?? "no value"}${c.unit ? ` ${c.unit}` : ""}`}${c.why ? ` ("${c.why}")` : ""}${c.undoneAt ? " (undone)" : ""}`); break;
       case "undo": { const id = Number(rest[0]); if (!Number.isInteger(id)) throw new Error("Say which correction: reader undo <number> --schema <s>."); reader.undo(schema, id); console.log(`Correction ${id} is undone; the row shows what the files say again.`); break; }
       case "release": { const id = Number(rest[0]); if (!Number.isInteger(id)) throw new Error("Say which run: reader release <run> --schema <s>."); const r = reader.release(schema, id); console.log(`Released run ${id}: ${r.stored} rows now showing, ${r.conflicts.length} disagreements recorded.`); break; }
       default: throw new Error(`"${cmd}" is not a command. Try: reader help`);

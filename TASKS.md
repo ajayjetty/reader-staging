@@ -91,13 +91,13 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [x] **071.** Correct a value from the web panel (and confirm one). Proof: browser check at desktop and phone width; endpoint tests; a correction survives a re-read of the same file (store test).
 - [x] **072.** Confirm a value ("I checked this"): stored, shown (`<field>__by`), exportable. The mark holds for as long as that same value shows; when a newer file shows another, the mark comes off and the confirmed value is recorded against it. Proof: test.
 - [x] **073.** A review queue: every value kept as words with no typed value, and the flags of each file's last read, as a list to work through ("To check"); the disagreements are listed beside it. Each item opens the value's source, where it can be corrected or confirmed. Proof: browser check with the demo data; endpoint tests. (Buttons and inputs are reachable by keyboard; a full keyboard-only pass is task 083.)
-- [ ] **074.** Settle a disagreement: choose which reading shows, with a reason. Proof: the conflict is marked settled and stays settled across re-reads.
+- [x] **074.** Settle a disagreement: choose which file's value shows (or, in a file that prints a row twice, which source's), with a reason. Proof: the disagreement is marked settled and stays settled across re-reads; a value stated by a file read afterwards is a new, open disagreement; the choice can be undone. From the command (`reader settle`) and from the web screen's list.
 - [ ] **075.** Per-value review instead of holding the whole file: save the good pages, queue the failing ones. Proof: test with a ten-page fake where three pages fail.
 - [ ] **076.** Calibrated confidence, only if earned: from the golden set, find which signals (fallback, OCR, flag kinds, fix rounds) predict a wrong value. Proof: a calibration table in the scorecard; if nothing predicts, the feature is not shipped and the document says so.
 - [ ] **077.** If task 76 earns it: show a three-level mark (checked by code, read, doubtful) per value. Proof: the levels' measured error rates printed beside them.
 - [ ] **078.** Corrections feed the parser: a corrected layout's next read is given the correction as an example. Proof: recorded eval showing the same mistake not repeated.
 - [x] **079.** Undo and history for every correction: an undone correction stays on the record, marked; the row goes back to the correction before it, or to what the files say. Proof: tests.
-- [ ] **080.** Export what a person changed, as a report. Proof: CSV of corrections; test.
+- [x] **080.** Export what a person changed, as a report. Proof: `reader corrections --format csv`: one line per correction, confirmation or choice, with what it was, what it is now, who, why, and whether it was undone; test.
 - [ ] **081.** Comments on a value, for a second reviewer. Proof: test; shown in the panel.
 - [ ] **082.** Bulk actions: accept all values of a file with no flags. Proof: test that flagged ones are left out.
 - [ ] **083.** Accessibility pass on the whole web screen: labels, focus order, contrast, screen reader run. Proof: a written checklist with each item checked in a browser.
