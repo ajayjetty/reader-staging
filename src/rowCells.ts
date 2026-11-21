@@ -13,13 +13,25 @@ export function splitRow(line: string, delimiter = ","): string[] {
   for (let i = 0; i < line.length; i++) {
     const ch = line[i];
     if (quoted) {
-      if (ch === "\"" && line[i + 1] === "\"") { cell += "\""; i++; }
-      else if (ch === "\"") quoted = false;
+      if (ch === '"' && line[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
       else cell += ch;
       continue;
     }
-    if (ch === delimiter) { out.push(cell.trim()); cell = ""; atStart = true; continue; }
-    if (ch === "\"" && atStart && !cell.trim()) { quoted = true; cell = ""; atStart = false; continue; }
+    if (ch === delimiter) {
+      out.push(cell.trim());
+      cell = "";
+      atStart = true;
+      continue;
+    }
+    if (ch === '"' && atStart && !cell.trim()) {
+      quoted = true;
+      cell = "";
+      atStart = false;
+      continue;
+    }
     if (ch !== " " && ch !== "\t") atStart = false;
     cell += ch;
   }
@@ -34,14 +46,27 @@ export function splitRow(line: string, delimiter = ","): string[] {
  */
 export function csvLines(text: string, delimiter = ","): Array<{ line: number; text: string }> {
   const out: Array<{ line: number; text: string }> = [];
-  let held: string | null = null, from = 0;
+  let held: string | null = null,
+    from = 0;
   const open = (row: string): boolean => {
-    let quoted = false, atStart = true;
+    let quoted = false,
+      atStart = true;
     for (let i = 0; i < row.length; i++) {
       const ch = row[i];
-      if (quoted) { if (ch === "\"" && row[i + 1] === "\"") i++; else if (ch === "\"") quoted = false; continue; }
-      if (ch === delimiter) { atStart = true; continue; }
-      if (ch === "\"" && atStart) { quoted = true; atStart = false; continue; }
+      if (quoted) {
+        if (ch === '"' && row[i + 1] === '"') i++;
+        else if (ch === '"') quoted = false;
+        continue;
+      }
+      if (ch === delimiter) {
+        atStart = true;
+        continue;
+      }
+      if (ch === '"' && atStart) {
+        quoted = true;
+        atStart = false;
+        continue;
+      }
       if (ch !== " " && ch !== "\t") atStart = false;
     }
     return quoted;
@@ -49,7 +74,10 @@ export function csvLines(text: string, delimiter = ","): Array<{ line: number; t
   text.split(/\r?\n/).forEach((l, i) => {
     const row: string = held == null ? l : `${held}\n${l}`;
     if (held == null) from = i + 1;
-    if (open(row)) { held = row; return; }
+    if (open(row)) {
+      held = row;
+      return;
+    }
     held = null;
     out.push({ line: from, text: row });
   });
@@ -60,7 +88,9 @@ export function csvLines(text: string, delimiter = ","): Array<{ line: number; t
 
 /** The non-empty lines of a file's text (a CSV, a pasted table), each split into its cells. Pure. */
 export function rowsOf(text: string, delimiter = ","): string[][] {
-  return csvLines(text, delimiter).filter((l) => l.text.trim()).map((l) => splitRow(l.text, delimiter));
+  return csvLines(text, delimiter)
+    .filter((l) => l.text.trim())
+    .map((l) => splitRow(l.text, delimiter));
 }
 
 /**
@@ -68,7 +98,9 @@ export function rowsOf(text: string, delimiter = ","): string[][] {
  * word is not one (null). A format parse of the cell, never a reading of words. Pure.
  */
 export function cellNumber(cell: string | null | undefined): number | null {
-  const t = String(cell ?? "").replace(/[$\s]/g, "").replace(/%$/, "");
+  const t = String(cell ?? "")
+    .replace(/[$\s]/g, "")
+    .replace(/%$/, "");
   if (!/^-?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/.test(t)) return null;
   const x = Number(t.replace(/,/g, ""));
   return Number.isFinite(x) ? x : null;

@@ -10,11 +10,20 @@ import { costSaid, type Usage } from "./model/prices";
 /** One run as the store gives it (store.runs). */
 export type RunRow = Record<string, unknown>;
 
-const secs = (ms: unknown) => (typeof ms === "number" ? `${(ms / 1000).toFixed(1)} s` : Array.isArray(ms) ? (ms.length ? ms.map((x) => `${(Number(x) / 1000).toFixed(1)} s`).join(", ") : "none") : "not recorded");
+const secs = (ms: unknown) =>
+  typeof ms === "number"
+    ? `${(ms / 1000).toFixed(1)} s`
+    : Array.isArray(ms)
+      ? ms.length
+        ? ms.map((x) => `${(Number(x) / 1000).toFixed(1)} s`).join(", ")
+        : "none"
+      : "not recorded";
 
 /** The run as lines of plain words: for the command, and for the log. Pure. */
 export function runDetail(r: RunRow): string[] {
-  const t = (r.timings ?? {}) as Record<string, unknown>, flags = (r.flags ?? []) as string[], fallback = (r.fallback_pages ?? []) as number[];
+  const t = (r.timings ?? {}) as Record<string, unknown>,
+    flags = (r.flags ?? []) as string[],
+    fallback = (r.fallback_pages ?? []) as number[];
   const usage = r.usage as Usage | null;
   return [
     `Run ${r.id}: ${r.file}`,
@@ -35,9 +44,22 @@ export function runDetail(r: RunRow): string[] {
 export function writeRunLog(dir: string, r: RunRow, note?: string): string {
   mkdirSync(dir, { recursive: true });
   const day = String(r.started_at ?? new Date().toISOString()).slice(0, 10);
-  const safe = String(r.file ?? "file").replace(/[^A-Za-z0-9._-]+/g, "-").slice(0, 80);
+  const safe = String(r.file ?? "file")
+    .replace(/[^A-Za-z0-9._-]+/g, "-")
+    .slice(0, 80);
   const path = join(dir, `${day}-run-${r.id}-${safe}.md`);
   const [title, ...rest] = runDetail(r);
-  writeFileSync(path, [`# ${title}`, "", ...(note ? [note, ""] : []), ...rest.map((l) => (l.startsWith("- ") || l.startsWith("Flags") ? l : `${l}  `)), "", "This record holds no value and no text from the file.", ""].join("\n"));
+  writeFileSync(
+    path,
+    [
+      `# ${title}`,
+      "",
+      ...(note ? [note, ""] : []),
+      ...rest.map((l) => (l.startsWith("- ") || l.startsWith("Flags") ? l : `${l}  `)),
+      "",
+      "This record holds no value and no text from the file.",
+      "",
+    ].join("\n"),
+  );
   return path;
 }

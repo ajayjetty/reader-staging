@@ -12,16 +12,36 @@ import { pickModel } from "./env";
 import { toCsv, toJson } from "./export";
 import { planRead, readOne, release, type ReadInput, type ReadPlan, type ReadResult } from "./read";
 import type { Schema } from "./schema";
-import { diffOf, gapsOf, seriesCsv, seriesOf, type Diff, type Expect, type Gaps, type SeriesOptions, type SeriesRow } from "./series";
+import {
+  diffOf,
+  gapsOf,
+  seriesCsv,
+  seriesOf,
+  type Diff,
+  type Expect,
+  type Gaps,
+  type SeriesOptions,
+  type SeriesRow,
+} from "./series";
 import { Store, type Conflict } from "./store";
 
 export type Reader = {
   /** The model that reads: its name ("stand-in (no model)" with no key). */ model: string;
-  /** One file read against a schema and saved. Never throws for a file it cannot read: the result says why. */ read: (input: ReadInput) => Promise<ReadResult>;
-  /** What a read would send to the model, with no call made and nothing stored. */ plan: (input: ReadInput) => Promise<ReadPlan>;
-  /** The schema's table: one row per key, the reading that shows. */ rows: (schema: Schema) => Array<Record<string, unknown>>;
+  /** One file read against a schema and saved. Never throws for a file it cannot read: the result says why. */ read: (
+    input: ReadInput,
+  ) => Promise<ReadResult>;
+  /** What a read would send to the model, with no call made and nothing stored. */ plan: (
+    input: ReadInput,
+  ) => Promise<ReadPlan>;
+  /** The schema's table: one row per key, the reading that shows. */ rows: (
+    schema: Schema,
+  ) => Array<Record<string, unknown>>;
   /** Where two readings of one row disagree, and which shows. */ conflicts: (schema: Schema) => Conflict[];
-  /** For a value read from a PDF: the box round its printed words on its page, with the page's size and words. Null when there is none to give. */ box: (schema: Schema, readingId: number, field: string) => ReturnType<Store["boxFor"]>;
+  /** For a value read from a PDF: the box round its printed words on its page, with the page's size and words. Null when there is none to give. */ box: (
+    schema: Schema,
+    readingId: number,
+    field: string,
+  ) => ReturnType<Store["boxFor"]>;
   /** A person corrects a value; it shows over every file from then on. Returns the correction's number. Throws when the value does not fit its field. */ correct: Store["correct"];
   /** A person confirms the value that shows. */ confirm: Store["confirm"];
   /** A person settles a disagreement by choosing which file's value shows. */ settle: Store["settle"];
@@ -30,17 +50,40 @@ export type Reader = {
   /** The notes left on values. */ comments: Store["comments"];
   /** A correction or confirmation taken back. */ undo: (schema: Schema, id: number) => void;
   /** Every correction and confirmation, newest first. */ corrections: Store["corrections"];
-  /** Repeated reports as one table over time: one row per key per date, as the files stated it. */ series: (schema: Schema, opts?: SeriesOptions) => SeriesRow[];
-  /** The series as CSV, wide (a column per field) or long (a line per field). */ seriesCsv: (schema: Schema, shape?: "wide" | "long", opts?: SeriesOptions) => string;
-  /** Where the series has holes: reported, never filled. Say how often a file is expected and a date with no file is reported too. */ gaps: (schema: Schema, expect?: Expect) => Gaps;
-  /** What changed between two dates (the last two when none are given). */ diff: (schema: Schema, from?: string, to?: string) => Diff;
+  /** Repeated reports as one table over time: one row per key per date, as the files stated it. */ series: (
+    schema: Schema,
+    opts?: SeriesOptions,
+  ) => SeriesRow[];
+  /** The series as CSV, wide (a column per field) or long (a line per field). */ seriesCsv: (
+    schema: Schema,
+    shape?: "wide" | "long",
+    opts?: SeriesOptions,
+  ) => string;
+  /** Where the series has holes: reported, never filled. Say how often a file is expected and a date with no file is reported too. */ gaps: (
+    schema: Schema,
+    expect?: Expect,
+  ) => Gaps;
+  /** What changed between two dates (the last two when none are given). */ diff: (
+    schema: Schema,
+    from?: string,
+    to?: string,
+  ) => Diff;
   /** A file forgotten: its bytes, its pages, every reading taken from it. Rows it fed are put together again from the files that are left. Cannot be undone. */ forget: Store["forget"];
   /** Every file on file. */ documents: Store["documents"];
   /** A whole copy of the store, its files and its maps, into a folder. */ backup: Store["backup"];
-  /** Every reading of one row, newest first. */ history: (schema: Schema, rowKey: string) => Array<Record<string, unknown>>;
+  /** Every reading of one row, newest first. */ history: (
+    schema: Schema,
+    rowKey: string,
+  ) => Array<Record<string, unknown>>;
   export: (schema: Schema, format: "csv" | "json", opts?: { plain?: boolean }) => string;
-  /** Every read so far, newest first: its status, flags and timings. */ runs: (limit?: number, id?: number) => Array<Record<string, unknown>>;
-  /** A read held for review, saved as it is, with no model call. */ release: (schema: Schema, runId: number) => { stored: number; conflicts: Conflict[] };
+  /** Every read so far, newest first: its status, flags and timings. */ runs: (
+    limit?: number,
+    id?: number,
+  ) => Array<Record<string, unknown>>;
+  /** A read held for review, saved as it is, with no model call. */ release: (
+    schema: Schema,
+    runId: number,
+  ) => { stored: number; conflicts: Conflict[] };
   store: Store;
   close: () => void;
 };
@@ -52,7 +95,11 @@ export async function openReader(opts: { dataDir?: string; model?: Model } = {})
   let last: Promise<unknown> = Promise.resolve();
   return {
     model: model.name,
-    read: (input) => { const next = last.then(() => readOne(store, model, input)); last = next.catch(() => undefined); return next; },
+    read: (input) => {
+      const next = last.then(() => readOne(store, model, input));
+      last = next.catch(() => undefined);
+      return next;
+    },
     plan: (input) => planRead(store, model, input),
     rows: (schema) => store.rows(schema),
     conflicts: (schema) => store.conflicts(schema),
@@ -73,7 +120,8 @@ export async function openReader(opts: { dataDir?: string; model?: Model } = {})
     documents: () => store.documents(),
     backup: (to) => store.backup(to),
     history: (schema, key) => store.history(schema, key),
-    export: (schema, format, o) => (format === "csv" ? toCsv(schema, store.rows(schema), o?.plain) : toJson(schema, store.rows(schema))),
+    export: (schema, format, o) =>
+      format === "csv" ? toCsv(schema, store.rows(schema), o?.plain) : toJson(schema, store.rows(schema)),
     runs: (limit, id) => store.runs(limit, id),
     release: (schema, runId) => release(store, schema, runId),
     store,

@@ -24,7 +24,16 @@ test("a scan (a PDF with no text layer) is refused with a sentence about OCR, an
 test("a half-scanned PDF: the pages with text are read, the scanned page is flagged and never sent to be read alone", async () => {
   let pageCalls = 0;
   const model = standInModel();
-  const reader = await openReader({ dataDir: tmp(), model: { ...model, page: (a) => { pageCalls++; return model.page(a); } } });
+  const reader = await openReader({
+    dataDir: tmp(),
+    model: {
+      ...model,
+      page: (a) => {
+        pageCalls++;
+        return model.page(a);
+      },
+    },
+  });
   const r = await reader.read({ file: join(FILES, "6-half-scanned-price-list.pdf"), schema });
   assert.deepEqual([r.status, r.rows.length, r.fallbackPages, pageCalls], ["saved", 2, [], 0]);
   assert.match(r.flags.join("\n"), /page 2 had no text layer and was not read/);
@@ -52,9 +61,20 @@ test("merged headings: a merged cell gives its value once, and the rows under tw
   const r = await reader.read({ file: { name: "7-quote-merged-headers.xlsx", bytes }, schema });
   assert.deepEqual([r.status, r.rows.length, r.flags.filter((f) => f.includes("states"))], ["saved", 4, []]);
   const rows = new Map(reader.rows(schema).map((x) => [x.sku, x]));
-  assert.deepEqual([rows.get("PV-700")!.unit_price, rows.get("PV-700")!.unit_price__basis, rows.get("PV-700")!.lead_time, rows.get("PV-700")!.lead_time__raw], [6.4, "net", 14, "2"]);
+  assert.deepEqual(
+    [
+      rows.get("PV-700")!.unit_price,
+      rows.get("PV-700")!.unit_price__basis,
+      rows.get("PV-700")!.lead_time,
+      rows.get("PV-700")!.lead_time__raw,
+    ],
+    [6.4, "net", 14, "2"],
+  );
   assert.deepEqual([rows.get("PV-702")!.unit_price, rows.get("PV-702")!.unit_price__raw], [null, "on request"]);
-  assert.deepEqual([rows.get("PV-703")!.weight, rows.get("PV-703")!.weight__raw, rows.get("PV-703")!._observed_on], [null, "Not stated", "2026-10-20"]);
+  assert.deepEqual(
+    [rows.get("PV-703")!.weight, rows.get("PV-703")!.weight__raw, rows.get("PV-703")!._observed_on],
+    [null, "Not stated", "2026-10-20"],
+  );
   reader.close();
 });
 
@@ -64,11 +84,17 @@ test("two files of the same day and the same trust that disagree: both kept, the
   const r = await reader.read({ file: join(FILES, "8-price-update.csv"), schema, sourceKind: "supplier_sheet" });
   assert.deepEqual([r.status, r.rows.length, r.conflicts.length], ["saved", 4, 1]);
   const c = r.conflicts[0];
-  assert.deepEqual([c.rowKey, c.field, c.shown.value, c.shown.file, c.other.value, c.other.file], ["qh-0101", "unit_price", 0.024, "8-price-update.csv", 0.021, "2-stock-export-quorrin.xlsx"]);
+  assert.deepEqual(
+    [c.rowKey, c.field, c.shown.value, c.shown.file, c.other.value, c.other.file],
+    ["qh-0101", "unit_price", 0.024, "8-price-update.csv", 0.021, "2-stock-export-quorrin.xlsx"],
+  );
   assert.match(c.why, /same trust; the file read later shows; check which is right/);
   const rows = new Map(reader.rows(schema).map((x) => [x.sku, x]));
   // The CSV states only a price: the weight still comes from the sheet, and says so.
-  assert.deepEqual([rows.get("QH-0101")!.unit_price__file, rows.get("QH-0101")!.weight__file], ["8-price-update.csv", "2-stock-export-quorrin.xlsx"]);
+  assert.deepEqual(
+    [rows.get("QH-0101")!.unit_price__file, rows.get("QH-0101")!.weight__file],
+    ["8-price-update.csv", "2-stock-export-quorrin.xlsx"],
+  );
   // The same price in both files is no disagreement. A quoted cell with a comma and a quote in it is one cell.
   assert.equal(reader.conflicts(schema).filter((x) => x.rowKey === "qh-0201").length, 0);
   assert.equal(rows.get("QH-0303")!.description, 'Rivet set, "assorted"');

@@ -18,24 +18,54 @@ import { convertUnit } from "../../src/units";
 /** A value as the document holds it: typed; null when the document does not state it; {printed} for words where a value would go. */
 export type Held = string | number | boolean | null | { printed: string };
 export type Item = Record<string, Held>;
-export type Column = { head: string; field: string;
+export type Column = {
+  head: string;
+  field: string;
   /** How the value is printed. Default: the value as it is. */ as?: (v: string | number | boolean) => string;
   /** The unit the number is printed in, when it is not the schema field's own (the key holds it converted). */ printedUnit?: string;
-  /** What a user would put in a column map for this column, beyond its heading (unit words, the words for yes and no, the date's format). */ map?: Record<string, unknown> };
+  /** What a user would put in a column map for this column, beyond its heading (unit words, the words for yes and no, the date's format). */ map?: Record<
+    string,
+    unknown
+  >;
+};
 export type Format = "pdf-table" | "pdf-blocks" | "xlsx" | "csv" | "txt";
 export type Spec = {
-  id: string; schema: string; layout: string; format: Format;
+  id: string;
+  schema: string;
+  layout: string;
+  format: Format;
   /** Lines at the top. */ title: string[];
-  /** Facts printed once at the top and true of every row (an invoice's number and date): the label, the field, the value. */ shared?: Array<{ label: string; field: string; value: Held; as?: Column["as"]; map?: Record<string, unknown> }>;
-  columns: Column[]; items: Item[];
+  /** Facts printed once at the top and true of every row (an invoice's number and date): the label, the field, the value. */ shared?: Array<{
+    label: string;
+    field: string;
+    value: Held;
+    as?: Column["as"];
+    map?: Record<string, unknown>;
+  }>;
+  columns: Column[];
+  items: Item[];
   /** A field the document does not print but a reader is told to count from 1 down the rows (a line number). */ counted?: string;
-  opts?: { /** Rows on a PDF page. */ perPage?: number; /** What an empty cell shows. */ blank?: string; /** CSV separator. */ sep?: string; /** Rows above the headings in a sheet, beyond the title. */ padRows?: number;
-    /** Lines that are not rows: put after the row of that index (a subtotal, a note). */ noise?: Array<{ after: number; text: string }>; /** A line at the foot. */ foot?: string; /** No heading row at all. */ noHeadings?: boolean;
-    /** Section rows in a sheet: a title before the row of that index. */ sections?: Array<{ before: number; text: string }> };
+  opts?: {
+    /** Rows on a PDF page. */ perPage?: number;
+    /** What an empty cell shows. */ blank?: string;
+    /** CSV separator. */ sep?: string;
+    /** Rows above the headings in a sheet, beyond the title. */ padRows?: number;
+    /** Lines that are not rows: put after the row of that index (a subtotal, a note). */ noise?: Array<{
+      after: number;
+      text: string;
+    }>;
+    /** A line at the foot. */ foot?: string;
+    /** No heading row at all. */ noHeadings?: boolean;
+    /** Section rows in a sheet: a title before the row of that index. */ sections?: Array<{
+      before: number;
+      text: string;
+    }>;
+  };
 };
 
 const isPrinted = (v: Held): v is { printed: string } => v !== null && typeof v === "object";
-const shown = (v: Held, as: Column["as"], blank: string): string => (v === null ? blank : isPrinted(v) ? v.printed : as ? as(v) : typeof v === "boolean" ? (v ? "Yes" : "No") : String(v));
+const shown = (v: Held, as: Column["as"], blank: string): string =>
+  v === null ? blank : isPrinted(v) ? v.printed : as ? as(v) : typeof v === "boolean" ? (v ? "Yes" : "No") : String(v);
 
 /** The answer key's rows for a spec: each value as Reader should store it. Pure. */
 export function keyRows(spec: Spec): Array<Record<string, KeyValue>> {
@@ -44,7 +74,11 @@ export function keyRows(spec: Spec): Array<Record<string, KeyValue>> {
     if (v === null || isPrinted(v)) return v;
     const f = schema.fields.find((x) => x.name === field);
     if (!f) throw new Error(`${spec.id}: "${field}" is no field of ${spec.schema}`);
-    if (typeof v === "number" && printedUnit && f.unit && printedUnit !== f.unit) { const c = convertUnit(v, printedUnit, f.unit); if ("why" in c) throw new Error(`${spec.id}: ${c.why}`); return c.value; }
+    if (typeof v === "number" && printedUnit && f.unit && printedUnit !== f.unit) {
+      const c = convertUnit(v, printedUnit, f.unit);
+      if ("why" in c) throw new Error(`${spec.id}: ${c.why}`);
+      return c.value;
+    }
     return v;
   };
   return spec.items.map((it, i) => {
@@ -61,29 +95,68 @@ export function keyRows(spec: Spec): Array<Record<string, KeyValue>> {
 function printedWords(spec: Spec): string[] {
   const out: string[] = [];
   for (const s of spec.shared ?? []) if (s.value !== null) out.push(shown(s.value, s.as, ""));
-  for (const it of spec.items) for (const c of spec.columns) { const v = it[c.field] ?? null; if (v !== null) out.push(shown(v, c.as, "")); }
+  for (const it of spec.items)
+    for (const c of spec.columns) {
+      const v = it[c.field] ?? null;
+      if (v !== null) out.push(shown(v, c.as, ""));
+    }
   return out.filter(Boolean);
 }
 
-const finish = (doc: PDFKit.PDFDocument, path: string) => new Promise<void>((ok, bad) => { const s = createWriteStream(path); s.on("finish", ok); s.on("error", bad); doc.pipe(s); doc.end(); });
-const cellsOf = (spec: Spec, it: Item) => spec.columns.map((c) => shown(it[c.field] ?? null, c.as, spec.opts?.blank ?? ""));
+const finish = (doc: PDFKit.PDFDocument, path: string) =>
+  new Promise<void>((ok, bad) => {
+    const s = createWriteStream(path);
+    s.on("finish", ok);
+    s.on("error", bad);
+    doc.pipe(s);
+    doc.end();
+  });
+const cellsOf = (spec: Spec, it: Item) =>
+  spec.columns.map((c) => shown(it[c.field] ?? null, c.as, spec.opts?.blank ?? ""));
 const sharedLines = (spec: Spec) => (spec.shared ?? []).map((s) => `${s.label}: ${shown(s.value, s.as, "")}`);
 
 async function write(given: Spec, path: string): Promise<void> {
   // A CSV has no title block: what is true of every row is a column of its own, the same on every line, as an export writes it.
-  const spec: Spec = given.format !== "csv" ? given : { ...given, shared: [],
-    columns: [...(given.shared ?? []).map((s) => ({ head: s.label.toLowerCase().replace(/ /g, "_"), field: s.field, as: s.as })), ...given.columns],
-    items: given.items.map((it) => ({ ...Object.fromEntries((given.shared ?? []).map((s) => [s.field, s.value])), ...it })) };
+  const spec: Spec =
+    given.format !== "csv"
+      ? given
+      : {
+          ...given,
+          shared: [],
+          columns: [
+            ...(given.shared ?? []).map((s) => ({
+              head: s.label.toLowerCase().replace(/ /g, "_"),
+              field: s.field,
+              as: s.as,
+            })),
+            ...given.columns,
+          ],
+          items: given.items.map((it) => ({
+            ...Object.fromEntries((given.shared ?? []).map((s) => [s.field, s.value])),
+            ...it,
+          })),
+        };
   const o = spec.opts ?? {};
   const noiseAfter = (i: number) => (o.noise ?? []).filter((n) => n.after === i).map((n) => n.text);
   if (spec.format === "csv" || spec.format === "txt") {
-    const sep = spec.format === "txt" ? "   " : o.sep ?? ",";
-    const q = (x: string) => (spec.format === "csv" && (x.includes(sep) || x.includes('"')) ? `"${x.replace(/"/g, '""')}"` : x);
-    const widths = spec.columns.map((c, i) => Math.max(c.head.length, ...spec.items.map((it) => cellsOf(spec, it)[i].length)));
-    const rowOf = (cells: string[]) => (spec.format === "txt" ? cells.map((x, i) => x.padEnd(widths[i])).join(sep).trimEnd() : cells.map(q).join(sep));
+    const sep = spec.format === "txt" ? "   " : (o.sep ?? ",");
+    const q = (x: string) =>
+      spec.format === "csv" && (x.includes(sep) || x.includes('"')) ? `"${x.replace(/"/g, '""')}"` : x;
+    const widths = spec.columns.map((c, i) =>
+      Math.max(c.head.length, ...spec.items.map((it) => cellsOf(spec, it)[i].length)),
+    );
+    const rowOf = (cells: string[]) =>
+      spec.format === "txt"
+        ? cells
+            .map((x, i) => x.padEnd(widths[i]))
+            .join(sep)
+            .trimEnd()
+        : cells.map(q).join(sep);
     const lines = spec.format === "txt" ? [...spec.title, ...sharedLines(spec), ""] : [];
     if (!o.noHeadings) lines.push(rowOf(spec.columns.map((c) => c.head)));
-    spec.items.forEach((it, i) => { lines.push(rowOf(cellsOf(spec, it)), ...noiseAfter(i)); });
+    spec.items.forEach((it, i) => {
+      lines.push(rowOf(cellsOf(spec, it)), ...noiseAfter(i));
+    });
     if (o.foot) lines.push(o.foot);
     writeFileSync(path, lines.join("\n") + "\n");
     return;
@@ -97,7 +170,13 @@ async function write(given: Spec, path: string): Promise<void> {
     spec.items.forEach((it, i) => {
       for (const sec of (o.sections ?? []).filter((x) => x.before === i)) s.addRow([sec.text]);
       // A number is put in the sheet as a number when it prints as itself; anything formatted is put as its printed text.
-      s.addRow(spec.columns.map((c) => { const v = it[c.field] ?? null; const text = shown(v, c.as, o.blank ?? ""); return typeof v === "number" && text === String(v) ? v : text; }));
+      s.addRow(
+        spec.columns.map((c) => {
+          const v = it[c.field] ?? null;
+          const text = shown(v, c.as, o.blank ?? "");
+          return typeof v === "number" && text === String(v) ? v : text;
+        }),
+      );
       for (const n of noiseAfter(i)) s.addRow(["", n]);
     });
     if (o.foot) s.addRow([o.foot]);
@@ -111,16 +190,37 @@ async function write(given: Spec, path: string): Promise<void> {
   for (let p = 0; p < pages; p++) {
     if (p) doc.addPage();
     let y = 48;
-    doc.fontSize(13).text(spec.title[0], 48, y, { lineBreak: false }); y += 20;
+    doc.fontSize(13).text(spec.title[0], 48, y, { lineBreak: false });
+    y += 20;
     doc.fontSize(9);
-    for (const t of [...spec.title.slice(1), ...(p === 0 ? sharedLines(spec) : [])]) { doc.text(t, 48, y, { lineBreak: false }); y += 13; }
-    y += 8; doc.fontSize(8);
-    if (spec.format === "pdf-table" && !o.noHeadings) { spec.columns.forEach((c, i) => doc.text(c.head, 48 + i * width, y, { lineBreak: false })); y += 14; }
+    for (const t of [...spec.title.slice(1), ...(p === 0 ? sharedLines(spec) : [])]) {
+      doc.text(t, 48, y, { lineBreak: false });
+      y += 13;
+    }
+    y += 8;
+    doc.fontSize(8);
+    if (spec.format === "pdf-table" && !o.noHeadings) {
+      spec.columns.forEach((c, i) => doc.text(c.head, 48 + i * width, y, { lineBreak: false }));
+      y += 14;
+    }
     spec.items.slice(p * perPage, (p + 1) * perPage).forEach((it, k) => {
-      const i = p * perPage + k, cells = cellsOf(spec, it);
-      if (spec.format === "pdf-table") { cells.forEach((x, j) => doc.text(x || " ", 48 + j * width, y, { lineBreak: false })); y += 14; }
-      else { spec.columns.forEach((c, j) => { if (cells[j]) { doc.text(`${c.head}: ${cells[j]}`, 48 + (j % 2) * 258, y + Math.floor(j / 2) * 12, { lineBreak: false }); } }); y += Math.ceil(spec.columns.length / 2) * 12 + 10; }
-      for (const n of noiseAfter(i)) { doc.text(n, 60, y, { lineBreak: false }); y += 14; }
+      const i = p * perPage + k,
+        cells = cellsOf(spec, it);
+      if (spec.format === "pdf-table") {
+        cells.forEach((x, j) => doc.text(x || " ", 48 + j * width, y, { lineBreak: false }));
+        y += 14;
+      } else {
+        spec.columns.forEach((c, j) => {
+          if (cells[j]) {
+            doc.text(`${c.head}: ${cells[j]}`, 48 + (j % 2) * 258, y + Math.floor(j / 2) * 12, { lineBreak: false });
+          }
+        });
+        y += Math.ceil(spec.columns.length / 2) * 12 + 10;
+      }
+      for (const n of noiseAfter(i)) {
+        doc.text(n, 60, y, { lineBreak: false });
+        y += 14;
+      }
     });
     if (o.foot) doc.text(`${o.foot} Page ${p + 1} of ${pages}`, 48, 730, { lineBreak: false });
   }
@@ -144,29 +244,66 @@ export async function selfCheck(spec: Spec, path: string): Promise<string[]> {
  */
 export function mapOf(spec: Spec): Record<string, unknown> | null {
   if (spec.format === "pdf-table" || spec.format === "pdf-blocks") return null;
-  const o = spec.opts ?? {}, csv = spec.format === "csv";
-  const sharedCols = csv ? (spec.shared ?? []).map((s) => ({ head: s.label.toLowerCase().replace(/ /g, "_"), field: s.field, map: s.map, printedUnit: undefined as string | undefined })) : [];
+  const o = spec.opts ?? {},
+    csv = spec.format === "csv";
+  const sharedCols = csv
+    ? (spec.shared ?? []).map((s) => ({
+        head: s.label.toLowerCase().replace(/ /g, "_"),
+        field: s.field,
+        map: s.map,
+        printedUnit: undefined as string | undefined,
+      }))
+    : [];
   const cols = [...sharedCols, ...spec.columns];
   const columns: Record<string, unknown> = {};
   cols.forEach((c, i) => {
-    const more = { ...(c.printedUnit && !(c.map && "unitWords" in c.map) ? { unit: c.printedUnit } : {}), ...(c.map ?? {}) };
-    columns[c.field] = o.noHeadings ? { column: i + 1, ...more } : Object.keys(more).length ? { heading: c.head, ...more } : c.head;
+    const more = {
+      ...(c.printedUnit && !(c.map && "unitWords" in c.map) ? { unit: c.printedUnit } : {}),
+      ...(c.map ?? {}),
+    };
+    columns[c.field] = o.noHeadings
+      ? { column: i + 1, ...more }
+      : Object.keys(more).length
+        ? { heading: c.head, ...more }
+        : c.head;
   });
   const map: Record<string, unknown> = { schema: spec.schema, columns };
   if (csv && o.sep && o.sep !== ",") map.separator = o.sep;
   if (spec.format === "txt") map.separator = o.noHeadings ? "spaces" : "fixed";
-  if (!csv && spec.shared?.length) map.shared = Object.fromEntries(spec.shared.map((s) => [s.field, s.map ? { label: s.label, ...s.map } : s.label]));
+  if (!csv && spec.shared?.length)
+    map.shared = Object.fromEntries(spec.shared.map((s) => [s.field, s.map ? { label: s.label, ...s.map } : s.label]));
   // With no headings, the table starts under the title block: its lines, then the padding rows of a sheet or the blank line of a text file.
-  if (o.noHeadings && !csv) map.firstRow = spec.title.length + (spec.shared?.length ?? 0) + (spec.format === "xlsx" ? (o.padRows ?? 1) : 1) + 1;
+  if (o.noHeadings && !csv)
+    map.firstRow = spec.title.length + (spec.shared?.length ?? 0) + (spec.format === "xlsx" ? (o.padRows ?? 1) : 1) + 1;
   if (spec.counted) map.counted = spec.counted;
   return map;
 }
 
 /** One golden case made in its folder: the document (left as it is when already there, unless forced) and its case.json. */
-export async function makeCase(root: string, spec: Spec, force = false): Promise<{ dir: string; file: string; notFound: string[] }> {
-  const dir = join(root, `${spec.id}-${spec.layout}`), name = `document.${EXT[spec.format]}`, file = join(dir, name);
+export async function makeCase(
+  root: string,
+  spec: Spec,
+  force = false,
+): Promise<{ dir: string; file: string; notFound: string[] }> {
+  const dir = join(root, `${spec.id}-${spec.layout}`),
+    name = `document.${EXT[spec.format]}`,
+    file = join(dir, name);
   mkdirSync(dir, { recursive: true });
   if (force || !existsSync(file)) await write(spec, file);
-  writeFileSync(join(dir, "case.json"), JSON.stringify({ id: spec.id, schema: spec.schema, file: name, layout: spec.layout, ...(mapOf(spec) ? { map: mapOf(spec) } : {}), rows: keyRows(spec) }, null, 1) + "\n");
+  writeFileSync(
+    join(dir, "case.json"),
+    JSON.stringify(
+      {
+        id: spec.id,
+        schema: spec.schema,
+        file: name,
+        layout: spec.layout,
+        ...(mapOf(spec) ? { map: mapOf(spec) } : {}),
+        rows: keyRows(spec),
+      },
+      null,
+      1,
+    ) + "\n",
+  );
   return { dir, file, notFound: await selfCheck(spec, file) };
 }

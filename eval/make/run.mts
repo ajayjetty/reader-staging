@@ -11,7 +11,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "golden");
 let bad = 0;
 for (const spec of SPECS) {
   const made = await makeCase(ROOT, spec, process.argv.includes("--force"));
-  if (made.notFound.length) { bad++; console.log(`${spec.id}: NOT FOUND in the finished file: ${made.notFound.slice(0, 8).join(" | ")}`); }
+  if (made.notFound.length) {
+    bad++;
+    console.log(`${spec.id}: NOT FOUND in the finished file: ${made.notFound.slice(0, 8).join(" | ")}`);
+  }
 }
 console.log(`${SPECS.length} cases made; ${bad} failed their own check.`);
 process.exit(bad ? 1 : 0);

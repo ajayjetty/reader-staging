@@ -9,7 +9,8 @@ const MAP = { schema: "parts", columns: { sku: "code", price: "cost" } };
 const csv = (rows: string) => `code,cost\n${rows}`;
 
 test("task 121: files put in a folder are read and moved to done/; what cannot be read goes to failed/ with why; nothing is read twice", async () => {
-  const dir = tmp(), inbox = join(dir, "inbox");
+  const dir = tmp(),
+    inbox = join(dir, "inbox");
   mkdirSync(inbox);
   const calls = { sandbox: 0, page: [] as number[], cached: [] as boolean[] };
   const reader = await openReader({ dataDir: join(dir, "data"), model: fakeModel({ rows: line("M-1", 9), calls }) });
@@ -18,9 +19,26 @@ test("task 121: files put in a folder are read and moved to done/; what cannot b
   writeFileSync(join(inbox, ".hidden"), "x");
   mkdirSync(join(inbox, "a-folder"));
   const first = await watchOnce(reader, inbox, { schema: PARTS, map: MAP });
-  assert.deepEqual(first.map((r) => [r.file, r.how, r.result?.status ?? null]), [["a.csv", "the folder's column map", "saved"], ["photo.png", "not read", null]]);
-  assert.deepEqual([readdirSync(join(inbox, "done")), readdirSync(join(inbox, "failed")).sort(), existsSync(join(inbox, "a.csv")), existsSync(join(inbox, ".hidden"))], [["a.csv"], ["photo.png", "photo.png.why.txt"], false, true]);
-  assert.match(readFileSync(join(inbox, "failed", "photo.png.why.txt"), "utf8"), /"photo.png" is a kind of file that is not read \(png\)/);
+  assert.deepEqual(
+    first.map((r) => [r.file, r.how, r.result?.status ?? null]),
+    [
+      ["a.csv", "the folder's column map", "saved"],
+      ["photo.png", "not read", null],
+    ],
+  );
+  assert.deepEqual(
+    [
+      readdirSync(join(inbox, "done")),
+      readdirSync(join(inbox, "failed")).sort(),
+      existsSync(join(inbox, "a.csv")),
+      existsSync(join(inbox, ".hidden")),
+    ],
+    [["a.csv"], ["photo.png", "photo.png.why.txt"], false, true],
+  );
+  assert.match(
+    readFileSync(join(inbox, "failed", "photo.png.why.txt"), "utf8"),
+    /"photo.png" is a kind of file that is not read \(png\)/,
+  );
   assert.deepEqual([reader.rows(PARTS).map((r) => r.sku), calls.sandbox], [["A-1", "A-2"], 0]);
   // A second look finds nothing waiting.
   assert.deepEqual(await watchOnce(reader, inbox, { schema: PARTS, map: MAP }), []);
@@ -30,12 +48,21 @@ test("task 121: files put in a folder are read and moved to done/; what cannot b
   // A file of another layout has no saved map: it goes to the model.
   writeFileSync(join(inbox, "c.csv"), "ref,colour,size,grade\nZ,red,2,b\n");
   const second = await watchOnce(reader, inbox, { schema: PARTS });
-  assert.deepEqual(second.map((r) => [r.file, r.how, r.result!.status]), [["b.csv", "a column map saved for its layout", "saved"], ["c.csv", "the model", "saved"]]);
+  assert.deepEqual(
+    second.map((r) => [r.file, r.how, r.result!.status]),
+    [
+      ["b.csv", "a column map saved for its layout", "saved"],
+      ["c.csv", "the model", "saved"],
+    ],
+  );
   assert.deepEqual([calls.sandbox, reader.rows(PARTS).map((r) => r.sku)], [1, ["A-1", "A-2", "B-1", "M-1"]]);
   // A file of the same name arriving again does not write over the one in done/.
   writeFileSync(join(inbox, "a.csv"), csv("A-1,1.50\n"));
   const third = await watchOnce(reader, inbox, { schema: PARTS });
-  assert.deepEqual([third[0].movedTo.endsWith("a (2).csv"), readdirSync(join(inbox, "done")).sort()], [true, ["a (2).csv", "a.csv", "b.csv", "c.csv"]]);
+  assert.deepEqual(
+    [third[0].movedTo.endsWith("a (2).csv"), readdirSync(join(inbox, "done")).sort()],
+    [true, ["a (2).csv", "a.csv", "b.csv", "c.csv"]],
+  );
   // A file that fails its read (an empty one) goes to failed/ with the read's own sentence.
   writeFileSync(join(inbox, "empty.csv"), "  ");
   const fourth = await watchOnce(reader, inbox, { schema: PARTS });
@@ -44,13 +71,22 @@ test("task 121: files put in a folder are read and moved to done/; what cannot b
 });
 
 test("task 121: a watched folder reads a file only once its size has stopped changing, and stops when told", async () => {
-  const dir = tmp(), inbox = join(dir, "inbox");
+  const dir = tmp(),
+    inbox = join(dir, "inbox");
   mkdirSync(inbox);
   const reader = await openReader({ dataDir: join(dir, "data"), model: standInModel() });
   const stop = new AbortController();
   const seen: string[] = [];
   writeFileSync(join(inbox, "a.csv"), csv("A-1,1.00\n"));
-  const running = watch(reader, inbox, { schema: PARTS, map: MAP, everyMs: 40, signal: stop.signal, onResult: (r) => { seen.push(r.file); } });
+  const running = watch(reader, inbox, {
+    schema: PARTS,
+    map: MAP,
+    everyMs: 40,
+    signal: stop.signal,
+    onResult: (r) => {
+      seen.push(r.file);
+    },
+  });
   // The first look only notes its size; a later look, finding it unchanged, reads it.
   for (let i = 0; i < 100 && !seen.length; i++) await new Promise((ok) => setTimeout(ok, 20));
   assert.deepEqual(seen, ["a.csv"]);

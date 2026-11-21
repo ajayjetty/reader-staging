@@ -16,19 +16,44 @@ export const PRICES: Readonly<Record<string, { input: number; output: number; ca
 };
 
 /** What the model said it used for one read, summed over its calls. `complete` is false when a call was ended before it reported. */
-export type Usage = { model: string; calls: number; inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number; complete: boolean };
-export const noUsage = (model: string): Usage => ({ model, calls: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, complete: true });
+export type Usage = {
+  model: string;
+  calls: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
+  complete: boolean;
+};
+export const noUsage = (model: string): Usage => ({
+  model,
+  calls: 0,
+  inputTokens: 0,
+  outputTokens: 0,
+  cacheReadTokens: 0,
+  cacheWriteTokens: 0,
+  complete: true,
+});
 export function addUsage(a: Usage, b: Partial<Usage> | undefined): Usage {
   if (!b) return a;
-  return { model: a.model, calls: a.calls + (b.calls ?? 1), inputTokens: a.inputTokens + (b.inputTokens ?? 0), outputTokens: a.outputTokens + (b.outputTokens ?? 0),
-    cacheReadTokens: a.cacheReadTokens + (b.cacheReadTokens ?? 0), cacheWriteTokens: a.cacheWriteTokens + (b.cacheWriteTokens ?? 0), complete: a.complete && b.complete !== false };
+  return {
+    model: a.model,
+    calls: a.calls + (b.calls ?? 1),
+    inputTokens: a.inputTokens + (b.inputTokens ?? 0),
+    outputTokens: a.outputTokens + (b.outputTokens ?? 0),
+    cacheReadTokens: a.cacheReadTokens + (b.cacheReadTokens ?? 0),
+    cacheWriteTokens: a.cacheWriteTokens + (b.cacheWriteTokens ?? 0),
+    complete: a.complete && b.complete !== false,
+  };
 }
 
 /** The estimate in US dollars, or null when the model has no price on file. Pure. */
 export function estimateUsd(u: Usage): number | null {
   const p = PRICES[u.model];
   if (!p) return null;
-  const usd = ((u.inputTokens + u.cacheWriteTokens) * p.input + u.outputTokens * p.output + u.cacheReadTokens * p.cacheRead) / 1_000_000;
+  const usd =
+    ((u.inputTokens + u.cacheWriteTokens) * p.input + u.outputTokens * p.output + u.cacheReadTokens * p.cacheRead) /
+    1_000_000;
   return Math.round(usd * 10_000) / 10_000;
 }
 
@@ -41,13 +66,21 @@ export function costSaid(u: Usage): string {
 }
 
 /** THE SPENDING CAP FOR ONE READ, in US dollars (READER_MAX_USD_PER_READ); none when it is not set. */
-export function capUsd(): number | null { const n = Number(process.env.READER_MAX_USD_PER_READ); return Number.isFinite(n) && n > 0 ? n : null; }
+export function capUsd(): number | null {
+  const n = Number(process.env.READER_MAX_USD_PER_READ);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
 
 /**
  * Whether a read has reached its cap. A cap needs a price: with a cap set and no price on file for the model, the read is not
  * started at all (startable), since a cap that cannot be kept is worse than none. Pure.
  */
-export function overCap(u: Usage, cap: number | null): boolean { const usd = estimateUsd(u); return cap != null && usd != null && usd >= cap; }
+export function overCap(u: Usage, cap: number | null): boolean {
+  const usd = estimateUsd(u);
+  return cap != null && usd != null && usd >= cap;
+}
 export function startable(model: string, cap: number | null): string | null {
-  return cap != null && !PRICES[model] ? `a spending cap is set (READER_MAX_USD_PER_READ) but no price is on file for ${model}, so the cap could not be kept. Unset the cap or choose a model with a price on file` : null;
+  return cap != null && !PRICES[model]
+    ? `a spending cap is set (READER_MAX_USD_PER_READ) but no price is on file for ${model}, so the cap could not be kept. Unset the cap or choose a model with a price on file`
+    : null;
 }

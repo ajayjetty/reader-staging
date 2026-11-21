@@ -5,7 +5,11 @@
   "key": ["equipment_id", "measure", "read_on"],
   "fields": [
     { "name": "equipment_id", "type": "text", "description": "The tag or serial as printed." },
-    { "name": "measure", "type": "text", "description": "What was measured, as printed (discharge pressure, motor power)." },
+    {
+      "name": "measure",
+      "type": "text",
+      "description": "What was measured, as printed (discharge pressure, motor power)."
+    },
     { "name": "read_on", "type": "date" },
     { "name": "reading", "type": "number", "description": "The figure, with the unit it is printed in." },
     { "name": "limit_low", "type": "number" },

@@ -29,9 +29,11 @@ export async function pickModel(): Promise<Model> {
   const mode = (process.env.READER_MODE || "").toLowerCase();
   const recordings = resolve(process.env.READER_RECORDINGS || "eval/recordings");
   if (mode === "replay") return (await import("./model/recorded")).replayModel(recordings);
-  if (mode && !["standin", "anthropic", "record"].includes(mode)) throw new Error(`READER_MODE is "${mode}"; it is "standin", "anthropic", "record" or "replay".`);
+  if (mode && !["standin", "anthropic", "record"].includes(mode))
+    throw new Error(`READER_MODE is "${mode}"; it is "standin", "anthropic", "record" or "replay".`);
   const hasKey = !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
-  if ((mode === "anthropic" || mode === "record") && !hasKey) throw new Error("READER_MODE is anthropic but no key is set. Put ANTHROPIC_API_KEY in .env.");
+  if ((mode === "anthropic" || mode === "record") && !hasKey)
+    throw new Error("READER_MODE is anthropic but no key is set. Put ANTHROPIC_API_KEY in .env.");
   if (mode === "standin" || (!mode && !hasKey)) return (await import("./model/standin")).standInModel();
   const real = (await import("./model/anthropic")).anthropicModel();
   return mode === "record" ? (await import("./model/recorded")).recordingModel(real, recordings) : real;

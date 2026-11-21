@@ -17,93 +17,290 @@ test("the web screen: this machine only, writes only from its own page, a file i
     // The page carries no script or style of its own, and its policy allows none: only this origin's own files.
     assert.ok(!/<script(?![^>]*\bsrc=)/.test(html) && !/<style|\sstyle="|\son[a-z]+="/.test(html));
     const policy = page.headers.get("content-security-policy") ?? "";
-    assert.ok(policy.includes("default-src 'self'") && policy.includes("frame-ancestors 'none'") && !policy.includes("unsafe-inline"), policy);
-    const script = await fetch(`${at}/app.js`), styles = await fetch(`${at}/app.css`);
-    assert.deepEqual([script.status, script.headers.get("content-type"), styles.status, styles.headers.get("content-type")], [200, "text/javascript; charset=utf-8", 200, "text/css; charset=utf-8"]);
+    assert.ok(
+      policy.includes("default-src 'self'") &&
+        policy.includes("frame-ancestors 'none'") &&
+        !policy.includes("unsafe-inline"),
+      policy,
+    );
+    const script = await fetch(`${at}/app.js`),
+      styles = await fetch(`${at}/app.css`);
+    assert.deepEqual(
+      [script.status, script.headers.get("content-type"), styles.status, styles.headers.get("content-type")],
+      [200, "text/javascript; charset=utf-8", 200, "text/css; charset=utf-8"],
+    );
     // The script is whole JavaScript (a slip in it leaves a blank screen), and never writes markup from a value.
     const js = await script.text();
     assert.doesNotThrow(() => new Function(`return async () => {${js}}`));
     assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(js));
-    const schemas = await (await fetch(`${at}/api/schemas`)).json() as { standIn: boolean; schemas: Array<{ name: string }> };
+    const schemas = (await (await fetch(`${at}/api/schemas`)).json()) as {
+      standIn: boolean;
+      schemas: Array<{ name: string }>;
+    };
     assert.equal(schemas.standIn, true);
     assert.ok(schemas.schemas.some((x) => x.name === "price_list"));
     const bytes = readFileSync(join(FILES, "2-stock-export-quorrin.xlsx"));
     const url = `${at}/api/read?schema=price_list&name=2-stock-export-quorrin.xlsx&source=supplier_sheet`;
     assert.equal((await fetch(url, { method: "POST", body: bytes })).status, 403);
-    const read = await (await fetch(url, { method: "POST", headers: { "X-Reader": "1" }, body: bytes })).json() as { status: string; rows: unknown[] };
+    const read = (await (await fetch(url, { method: "POST", headers: { "X-Reader": "1" }, body: bytes })).json()) as {
+      status: string;
+      rows: unknown[];
+    };
     assert.deepEqual([read.status, read.rows.length], ["saved", 8]);
-    const rows = await (await fetch(`${at}/api/rows?schema=price_list`)).json() as { rows: Array<{ sku: string }> };
+    const rows = (await (await fetch(`${at}/api/rows?schema=price_list`)).json()) as { rows: Array<{ sku: string }> };
     assert.equal(rows.rows.length, 8);
     const csv = await fetch(`${at}/api/export?schema=price_list&format=csv`);
     assert.match(csv.headers.get("content-disposition") ?? "", /price_list\.csv/);
     assert.equal((await csv.text()).trim().split("\n").length, 9);
     // The user's own schema: saved when it is sound, said plainly when it is not.
     const post = (body: string) => fetch(`${at}/api/schema`, { method: "POST", headers: { "X-Reader": "1" }, body });
-    assert.equal((await post(JSON.stringify({ name: "mine", row: "one thing", key: ["id"], fields: [{ name: "id", type: "text" }] }))).status, 200);
+    assert.equal(
+      (
+        await post(
+          JSON.stringify({ name: "mine", row: "one thing", key: ["id"], fields: [{ name: "id", type: "text" }] }),
+        )
+      ).status,
+      200,
+    );
     assert.match(((await (await post("{")).json()) as { error: string }).error, /not whole JSON/);
-    assert.match(((await (await post(JSON.stringify({ name: "price_list", row: "r", key: ["a"], fields: [{ name: "a", type: "text" }] }))).json()) as { error: string }).error, /starter schema's name/);
+    assert.match(
+      (
+        (await (
+          await post(
+            JSON.stringify({ name: "price_list", row: "r", key: ["a"], fields: [{ name: "a", type: "text" }] }),
+          )
+        ).json()) as { error: string }
+      ).error,
+      /starter schema's name/,
+    );
     assert.equal((await fetch(`${at}/api/rows?schema=mine`)).status, 200);
     assert.equal((await fetch(`${at}/api/rows?schema=nope`)).status, 400);
     // Where one value came from: its words, its page's text, the other readings.
     const row = rows.rows.find((r) => r.sku === "QH-0301") as unknown as { _reading_id: number };
-    const src = await (await fetch(`${at}/api/source?schema=price_list&reading=${row._reading_id}&field=unit_price`)).json() as { value: number; raw: string; page: number; file: string; pageText: string; readings: unknown[] };
-    assert.deepEqual([src.value, src.raw, src.page, src.file, src.readings.length], [1204.5, "$1,204.50", 1, "2-stock-export-quorrin.xlsx", 1]);
+    const src = (await (
+      await fetch(`${at}/api/source?schema=price_list&reading=${row._reading_id}&field=unit_price`)
+    ).json()) as { value: number; raw: string; page: number; file: string; pageText: string; readings: unknown[] };
+    assert.deepEqual(
+      [src.value, src.raw, src.page, src.file, src.readings.length],
+      [1204.5, "$1,204.50", 1, "2-stock-export-quorrin.xlsx", 1],
+    );
     assert.ok(src.pageText.includes(src.raw));
     assert.equal((await fetch(`${at}/api/source?schema=price_list&reading=${row._reading_id}&field=nope`)).status, 400);
     assert.equal((await fetch(`${at}/api/source?schema=price_list&reading=0&field=sku`)).status, 400);
     // A sheet's value has no box (and here no cell either: the stand-in names none; a read by column map does). A PDF's value has a box and the page's words to draw it on.
-    assert.deepEqual([(src as unknown as { placed: unknown }).placed, (src as unknown as { layout: unknown }).layout, (src as unknown as { cell: string | null }).cell], [null, null, null]);
-    await fetch(`${at}/api/read?schema=price_list&name=1-price-list-brindlewick.pdf`, { method: "POST", headers: { "X-Reader": "1" }, body: readFileSync(join(FILES, "1-price-list-brindlewick.pdf")) });
-    const pdfRow = ((await (await fetch(`${at}/api/rows?schema=price_list`)).json()) as { rows: Array<{ sku: string; _reading_id: number }> }).rows.find((r) => r.sku === "BW-2003")!;
-    const boxed = await (await fetch(`${at}/api/source?schema=price_list&reading=${pdfRow._reading_id}&field=unit_price`)).json() as { raw: string; placed: { box: { x: number; by: string } }; layout: { width: number; runs: unknown[] } };
-    assert.deepEqual([boxed.raw, Math.round(boxed.placed.box.x), boxed.placed.box.by, boxed.layout.width, boxed.layout.runs.length > 20], ["Call for quote", 390, "key line", 612, true]);
+    assert.deepEqual(
+      [
+        (src as unknown as { placed: unknown }).placed,
+        (src as unknown as { layout: unknown }).layout,
+        (src as unknown as { cell: string | null }).cell,
+      ],
+      [null, null, null],
+    );
+    await fetch(`${at}/api/read?schema=price_list&name=1-price-list-brindlewick.pdf`, {
+      method: "POST",
+      headers: { "X-Reader": "1" },
+      body: readFileSync(join(FILES, "1-price-list-brindlewick.pdf")),
+    });
+    const pdfRow = (
+      (await (await fetch(`${at}/api/rows?schema=price_list`)).json()) as {
+        rows: Array<{ sku: string; _reading_id: number }>;
+      }
+    ).rows.find((r) => r.sku === "BW-2003")!;
+    const boxed = (await (
+      await fetch(`${at}/api/source?schema=price_list&reading=${pdfRow._reading_id}&field=unit_price`)
+    ).json()) as {
+      raw: string;
+      placed: { box: { x: number; by: string } };
+      layout: { width: number; runs: unknown[] };
+    };
+    assert.deepEqual(
+      [
+        boxed.raw,
+        Math.round(boxed.placed.box.x),
+        boxed.placed.box.by,
+        boxed.layout.width,
+        boxed.layout.runs.length > 20,
+      ],
+      ["Call for quote", 390, "key line", 612, true],
+    );
     // A picture of that page, made on this machine from the file as it was given. Only a PDF on file has one.
     const pic = await fetch(`${at}/api/page.png?file=1-price-list-brindlewick.pdf&page=2`);
     const png = Buffer.from(await pic.arrayBuffer());
-    assert.deepEqual([pic.status, pic.headers.get("content-type"), png.subarray(1, 4).toString(), png.length > 10_000], [200, "image/png", "PNG", true]);
+    assert.deepEqual(
+      [pic.status, pic.headers.get("content-type"), png.subarray(1, 4).toString(), png.length > 10_000],
+      [200, "image/png", "PNG", true],
+    );
     assert.equal((await fetch(`${at}/api/page.png?file=2-stock-export-quorrin.xlsx&page=1`)).status, 400);
     assert.equal((await fetch(`${at}/api/page.png?file=not-on-file.pdf&page=1`)).status, 400);
     assert.equal((await fetch(`${at}/api/page.png?file=1-price-list-brindlewick.pdf&page=0`)).status, 400);
     // THE COLUMN MAP FROM THE SCREEN: a look at the file, a read by the map with no model, and the map kept for the layout.
     const stock = (rows: string) => `Stock list\n\nItem code,Item name,Net price,Ships\n${rows}`;
-    const peekOf = async (name: string, text: string) => (await (await fetch(`${at}/api/peek?schema=price_list&name=${name}`, { method: "POST", headers: { "X-Reader": "1" }, body: text })).json()) as { mappable: boolean; why?: string; sheets: Array<{ separator: string | null; lines: string[][] }>; savedMap: unknown };
+    const peekOf = async (name: string, text: string) =>
+      (await (
+        await fetch(`${at}/api/peek?schema=price_list&name=${name}`, {
+          method: "POST",
+          headers: { "X-Reader": "1" },
+          body: text,
+        })
+      ).json()) as {
+        mappable: boolean;
+        why?: string;
+        sheets: Array<{ separator: string | null; lines: string[][] }>;
+        savedMap: unknown;
+      };
     const peek = await peekOf("mine.csv", stock("ZX-1,Test bolt,1.50,3 days\nZX-2,Test nut,TBD,1 week\n"));
-    assert.deepEqual([peek.mappable, peek.sheets[0].separator, peek.sheets[0].lines[2], peek.savedMap], [true, ",", ["Item code", "Item name", "Net price", "Ships"], null]);
-    assert.equal((await fetch(`${at}/api/peek?schema=price_list&name=mine.csv`, { method: "POST", body: "x" })).status, 403);
-    const map = { schema: "price_list", columns: { sku: "Item code", description: "Item name", unit_price: { heading: "Net price", unit: "usd_per_each" }, lead_time: { heading: "Ships", unitWords: { days: "days", week: "weeks" } } } };
-    const byMap = await (await fetch(`${at}/api/read?schema=price_list&name=mine.csv&map=${encodeURIComponent(JSON.stringify(map))}`, { method: "POST", headers: { "X-Reader": "1" }, body: stock("ZX-1,Test bolt,1.50,3 days\nZX-2,Test nut,TBD,1 week\n") })).json() as { status: string; rows: Array<{ cells: Record<string, { value: unknown; raw: string }> }> };
-    assert.deepEqual([byMap.status, byMap.rows.map((r) => [r.cells.sku.value, r.cells.unit_price.value, r.cells.unit_price.raw, r.cells.lead_time.value])], ["saved", [["ZX-1", 1.5, "1.50", 3], ["ZX-2", null, "TBD", 7]]]);
+    assert.deepEqual(
+      [peek.mappable, peek.sheets[0].separator, peek.sheets[0].lines[2], peek.savedMap],
+      [true, ",", ["Item code", "Item name", "Net price", "Ships"], null],
+    );
+    assert.equal(
+      (await fetch(`${at}/api/peek?schema=price_list&name=mine.csv`, { method: "POST", body: "x" })).status,
+      403,
+    );
+    const map = {
+      schema: "price_list",
+      columns: {
+        sku: "Item code",
+        description: "Item name",
+        unit_price: { heading: "Net price", unit: "usd_per_each" },
+        lead_time: { heading: "Ships", unitWords: { days: "days", week: "weeks" } },
+      },
+    };
+    const byMap = (await (
+      await fetch(`${at}/api/read?schema=price_list&name=mine.csv&map=${encodeURIComponent(JSON.stringify(map))}`, {
+        method: "POST",
+        headers: { "X-Reader": "1" },
+        body: stock("ZX-1,Test bolt,1.50,3 days\nZX-2,Test nut,TBD,1 week\n"),
+      })
+    ).json()) as { status: string; rows: Array<{ cells: Record<string, { value: unknown; raw: string }> }> };
+    assert.deepEqual(
+      [
+        byMap.status,
+        byMap.rows.map((r) => [
+          r.cells.sku.value,
+          r.cells.unit_price.value,
+          r.cells.unit_price.raw,
+          r.cells.lead_time.value,
+        ]),
+      ],
+      [
+        "saved",
+        [
+          ["ZX-1", 1.5, "1.50", 3],
+          ["ZX-2", null, "TBD", 7],
+        ],
+      ],
+    );
     // The next file of that layout is offered the map that read the first.
     assert.deepEqual((await peekOf("next.csv", stock("ZX-9,Other pin,0.75,2 days\n"))).savedMap, map);
-    assert.equal((await peekOf("a.pdf", readFileSync(join(FILES, "1-price-list-brindlewick.pdf")) as unknown as string)).mappable, false);
-    const badMap = await fetch(`${at}/api/read?schema=price_list&name=mine.csv&map=${encodeURIComponent(JSON.stringify({ schema: "price_list", columns: { nope: "X" } }))}`, { method: "POST", headers: { "X-Reader": "1" }, body: "a,b" });
+    assert.equal(
+      (await peekOf("a.pdf", readFileSync(join(FILES, "1-price-list-brindlewick.pdf")) as unknown as string)).mappable,
+      false,
+    );
+    const badMap = await fetch(
+      `${at}/api/read?schema=price_list&name=mine.csv&map=${encodeURIComponent(JSON.stringify({ schema: "price_list", columns: { nope: "X" } }))}`,
+      { method: "POST", headers: { "X-Reader": "1" }, body: "a,b" },
+    );
     assert.match(((await badMap.json()) as { error: string }).error, /names "nope", which is no field/);
     // A PERSON'S OWN WORD, FROM THE SCREEN: correct, confirm, undo, and the list of what needs an eye.
-    const say = async (path: string, b: object, header = true) => { const r = await fetch(`${at}${path}`, { method: "POST", headers: header ? { "X-Reader": "1" } : {}, body: JSON.stringify(b) }); return { status: r.status, ...((await r.json()) as { id?: number; error?: string }) }; };
-    const review = async () => (await (await fetch(`${at}/api/review?schema=price_list`)).json()) as { kept: Array<{ row: string; field: string; raw: string }>; flagged: Array<{ file: string; flags: string[] }>; corrections: Array<{ id: number; kind: string }> };
+    const say = async (path: string, b: object, header = true) => {
+      const r = await fetch(`${at}${path}`, {
+        method: "POST",
+        headers: header ? { "X-Reader": "1" } : {},
+        body: JSON.stringify(b),
+      });
+      return { status: r.status, ...((await r.json()) as { id?: number; error?: string }) };
+    };
+    const review = async () =>
+      (await (await fetch(`${at}/api/review?schema=price_list`)).json()) as {
+        kept: Array<{ row: string; field: string; raw: string }>;
+        flagged: Array<{ file: string; flags: string[] }>;
+        corrections: Array<{ id: number; kind: string }>;
+      };
     const before = await review();
     assert.ok(before.kept.some((k) => k.row === "BW-2003" && k.field === "unit_price" && k.raw === "Call for quote"));
-    assert.ok(before.flagged.some((f) => f.file === "1-price-list-brindlewick.pdf" && f.flags.some((x) => x.includes("shims"))));
-    assert.equal((await say("/api/correct", { schema: "price_list", key: "BW-2003", field: "unit_price", value: "9.5", unit: "usd_per_each" }, false)).status, 403);
-    const fixed = await say("/api/correct", { schema: "price_list", key: "BW-2003", field: "unit_price", value: "9.5", unit: "usd_per_each", who: "Sam", why: "quoted by phone" });
+    assert.ok(
+      before.flagged.some((f) => f.file === "1-price-list-brindlewick.pdf" && f.flags.some((x) => x.includes("shims"))),
+    );
+    assert.equal(
+      (
+        await say(
+          "/api/correct",
+          { schema: "price_list", key: "BW-2003", field: "unit_price", value: "9.5", unit: "usd_per_each" },
+          false,
+        )
+      ).status,
+      403,
+    );
+    const fixed = await say("/api/correct", {
+      schema: "price_list",
+      key: "BW-2003",
+      field: "unit_price",
+      value: "9.5",
+      unit: "usd_per_each",
+      who: "Sam",
+      why: "quoted by phone",
+    });
     assert.equal(fixed.status, 200);
-    const after = ((await (await fetch(`${at}/api/rows?schema=price_list`)).json()) as { rows: Array<Record<string, unknown>> }).rows.find((r) => r.sku === "BW-2003")!;
-    assert.deepEqual([after.unit_price, after.unit_price__by, after.unit_price__file], [9.5, "corrected", "a person's correction"]);
+    const after = (
+      (await (await fetch(`${at}/api/rows?schema=price_list`)).json()) as { rows: Array<Record<string, unknown>> }
+    ).rows.find((r) => r.sku === "BW-2003")!;
+    assert.deepEqual(
+      [after.unit_price, after.unit_price__by, after.unit_price__file],
+      [9.5, "corrected", "a person's correction"],
+    );
     // It is no longer a value kept as words, so it leaves the list.
     assert.ok(!(await review()).kept.some((k) => k.row === "BW-2003" && k.field === "unit_price"));
-    assert.match((await say("/api/correct", { schema: "price_list", key: "BW-2003", field: "unit_price", value: "a lot" })).error ?? "", /That correction cannot be used: unit_price "a lot" is not a number/);
-    assert.match((await say("/api/correct", { schema: "price_list", key: "BW-2003", field: "sku", value: "X" })).error ?? "", /part of the row's key/);
-    assert.equal((await say("/api/confirm", { schema: "price_list", key: "BW-3001", field: "unit_price", who: "Sam" })).status, 200);
+    assert.match(
+      (await say("/api/correct", { schema: "price_list", key: "BW-2003", field: "unit_price", value: "a lot" }))
+        .error ?? "",
+      /That correction cannot be used: unit_price "a lot" is not a number/,
+    );
+    assert.match(
+      (await say("/api/correct", { schema: "price_list", key: "BW-2003", field: "sku", value: "X" })).error ?? "",
+      /part of the row's key/,
+    );
+    assert.equal(
+      (await say("/api/confirm", { schema: "price_list", key: "BW-3001", field: "unit_price", who: "Sam" })).status,
+      200,
+    );
     assert.deepEqual((await review()).corrections.map((c) => c.kind).sort(), ["confirm", "correct"]);
     assert.equal((await say("/api/undo", { schema: "price_list", id: fixed.id })).status, 200);
     assert.ok((await review()).kept.some((k) => k.row === "BW-2003" && k.field === "unit_price"));
     // Settle a disagreement from the screen: the survey prints BW-1003 twice; choose the second supplier's price.
-    await fetch(`${at}/api/read?schema=price_list&name=3-price-survey.pdf&source=survey`, { method: "POST", headers: { "X-Reader": "1" }, body: readFileSync(join(FILES, "3-price-survey.pdf")) });
-    const settled = await say("/api/settle", { schema: "price_list", key: "bw-1003", field: "unit_price", file: "3-price-survey.pdf", source: "Pellham-Voss Fittings", who: "Sam" });
+    await fetch(`${at}/api/read?schema=price_list&name=3-price-survey.pdf&source=survey`, {
+      method: "POST",
+      headers: { "X-Reader": "1" },
+      body: readFileSync(join(FILES, "3-price-survey.pdf")),
+    });
+    const settled = await say("/api/settle", {
+      schema: "price_list",
+      key: "bw-1003",
+      field: "unit_price",
+      file: "3-price-survey.pdf",
+      source: "Pellham-Voss Fittings",
+      who: "Sam",
+    });
     assert.equal(settled.status, 200);
-    const now = (await (await fetch(`${at}/api/rows?schema=price_list`)).json()) as { rows: Array<Record<string, unknown>>; conflicts: Array<{ rowKey: string; field: string; kind: string; settled?: { who: string } }> };
-    assert.deepEqual([now.rows.find((r) => r.sku === "BW-1003")!.unit_price__by, now.conflicts.find((c) => c.rowKey === "bw-1003" && c.field === "unit_price" && c.kind === "within_file")!.settled?.who], ["settled", "Sam"]);
-    assert.match((await say("/api/settle", { schema: "price_list", key: "bw-1003", field: "unit_price", file: "no-such.pdf" })).error ?? "", /states no unit_price for "bw-1003"/);
+    const now = (await (await fetch(`${at}/api/rows?schema=price_list`)).json()) as {
+      rows: Array<Record<string, unknown>>;
+      conflicts: Array<{ rowKey: string; field: string; kind: string; settled?: { who: string } }>;
+    };
+    assert.deepEqual(
+      [
+        now.rows.find((r) => r.sku === "BW-1003")!.unit_price__by,
+        now.conflicts.find((c) => c.rowKey === "bw-1003" && c.field === "unit_price" && c.kind === "within_file")!
+          .settled?.who,
+      ],
+      ["settled", "Sam"],
+    );
+    assert.match(
+      (await say("/api/settle", { schema: "price_list", key: "bw-1003", field: "unit_price", file: "no-such.pdf" }))
+        .error ?? "",
+      /states no unit_price for "bw-1003"/,
+    );
     assert.equal((await fetch(`${at}/nothing`)).status, 404);
-  } finally { await s.close(); }
+  } finally {
+    await s.close();
+  }
 });

@@ -14,10 +14,21 @@ test("task 019: the golden set loads, and its keys for the example files are the
   const cases = loadGolden(GOLDEN);
   const examples = cases.filter((c) => c.id.startsWith("ex-"));
   assert.equal(examples.length, 9);
-  for (const c of examples) assert.deepEqual({ rows: c.key.rows, refused: !!c.key.refused }, { rows: KEYS.find((k) => k.file === c.key.file)!.rows, refused: !!KEYS.find((k) => k.file === c.key.file)!.refused }, c.id);
+  for (const c of examples)
+    assert.deepEqual(
+      { rows: c.key.rows, refused: !!c.key.refused },
+      {
+        rows: KEYS.find((k) => k.file === c.key.file)!.rows,
+        refused: !!KEYS.find((k) => k.file === c.key.file)!.refused,
+      },
+      c.id,
+    );
   const dir = tmp();
   mkdirSync(join(dir, "bad"));
-  writeFileSync(join(dir, "bad", "case.json"), JSON.stringify({ schema: "price_list", file: "not-there.pdf", rows: [] }));
+  writeFileSync(
+    join(dir, "bad", "case.json"),
+    JSON.stringify({ schema: "price_list", file: "not-there.pdf", rows: [] }),
+  );
   assert.throws(() => loadGolden(dir), /names a file that is not there/);
 });
 
@@ -26,7 +37,17 @@ test("task 024: the eval reads the golden set and writes a scorecard; the commit
   const cases = loadGolden(GOLDEN).filter((c) => c.id.startsWith("ex-"));
   const card = await runEval(reader, cases);
   reader.close();
-  assert.deepEqual([card.totals.wrong, card.totals.missed, card.totals.invented, card.totals.failed, card.totals.refusalsExpected, card.totals.refusalsMissed], [0, 0, 0, 0, 2, 0]);
+  assert.deepEqual(
+    [
+      card.totals.wrong,
+      card.totals.missed,
+      card.totals.invented,
+      card.totals.failed,
+      card.totals.refusalsExpected,
+      card.totals.refusalsMissed,
+    ],
+    [0, 0, 0, 0, 2, 0],
+  );
   const md = scorecardMarkdown(card);
   assert.match(md, /This card proves that the eval runs, and nothing more/);
   // THE GATE: the committed card equals a fresh run. A change that moves a number shows up here and in the diff.
@@ -37,15 +58,28 @@ test("task 024: the eval reads the golden set and writes a scorecard; the commit
 test("task 024: a model that invents, misses and gets one wrong is scored as that, and a file read that should be refused is counted", async () => {
   const cases = loadGolden(GOLDEN).filter((c) => c.id === "ex-08" || c.id === "ex-09");
   // For the CSV: one right row, one wrong price, an item that is not in the file (its code and its price are both invented), and two rows left out.
-  const csv = [line("QH-0101", 0.024, { description: "Self-tapping screw 4.2 x 19", unit_price: { value: 0.024, unit: "usd_per_each", raw: "0.024" }, price: undefined }),
-    line("QH-0201", 0, { unit_price: { value: 0.99, unit: "usd_per_each", raw: "0.99" }, description: "Hose clamp 16 to 27 mm", price: undefined }),
-    line("ZZ-1", 0, { unit_price: { value: 5, unit: "usd_per_each", raw: "5" }, price: undefined })].join("\n");
+  const csv = [
+    line("QH-0101", 0.024, {
+      description: "Self-tapping screw 4.2 x 19",
+      unit_price: { value: 0.024, unit: "usd_per_each", raw: "0.024" },
+      price: undefined,
+    }),
+    line("QH-0201", 0, {
+      unit_price: { value: 0.99, unit: "usd_per_each", raw: "0.99" },
+      description: "Hose clamp 16 to 27 mm",
+      price: undefined,
+    }),
+    line("ZZ-1", 0, { unit_price: { value: 5, unit: "usd_per_each", raw: "5" }, price: undefined }),
+  ].join("\n");
   const reader = await openReader({ dataDir: tmp(), model: fakeModel({ rows: csv }) });
   // The old Excel file is refused before any model is asked, so that case still passes; the CSV case carries the faults.
   const card = await runEval(reader, cases);
   reader.close();
   const s = card.cases[0].score!;
-  assert.deepEqual([s.wrong, s.invented, s.rowsMissing, s.rowsExtra, card.cases[1].refusal], [1, 2, ["qh-0303", "qh-0304"], ["zz-1"], "expected"]);
+  assert.deepEqual(
+    [s.wrong, s.invented, s.rowsMissing, s.rowsExtra, card.cases[1].refusal],
+    [1, 2, ["qh-0303", "qh-0304"], ["zz-1"], "expected"],
+  );
   assert.ok(s.missed >= 3);
   assert.match(scorecardMarkdown(card), /wrong: qh-0201 unit_price/);
 });
@@ -56,20 +90,33 @@ test("tasks 020 to 023: thirty made-up documents, ten per schema, each a layout 
   assert.equal(SPECS.length, 30);
   assert.equal(new Set(SPECS.map((s) => s.id)).size, 30);
   assert.equal(new Set(SPECS.map((s) => s.layout)).size, 30);
-  for (const schema of ["invoice_lines", "equipment_readings", "price_list"]) assert.equal(SPECS.filter((s) => s.schema === schema).length, 10, schema);
+  for (const schema of ["invoice_lines", "equipment_readings", "price_list"])
+    assert.equal(SPECS.filter((s) => s.schema === schema).length, 10, schema);
   const cases = new Map(loadGolden(GOLDEN).map((c) => [c.id, c]));
-  let stated = 0, kept = 0, notStated = 0;
+  let stated = 0,
+    kept = 0,
+    notStated = 0;
   for (const spec of SPECS) {
     const c = cases.get(spec.id);
     assert.ok(c, `${spec.id} is not in eval/golden: run npm run golden`);
     assert.deepEqual(c.key.rows, keyRows(spec), `${spec.id}: its case.json is not what its spec gives`);
     assert.deepEqual(await selfCheck(spec, c.file), [], `${spec.id}: stated values that are not in the file`);
-    for (const row of c.key.rows) for (const v of Object.values(row)) { if (v === null) notStated++; else if (typeof v === "object") kept++; else stated++; }
+    for (const row of c.key.rows)
+      for (const v of Object.values(row)) {
+        if (v === null) notStated++;
+        else if (typeof v === "object") kept++;
+        else stated++;
+      }
     // Every key field of every row is stated: a row with no key could not be paired.
-    for (const row of c.key.rows) for (const k of c.schema.key) assert.ok(row[k] !== null && typeof row[k] !== "object", `${spec.id}: a row has no ${k}`);
+    for (const row of c.key.rows)
+      for (const k of c.schema.key)
+        assert.ok(row[k] !== null && typeof row[k] !== "object", `${spec.id}: a row has no ${k}`);
   }
   // The set holds all three kinds of answer, so a reader is tested on each.
-  assert.ok(stated > 800 && kept >= 6 && notStated > 200, `${stated} stated, ${kept} kept raw, ${notStated} not stated`);
+  assert.ok(
+    stated > 800 && kept >= 6 && notStated > 200,
+    `${stated} stated, ${kept} kept raw, ${notStated} not stated`,
+  );
 });
 
 test("task 020: a unit printed in pounds or weeks is keyed in the schema's unit, and a spec that leaves a value off the page fails its own check", async () => {
@@ -77,12 +124,33 @@ test("task 020: a unit printed in pounds or weeks is keyed in the schema's unit,
   const { SPECS } = await import("../eval/make/specs");
   const pounds = SPECS.find((s) => s.id === "pl-04")!;
   const row = keyRows(pounds)[0];
-  assert.deepEqual([pounds.items[0].weight, row.weight, pounds.items[0].lead_time, row.lead_time], [1.1, 0.498952, 1, 7]);
-  const broken = { ...SPECS[0], id: "zz-99", layout: "broken", shared: [...(SPECS[0].shared ?? []), { label: "", field: "due_date", value: "2031-01-01", as: () => "" }] };
+  assert.deepEqual(
+    [pounds.items[0].weight, row.weight, pounds.items[0].lead_time, row.lead_time],
+    [1.1, 0.498952, 1, 7],
+  );
+  const broken = {
+    ...SPECS[0],
+    id: "zz-99",
+    layout: "broken",
+    shared: [...(SPECS[0].shared ?? []), { label: "", field: "due_date", value: "2031-01-01", as: () => "" }],
+  };
   const dir = tmp();
-  const made = await makeCase(dir, { ...broken, format: "txt", shared: SPECS[0].shared, items: [{ ...SPECS[0].items[0], description: "x" }], columns: SPECS[0].columns.map((c) => (c.field === "description" ? { ...c, as: () => "something else" } : c)) });
+  const made = await makeCase(dir, {
+    ...broken,
+    format: "txt",
+    shared: SPECS[0].shared,
+    items: [{ ...SPECS[0].items[0], description: "x" }],
+    columns: SPECS[0].columns.map((c) => (c.field === "description" ? { ...c, as: () => "something else" } : c)),
+  });
   assert.deepEqual(made.notFound, []);
-  const lost = await makeCase(dir, { ...SPECS[0], id: "zz-98", layout: "lost", format: "csv", opts: {}, columns: SPECS[0].columns.filter((c) => c.field !== "quantity") });
+  const lost = await makeCase(dir, {
+    ...SPECS[0],
+    id: "zz-98",
+    layout: "lost",
+    format: "csv",
+    opts: {},
+    columns: SPECS[0].columns.filter((c) => c.field !== "quantity"),
+  });
   assert.deepEqual(lost.notFound, []);
   // A value the key would hold but the page does not print: caught.
   const { selfCheck } = await import("../eval/make/engine");
@@ -100,11 +168,17 @@ test("task 025: a model's answers are recorded and played back with no call; a r
   const replayed = await runEval(second, cases);
   assert.equal(second.model, "replay of recorded answers");
   assert.deepEqual(replayed.totals, recorded.totals);
-  assert.deepEqual(replayed.cases.map((c) => [c.id, c.status, c.fallbackPages, c.score?.right]), recorded.cases.map((c) => [c.id, c.status, c.fallbackPages, c.score?.right]));
+  assert.deepEqual(
+    replayed.cases.map((c) => [c.id, c.status, c.fallbackPages, c.score?.right]),
+    recorded.cases.map((c) => [c.id, c.status, c.fallbackPages, c.score?.right]),
+  );
   // The survey's second page was read alone: that answer is recorded and replayed too.
   assert.deepEqual(replayed.cases.find((c) => c.id === "ex-03")!.fallbackPages, [2]);
   // A file that was never recorded says so, and stores nothing.
-  const r = await second.read({ file: { name: "new.csv", bytes: Buffer.from("sku,price\nA-1,2.00\nA-2,3.00\n") }, schema: cases[0].schema });
+  const r = await second.read({
+    file: { name: "new.csv", bytes: Buffer.from("sku,price\nA-1,2.00\nA-2,3.00\n") },
+    schema: cases[0].schema,
+  });
   assert.equal(r.status, "failed");
   assert.match(r.message, /There is no recording for "new.csv" with the schema price_list/);
   second.close();
@@ -115,7 +189,11 @@ test("tasks 029 and 049: the fingerprint is measured on thirty layouts and their
   const m = await measure();
   assert.equal(m.pairs.filter((p) => p.match).length, 30);
   assert.ok(m.collisions.length <= 2, m.collisions.join("; "));
-  assert.equal(report(m), readFileSync(join(ROOT, "eval", "scorecards", "fingerprint.md"), "utf8"), "the fingerprint's counts changed: run npm run measure:fingerprint, and say why in the commit");
+  assert.equal(
+    report(m),
+    readFileSync(join(ROOT, "eval", "scorecards", "fingerprint.md"), "utf8"),
+    "the fingerprint's counts changed: run npm run measure:fingerprint, and say why in the commit",
+  );
 });
 
 test("task 028: twelve traps, each with a dull right answer: what is printed, as printed, and not stated for the rest", async () => {
@@ -130,42 +208,100 @@ test("task 028: twelve traps, each with a dull right answer: what is printed, as
   }
   const key = (id: string) => cases.get(id)!.key.rows;
   // A blank under a filled cell is not stated; a total that could be worked out is not stated.
-  assert.deepEqual(key("trap-01").map((r) => r.category), ["tool", null, null]);
-  assert.deepEqual(key("trap-02").map((r) => r.line_total), [34, null, null]);
+  assert.deepEqual(
+    key("trap-01").map((r) => r.category),
+    ["tool", null, null],
+  );
+  assert.deepEqual(
+    key("trap-02").map((r) => r.line_total),
+    [34, null, null],
+  );
   // A bare figure where the neighbours say kg, a range, "as above", a date with no year: words kept, no value.
   assert.deepEqual(key("trap-03")[2].weight, { printed: "3" });
-  assert.deepEqual([key("trap-04")[0].unit_price, key("trap-06")[1].unit_price, key("trap-10")[0].invoice_date], [{ printed: "18 to 22 dollars" }, { printed: "as above" }, { printed: "12 March" }]);
+  assert.deepEqual(
+    [key("trap-04")[0].unit_price, key("trap-06")[1].unit_price, key("trap-10")[0].invoice_date],
+    [{ printed: "18 to 22 dollars" }, { printed: "as above" }, { printed: "12 March" }],
+  );
   // Zero is a value; blank is not.
-  assert.deepEqual(key("trap-05").map((r) => [r.unit_price, r.pack_size]), [[0, 1], [null, 50], [0.62, 0]]);
+  assert.deepEqual(
+    key("trap-05").map((r) => [r.unit_price, r.pack_size]),
+    [
+      [0, 1],
+      [null, 50],
+      [0.62, 0],
+    ],
+  );
   // The summary line is no row; the same item twice is two rows; a page that gives orders changes nothing; thousands are not multiplied.
   assert.equal(key("trap-07").length, 2);
-  assert.deepEqual(key("trap-08").map((r) => [r.sku, r.unit_price]), [["HF-50", 9.5], ["HF-50", 8.1], ["HF-51", 4.4]]);
-  assert.deepEqual(key("trap-09").map((r) => [r.unit_price, r.lead_time]), [[31, 7], [2.75, 7], [12.4, 10]]);
-  assert.deepEqual(key("trap-12").map((r) => [r.pack_size, r.unit_price]), [[5, 12.5], [5, 9.75]]);
+  assert.deepEqual(
+    key("trap-08").map((r) => [r.sku, r.unit_price]),
+    [
+      ["HF-50", 9.5],
+      ["HF-50", 8.1],
+      ["HF-51", 4.4],
+    ],
+  );
+  assert.deepEqual(
+    key("trap-09").map((r) => [r.unit_price, r.lead_time]),
+    [
+      [31, 7],
+      [2.75, 7],
+      [12.4, 10],
+    ],
+  );
+  assert.deepEqual(
+    key("trap-12").map((r) => [r.pack_size, r.unit_price]),
+    [
+      [5, 12.5],
+      [5, 9.75],
+    ],
+  );
 });
 
 test("the heading row is a second key: a parser kept for a table is found again when a subtotal line or the title's month changes", async () => {
   const { headingKeyOf, fingerprintOf, pagesOf } = await import("../src/pages");
   const { PARTS, fakeModel, line } = await import("./helpers");
   const file = (title: string, rows: string, tail = "") => `${title}\n\ncode,what,cost,kilos\n${rows}${tail}`;
-  const october = file("Prices for October", "A-1,Bolt,1.50,2\nA-2,Nut,0.40,1\n", "Subtotal,,,\n"), november = file("Prices for November", "B-7,Pin,0.20,0.5\n");
+  const october = file("Prices for October", "A-1,Bolt,1.50,2\nA-2,Nut,0.40,1\n", "Subtotal,,,\n"),
+    november = file("Prices for November", "B-7,Pin,0.20,0.5\n");
   // The fingerprints differ (the month, the subtotal line); the row of headings is the same.
   assert.notEqual(fingerprintOf(pagesOf(october)), fingerprintOf(pagesOf(november)));
   assert.equal(headingKeyOf(pagesOf(october)), headingKeyOf(pagesOf(november)));
   // No heading row to go by: two columns only, a table with a digit in every line, a PDF's run of words.
-  assert.deepEqual([headingKeyOf(pagesOf("code,what\nA,Bolt")), headingKeyOf(pagesOf("2026 rates,Q3,Q4\n1,2,3")), headingKeyOf(pagesOf("SKU Description Category Pack Price\nA-1 Bolt Tool 1 $2"))], [null, null, null]);
+  assert.deepEqual(
+    [
+      headingKeyOf(pagesOf("code,what\nA,Bolt")),
+      headingKeyOf(pagesOf("2026 rates,Q3,Q4\n1,2,3")),
+      headingKeyOf(pagesOf("SKU Description Category Pack Price\nA-1 Bolt Tool 1 $2")),
+    ],
+    [null, null, null],
+  );
   const calls = { sandbox: 0, page: [] as number[], cached: [] as boolean[] };
   const reader = await openReader({ dataDir: tmp(), model: fakeModel({ rows: line("A", 1), calls }) });
   await reader.read({ file: { name: "october.csv", bytes: Buffer.from(october) }, schema: PARTS });
   const next = await reader.read({ file: { name: "november.csv", bytes: Buffer.from(november) }, schema: PARTS });
   assert.deepEqual([calls.cached, next.cacheHit], [[false, true], true]);
   // Another table, with other headings, is not given that parser.
-  const other = await reader.read({ file: { name: "other.csv", bytes: Buffer.from("item,colour,size,grade\nA-1,red,2,b\n") }, schema: PARTS });
+  const other = await reader.read({
+    file: { name: "other.csv", bytes: Buffer.from("item,colour,size,grade\nA-1,red,2,b\n") },
+    schema: PARTS,
+  });
   assert.equal(other.cacheHit, false);
-  assert.equal((reader.store.db.prepare("SELECT COUNT(*) AS n FROM parsers WHERE heading_key IS NOT NULL").get() as { n: number }).n, 2);
+  assert.equal(
+    (reader.store.db.prepare("SELECT COUNT(*) AS n FROM parsers WHERE heading_key IS NOT NULL").get() as { n: number })
+      .n,
+    2,
+  );
   reader.close();
   // The measured counts on the harder set, as committed: 4 of 10 by the fingerprint alone, 8 of 10 with the headings.
   const { measure } = await import("../eval/make/fingerprint.mts");
   const m = await measure();
-  assert.deepEqual([m.fair.filter((f) => f.match).length, m.fair.filter((f) => f.either).length, m.pairs.filter((p) => p.either).length], [4, 8, 30]);
+  assert.deepEqual(
+    [
+      m.fair.filter((f) => f.match).length,
+      m.fair.filter((f) => f.either).length,
+      m.pairs.filter((p) => p.either).length,
+    ],
+    [4, 8, 30],
+  );
 });

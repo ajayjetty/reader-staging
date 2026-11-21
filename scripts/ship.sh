@@ -1,13 +1,15 @@
 #!/bin/sh
 # Check, then commit and push: nothing leaves this machine with a failing check.
 #   sh scripts/ship.sh "the commit message"
-# Runs the type check, the tests and the scan. Any failure stops it before the commit.
+# Runs the type check, the linter, the format check, the tests and the scan. Any failure stops it before the commit.
 [ -n "$1" ] || { echo "Give the commit message."; exit 2; }
 cd "$(dirname "$0")/.." || exit 1
 # The laptop rule: a heavy job waits while the machine is busy (1-minute load above 5), for up to ten minutes.
 tries=0
 while [ "$(uptime | sed 's/.*load averages*: *//' | awk '{ print ($1 > 5) }')" = "1" ] && [ $tries -lt 40 ]; do sleep 15; tries=$((tries + 1)); done
 nice -n 10 npx tsc --noEmit || { echo "The type check failed. Nothing was committed."; exit 1; }
+nice -n 10 npx eslint . || { echo "The linter found something. Nothing was committed."; exit 1; }
+nice -n 10 npx prettier --check . > /dev/null || { nice -n 10 npx prettier --check . | tail -5; echo "Some files are not formatted (npm run format). Nothing was committed."; exit 1; }
 out=$(nice -n 10 npm test 2>&1)
 echo "$out" | grep -E "^# (pass|fail)"
 echo "$out" | grep -q "^# fail 0" || { echo "$out" | grep "^not ok"; echo "Tests failed. Nothing was committed."; exit 1; }

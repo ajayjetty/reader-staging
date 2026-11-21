@@ -61,15 +61,22 @@ const HELP = `reader: messy files into typed rows
   With no key, the stand-in model reads the example files only.`;
 
 function args(argv: string[]) {
-  const flags: Record<string, string> = {}, rest: string[] = [];
+  const flags: Record<string, string> = {},
+    rest: string[] = [];
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i].startsWith("--")) { const k = argv[i].slice(2); const v = argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[++i] : "true"; flags[k] = v; }
-    else rest.push(argv[i]);
+    if (argv[i].startsWith("--")) {
+      const k = argv[i].slice(2);
+      const v = argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[++i] : "true";
+      flags[k] = v;
+    } else rest.push(argv[i]);
   }
   return { flags, rest };
 }
 
-const cell = (v: unknown, w: number) => { const s = v == null ? "" : String(v); return (s.length > w ? `${s.slice(0, w - 1)}…` : s).padEnd(w); };
+const cell = (v: unknown, w: number) => {
+  const s = v == null ? "" : String(v);
+  return (s.length > w ? `${s.slice(0, w - 1)}…` : s).padEnd(w);
+};
 
 function printRows(schema: Schema, rows: Array<Record<string, unknown>>): void {
   const shown = schema.fields.slice(0, 8);
@@ -80,7 +87,9 @@ function printRows(schema: Schema, rows: Array<Record<string, unknown>>): void {
 }
 /** A value with its unit; a value not stated says what the file printed instead, in brackets. */
 function valueSaid(r: Record<string, unknown>, name: string): string {
-  const v = r[name], unit = r[`${name}__unit`], raw = r[`${name}__raw`];
+  const v = r[name],
+    unit = r[`${name}__unit`],
+    raw = r[`${name}__raw`];
   if (v == null) return raw && raw !== "Not stated" ? `[${raw}]` : "not stated";
   return `${v}${unit ? ` ${unit}` : ""}`;
 }
@@ -89,8 +98,12 @@ function printResult(r: ReadResult): void {
   console.log(`\n${r.status === "saved" ? "✓" : r.status === "review" ? "!" : "✗"} ${r.message}`);
   if (r.usage.calls) console.log(`    model use: ${r.cost}`);
   for (const f of r.flags) console.log(`    flag: ${f}`);
-  for (const c of r.conflicts.slice(0, MOST_SHOWN)) console.log(`    differs: ${c.rowKey} ${c.field}: ${c.shown.value}${c.shown.unit ? ` ${c.shown.unit}` : ""} (${c.shown.source ?? c.shown.file}, shown) against ${c.other.value}${c.other.unit ? ` ${c.other.unit}` : ""} (${c.other.source ?? c.other.file}); ${c.why}`);
-  if (r.conflicts.length > MOST_SHOWN) console.log(`    and ${r.conflicts.length - MOST_SHOWN} more (reader conflicts --schema <s>)`);
+  for (const c of r.conflicts.slice(0, MOST_SHOWN))
+    console.log(
+      `    differs: ${c.rowKey} ${c.field}: ${c.shown.value}${c.shown.unit ? ` ${c.shown.unit}` : ""} (${c.shown.source ?? c.shown.file}, shown) against ${c.other.value}${c.other.unit ? ` ${c.other.unit}` : ""} (${c.other.source ?? c.other.file}); ${c.why}`,
+    );
+  if (r.conflicts.length > MOST_SHOWN)
+    console.log(`    and ${r.conflicts.length - MOST_SHOWN} more (reader conflicts --schema <s>)`);
 }
 /** How many disagreements a read prints before it says "and N more". */
 const MOST_SHOWN = 5;
@@ -104,16 +117,35 @@ async function demo(): Promise<void> {
   process.env.READER_MODE = process.env.READER_MODE || "standin";
   const reader = await openReader({ dataDir });
   const schema = loadSchema("price_list");
-  console.log(`Reader demo. Model: ${reader.model}. Schema: price_list (key: ${schema.key.join(", ")}). Data: ${dataDir}\nEvery company, item and figure in the example files is made up.`);
-  const plan: Array<[string, string]> = [["1-price-list-brindlewick.pdf", "supplier_price_list"], ["2-stock-export-quorrin.xlsx", "supplier_sheet"], ["3-price-survey.pdf", "survey"], ["4-price-list-brindlewick-november.pdf", "supplier_price_list"]];
-  for (const [f, kind] of plan) printResult(await reader.read({ file: join(files, f), schema, sourceKind: kind, onStep: (s) => console.log(`  · ${f}: ${s}`) }));
+  console.log(
+    `Reader demo. Model: ${reader.model}. Schema: price_list (key: ${schema.key.join(", ")}). Data: ${dataDir}\nEvery company, item and figure in the example files is made up.`,
+  );
+  const plan: Array<[string, string]> = [
+    ["1-price-list-brindlewick.pdf", "supplier_price_list"],
+    ["2-stock-export-quorrin.xlsx", "supplier_sheet"],
+    ["3-price-survey.pdf", "survey"],
+    ["4-price-list-brindlewick-november.pdf", "supplier_price_list"],
+  ];
+  for (const [f, kind] of plan)
+    printResult(
+      await reader.read({
+        file: join(files, f),
+        schema,
+        sourceKind: kind,
+        onStep: (s) => console.log(`  · ${f}: ${s}`),
+      }),
+    );
   const rows = reader.rows(schema);
-  console.log(`\nTHE TABLE (${rows.length} rows, one per sku; a value in [brackets] is what the file printed where no typed value could be stored):\n`);
+  console.log(
+    `\nTHE TABLE (${rows.length} rows, one per sku; a value in [brackets] is what the file printed where no typed value could be stored):\n`,
+  );
   printRows(schema, rows);
   mkdirSync("out", { recursive: true });
   writeFileSync("out/price_list.csv", reader.export(schema, "csv"));
   writeFileSync("out/price_list.json", reader.export(schema, "json"));
-  console.log(`\n${reader.conflicts(schema).length} disagreements are on record (reader conflicts --schema price_list). Wrote out/price_list.csv and out/price_list.json.\nThe same rows are in the SQLite table rows_price_list in ${join(dataDir, "reader.db")}.`);
+  console.log(
+    `\n${reader.conflicts(schema).length} disagreements are on record (reader conflicts --schema price_list). Wrote out/price_list.csv and out/price_list.json.\nThe same rows are in the SQLite table rows_price_list in ${join(dataDir, "reader.db")}.`,
+  );
   reader.close();
 }
 
@@ -121,7 +153,10 @@ async function main(): Promise<void> {
   loadEnv();
   const [cmd, ...more] = process.argv.slice(2);
   const { flags, rest } = args(more);
-  if (!cmd || cmd === "help" || cmd === "--help" || cmd === "-h") { console.log(HELP); return; }
+  if (!cmd || cmd === "help" || cmd === "--help" || cmd === "-h") {
+    console.log(HELP);
+    return;
+  }
   if (cmd === "demo") return demo();
   if (cmd === "eval") {
     const { loadGolden, runEval, writeScorecard } = await import("./eval");
@@ -134,29 +169,69 @@ async function main(): Promise<void> {
     const byMap = flags["by-map"] === "true";
     const only = flags.only ?? (byMap ? "" : reader.model.startsWith("stand-in") ? "ex-" : "");
     const cases = all.filter((c) => c.id.startsWith(only) && (!byMap || c.map != null));
-    if (cases.length < all.length) console.log(`${all.length - cases.length} of the ${all.length} golden documents are left out (${byMap ? "read by column map: only sheets, CSVs and text tables have one" : `only "${only}"${flags.only ? "" : ": the stand-in model cannot read the others; they wait for a real model"}`}).`);
-    console.log(`Reading ${cases.length} golden documents with ${byMap ? "their column maps, no model" : reader.model}.`);
-    const card = await runEval(reader, cases, (r) => console.log(`  ${r.id}: ${r.refusal === "expected" ? "refused, as it should be" : r.status}${r.score ? `; right ${r.score.right + r.score.keptRaw}, wrong ${r.score.wrong}, missed ${r.score.missed}, invented ${r.score.invented}` : ""}`), { byMap });
+    if (cases.length < all.length)
+      console.log(
+        `${all.length - cases.length} of the ${all.length} golden documents are left out (${byMap ? "read by column map: only sheets, CSVs and text tables have one" : `only "${only}"${flags.only ? "" : ": the stand-in model cannot read the others; they wait for a real model"}`}).`,
+      );
+    console.log(
+      `Reading ${cases.length} golden documents with ${byMap ? "their column maps, no model" : reader.model}.`,
+    );
+    const card = await runEval(
+      reader,
+      cases,
+      (r) =>
+        console.log(
+          `  ${r.id}: ${r.refusal === "expected" ? "refused, as it should be" : r.status}${r.score ? `; right ${r.score.right + r.score.keptRaw}, wrong ${r.score.wrong}, missed ${r.score.missed}, invented ${r.score.invented}` : ""}`,
+        ),
+      { byMap },
+    );
     reader.close();
     const t = card.totals;
-    console.log(`Right ${t.right}, kept raw ${t.keptRaw}, wrong ${t.wrong}, missed ${t.missed}, invented ${t.invented}. ${t.failed} failed that should not have.`);
-    console.log(`Wrote ${writeScorecard(resolve(flags.out ?? "eval/scorecards"), flags.name ?? (byMap ? "column-map" : reader.model.startsWith("stand-in") ? "stand-in" : reader.model), card).join(" and ")}`);
+    console.log(
+      `Right ${t.right}, kept raw ${t.keptRaw}, wrong ${t.wrong}, missed ${t.missed}, invented ${t.invented}. ${t.failed} failed that should not have.`,
+    );
+    console.log(
+      `Wrote ${writeScorecard(resolve(flags.out ?? "eval/scorecards"), flags.name ?? (byMap ? "column-map" : reader.model.startsWith("stand-in") ? "stand-in" : reader.model), card).join(" and ")}`,
+    );
     if (t.wrong + t.missed + t.invented + t.failed + t.refusalsMissed) process.exitCode = 1;
     return;
   }
   if (cmd === "doctor") {
     const { doctor } = await import("./doctor");
     const checks = await doctor();
-    for (const c of checks) console.log(`${c.ok === true ? "ok  " : c.ok === false ? "FAIL" : "note"} ${c.name}: ${c.said}`);
+    for (const c of checks)
+      console.log(`${c.ok === true ? "ok  " : c.ok === false ? "FAIL" : "note"} ${c.name}: ${c.said}`);
     if (checks.some((c) => c.ok === false)) process.exitCode = 1;
     return;
   }
-  if (cmd === "schemas") { for (const n of starterSchemas()) { const s = loadSchema(n); console.log(`${n}: ${s.description ?? ""} (${s.fields.length} fields, key ${s.key.join(" + ")})`); } return; }
-  if (cmd === "serve") { const { serve } = await import("./web/server"); await serve(flags.port ? Number(flags.port) : 4380); return; }
+  if (cmd === "schemas") {
+    for (const n of starterSchemas()) {
+      const s = loadSchema(n);
+      console.log(`${n}: ${s.description ?? ""} (${s.fields.length} fields, key ${s.key.join(" + ")})`);
+    }
+    return;
+  }
+  if (cmd === "serve") {
+    const { serve } = await import("./web/server");
+    await serve(flags.port ? Number(flags.port) : 4380);
+    return;
+  }
   let reader: Reader | null = null;
-  const need = () => { if (!flags.schema) throw new Error("Say which schema: --schema <name or path>. `reader schemas` lists the starters."); return loadSchema(flags.schema); };
+  const need = () => {
+    if (!flags.schema)
+      throw new Error("Say which schema: --schema <name or path>. `reader schemas` lists the starters.");
+    return loadSchema(flags.schema);
+  };
   try {
-    if (cmd === "backup") { if (!rest[0]) throw new Error("Say where to: reader backup <folder>."); reader = await openReader(); const b = reader.backup(rest[0]); console.log(`Backed up to ${b.folder}: the database and ${b.files} file${b.files === 1 ? "" : "s"}. It is not encrypted; keep it as safe as the data.`); return; }
+    if (cmd === "backup") {
+      if (!rest[0]) throw new Error("Say where to: reader backup <folder>.");
+      reader = await openReader();
+      const b = reader.backup(rest[0]);
+      console.log(
+        `Backed up to ${b.folder}: the database and ${b.files} file${b.files === 1 ? "" : "s"}. It is not encrypted; keep it as safe as the data.`,
+      );
+      return;
+    }
     if (cmd === "restore") {
       if (!rest[0]) throw new Error("Say which backup: reader restore <backup folder>.");
       const { restoreBackup } = await import("./store");
@@ -167,12 +242,34 @@ async function main(): Promise<void> {
     if (cmd === "files" || cmd === "forget") {
       reader = await openReader();
       const all = reader.documents();
-      if (cmd === "files") { for (const d of all) console.log(`${d.addedAt.slice(0, 10)}  ${String(d.bytes).padStart(9)} bytes  ${d.name}`); if (!all.length) console.log("No file is on file."); return; }
-      const names = flags["older-than"] ? all.filter((d) => d.addedAt.slice(0, 10) < flags["older-than"]).map((d) => d.name) : rest;
-      if (!names.length) throw new Error(flags["older-than"] ? `No file was added before ${flags["older-than"]}.` : "Say which file: reader forget <file name> --yes. `reader files` lists them.");
+      if (cmd === "files") {
+        for (const d of all) console.log(`${d.addedAt.slice(0, 10)}  ${String(d.bytes).padStart(9)} bytes  ${d.name}`);
+        if (!all.length) console.log("No file is on file.");
+        return;
+      }
+      const names = flags["older-than"]
+        ? all.filter((d) => d.addedAt.slice(0, 10) < flags["older-than"]).map((d) => d.name)
+        : rest;
+      if (!names.length)
+        throw new Error(
+          flags["older-than"]
+            ? `No file was added before ${flags["older-than"]}.`
+            : "Say which file: reader forget <file name> --yes. `reader files` lists them.",
+        );
       // Deleting is for a person to mean: it is not done without --yes, and it says first what it would delete.
-      if (flags.yes !== "true") { console.log(`This would delete ${names.length} file${names.length === 1 ? "" : "s"} and everything read from ${names.length === 1 ? "it" : "them"}: ${names.join(", ")}.\nIt cannot be undone. Say it again with --yes.`); process.exitCode = 1; return; }
-      for (const n of names) { const f = reader.forget(n); console.log(`Forgot ${f.file}: ${f.readings} reading${f.readings === 1 ? "" : "s"} deleted; ${f.rowsGone} row${f.rowsGone === 1 ? "" : "s"} no other file states ${f.rowsGone === 1 ? "is" : "are"} gone.`); }
+      if (flags.yes !== "true") {
+        console.log(
+          `This would delete ${names.length} file${names.length === 1 ? "" : "s"} and everything read from ${names.length === 1 ? "it" : "them"}: ${names.join(", ")}.\nIt cannot be undone. Say it again with --yes.`,
+        );
+        process.exitCode = 1;
+        return;
+      }
+      for (const n of names) {
+        const f = reader.forget(n);
+        console.log(
+          `Forgot ${f.file}: ${f.readings} reading${f.readings === 1 ? "" : "s"} deleted; ${f.rowsGone} row${f.rowsGone === 1 ? "" : "s"} no other file states ${f.rowsGone === 1 ? "is" : "are"} gone.`,
+        );
+      }
       return;
     }
     if (cmd === "runs") {
@@ -183,7 +280,10 @@ async function main(): Promise<void> {
         console.log(runDetail(run).join("\n"));
         return;
       }
-      for (const r of reader.runs(Number(flags.limit) || 20)) console.log(`#${r.id} ${r.status} ${r.file} [${r.schema}] ${r.rows_stored ?? 0} stored${r.cache_hit ? ", kept parser" : ""}${(r.flags as string[]).length ? `, ${(r.flags as string[]).length} flags` : ""}${r.failed_why ? `: ${r.failed_why}` : ""}`);
+      for (const r of reader.runs(Number(flags.limit) || 20))
+        console.log(
+          `#${r.id} ${r.status} ${r.file} [${r.schema}] ${r.rows_stored ?? 0} stored${r.cache_hit ? ", kept parser" : ""}${(r.flags as string[]).length ? `, ${(r.flags as string[]).length} flags` : ""}${r.failed_why ? `: ${r.failed_why}` : ""}`,
+        );
       return;
     }
     const schema = need();
@@ -194,8 +294,12 @@ async function main(): Promise<void> {
         if (flags["dry-run"]) {
           for (const f of rest) {
             const p = await reader.plan({ file: f, schema, sourceKind: flags.source ?? null });
-            console.log(`${p.file}: ${p.pages} page${p.pages === 1 ? "" : "s"}${p.noTextPages.length ? ` (no text on ${p.noTextPages.join(", ")})` : ""}; layout ${p.fingerprint.slice(0, 12)}; ${p.parserKept ? "a parser is kept for this layout and would be sent to run first" : "no parser is kept for this layout, so one would be written"}.`);
-            console.log(`  Model: ${p.model}. The instruction is ${p.instruction.length.toLocaleString("en-US")} characters. Sent to the model's sandbox:`);
+            console.log(
+              `${p.file}: ${p.pages} page${p.pages === 1 ? "" : "s"}${p.noTextPages.length ? ` (no text on ${p.noTextPages.join(", ")})` : ""}; layout ${p.fingerprint.slice(0, 12)}; ${p.parserKept ? "a parser is kept for this layout and would be sent to run first" : "no parser is kept for this layout, so one would be written"}.`,
+            );
+            console.log(
+              `  Model: ${p.model}. The instruction is ${p.instruction.length.toLocaleString("en-US")} characters. Sent to the model's sandbox:`,
+            );
             for (const u of p.uploads) console.log(`    ${u.name} (${u.bytes.toLocaleString("en-US")} bytes)`);
             if (flags["show-instruction"]) console.log(`\n${p.instruction}\n`);
           }
@@ -203,8 +307,19 @@ async function main(): Promise<void> {
           break;
         }
         let bad = 0;
-        for (const f of rest) { const r = await reader.read({ file: f, schema, sourceKind: flags.source ?? null, map: flags.map ? JSON.parse(readFileSync(flags.map, "utf8")) : undefined, onStep: (s) => console.error(`  · ${s}`) }); printResult(r); if (r.status === "failed") bad++;
-          if (flags.log && r.runId != null) console.log(`    record: ${writeRunLog(flags.log, reader.runs(1, r.runId)[0])}`); }
+        for (const f of rest) {
+          const r = await reader.read({
+            file: f,
+            schema,
+            sourceKind: flags.source ?? null,
+            map: flags.map ? JSON.parse(readFileSync(flags.map, "utf8")) : undefined,
+            onStep: (s) => console.error(`  · ${s}`),
+          });
+          printResult(r);
+          if (r.status === "failed") bad++;
+          if (flags.log && r.runId != null)
+            console.log(`    record: ${writeRunLog(flags.log, reader.runs(1, r.runId)[0])}`);
+        }
         if (bad) process.exitCode = 1;
         break;
       }
@@ -212,101 +327,252 @@ async function main(): Promise<void> {
         const dir = rest[0];
         if (!dir || !existsSync(dir)) throw new Error("Say which folder to watch: reader watch <folder> --schema <s>.");
         const { watch, watchOnce } = await import("./watch");
-        const o = { schema, sourceKind: flags.source ?? null, map: flags.map ? JSON.parse(readFileSync(flags.map, "utf8")) : undefined,
-          onResult: (r: { file: string; how: string; said: string; movedTo: string }) => console.log(`${r.said}\n    read by ${r.how}; moved to ${r.movedTo}`) };
-        if (flags.once === "true") { const got = await watchOnce(reader, dir, o); if (!got.length) console.log("Nothing is waiting in that folder."); break; }
+        const o = {
+          schema,
+          sourceKind: flags.source ?? null,
+          map: flags.map ? JSON.parse(readFileSync(flags.map, "utf8")) : undefined,
+          onResult: (r: { file: string; how: string; said: string; movedTo: string }) =>
+            console.log(`${r.said}\n    read by ${r.how}; moved to ${r.movedTo}`),
+        };
+        if (flags.once === "true") {
+          const got = await watchOnce(reader, dir, o);
+          if (!got.length) console.log("Nothing is waiting in that folder.");
+          break;
+        }
         const stop = new AbortController();
         process.on("SIGINT", () => stop.abort());
-        console.log(`Watching ${resolve(dir)} for ${schema.name} files. Model: ${reader.model}. Process ${process.pid}; stop it with Ctrl-C.`);
+        console.log(
+          `Watching ${resolve(dir)} for ${schema.name} files. Model: ${reader.model}. Process ${process.pid}; stop it with Ctrl-C.`,
+        );
         await watch(reader, dir, { ...o, signal: stop.signal });
         break;
       }
-      case "rows": printRows(schema, reader.rows(schema)); break;
+      case "rows":
+        printRows(schema, reader.rows(schema));
+        break;
       case "export": {
         const format = flags.format === "json" ? "json" : "csv";
         const out = reader.export(schema, format, { plain: flags.plain === "true" });
-        if (flags.out) { writeFileSync(flags.out, out); console.log(`Wrote ${flags.out}`); } else process.stdout.write(out);
+        if (flags.out) {
+          writeFileSync(flags.out, out);
+          console.log(`Wrote ${flags.out}`);
+        } else process.stdout.write(out);
         break;
       }
-      case "conflicts": for (const c of reader.conflicts(schema)) console.log(`${c.kind === "within_file" ? "in one file" : "across files"}: ${c.rowKey} ${c.field}: ${c.shown.value}${c.shown.unit ? ` ${c.shown.unit}` : ""} "${c.shown.raw}" (${c.shown.file}${c.shown.source ? `, ${c.shown.source}` : ""}, p.${c.shown.page ?? "?"}, shown) against ${c.other.value}${c.other.unit ? ` ${c.other.unit}` : ""} "${c.other.raw}" (${c.other.file}${c.other.source ? `, ${c.other.source}` : ""}, p.${c.other.page ?? "?"}); ${c.why}${c.settled ? ` [settled by ${c.settled.who}]` : ""}`); break;
-      case "history": if (!flags.key) throw new Error("Say which row: --key <key>."); console.log(JSON.stringify(reader.history(schema, flags.key.toLowerCase()), null, 2)); break;
+      case "conflicts":
+        for (const c of reader.conflicts(schema))
+          console.log(
+            `${c.kind === "within_file" ? "in one file" : "across files"}: ${c.rowKey} ${c.field}: ${c.shown.value}${c.shown.unit ? ` ${c.shown.unit}` : ""} "${c.shown.raw}" (${c.shown.file}${c.shown.source ? `, ${c.shown.source}` : ""}, p.${c.shown.page ?? "?"}, shown) against ${c.other.value}${c.other.unit ? ` ${c.other.unit}` : ""} "${c.other.raw}" (${c.other.file}${c.other.source ? `, ${c.other.source}` : ""}, p.${c.other.page ?? "?"}); ${c.why}${c.settled ? ` [settled by ${c.settled.who}]` : ""}`,
+          );
+        break;
+      case "history":
+        if (!flags.key) throw new Error("Say which row: --key <key>.");
+        console.log(JSON.stringify(reader.history(schema, flags.key.toLowerCase()), null, 2));
+        break;
       case "compare": {
         const id = Number(rest[0]);
-        if (!Number.isInteger(id) || !rest[1]) throw new Error("Say which run and which key: reader compare <run> <key.json> --schema <s>.");
+        if (!Number.isInteger(id) || !rest[1])
+          throw new Error("Say which run and which key: reader compare <run> <key.json> --schema <s>.");
         const key = JSON.parse(readFileSync(rest[1], "utf8")) as AnswerKey;
-        if (key.schema !== schema.name) throw new Error(`That key is for the schema "${key.schema}", not "${schema.name}".`);
+        if (key.schema !== schema.name)
+          throw new Error(`That key is for the schema "${key.schema}", not "${schema.name}".`);
         const rows = reader.store.readingsOfRun(id);
-        if (!rows.length && key.rows.length) console.log(`Run ${id} has no rows on file (it failed, was held, or a later read of the same file replaced it).`);
+        if (!rows.length && key.rows.length)
+          console.log(
+            `Run ${id} has no rows on file (it failed, was held, or a later read of the same file replaced it).`,
+          );
         const s = score(schema, key, rows);
         console.log(scoreSaid(s).join("\n"));
         if (s.wrong + s.missed + s.invented) process.exitCode = 1;
         break;
       }
-      case "comment": { if (!flags.key || !flags.field || !flags.say) throw new Error('Say which value and what: reader comment --schema <s> --key <key> --field <field> --say "<words>".'); console.log(`Noted (number ${reader.comment(schema, flags.key, flags.field, flags.say, flags.who)}).`); break; }
-      case "comments": for (const c of reader.comments(schema, flags.key, flags.field)) console.log(`#${c.id} ${c.at.slice(0, 10)} ${c.who} on ${c.rowKey} ${c.field}: ${c.said}`); break;
-      case "correct": case "confirm": {
+      case "comment": {
+        if (!flags.key || !flags.field || !flags.say)
+          throw new Error(
+            'Say which value and what: reader comment --schema <s> --key <key> --field <field> --say "<words>".',
+          );
+        console.log(`Noted (number ${reader.comment(schema, flags.key, flags.field, flags.say, flags.who)}).`);
+        break;
+      }
+      case "comments":
+        for (const c of reader.comments(schema, flags.key, flags.field))
+          console.log(`#${c.id} ${c.at.slice(0, 10)} ${c.who} on ${c.rowKey} ${c.field}: ${c.said}`);
+        break;
+      case "correct":
+      case "confirm": {
         if (cmd === "confirm" && flags.file) {
           const got = reader.confirmFile(schema, flags.file, { who: flags.who, why: flags.why });
-          console.log(`Confirmed ${got.confirmed} value${got.confirmed === 1 ? "" : "s"} from ${flags.file}. ${got.left.length} left for you to look at${got.left.length ? ":" : "."}`);
+          console.log(
+            `Confirmed ${got.confirmed} value${got.confirmed === 1 ? "" : "s"} from ${flags.file}. ${got.left.length} left for you to look at${got.left.length ? ":" : "."}`,
+          );
           for (const l of got.left) console.log(`  ${l.row} ${l.field}: ${l.why}`);
           break;
         }
-        if (!flags.key || !flags.field) throw new Error(`Say which value: reader ${cmd} --schema <s> --key <key> --field <field>${cmd === "correct" ? " --value <value>" : ""}.`);
+        if (!flags.key || !flags.field)
+          throw new Error(
+            `Say which value: reader ${cmd} --schema <s> --key <key> --field <field>${cmd === "correct" ? " --value <value>" : ""}.`,
+          );
         const by = { who: flags.who, why: flags.why };
-        if (cmd === "confirm") { console.log(`Confirmed (number ${reader.confirm(schema, flags.key, flags.field, by)}): ${flags.field} of ${flags.key} is marked as checked for as long as this value shows.`); break; }
-        if (flags.value === undefined) throw new Error('Say the right value: --value <value> (or "--value none" when the file should state none).');
+        if (cmd === "confirm") {
+          console.log(
+            `Confirmed (number ${reader.confirm(schema, flags.key, flags.field, by)}): ${flags.field} of ${flags.key} is marked as checked for as long as this value shows.`,
+          );
+          break;
+        }
+        if (flags.value === undefined)
+          throw new Error('Say the right value: --value <value> (or "--value none" when the file should state none).');
         const f = schema.fields.find((x) => x.name === flags.field);
         const typed = f ? valueFromText(f, flags.value) : flags.value;
-        const id = reader.correct(schema, flags.key, flags.field, { value: typed, unit: flags.unit, basis: flags.basis }, by);
-        console.log(`Corrected (number ${id}): ${flags.field} of ${flags.key} now shows ${typed === null ? "no value" : typed}. Every file's own reading is kept. To take it back: reader undo ${id} --schema ${flags.schema}`);
+        const id = reader.correct(
+          schema,
+          flags.key,
+          flags.field,
+          { value: typed, unit: flags.unit, basis: flags.basis },
+          by,
+        );
+        console.log(
+          `Corrected (number ${id}): ${flags.field} of ${flags.key} now shows ${typed === null ? "no value" : typed}. Every file's own reading is kept. To take it back: reader undo ${id} --schema ${flags.schema}`,
+        );
         break;
       }
       case "series": {
         const o = { sameDay: flags["every-reading"] === "true" ? ("all" as const) : ("one" as const) };
-        const out = flags.format === "json" ? JSON.stringify(reader.series(schema, o), null, 1) + "\n" : reader.seriesCsv(schema, flags.shape === "long" ? "long" : "wide", o);
-        if (flags.out) { writeFileSync(flags.out, out); console.log(`Wrote ${flags.out}`); } else process.stdout.write(out);
+        const out =
+          flags.format === "json"
+            ? JSON.stringify(reader.series(schema, o), null, 1) + "\n"
+            : reader.seriesCsv(schema, flags.shape === "long" ? "long" : "wide", o);
+        if (flags.out) {
+          writeFileSync(flags.out, out);
+          console.log(`Wrote ${flags.out}`);
+        } else process.stdout.write(out);
         break;
       }
       case "gaps": {
-        if (flags.every && !["month", "quarter", "week", "day"].includes(flags.every)) throw new Error("--every is month, quarter, week or day.");
+        if (flags.every && !["month", "quarter", "week", "day"].includes(flags.every))
+          throw new Error("--every is month, quarter, week or day.");
         const g = reader.gaps(schema, flags.every as "month" | undefined);
-        console.log(`${g.dates.length} date${g.dates.length === 1 ? "" : "s"} on file: ${g.dates.join(", ") || "none"}.`);
-        if (flags.every) console.log(g.noFile.length ? `No file was read for: ${g.noFile.join(", ")} (one was expected every ${flags.every}).` : `A file was read for every ${flags.every} from the first to the last.`);
-        for (const m of g.missing) console.log(`${m.key}: listed from ${m.first} to ${m.last}, but not on ${m.absent.join(", ")}`);
+        console.log(
+          `${g.dates.length} date${g.dates.length === 1 ? "" : "s"} on file: ${g.dates.join(", ") || "none"}.`,
+        );
+        if (flags.every)
+          console.log(
+            g.noFile.length
+              ? `No file was read for: ${g.noFile.join(", ")} (one was expected every ${flags.every}).`
+              : `A file was read for every ${flags.every} from the first to the last.`,
+          );
+        for (const m of g.missing)
+          console.log(`${m.key}: listed from ${m.first} to ${m.last}, but not on ${m.absent.join(", ")}`);
         if (!g.missing.length) console.log("No row is missing between its first and last date.");
-        if (g.notInLatest.length) console.log(`Not in the latest file (gone, or left out; the files do not say which): ${g.notInLatest.join(", ")}`);
+        if (g.notInLatest.length)
+          console.log(
+            `Not in the latest file (gone, or left out; the files do not say which): ${g.notInLatest.join(", ")}`,
+          );
         if (g.newInLatest.length) console.log(`New in the latest file: ${g.newInLatest.join(", ")}`);
         console.log("Nothing is filled in: a missing month stays missing.");
         break;
       }
       case "diff": {
         const d = reader.diff(schema, flags.from, flags.to);
-        console.log(`From ${d.from} to ${d.to}: ${d.appeared.length} appeared, ${d.gone.length} no longer listed, ${d.changed.length} value${d.changed.length === 1 ? "" : "s"} changed, ${d.unchanged} row${d.unchanged === 1 ? "" : "s"} the same.`);
+        console.log(
+          `From ${d.from} to ${d.to}: ${d.appeared.length} appeared, ${d.gone.length} no longer listed, ${d.changed.length} value${d.changed.length === 1 ? "" : "s"} changed, ${d.unchanged} row${d.unchanged === 1 ? "" : "s"} the same.`,
+        );
         if (d.appeared.length) console.log(`Appeared: ${d.appeared.join(", ")}`);
         if (d.gone.length) console.log(`No longer listed: ${d.gone.join(", ")}`);
         const say = (v: unknown) => (v == null ? "not stated" : String(v));
-        for (const c of d.changed) console.log(`${c.key} ${c.field}: ${say(c.from)} to ${say(c.to)}${c.unit ? ` ${c.unit}` : ""}${c.by != null ? ` (${c.by > 0 ? "+" : ""}${c.by}${c.share != null ? `, ${c.share > 0 ? "+" : ""}${Math.round(c.share * 1000) / 10}%` : ""})` : ""}`);
+        for (const c of d.changed)
+          console.log(
+            `${c.key} ${c.field}: ${say(c.from)} to ${say(c.to)}${c.unit ? ` ${c.unit}` : ""}${c.by != null ? ` (${c.by > 0 ? "+" : ""}${c.by}${c.share != null ? `, ${c.share > 0 ? "+" : ""}${Math.round(c.share * 1000) / 10}%` : ""})` : ""}`,
+          );
         break;
       }
       case "settle": {
-        if (!flags.key || !flags.field || !flags.file) throw new Error("Say which value and whose: reader settle --schema <s> --key <key> --field <field> --file <the file whose value should show>.");
-        const id = reader.settle(schema, flags.key, flags.field, { file: flags.file, source: flags.source ?? null }, { who: flags.who, why: flags.why });
-        console.log(`Settled (number ${id}): ${flags.field} of ${flags.key} shows the value from ${flags.file}${flags.source ? ` (${flags.source})` : ""}. To take it back: reader undo ${id} --schema ${flags.schema}`);
+        if (!flags.key || !flags.field || !flags.file)
+          throw new Error(
+            "Say which value and whose: reader settle --schema <s> --key <key> --field <field> --file <the file whose value should show>.",
+          );
+        const id = reader.settle(
+          schema,
+          flags.key,
+          flags.field,
+          { file: flags.file, source: flags.source ?? null },
+          { who: flags.who, why: flags.why },
+        );
+        console.log(
+          `Settled (number ${id}): ${flags.field} of ${flags.key} shows the value from ${flags.file}${flags.source ? ` (${flags.source})` : ""}. To take it back: reader undo ${id} --schema ${flags.schema}`,
+        );
         break;
       }
-      case "corrections": if (flags.format === "csv") {
-        // WHAT A PERSON CHANGED, AS A REPORT: one line each, for whoever has to sign it off.
-        const cell = (v: unknown) => { const t = v == null ? "" : String(v); const safe = /^[=+\-@]/.test(t) ? `'${t}` : t; return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe; };
-        const out = ["number,when,who,what,row,field,was,was_printed_as,now,unit,chosen_from_file,why,undone_at", ...reader.corrections(schema).map((c) => [c.id, c.at, c.who, c.kind === "confirm" ? "confirmed" : c.kind === "settle" ? "chose between files" : "corrected", c.rowKey, c.field, c.was.value, c.was.raw, c.value, c.unit, c.file, c.why, c.undoneAt].map(cell).join(","))].join("\n") + "\n";
-        if (flags.out) { writeFileSync(flags.out, out); console.log(`Wrote ${flags.out}`); } else process.stdout.write(out);
-      } else for (const c of reader.corrections(schema)) console.log(`#${c.id} ${c.at.slice(0, 10)} ${c.who} ${c.kind === "confirm" ? "confirmed" : c.kind === "settle" ? `chose ${c.file}'s value for` : "corrected"} ${c.rowKey} ${c.field}: ${c.kind === "confirm" ? `${c.value}${c.unit ? ` ${c.unit}` : ""}` : `${c.was.value ?? `[${c.was.raw}]`} to ${c.value ?? "no value"}${c.unit ? ` ${c.unit}` : ""}`}${c.why ? ` ("${c.why}")` : ""}${c.undoneAt ? " (undone)" : ""}`); break;
-      case "undo": { const id = Number(rest[0]); if (!Number.isInteger(id)) throw new Error("Say which correction: reader undo <number> --schema <s>."); reader.undo(schema, id); console.log(`Correction ${id} is undone; the row shows what the files say again.`); break; }
-      case "release": { const id = Number(rest[0]); if (!Number.isInteger(id)) throw new Error("Say which run: reader release <run> --schema <s>."); const r = reader.release(schema, id); console.log(`Released run ${id}: ${r.stored} rows now showing, ${r.conflicts.length} disagreements recorded.`); break; }
-      default: throw new Error(`"${cmd}" is not a command. Try: reader help`);
+      case "corrections":
+        if (flags.format === "csv") {
+          // WHAT A PERSON CHANGED, AS A REPORT: one line each, for whoever has to sign it off.
+          const cell = (v: unknown) => {
+            const t = v == null ? "" : String(v);
+            const safe = /^[=+\-@]/.test(t) ? `'${t}` : t;
+            return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+          };
+          const out =
+            [
+              "number,when,who,what,row,field,was,was_printed_as,now,unit,chosen_from_file,why,undone_at",
+              ...reader
+                .corrections(schema)
+                .map((c) =>
+                  [
+                    c.id,
+                    c.at,
+                    c.who,
+                    c.kind === "confirm" ? "confirmed" : c.kind === "settle" ? "chose between files" : "corrected",
+                    c.rowKey,
+                    c.field,
+                    c.was.value,
+                    c.was.raw,
+                    c.value,
+                    c.unit,
+                    c.file,
+                    c.why,
+                    c.undoneAt,
+                  ]
+                    .map(cell)
+                    .join(","),
+                ),
+            ].join("\n") + "\n";
+          if (flags.out) {
+            writeFileSync(flags.out, out);
+            console.log(`Wrote ${flags.out}`);
+          } else process.stdout.write(out);
+        } else
+          for (const c of reader.corrections(schema))
+            console.log(
+              `#${c.id} ${c.at.slice(0, 10)} ${c.who} ${c.kind === "confirm" ? "confirmed" : c.kind === "settle" ? `chose ${c.file}'s value for` : "corrected"} ${c.rowKey} ${c.field}: ${c.kind === "confirm" ? `${c.value}${c.unit ? ` ${c.unit}` : ""}` : `${c.was.value ?? `[${c.was.raw}]`} to ${c.value ?? "no value"}${c.unit ? ` ${c.unit}` : ""}`}${c.why ? ` ("${c.why}")` : ""}${c.undoneAt ? " (undone)" : ""}`,
+            );
+        break;
+      case "undo": {
+        const id = Number(rest[0]);
+        if (!Number.isInteger(id)) throw new Error("Say which correction: reader undo <number> --schema <s>.");
+        reader.undo(schema, id);
+        console.log(`Correction ${id} is undone; the row shows what the files say again.`);
+        break;
+      }
+      case "release": {
+        const id = Number(rest[0]);
+        if (!Number.isInteger(id)) throw new Error("Say which run: reader release <run> --schema <s>.");
+        const r = reader.release(schema, id);
+        console.log(`Released run ${id}: ${r.stored} rows now showing, ${r.conflicts.length} disagreements recorded.`);
+        break;
+      }
+      default:
+        throw new Error(`"${cmd}" is not a command. Try: reader help`);
     }
-  } finally { reader?.close(); }
+  } finally {
+    reader?.close();
+  }
 }
 
 // Piped into a command that stops reading early (head): end quietly.
-process.stdout.on("error", (e: NodeJS.ErrnoException) => { if (e.code === "EPIPE") process.exit(0); throw e; });
-main().catch((e: unknown) => { console.error((e as Error)?.message ?? e); process.exit(1); });
+process.stdout.on("error", (e: NodeJS.ErrnoException) => {
+  if (e.code === "EPIPE") process.exit(0);
+  throw e;
+});
+main().catch((e: unknown) => {
+  console.error((e as Error)?.message ?? e);
+  process.exit(1);
+});

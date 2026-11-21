@@ -12,10 +12,18 @@ import { join } from "node:path";
 import type { Model } from "../extract";
 import { schemaHash, type Schema } from "../schema";
 
-const folder = (dir: string, schema: Schema, bytes: Buffer) => join(dir, `${createHash("sha256").update(bytes).digest("hex").slice(0, 24)}-${schemaHash(schema)}`);
+const folder = (dir: string, schema: Schema, bytes: Buffer) =>
+  join(dir, `${createHash("sha256").update(bytes).digest("hex").slice(0, 24)}-${schemaHash(schema)}`);
 /** The page call is not given the file's bytes, so a page's answer is filed by the page's own text. */
 const pageFile = (dir: string, schema: Schema, fileName: string, pageNo: number, text: string) =>
-  join(dir, "pages", `${createHash("sha256").update(`${schemaHash(schema)}\n${fileName}\n${pageNo}\n${text}`).digest("hex").slice(0, 24)}.json`);
+  join(
+    dir,
+    "pages",
+    `${createHash("sha256")
+      .update(`${schemaHash(schema)}\n${fileName}\n${pageNo}\n${text}`)
+      .digest("hex")
+      .slice(0, 24)}.json`,
+  );
 
 /** Wraps a model: every answer is saved under `dir` as it is given. */
 export function recordingModel(inner: Model, dir: string): Model {
@@ -25,13 +33,19 @@ export function recordingModel(inner: Model, dir: string): Model {
       const got = await inner.sandbox(a);
       const at = folder(dir, a.schema, a.file.bytes);
       mkdirSync(at, { recursive: true });
-      writeFileSync(join(at, "sandbox.json"), JSON.stringify({ model: inner.name, file: a.file.name, ...got }, null, 1) + "\n");
+      writeFileSync(
+        join(at, "sandbox.json"),
+        JSON.stringify({ model: inner.name, file: a.file.name, ...got }, null, 1) + "\n",
+      );
       return got;
     },
     async page(a) {
       const got = await inner.page(a);
       mkdirSync(join(dir, "pages"), { recursive: true });
-      writeFileSync(pageFile(dir, a.schema, a.fileName, a.pageNo, a.text), JSON.stringify({ model: inner.name, file: a.fileName, page: a.pageNo, answer: got }, null, 1) + "\n");
+      writeFileSync(
+        pageFile(dir, a.schema, a.fileName, a.pageNo, a.text),
+        JSON.stringify({ model: inner.name, file: a.fileName, page: a.pageNo, answer: got }, null, 1) + "\n",
+      );
       return got;
     },
   };
@@ -39,7 +53,10 @@ export function recordingModel(inner: Model, dir: string): Model {
 
 /** A model that only plays back what was recorded under `dir`. A file with no recording says so in one sentence. */
 export function replayModel(dir: string): Model {
-  const none = (what: string) => new Error(`There is no recording for ${what} in ${dir}. Record it first with a real model (READER_MODE=record), or read it with a key.`);
+  const none = (what: string) =>
+    new Error(
+      `There is no recording for ${what} in ${dir}. Record it first with a real model (READER_MODE=record), or read it with a key.`,
+    );
   return {
     name: "replay of recorded answers",
     async sandbox(a) {

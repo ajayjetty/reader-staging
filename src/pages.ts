@@ -10,7 +10,11 @@
  */
 import { createHash } from "node:crypto";
 
-export type Page = { pageNo: number; text: string; /** The sheet's name, when the page is a sheet of a workbook. */ label?: string };
+export type Page = {
+  pageNo: number;
+  text: string;
+  /** The sheet's name, when the page is a sheet of a workbook. */ label?: string;
+};
 
 /**
  * A document's pages from its text: cut at pdf-parse's own page lines "-- k of M --", k = 1..M in order (our own extracted
@@ -24,7 +28,8 @@ export function pagesOf(text: string): Page[] {
   for (const line of lines) {
     const k = out.length + 1;
     const t = line.trim();
-    const mark = t.startsWith(`-- ${k} of `) && t.endsWith(" --") ? Number(t.slice(`-- ${k} of `.length, -" --".length)) : NaN;
+    const mark =
+      t.startsWith(`-- ${k} of `) && t.endsWith(" --") ? Number(t.slice(`-- ${k} of `.length, -" --".length)) : NaN;
     if (Number.isInteger(mark) && mark >= k && (total == null || mark === total)) {
       total = mark;
       out.push({ pageNo: k, text: at.join("\n").trim() });
@@ -34,20 +39,29 @@ export function pagesOf(text: string): Page[] {
     at.push(line);
   }
   const rest = at.join("\n").trim();
-  const pages = !out.length ? [{ pageNo: 1, text: text.trim() }] : rest ? [...out, { pageNo: out.length + 1, text: rest }] : out;
+  const pages = !out.length
+    ? [{ pageNo: 1, text: text.trim() }]
+    : rest
+      ? [...out, { pageNo: out.length + 1, text: rest }]
+      : out;
   // A page that is a sheet of a workbook (text.ts writes "# Sheet: name" as its first line) carries the sheet's name.
-  return pages.map((p) => { const m = /^# Sheet: (.*)$/m.exec(p.text.split("\n", 1)[0]); return m ? { ...p, label: m[1].trim() } : p; });
+  return pages.map((p) => {
+    const m = /^# Sheet: (.*)$/m.exec(p.text.split("\n", 1)[0]);
+    return m ? { ...p, label: m[1].trim() } : p;
+  });
 }
 
 /** The pages as one text again, each ended with its page line (what the model's sandbox is given). Pure. */
-export const textOfPages = (pages: Page[]): string => pages.map((p) => `${p.text}\n\n-- ${p.pageNo} of ${pages.length} --\n`).join("\n");
+export const textOfPages = (pages: Page[]): string =>
+  pages.map((p) => `${p.text}\n\n-- ${p.pageNo} of ${pages.length} --\n`).join("\n");
 
 /** A line's shape: each run of words one "a", each run of digits one "9", spaces one, other marks kept. Format only. Pure. */
 export function shapeOf(line: string): string {
   let out = "";
   let last = "";
   for (const ch of line.trim()) {
-    const lower = ch.toLowerCase(), upper = ch.toUpperCase();
+    const lower = ch.toLowerCase(),
+      upper = ch.toUpperCase();
     const c = ch >= "0" && ch <= "9" ? "9" : lower !== upper ? "a" : ch === " " || ch === "\t" ? " " : ch;
     if (c !== last || (c !== "a" && c !== "9" && c !== " ")) out += c;
     last = c;
@@ -81,19 +95,25 @@ export function fingerprintOf(pages: Page[]): string {
   const cells = new Map<number, number>();
   const tidy = (x: string) => x.trim().replace(/\s+/g, " ").toLowerCase();
   const hasDigit = (x: string) => /[0-9]/.test(x);
-  for (const i of pick) for (const line of pages[i].text.split("\n")) {
-    if (!line.trim()) continue;
-    const count = line.split("\t").length;
-    cells.set(count, (cells.get(count) ?? 0) + 1);
-    if (!hasDigit(line)) { words.add(tidy(line.replace(/\t+/g, " | "))); continue; }
-    for (const part of line.split(/\t|\s\|\s/)) {
-      const at = part.indexOf(":");
-      const label = at > 0 ? tidy(part.slice(0, at)) : "";
-      if (label && !hasDigit(label) && label.split(" ").length <= 4) words.add(`${label}:`);
+  for (const i of pick)
+    for (const line of pages[i].text.split("\n")) {
+      if (!line.trim()) continue;
+      const count = line.split("\t").length;
+      cells.set(count, (cells.get(count) ?? 0) + 1);
+      if (!hasDigit(line)) {
+        words.add(tidy(line.replace(/\t+/g, " | ")));
+        continue;
+      }
+      for (const part of line.split(/\t|\s\|\s/)) {
+        const at = part.indexOf(":");
+        const label = at > 0 ? tidy(part.slice(0, at)) : "";
+        if (label && !hasDigit(label) && label.split(" ").length <= 4) words.add(`${label}:`);
+      }
     }
-  }
   const usual = Array.from(cells).sort((x, y) => y[1] - x[1] || y[0] - x[0])[0]?.[0] ?? 0;
-  return createHash("sha256").update(JSON.stringify({ words: Array.from(words).sort(), usual })).digest("hex");
+  return createHash("sha256")
+    .update(JSON.stringify({ words: Array.from(words).sort(), usual }))
+    .digest("hex");
 }
 
 /**
@@ -109,7 +129,14 @@ export function headingKeyOf(pages: Page[]): string | null {
   let best: string[] = [];
   for (const line of (pages[0]?.text ?? "").split("\n").slice(0, 80)) {
     if (!line.trim() || /[0-9]/.test(line) || line.startsWith("# Sheet: ")) continue;
-    const cells = ["\t", ",", ";", "|"].map((sep) => line.split(sep).map((c) => c.trim().replace(/\s+/g, " ").toLowerCase()).filter(Boolean)).sort((a, b) => b.length - a.length)[0];
+    const cells = ["\t", ",", ";", "|"]
+      .map((sep) =>
+        line
+          .split(sep)
+          .map((c) => c.trim().replace(/\s+/g, " ").toLowerCase())
+          .filter(Boolean),
+      )
+      .sort((a, b) => b.length - a.length)[0];
     if (cells.length > best.length) best = cells;
   }
   return best.length >= 3 ? createHash("sha256").update(JSON.stringify(best)).digest("hex") : null;

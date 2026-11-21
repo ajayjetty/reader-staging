@@ -4,7 +4,17 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["node_modules/", "out/", "examples/files/", "eval/golden/", "eval/scorecards/", "docs/examples/*/files/", "docs/examples/*/out/"] },
+  {
+    ignores: [
+      "node_modules/",
+      "out/",
+      "examples/files/",
+      "eval/golden/",
+      "eval/scorecards/",
+      "docs/examples/*/files/",
+      "docs/examples/*/out/",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -18,6 +28,10 @@ export default tseslint.config(
       eqeqeq: ["error", "always", { null: "ignore" }],
     },
   },
-  { files: ["src/web/static/**/*.js"], languageOptions: { globals: globals.browser, sourceType: "script" }, rules: { eqeqeq: ["error", "always", { null: "ignore" }] } },
+  {
+    files: ["src/web/static/**/*.js"],
+    languageOptions: { globals: globals.browser, sourceType: "script" },
+    rules: { eqeqeq: ["error", "always", { null: "ignore" }] },
+  },
   { files: ["**/*.mjs"], languageOptions: { globals: globals.node } },
 );
