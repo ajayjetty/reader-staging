@@ -12,10 +12,10 @@ CI runs: https://github.com/ajayjetty/reader-staging/actions (private). The run 
 
 ```
 $ node scripts/check-boundaries.mjs
-Boundaries hold: 7 rules over 45 code files and 17 test files.
+Boundaries hold: 8 rules over 51 code files and 19 test files.
 ```
 
-The seven rules are in the script. Reader has no industry modules; its boundaries are: the vendor's client only under `src/model/`; `node:sqlite` and SQL only in `src/store.ts`; the environment only in `src/settings.ts`; the core does not import a reader or the web screen; a test never writes to the database. Runs in CI.
+The eight rules are in the script (the count is of the commit after the store was split). Reader has no industry modules; its boundaries are: the vendor's client only under `src/model/`; `node:sqlite` only in `src/store.ts`, SQL only there and in its parts under `src/store/`, which nothing else imports; the environment only in `src/settings.ts`; the core does not import a reader or the web screen; a test never writes to the database. Runs in CI.
 
 ### A4. No regex or word matching decides meaning
 

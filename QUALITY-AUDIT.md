@@ -17,7 +17,7 @@ What a person deciding whether to adopt this should read before anything else.
 1. **C6, D2: the real-model path has no recorded run.** Fail. The stand-in is the only proof that the model flow works, which is exactly what C6 forbids. Needs a key for this project (the owner's step). Until then the README must not state how the model behaves as fact.
 2. **L1, L2: the README's claims.** Was a fail when this audit began; now partly met. Every bullet has a row in `quality/CLAIMS.md`, kept by a check; five bullets are marked unproven and say so in the README. Mapping them found the README describing the layout fingerprint wrongly, now corrected.
 3. **G1 to G4, C7: there are no accounts.** Does not apply as written, and that is a limit, not a pass: Reader is one person's store on one machine, and the web screen listens on 127.0.0.1 with no sign-in. It must not be put on a network.
-4. **A8: `src/store.ts` is 1,373 lines.** Fail. It is the one file that writes SQL (a rule this audit enforces), and it has grown to hold the projection, corrections, backup and forget. It should be split into files behind the same boundary.
+4. **A8: `src/store.ts` was 1,373 lines.** Was a fail when this audit began. Split since into four files behind the same boundary, the longest 733 lines. One function of about 240 lines remains.
 5. **A1, K2, L6: missing documents.** Were fails when this audit began; written since (`ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`). Still missing: a named maintainer and a contact address, which are the owner's.
 6. **K3: `forget` deletes for real.** Partly. See below.
 7. **B3: readings are stored as JSON.** Partly. See below.
@@ -99,7 +99,7 @@ What a person deciding whether to adopt this should read before anything else.
 
 | Check | Verdict | What was found |
 |---|---|---|
-| A8 Reviewable files | Fail | `src/store.ts` 1,373 lines; next are `cli.ts` 596 and `mapread.ts` 518 |
+| A8 Reviewable files | Partly | `src/store.ts` was 1,373 lines and is 733 since it was split (`src/store/save.ts` 384, `src/store/corrections.ts` 328, `src/store/forget.ts` 68); next are `cli.ts` and `mapread.ts`, about 600 and 520. One function, `projection`, is about 240 lines |
 | I8 Dependencies kept current, actions pinned | Partly | The workflow uses no action. The image is named by tag. No update tool is configured |
 
 ## What was fixed because of this audit
@@ -110,7 +110,7 @@ In commit order, each with its test: readings deleted on a re-read are now kept 
 
 1. Done since the audit began: `quality/CLAIMS.md` and its check. Still open: the README's prose between bullets.
 2. Done since the audit began: `ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`.
-3. Split `src/store.ts` behind the same boundary (A8).
+3. Done since the audit began: `src/store.ts` split behind the same boundary. Still open: the 240-line `projection` function.
 4. Done since the audit began: a health endpoint, and a test that a stuck call ends with a clear sentence.
 5. Run an accessibility checker and fetch the links to the web; record the results (M1, L5). `knip` and the check of links inside the repository are done and in CI.
 6. A request id on corrections (J1). CI runs `setup.sh` (L3).

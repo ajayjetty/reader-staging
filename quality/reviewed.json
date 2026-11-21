@@ -218,6 +218,45 @@
     ],
     "src/store.ts": [
       {
+        "text": "\"DELETE FROM held WHERE run_id = ?\"",
+        "kind": "temporary",
+        "why": "A read held for review waits in held. When a person releases it, its rows are saved as readings and only then is this holding copy removed; the run records the release."
+      }
+    ],
+    "src/store/forget.ts": [
+      {
+        "text": "\"DELETE FROM readings WHERE doc_id = ?\"",
+        "kind": "erase",
+        "why": "forget: the one place a user's readings are deleted. The user asks for it by the file's name; it is the erase that privacy needs and it erases every copy. It is not undone; restore from a backup."
+      },
+      {
+        "text": "`DELETE FROM ${t} WHERE _doc_id = ? AND _key IS NULL`",
+        "kind": "erase",
+        "why": "Part of forget: the user asked by name for this file to be erased (see the entry for readings)."
+      },
+      {
+        "text": "\"DELETE FROM conflicts WHERE schema = ? AND doc_id = ? AND kind = 'within_file'\"",
+        "kind": "derived",
+        "why": "Disagreements are worked out from the readings on file and are worked out again in the same transaction. A person's settling of one is kept in corrections, which nothing deletes."
+      },
+      {
+        "text": "`DELETE FROM ${table} WHERE doc_id = ?`",
+        "kind": "erase",
+        "why": "Part of forget: the file's pages, runs and other records."
+      },
+      {
+        "text": "\"DELETE FROM documents WHERE id = ?\"",
+        "kind": "erase",
+        "why": "Part of forget: the file's own record."
+      },
+      {
+        "text": "rmSync(join(s.dir, \"files\", doc.stored_as), { force: true })",
+        "kind": "erase",
+        "why": "Part of forget: the stored copy of the original file."
+      }
+    ],
+    "src/store/save.ts": [
+      {
         "text": "\"DELETE FROM conflicts WHERE schema = ? AND doc_id = ? AND kind = 'within_file'\"",
         "kind": "derived",
         "why": "Disagreements are worked out from the readings on file and are worked out again in the same transaction. A person's settling of one is kept in corrections, which nothing deletes."
@@ -236,36 +275,6 @@
         "text": "\"DELETE FROM conflicts WHERE schema = ? AND row_key = ? AND kind = 'across_files'\"",
         "kind": "derived",
         "why": "Disagreements are worked out from the readings on file and are worked out again in the same transaction. A person's settling of one is kept in corrections, which nothing deletes."
-      },
-      {
-        "text": "\"DELETE FROM readings WHERE doc_id = ?\"",
-        "kind": "erase",
-        "why": "forget: the one place a user's readings are deleted. The user asks for it by the file's name; it is the erase that privacy needs and it erases every copy. It is not undone; restore from a backup."
-      },
-      {
-        "text": "`DELETE FROM ${t} WHERE _doc_id = ? AND _key IS NULL`",
-        "kind": "erase",
-        "why": "Part of forget: the user asked by name for this file to be erased (see the entry for readings)."
-      },
-      {
-        "text": "`DELETE FROM ${table} WHERE doc_id = ?`",
-        "kind": "erase",
-        "why": "Part of forget: the file's pages, runs and other records."
-      },
-      {
-        "text": "\"DELETE FROM documents WHERE id = ?\"",
-        "kind": "erase",
-        "why": "Part of forget: the file's own record."
-      },
-      {
-        "text": "rmSync(join(this.dir, \"files\", doc.stored_as), { force: true })",
-        "kind": "erase",
-        "why": "Part of forget: the stored copy of the original file."
-      },
-      {
-        "text": "\"DELETE FROM held WHERE run_id = ?\"",
-        "kind": "temporary",
-        "why": "A read held for review waits in held. When a person releases it, its rows are saved as readings and only then is this holding copy removed; the run records the release."
       }
     ],
     "src/watch.ts": [

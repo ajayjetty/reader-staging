@@ -29,10 +29,10 @@ const RULES = [
     allowed: (f) => f === "src/store.ts",
   },
   {
-    rule: "One write path per table: only src/store.ts runs SQL (no other file touches the store's connection).",
+    rule: "One write path per table: only the store (src/store.ts and its parts in src/store/) runs SQL; no other file touches the store's connection.",
     in: CODE,
     find: /\.db\b\s*\.|\bstore\.db\b|\.prepare\(/,
-    allowed: (f) => f === "src/store.ts",
+    allowed: (f) => f === "src/store.ts" || f.startsWith("src/store/"),
   },
   {
     rule: "A test may look into the database but never write to it: what is stored is put there by the code under test.",
@@ -62,6 +62,12 @@ const RULES = [
     in: CODE.filter((f) => f.startsWith("src/") && !f.startsWith("src/web/")),
     find: /["']\.\/web\//,
     allowed: (f) => f === "src/cli.ts",
+  },
+  {
+    rule: "The store's parts are reached only through the Store class: nothing outside src/store.ts imports a file of src/store/.",
+    in: CODE.filter((f) => f !== "src/store.ts" && !f.startsWith("src/store/")),
+    find: /["'](?:\.\/|\.\.\/)+store\/[a-z]+["']/,
+    allowed: () => false,
   },
 ];
 

@@ -731,6 +731,18 @@
   ],
   "src/store.ts": [
     {
+      "text": "/\\s+/g",
+      "kind": "format",
+      "why": "Runs of white space made one space, to tell whether two files hold the same text."
+    },
+    {
+      "text": "/'/g",
+      "kind": "format",
+      "why": "A quote in the backup's path doubled for SQL."
+    }
+  ],
+  "src/store/corrections.ts": [
+    {
       "text": "schema.key.includes(field)",
       "kind": "membership",
       "why": "Is a field one of the schema's key fields."
@@ -749,16 +761,6 @@
       "text": "schema.key.includes(f.name)",
       "kind": "membership",
       "why": "Is a field one of the schema's key fields."
-    },
-    {
-      "text": "/\\s+/g",
-      "kind": "format",
-      "why": "Runs of white space made one space, to tell whether two files hold the same text."
-    },
-    {
-      "text": "/'/g",
-      "kind": "format",
-      "why": "A quote in the backup's path doubled for SQL."
     }
   ],
   "src/text.ts": [

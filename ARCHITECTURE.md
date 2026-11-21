@@ -26,7 +26,7 @@ Reader is a library with two callers of its own, a command and a web screen. It 
 
 ## Where the data is kept
 
-`src/store.ts` is the only file that opens the database or runs SQL. Everything is under one data folder (`.reader` unless `READER_DATA` says otherwise):
+`src/store.ts` is the only file that opens the database, and the `Store` class in it is the only way to the data. Its longer parts live beside it and are reached only through that class: `src/store/save.ts` (saving a document and putting together the rows that show), `src/store/corrections.ts` (what a person changes), `src/store/forget.ts` (erasing a file). No other file runs SQL. Everything is under one data folder (`.reader` unless `READER_DATA` says otherwise):
 
 - `reader.db`, a SQLite file. `readings` is the record: every row every file gave, never changed, marked when a later read of the same file replaces it. `rows_<schema>` is what you query: one row per key, a typed column per field with its unit, basis, printed words and place beside it. It is rebuilt from the readings, so it can always be put together again. `corrections` holds what a person changed, with who, why and when. `conflicts`, `runs`, `pages`, `parsers` and the rest are listed in the test "every stored value has a real type" in `test/quality.test.ts`.
 - `files/`, the original files as they were given.
@@ -55,7 +55,7 @@ A model is two functions (`sandbox` and `page`), defined as the type `Model` in 
 
 | Rule | Kept by |
 |---|---|
-| The vendor is called from one folder; SQL is in one file; settings in one file; the core does not import a reader or the web screen | `scripts/check-boundaries.mjs` |
+| The vendor is called from one folder; SQL is in the store only, and the store's parts are reached only through its class; settings in one file; the core does not import a reader or the web screen | `scripts/check-boundaries.mjs` |
 | Code does not read a document's words to decide what something means | `scripts/check-no-word-decisions.mjs` and `quality/word-decisions.json` |
 | No failure is quiet; nothing a user stored is deleted without their asking | `scripts/check-reviewed.mjs` and `quality/reviewed.json` |
 | Every setting is documented | `scripts/check-settings.mjs` |
@@ -70,4 +70,4 @@ A model is two functions (`sandbox` and `page`), defined as the type `Model` in 
 
 ## What is weak in this design
 
-Said here so nobody finds it later: `src/store.ts` is far too long (it is due to be split); the readings hold their cells as JSON; there are no accounts, so the web screen must stay on 127.0.0.1; and the whole model path is untested against the real thing. `QUALITY-AUDIT.md` has the full list.
+Said here so nobody finds it later: `src/store.ts` is still the longest file at about 730 lines; the readings hold their cells as JSON; there are no accounts, so the web screen must stay on 127.0.0.1; and the whole model path is untested against the real thing. `QUALITY-AUDIT.md` has the full list.
