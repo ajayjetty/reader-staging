@@ -47,8 +47,7 @@ export function isIsoDay(v: unknown): v is string {
 }
 
 const pageOf = (x: unknown): number | null => (typeof x === "number" && Number.isInteger(x) && x > 0 ? x : null);
-const strOrNull = (x: unknown, max = 200): string | null =>
-  typeof x === "string" && x.trim() ? x.trim().slice(0, max) : null;
+const strOrNull = (x: unknown): string | null => (typeof x === "string" && x.trim() ? x.trim() : null);
 const plain = (v: unknown): string => (typeof v === "string" ? `"${v}"` : (JSON.stringify(v) ?? "nothing"));
 type ValueIn = { value?: unknown; unit?: unknown; basis?: unknown; raw?: unknown; page?: unknown };
 const rawIn = (x: ValueIn): string =>
@@ -147,7 +146,7 @@ function checkTyped(f: Field, given: unknown, linePage: number | null, where: st
   if (x === undefined) return notStated();
   const raw = rawIn(x),
     page = pageOf(x.page) ?? (x.value != null || (typeof x.raw === "string" && x.raw !== NOT_STATED) ? linePage : null);
-  const basis = strOrNull(x.basis, 64);
+  const basis = strOrNull(x.basis);
   const none = (why: string): Cell => {
     flags.push(`${where}: ${f.name} ${plain(x.value)} is ${why}; stored as none with its raw "${raw}"`);
     return { value: null, unit: null, basis, raw, page };
@@ -158,7 +157,7 @@ function checkTyped(f: Field, given: unknown, linePage: number | null, where: st
   if ("why" in t) return none(t.why);
   if (f.type !== "number" && f.type !== "integer") return { value: t.value, unit: null, basis, raw, page };
   // A number's unit: the field's own, one it may also be stored in, or one the table converts to the field's.
-  const unit = strOrNull(x.unit, 48);
+  const unit = strOrNull(x.unit);
   const allowed = new Set([...(f.unit ? [f.unit] : []), ...(f.units ?? [])]);
   if (!allowed.size) return { value: t.value, unit, basis, raw, page };
   if (unit == null) return none(`a figure with no unit (the field wants ${Array.from(allowed).join(" or ")})`);
@@ -183,8 +182,8 @@ function extraCell(given: unknown, linePage: number | null): Cell {
   const value = typeof v === "number" || typeof v === "string" || typeof v === "boolean" ? v : null;
   return {
     value,
-    unit: strOrNull(x.unit, 48),
-    basis: strOrNull(x.basis, 64),
+    unit: strOrNull(x.unit),
+    basis: strOrNull(x.basis),
     raw: rawIn(x),
     page: pageOf(x.page) ?? (value != null ? linePage : null),
   };
@@ -333,7 +332,7 @@ export function readReport(text: string | null, flags: string[]): Report {
     });
   else if (o != null) flags.push(`${REPORT_FILE}: "rounds" is not a list; no round is on the run`);
   // What the reader of the file wanted said about the read (a line it passed over): each is a flag.
-  if (Array.isArray(top.notes)) for (const n of top.notes) if (typeof n === "string" && n) flags.push(n.slice(0, 400));
+  if (Array.isArray(top.notes)) for (const n of top.notes) if (typeof n === "string" && n) flags.push(n);
   return {
     pages: r.pages as number | null,
     stated_rows: r.stated_rows as number | null,

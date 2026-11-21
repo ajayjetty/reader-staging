@@ -73,11 +73,7 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
     docId: number | null = null;
   const fail = (why: string): ReadResult => {
     if (runId != null)
-      store.patchRun(
-        runId,
-        { status: "failed", failedWhy: why.slice(0, 4000), timings: { total: Date.now() - t0 } },
-        true,
-      );
+      store.patchRun(runId, { status: "failed", failedWhy: why, timings: { total: Date.now() - t0 } }, true);
     return {
       ...empty,
       status: "failed",

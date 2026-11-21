@@ -523,6 +523,12 @@ test("tasks 081 and 082: a note left on a value; every undisputed value of a fil
     [2, 0, null],
   );
   assert.throws(() => reader.comment(PARTS, "A-1", "price", "   "), /A comment needs some words/);
+  // A comment too long to take is refused with its length. It is never cut short.
+  assert.throws(
+    () => reader.comment(PARTS, "A-1", "price", "x".repeat(2001)),
+    /A comment is at most 2000 characters; this one is 2001/,
+  );
+  assert.equal(reader.comments(PARTS).length, 2);
   assert.throws(() => reader.comment(PARTS, "Z-9", "price", "x"), /There is no row "Z-9"/);
   // November's values, confirmed in one go. A-1's price is disputed by October's list and is left; the rest of what shows from November is confirmed.
   const got = reader.confirmFile(PARTS, "november.csv", { who: "Sam" });

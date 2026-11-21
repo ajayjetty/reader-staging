@@ -76,6 +76,8 @@ export type RunPatch = Partial<{
 }>;
 
 const q = (name: string) => `"${name}"`;
+/** The longest comment taken. A longer one is refused with its length, never cut. */
+export const COMMENT_MOST = 2000;
 /** What a value's source says when a person, not a file, gave it. */
 export const CORRECTION_FILE = "a person's correction";
 const sqlType = (f: Field) =>
@@ -953,14 +955,15 @@ export class Store {
       text = said.trim();
     if (!schema.fields.some((x) => x.name === field)) throw new Error(`"${field}" is no field of ${schema.name}.`);
     if (!text) throw new Error("A comment needs some words.");
+    if (text.length > COMMENT_MOST)
+      throw new Error(`A comment is at most ${COMMENT_MOST} characters; this one is ${text.length}. Shorten it.`);
     this.ensureTable(schema);
     if (!this.db.prepare(`SELECT 1 FROM ${q(this.tableOf(schema))} WHERE _key = ?`).get(key))
       throw new Error(`There is no row "${rowKey}" in ${this.tableOf(schema)}.`);
     return Number(
       this.db
         .prepare("INSERT INTO comments (schema, row_key, field, who, said, at) VALUES (?, ?, ?, ?, ?, ?)")
-        .run(schema.name, key, field, (who ?? "").trim() || "a person", text.slice(0, 2000), new Date().toISOString())
-        .lastInsertRowid,
+        .run(schema.name, key, field, (who ?? "").trim() || "a person", text, new Date().toISOString()).lastInsertRowid,
     );
   }
   /** The comments on a schema's values, oldest first; on one row, or on one field of it, when asked. */

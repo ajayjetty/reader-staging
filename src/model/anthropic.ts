@@ -18,7 +18,6 @@ const effort = () => (process.env.READER_EFFORT || "high") as "low" | "medium" |
 const stuckMs = () => Number(process.env.READER_STUCK_MS) || 600_000;
 /** Uploaded copies are deleted by the provider after this long; they are also deleted by us when the read ends. */
 const EXPIRES_SECONDS = 86_400;
-const BETAS = ["server-side-fallback-2026-07-01"];
 
 /** The ids of the files a code run left in its output folder, from a reply's own blocks, in the order written. Pure. */
 export function fileIdsWritten(content: unknown): string[] {
@@ -55,6 +54,7 @@ export function anthropicModel(): Model {
     cacheReadTokens: m.usage?.cache_read_input_tokens ?? 0,
     cacheWriteTokens: m.usage?.cache_creation_input_tokens ?? 0,
   });
+  // A refusal is reported as a refusal. No other model is tried in its place: which model read a file is the user's choice.
   const refused = (m: { stop_reason: string | null }) => {
     if (m.stop_reason === "refusal") throw new Error("the model declined to read this file");
   };
@@ -64,6 +64,8 @@ export function anthropicModel(): Model {
 
     async sandbox({ instruction, file, extra, signal, onStep }) {
       const uploaded: string[] = [];
+      // What the read should be told about the call itself. The same list is on every result returned below.
+      const notes: string[] = [];
       const put = async (bytes: Buffer, name: string, type: string) => {
         const f = await client.beta.files.upload({
           file: await toFile(bytes, name, { type }),
@@ -120,8 +122,6 @@ export function anthropicModel(): Model {
               {
                 model: modelId(),
                 max_tokens: 64_000,
-                betas: BETAS,
-                fallbacks: "default",
                 output_config: { effort: effort() },
                 tools: [{ type: "code_execution_20260521", name: "code_execution" }],
                 messages,
@@ -188,23 +188,32 @@ export function anthropicModel(): Model {
           if (!hit) throw new ModelError(explainModelError(e), e);
           // The call was ended from our side before it reported its use: what is on file is short, and says so.
           usage = addUsage(usage, { calls: 1, complete: false });
-          if (hit.by === "no-round") return { files: [], callMs: Date.now() - t0, capped: hit, usage };
+          if (hit.by === "no-round") return { files: [], callMs: Date.now() - t0, capped: hit, usage, notes };
           const files = await cap.handBack();
           if (!files.length)
             throw new Error(
               `the loop's cap (${hit.by}) ended the parser call after ${hit.rounds} round${hit.rounds === 1 ? "" : "s"}, before it wrote any file`,
               { cause: e },
             );
-          return { files, callMs: Date.now() - t0, capped: hit, usage };
+          return { files, callMs: Date.now() - t0, capped: hit, usage, notes };
         }
         const files: SandboxFile[] = [];
         for (const id of written) files.push(await download(id));
-        return { files, callMs: Date.now() - t0, usage };
+        return { files, callMs: Date.now() - t0, usage, notes };
       } finally {
         if (quiet) clearTimeout(quiet);
         cap.stop();
-        // The copies we sent are deleted now; a delete that fails is left to the provider's own expiry.
-        for (const id of uploaded) await client.beta.files.delete(id).catch(() => undefined);
+        // The copies we sent are deleted now. A delete that fails is SAID (on the read, and on the error stream if the read itself
+        // failed): the copy is then left to the provider's own expiry, a day after it was sent.
+        for (const id of uploaded) {
+          try {
+            await client.beta.files.delete(id);
+          } catch (e) {
+            const said = `a copy of the file sent to the model vendor (${id}) could not be deleted (${explainModelError(e).said}); it expires by itself a day after it was sent`;
+            notes.push(said);
+            console.error(`[reader] ${said}`);
+          }
+        }
       }
     },
 
@@ -213,8 +222,6 @@ export function anthropicModel(): Model {
         {
           model: modelId(),
           max_tokens: 32_000,
-          betas: BETAS,
-          fallbacks: "default",
           output_config: { effort: "low" },
           messages: [{ role: "user", content: instruction }],
         },

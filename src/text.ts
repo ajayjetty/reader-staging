@@ -5,6 +5,7 @@
  */
 import { extname } from "node:path";
 import { pagesOf, textOfPages } from "./pages";
+import type { FormField } from "./pdfwords";
 
 export const extOf = (name: string): string => extname(name).slice(1).toLowerCase();
 export const isSpreadsheet = (name: string): boolean => ["xlsx", "xlsm"].includes(extOf(name));
@@ -276,7 +277,18 @@ export async function fileText(
       const text = clean((result.text || "").replace(/\n{3,}/g, "\n\n").trim());
       // A FILLABLE PDF: what was typed into its fields is not in its text. Each page's fields are added under its text, by the
       // field's own name, so a value typed into a form is read like any printed one. A field left blank says so.
-      const fields = await import("./pdfwords").then((m) => m.pdfFormFields(buffer)).catch(() => []);
+      let fields: FormField[];
+      try {
+        fields = await (await import("./pdfwords")).pdfFormFields(buffer);
+      } catch (e) {
+        return {
+          text,
+          pdfPages: pages,
+          notes: [
+            `this PDF's form fields could not be looked at (${(e as Error)?.message ?? e}); if it is a form, what was typed into it is not in what was read`,
+          ],
+        };
+      }
       if (!fields.length) return { text, pdfPages: pages };
       const withFields = pagesOf(text).map((p) => {
         const own = fields.filter((f) => f.page === p.pageNo);

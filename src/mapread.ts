@@ -339,6 +339,17 @@ export function readByMap(
     }
   }
   const keyAt = schema.key.map((k) => cols.findIndex((c) => c.field === k)).filter((i) => i >= 0);
+  // A figure column the map gives no unit for takes its field's own unit. That is the map-writer's meaning, and it is said.
+  for (const c of cols)
+    if (
+      (c.f.type === "number" || c.f.type === "integer") &&
+      !c.col.unit &&
+      !c.col.unitWords &&
+      (c.f.unit || c.f.units?.length === 1)
+    )
+      notes.push(
+        `the map names no unit for ${c.col.heading ? `"${c.col.heading}"` : `column ${c.col.column}`}; its figures are taken as ${c.f.unit ?? c.f.units![0]}, the unit of ${c.field}`,
+      );
   // A text table's columns are not a sheet's: only a workbook and a separated file have cells to name.
   const addressed = map.separator !== "fixed" && map.separator !== "spaces";
   const statedLabels = [...(map.stated?.rows ? [map.stated.rows] : []), ...Object.values(map.stated?.sums ?? {})].map(

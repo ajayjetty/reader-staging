@@ -103,7 +103,7 @@ test("task 044: the row of headings is found wherever it sits; lines that are no
   );
   // The line numbers are the sheet's own rows.
   assert.deepEqual(
-    got.notes.map((n) => n.split(" and was")[0]),
+    got.notes.filter((n) => n.includes("is not a row")).map((n) => n.split(" and was")[0]),
     ["line 7 is not a row (its key column is empty)", "line 10 is not a row (only its key column is filled)"],
   );
   // A heading the map names that the file does not have: said, with which one.
@@ -583,4 +583,34 @@ test("task 065: a heading that says figures are in thousands is carried as the b
     [5, "thousands of pieces", 12.5, "per thousand"],
   );
   reader.close();
+});
+
+test("nothing is assumed or cut quietly: a unit taken from the field is said, and a long basis, unit or source is kept whole", async () => {
+  const { storedRow } = await import("../src/handback");
+  // The map ties "Kilos" to weight and names no unit: the field's own unit is taken, and the read says so.
+  const got = readByMap(
+    PARTS,
+    map({ columns: { sku: "code", weight: "kilos", price: { heading: "cost", unit: "usd_per_each" } } }),
+    one("code,kilos,cost\nA-1,2,1.50"),
+    "p.csv",
+  );
+  assert.deepEqual(got.notes, ['the map names no unit for "kilos"; its figures are taken as kg, the unit of weight']);
+  // A basis, a unit and a source's name as long as the file made them: stored whole.
+  const long =
+    "net of the trade discount agreed in the framework contract of the spring, and of carriage, per the note on page 9";
+  const row = storedRow(
+    PARTS,
+    {
+      page: 1,
+      sku: "A-1",
+      qty: { value: 4, unit: "boxes of twelve as packed for the northern depot only", basis: long, raw: "4" },
+      source: { value: long },
+    },
+    "t",
+    [],
+  );
+  assert.deepEqual(
+    [row.cells.qty.basis, row.cells.qty.unit, row.statedSource],
+    [long, "boxes of twelve as packed for the northern depot only", long],
+  );
 });

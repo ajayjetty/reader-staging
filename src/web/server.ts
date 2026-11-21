@@ -270,7 +270,7 @@ export async function serve(
         // if there is one. Nothing is stored and no model is asked.
         if (p === "/api/peek") {
           const s = schemaOf(name),
-            fileName = (url.searchParams.get("name") ?? "file").replace(/[\\/]/g, "-").slice(0, 200);
+            fileName = (url.searchParams.get("name") ?? "file").replace(/[\\/]/g, "-");
           const bytes = await body(req, MAX_FILE_MB * 1024 * 1024);
           const { text } = await fileText(fileName, bytes);
           const pages = pagesOf(text);
@@ -324,7 +324,7 @@ export async function serve(
         }
         if (p === "/api/read") {
           const s = schemaOf(name),
-            fileName = (url.searchParams.get("name") ?? "file").replace(/[\\/]/g, "-").slice(0, 200);
+            fileName = (url.searchParams.get("name") ?? "file").replace(/[\\/]/g, "-");
           const given = url.searchParams.get("map");
           const map = given ? parseMap(JSON.parse(given), s) : undefined;
           const bytes = await body(req, MAX_FILE_MB * 1024 * 1024);

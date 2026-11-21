@@ -62,6 +62,8 @@ export type SandboxCall = (a: {
   callMs: number;
   capped?: CapHit;
   /** What the model said it used; none from a stand-in. */ usage?: Partial<Usage>;
+  /** What the read should be told about the call itself (a copy that could not be deleted). Each becomes a flag. */
+  notes?: string[];
 }>;
 export type PageCall = (a: {
   instruction: string;
@@ -290,7 +292,7 @@ export async function extract(a: {
   if (got.capped?.by === "no-round") throw new NoRoundInTime(fixMinutesMost());
   const textOf = (n: string) => fileNamed(got.files, n)?.text ?? null;
   const back = checkHandBack(a.schema, { rows: textOf(ROWS_FILE), report: textOf(REPORT_FILE) });
-  const flags = [...back.flags];
+  const flags = [...back.flags, ...(got.notes ?? [])];
   if (got.capped)
     flags.push(
       `the parser call was ended by the loop's cap (${got.capped.by === "rounds" ? `1 + ${FIX_ROUNDS_MOST} rounds` : `${fixMinutesMost()} minutes after round 1`}) after ${got.capped.rounds} round${got.capped.rounds === 1 ? "" : "s"}; the newest files it wrote are the hand-back`,

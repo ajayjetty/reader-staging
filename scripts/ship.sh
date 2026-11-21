@@ -13,6 +13,9 @@ nice -n 10 npx prettier --check . > /dev/null || { nice -n 10 npx prettier --che
 out=$(nice -n 10 npm test 2>&1)
 echo "$out" | grep -E "^# (pass|fail)"
 echo "$out" | grep -q "^# fail 0" || { echo "$out" | grep "^not ok"; echo "Tests failed. Nothing was committed."; exit 1; }
+# Every ticked task must have its evidence; the result of the run just made is written at the top of EVIDENCE.md.
+passed=$(echo "$out" | grep "^# pass" | sed 's/# pass //')
+node scripts/evidence.mjs "$(date -u +%Y-%m-%d), \`npm test\`: $passed pass, 0 fail (Node $(node -v), $(uname -s)); type check, linter, format check and scan clean. It is the check of the commit that carries this file." || { echo "A ticked task has no evidence. Nothing was committed."; exit 1; }
 git add -A
 sh scripts/scan.sh > /dev/null || { sh scripts/scan.sh | grep -v "^ok"; echo "The scan found something. Nothing was committed."; exit 1; }
 git commit -q -m "$1
