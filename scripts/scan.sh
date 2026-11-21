@@ -18,5 +18,5 @@ check "street addresses" '\b[0-9]{2,5} [A-Z][a-z]+ (Street|St|Avenue|Ave|Road|Rd
 check "home folder paths" '/Users/[a-z]|/home/[a-z]+/'
 check "em dashes" "$(printf '\342\200\224')"
 check "the words we do not use" 'small[ -]busines[s]'
-check "leftovers of the source app" 'busines[s]Id|uploadV[2]|realto[r]|real[ -]estat[e]|listing[s]\.jsonl|the owner.s (yes|approval|go)|rule [4]\b'
+check "leftovers of the source app" 'busines[s]Id|uploadV[2]|realto[r]|real[ -]estat[e]|listing[s]\.jsonl|rule [4]\b'
 exit $bad

@@ -1,0 +1,241 @@
+# Tasks: 200 steps to 1.0
+
+Grouped by the months of `ROADMAP.md`. Every task has a proof; a task is ticked only when its proof exists in this repository. "Needs a key" marks a task that cannot be proven until a model key is on file for this project. The owner changes this list as he goes; when he does, both files are updated and the numbering is kept stable (a dropped task is struck through, never renumbered).
+
+Ticked so far: see the boxes. `STATUS.md` names the next one.
+
+## December 2026: the first real read
+
+- [ ] **001.** Print the exact instruction and file list a read would send, with no call made (`reader read --dry-run`). Proof: a test that the dry run makes no model call and prints the schema's fields.
+- [ ] **002.** Record on every run what the model reported using: input, output and cached tokens, and the model's name. Proof: columns on `runs`, filled by the stand-in with zeros and tested.
+- [ ] **003.** A price table in one file (`src/model/prices.ts`), dated and sourced, that turns tokens into an estimated cost per run; say "estimate" wherever it is shown. Proof: unit test; the source link in the file.
+- [ ] **004.** `reader runs --detail <id>`: one run's stages, times, tokens, estimated cost and every flag. Proof: test on a stand-in run.
+- [ ] **005.** A run log writer: `reader read --log docs/runs/` saves a dated Markdown record of a read (file, schema, status, times, flags; never file contents). Proof: test; one stand-in log committed.
+- [ ] **006.** A spending guard: `READER_MAX_USD_PER_READ` stops a read before a call when the estimate of the instruction alone exceeds it, and ends the stream when the running total passes it. Proof: test with a fake usage stream.
+- [ ] **007.** A connection check: `reader doctor` says whether a key is set, whether the vendor answers, and whether code execution and file upload are allowed for the key, without reading any file. Proof: test of each message with a fake client. (Live half needs a key.)
+- [ ] **008.** (Needs a key.) Read example file 1 with the real model. Proof: run log committed; `KNOWN_ISSUES.md` item 1 rewritten with exactly what happened.
+- [ ] **009.** (Needs a key.) Fix whatever task 8 breaks in `src/model/anthropic.ts` (output folder, file ids, paused turns). Proof: a second run log that ends "saved".
+- [ ] **010.** (Needs a key.) Read example file 4 and confirm the kept parser is used. Proof: run log shows the cache hit and both times side by side.
+- [ ] **011.** (Needs a key.) Read example files 2, 3, 7 and 8. Proof: run logs; each compared by hand with the stand-in's rows, differences listed in `docs/runs/`.
+- [ ] **012.** (Needs a key, and the owner's own files.) Three real files of the owner's, read on his machine, results judged by him. Proof: his notes, with no content of the files, in `docs/runs/`.
+- [ ] **013.** Compare a live read's rows with an answer key automatically (`reader compare <run> <key.json>`): right, wrong, missed, extra. Proof: test with made-up keys for example files 1 to 4.
+- [ ] **014.** Answer keys for the nine example files, generated from `examples/make.ts` so they cannot drift. Proof: a test that the stand-in scores full marks against them.
+- [ ] **015.** Retry rules for the model edge: which errors are tried again, how many times, and what the user is told. Proof: tests with a fake client for rate limit, overload, timeout and refusal.
+- [ ] **016.** Write `docs/FIRST-REAL-READ.md`: what happened in month 1, with the measured times and costs, and nothing rounded in our favour. Proof: the file, every figure traceable to a run log.
+- [ ] **017.** Replace the README's "no figure" limits with the measured ones, or keep "not measured" where month 1 did not measure. Proof: README diff reviewed against the run logs.
+
+## January 2027: accuracy you can measure
+
+- [ ] **018.** Define the score: per value, one of right, wrong, missed (stated in the file, not read), invented (read, not in the file), and kept-raw. Write it down in `docs/EVAL.md`. Proof: the document and a unit test of the scorer on hand-made cases.
+- [ ] **019.** A golden-set format: a folder per document with the file, the schema name, and `key.json`. Proof: loader with tests; the nine example files moved into it.
+- [ ] **020.** A generator library for made-up documents (`eval/make/`): tables, forms, letters, with knobs for noise. Proof: three generators with tests that the answer key matches what was drawn.
+- [ ] **021.** Ten made-up invoice layouts with keys, for `invoice_lines`. Proof: files and keys committed; the generator's own check passes.
+- [ ] **022.** Ten made-up inspection and test-sheet layouts with keys, for `equipment_readings`. Proof: as above.
+- [ ] **023.** Ten more price-list and stock layouts with keys, including two that are deliberately awful. Proof: as above.
+- [ ] **024.** `npm run eval`: read the golden set with the chosen model and write a scorecard (Markdown and JSON). Proof: runs with the stand-in on the layouts it knows; test of the report writer.
+- [ ] **025.** A recorded-model mode: save a live model's hand-backs to disk and replay them, so the eval can re-run with no key and no cost. Proof: test that a replay gives the same rows as the recording.
+- [ ] **026.** (Needs a key.) Record hand-backs for the whole golden set. Proof: recordings committed (they contain only made-up data); the first real scorecard committed.
+- [ ] **027.** A regression gate: the eval on recordings runs in `npm test`; a drop in right values fails. Proof: a test that a deliberately broken check fails the gate.
+- [ ] **028.** Score "invented" hardest: a dedicated list of traps (a blank cell under a filled one, a total that could be computed, a unit implied by a neighbour). Proof: twelve trap documents with keys.
+- [ ] **029.** Measure the fingerprint: over the golden set, how often two files of one template match, and how often two different layouts collide. Proof: numbers in the scorecard; `KNOWN_ISSUES.md` item 12 updated with them.
+- [ ] **030.** Measure the page fallback: how often it is used and whether its rows score better or worse than the parser's. Proof: a section of the scorecard.
+- [ ] **031.** A scorecard page in the web screen, read from the last eval. Proof: browser check at desktop and phone width; test of the endpoint.
+- [ ] **032.** Blog draft: "How we score a document reader, and why 'invented' is the number that matters" in `docs/blog/`. Proof: the draft, every figure from a scorecard.
+- [ ] **033.** `docs/EVAL.md` section for contributors: how to add a document to the golden set. Proof: a contributor's dry run by following only the document.
+- [ ] **034.** Publish the month's scorecard in the README, good and bad. Proof: README section generated from the JSON, with a test that they agree.
+
+## February 2027: spreadsheets done right
+
+- [ ] **035.** Read old `.xls` files. Choose a reader whose licence fits MIT and say which. Proof: a made-up `.xls` in the golden set scoring like its `.xlsx` twin; licence check clean.
+- [ ] **036.** Replace or isolate the spreadsheet dependency that pulls in the package with no stated licence (`KNOWN_ISSUES.md` item 23). Proof: `npm run licences` with no note.
+- [ ] **037.** Many sheets: each sheet a page, named in every value's source. Proof: a three-sheet made-up workbook; values cite the sheet name.
+- [ ] **038.** Cell addresses as the source for sheet values (`Stock!D9`) alongside page. Proof: stored column, shown in the web panel, tested.
+- [ ] **039.** Merged cells down a column carry their value to the rows they cover, marked as carried by the sheet's own merge (not a guess). Proof: test file with a merged category column.
+- [ ] **040.** Formulas: store the shown result, keep the formula text in raw, flag a formula with no cached result. Proof: made-up workbook with formulas; three assertions.
+- [ ] **041.** Hidden rows, hidden columns and hidden sheets: read, and flagged as hidden. Proof: test file.
+- [ ] **042.** Dates and numbers as the sheet formats them: a date cell is a date, a percent is a percent, a number stored as text is flagged. Proof: test file with each case.
+- [ ] **043.** Currency and number formats in raw: the raw keeps what the user saw ("$1,204.50"), not the stored float. Proof: test.
+- [ ] **044.** The no-model path: a sheet whose heading row maps cleanly onto the schema (by the user's own column map, never by guessed synonyms) is read by code alone. Proof: `reader read --map map.json`; a test that makes no model call.
+- [ ] **045.** A column-map builder in the web screen: show the headings, let the user tie each to a field, save the map with the layout fingerprint. Proof: browser check; the map reused on the next file.
+- [ ] **046.** Very large sheets: a 200,000-row made-up CSV and workbook read in bounded memory. Proof: a test that records peak memory and time; the numbers in `docs/`.
+- [ ] **047.** CSV dialects: semicolon and tab separators, quoted newlines, a byte-order mark, Latin-1. Proof: one made-up file each.
+- [ ] **048.** Totals and subtotals: never rows; checked against the rows when the sheet prints them, and a mismatch flagged. Proof: test with a wrong total.
+- [ ] **049.** A sturdier fingerprint for one-page files: the heading row's shape wherever it sits, not the first six lines. Proof: collision and match rates before and after, from the January measure.
+- [ ] **050.** Spreadsheet section of the eval at the month's target, or a written account of why not. Proof: scorecard.
+- [ ] **051.** Worked example in `docs/examples/`: "Twelve suppliers, twelve spreadsheets, one table", with made-up files. Proof: the example runs from a clean clone by its own instructions.
+
+## March 2027: PDFs done right
+
+- [ ] **052.** Keep word positions when reading PDF text (pdf.js gives them). Proof: a `words` store per page; test on example file 1.
+- [ ] **053.** Bounding boxes for values: find the raw words on the page and store their box. Proof: boxes for every stated value in example files 1, 3 and 4; a value whose words are not found has no box and says so.
+- [ ] **054.** Render a page to an image for the viewer, on the user's machine. Proof: an endpoint that returns a page image; licence of the renderer checked.
+- [ ] **055.** The web panel shows the page image with the value boxed, beside the page text. Proof: browser check, desktop and phone; keyboard reachable.
+- [ ] **056.** Text order: columns, headers and footers kept apart so a two-column page reads in order. Proof: made-up two-column file.
+- [ ] **057.** Tables that run across pages: the heading repeated or not, a row split across a page break. Proof: two made-up files.
+- [ ] **058.** Rotated pages and landscape tables. Proof: made-up file.
+- [ ] **059.** An OCR plug-in point: `ocr: (pageImage) => words`, off by default, with one open-source engine wired as an optional install. Proof: example file 5 read with it on; refused as before with it off.
+- [ ] **060.** OCR values marked as such on every value, and scored separately in the eval. Proof: stored flag; scorecard section.
+- [ ] **061.** Ten made-up scanned documents (printed, rendered to images with noise and skew) with keys. Proof: in the golden set.
+- [ ] **062.** An optional layout front end: use Docling, when installed, to hand the model tables as structure. Proof: an adapter behind a flag; eval scores with and without, published.
+- [ ] **063.** Password-protected and damaged PDFs: one plain sentence each. Proof: tests.
+- [ ] **064.** Forms: values in PDF form fields read from the field, cited to it. Proof: made-up fillable PDF.
+- [ ] **065.** Footnotes and units in headings ("all figures in thousands"): carried to the values as basis, never multiplied silently. Proof: made-up file; the raw unchanged and the basis says thousands.
+- [ ] **066.** Word files (`.docx`): text and tables read, tracked changes ignored and flagged. Proof: made-up file; reader's licence checked.
+- [ ] **067.** PDF section of the eval at the month's target, or a written account of why not. Proof: scorecard.
+- [ ] **068.** Worked example: "A 40-page report, and where every number came from". Proof: runs from a clean clone.
+
+## April 2027: a person in the loop
+
+- [ ] **069.** A corrections table: field, old value, new value, who, when, why; never an overwrite of a reading. Proof: store tests.
+- [ ] **070.** A correction is a source that outranks every file, until a newer file is read; then the disagreement is recorded and the correction still shows. Proof: trust tests for each order of events.
+- [ ] **071.** Correct a value from the web panel. Proof: browser check; survives a re-read of the same file.
+- [ ] **072.** Confirm a value ("I checked this"): stored, shown, exportable. Proof: test.
+- [ ] **073.** A review queue: every flag, every kept-raw value and every disagreement as a list to work through. Proof: browser check with the demo data; keyboard only.
+- [ ] **074.** Settle a disagreement: choose which reading shows, with a reason. Proof: the conflict is marked settled and stays settled across re-reads.
+- [ ] **075.** Per-value review instead of holding the whole file: save the good pages, queue the failing ones. Proof: test with a ten-page fake where three pages fail.
+- [ ] **076.** Calibrated confidence, only if earned: from the golden set, find which signals (fallback, OCR, flag kinds, fix rounds) predict a wrong value. Proof: a calibration table in the scorecard; if nothing predicts, the feature is not shipped and the document says so.
+- [ ] **077.** If task 76 earns it: show a three-level mark (checked by code, read, doubtful) per value. Proof: the levels' measured error rates printed beside them.
+- [ ] **078.** Corrections feed the parser: a corrected layout's next read is given the correction as an example. Proof: recorded eval showing the same mistake not repeated.
+- [ ] **079.** Undo and history for every correction. Proof: tests.
+- [ ] **080.** Export what a person changed, as a report. Proof: CSV of corrections; test.
+- [ ] **081.** Comments on a value, for a second reviewer. Proof: test; shown in the panel.
+- [ ] **082.** Bulk actions: accept all values of a file with no flags. Proof: test that flagged ones are left out.
+- [ ] **083.** Accessibility pass on the whole web screen: labels, focus order, contrast, screen reader run. Proof: a written checklist with each item checked in a browser.
+- [ ] **084.** Worked example: "Checking 500 values in ten minutes". Proof: timed by a person on the demo set, the time stated as one person's time.
+- [ ] **085.** Blog draft: "A reader that tells you when it is not sure". Proof: draft in `docs/blog/`.
+
+## May 2027: repeated reports become data
+
+- [ ] **086.** A `series` export: one row per key per document date, from `readings`, with every field typed. Proof: test on example files 1 and 4 (two months of one list).
+- [ ] **087.** A rule for two readings of one key on one date, chosen by the schema, never silently: trust order, or both kept with a counter. Proof: tests for each rule.
+- [ ] **088.** Parquet output, with the schema's types and units in the file's metadata. Proof: file read back by DuckDB in a test; licence of the writer checked.
+- [ ] **089.** Query the store with DuckDB in place: a documented `ATTACH` and three useful queries. Proof: a test that runs them when DuckDB is installed, skipped with a notice when not.
+- [ ] **090.** Wide and long shapes: one column per field, or one row per field per date. Proof: both, tested.
+- [ ] **091.** A made-up 12-month series: one supplier's list over a year with prices drifting, items appearing and going, one month missing, one month with a changed layout. Proof: generated files and keys.
+- [ ] **092.** Read the 12-month series end to end. Proof: stand-in or recorded run; the series export matches the key.
+- [ ] **093.** Missing waves: say which keys have no reading in which periods, and never fill them. Proof: a gaps report; test.
+- [ ] **094.** Schema drift between waves: a field added, a unit changed, an enum widened; detect, report, and convert what the unit table can. Proof: tests.
+- [ ] **095.** A pandas and a Polars loader (`docs/python/`): one function that returns a typed frame with entity and time as the index. Proof: a script that runs in a clean virtual environment.
+- [ ] **096.** A pandera schema written from a Reader schema. Proof: generated file validates the series; a deliberately wrong frame fails.
+- [ ] **097.** A worked notebook: does lead time move with price within an item over the year? Entity effects with linearmodels. Proof: the notebook runs top to bottom on the made-up series; it says in plain words that this shows movement together, not cause.
+- [ ] **098.** Change detection between two waves: what appeared, what went, what changed, by how much. Proof: `reader diff`; test.
+- [ ] **099.** A change report in the web screen. Proof: browser check.
+- [ ] **100.** Period handling: a document's date as a day, a month, a quarter or a fiscal period, stated by the schema. Proof: tests.
+- [ ] **101.** Worked example: "A year of monthly reports into one analysis-ready file". Proof: runs from a clean clone.
+- [ ] **102.** Use-case page for analysts in `docs/`: what the data set is, what it can and cannot support. Proof: reviewed against the notebook.
+
+## June 2027: any model, or none online
+
+- [ ] **103.** Write the provider contract: what `sandbox` and `page` must do, as a test suite any provider must pass. Proof: the stand-in and the first provider pass it.
+- [ ] **104.** A second hosted vendor, behind the same two functions. Proof: contract suite; eval scores beside the first vendor's.
+- [ ] **105.** A local-model provider (through an OpenAI-compatible local server). Proof: contract suite; eval scores, however poor, published.
+- [ ] **106.** A sandbox for running a kept parser on the user's machine: no network, no files but its input, a time and memory limit. Proof: a written threat model; tests that try to read a secret file, open a socket, and run forever.
+- [ ] **107.** Run kept parsers locally by default when the sandbox is available, so a known layout makes no model call. Proof: test that a cache hit makes zero model calls; rows equal to the sandbox run's.
+- [ ] **108.** The model writes the parser locally too (no vendor sandbox needed): a tool loop where the model's code runs in our sandbox. Proof: contract suite on a provider with no code execution of its own.
+- [ ] **109.** A parser that fails its checks locally falls back to the model, and says so. Proof: test.
+- [ ] **110.** Parsers as files a person can read, diff and sign off: `reader parsers list|show|approve|forget`. Proof: tests.
+- [ ] **111.** Share parsers: export and import a parser with its fingerprint and schema hash, and never run an imported one outside the sandbox. Proof: tests.
+- [ ] **112.** Fully offline mode: a flag that refuses any network call, for use with a local model. Proof: a test that fails if a socket opens.
+- [ ] **113.** Per-provider cost and time in the scorecard. Proof: scorecard.
+- [ ] **114.** Choose a model per step: a cheaper one for the page fallback. Proof: setting; eval before and after.
+- [ ] **115.** Send less: for a known layout, send only the pages the fingerprint cannot explain. Proof: token counts before and after on the 12-month series.
+- [ ] **116.** Document what leaves the machine, per provider, in `SECURITY.md`. Proof: a table checked against the code by a test that lists every outbound host.
+- [ ] **117.** A second review of prompt-injection risk with the local parser path. Proof: twelve hostile made-up documents in the golden set; none changes anything but its own rows.
+- [ ] **118.** Worked example: "Reading files that may not leave the building". Proof: runs offline.
+- [ ] **119.** Blog draft: "A parser per layout: why we let the model write code once instead of reading every page forever", with the measured saving or the measured lack of one. Proof: draft.
+
+## July 2027: volume
+
+- [ ] **120.** A job queue on disk: many files queued, read one or several at a time by setting, each resumable. Proof: tests; a kill mid-read and a restart.
+- [ ] **121.** `reader watch <folder>`: read what arrives, move or mark what is done. Proof: test with a temp folder.
+- [ ] **122.** Batch reading by layout: group files by fingerprint, write one parser, run it over the group. Proof: one model call for twenty files of one made-up layout.
+- [ ] **123.** Postgres as a store, behind the same store tests. Proof: the store suite passes on both; run against a local Postgres in a container.
+- [ ] **124.** Migrations for the store, numbered and reversible. Proof: upgrade and downgrade tests from version 0.1.0's database.
+- [ ] **125.** A progress view in the web screen and the command. Proof: browser check; test.
+- [ ] **126.** Backpressure and limits: rate limits respected, a daily spend cap. Proof: tests with a fake clock.
+- [ ] **127.** A soak test: a thousand made-up files across fifty layouts. Proof: the run's numbers (time, memory, failures) in `docs/`, as measured on the named machine.
+- [ ] **128.** Find the slow parts with a profiler and fix the worst three. Proof: before and after numbers.
+- [ ] **129.** Duplicate and near-duplicate files: the same report exported twice. Proof: same-text detection with a test.
+- [ ] **130.** Structured logs and a metrics endpoint. Proof: tests.
+- [ ] **131.** Clean-up: delete a document and everything read from it; delete everything older than a date. Proof: tests that no row and no file is left.
+- [ ] **132.** Back up and restore the store. Proof: a restore test.
+- [ ] **133.** Run on Linux and Windows in a CI matrix. Proof: green runs; `KNOWN_ISSUES.md` item 4 closed.
+- [ ] **134.** A container image and a compose file. Proof: the demo runs in the container.
+- [ ] **135.** Worked example: "A shared inbox of supplier files, read overnight". Proof: runs from a clean clone.
+- [ ] **136.** Operations guide in `docs/`. Proof: followed by someone who did not write it.
+
+## August 2027: controls an enterprise needs
+
+- [ ] **137.** Sign-in for the web screen and API tokens for the API. Proof: tests; nothing answers without one when the setting is on.
+- [ ] **138.** Roles: reader, reviewer, admin. Proof: a test per action per role.
+- [ ] **139.** An audit log that cannot be edited through the tool: who read, viewed, corrected, exported and deleted. Proof: tests; a tamper check.
+- [ ] **140.** Workspaces: data of one team kept apart from another's. Proof: tests that try to cross.
+- [ ] **141.** Encryption at rest for the store and the original files. Proof: a test that the bytes on disk are not the file.
+- [ ] **142.** Retention rules per workspace. Proof: tests with a fake clock.
+- [ ] **143.** Redaction before a file leaves: mask patterns the user lists in the text sent to the model, and say what was masked. Proof: tests; the masked text never appears in an outbound request.
+- [ ] **144.** Single sign-on (OIDC). Proof: test against a local identity server.
+- [ ] **145.** A written data-flow diagram and a list of sub-processors per provider. Proof: `docs/DATA-FLOW.md`, checked against task 115's host list.
+- [ ] **146.** A security review by someone other than the author. Proof: findings and fixes published in `docs/security/`.
+- [ ] **147.** Dependency audit in CI and a software bill of materials per release. Proof: the files; a failing audit blocks a merge.
+- [ ] **148.** A deployment guide for a private network. Proof: followed on a clean machine.
+- [ ] **149.** An admin page: users, keys, spend, storage. Proof: browser check.
+- [ ] **150.** Legal hold: stop deletion for named documents. Proof: tests.
+- [ ] **151.** Use-case pages for three regulated settings, each saying plainly what Reader does not do for compliance. Proof: pages reviewed.
+- [ ] **152.** Blog draft: "What 'enterprise ready' honestly means for an open-source tool". Proof: draft.
+
+## September 2027: where files live
+
+- [ ] **153.** Read from object storage (S3-compatible). Proof: test against a local stand-in server.
+- [ ] **154.** Read from an email inbox: attachments in, a reply with the result. Proof: test against a local mail server.
+- [ ] **155.** Send rows to a webhook when a read finishes. Proof: test.
+- [ ] **156.** Send rows to a warehouse table (Postgres first, one cloud warehouse second). Proof: tests.
+- [ ] **157.** A REST API with a published OpenAPI description. Proof: the description generated from the code; a contract test.
+- [ ] **158.** A Python client. Proof: published to a test index; its own tests.
+- [ ] **159.** An MCP server so an AI assistant can read a file with Reader and get rows with sources. Proof: test with an MCP client.
+- [ ] **160.** A command for spreadsheets users: `reader to-xlsx`, a workbook with a sheet of rows and a sheet of sources. Proof: test.
+- [ ] **161.** A browser extension or bookmarklet is out of scope; write down why. Proof: a paragraph in `docs/`.
+- [ ] **162.** Connectors for two shared-drive products, read-only. Proof: tests against recorded responses.
+- [ ] **163.** Use Reader as a step in a pipeline tool (one orchestrator). Proof: an example that runs.
+- [ ] **164.** A plug-in point for file kinds and for outputs. Proof: one of each built as a plug-in.
+- [ ] **165.** HTML and email bodies as file kinds. Proof: made-up files in the golden set.
+- [ ] **166.** Images of documents (through the OCR plug-in). Proof: made-up files.
+- [ ] **167.** Worked example: "From an inbox to a dashboard". Proof: runs.
+- [ ] **168.** Integration guide for product builders. Proof: followed by building the example from scratch.
+
+## October 2027: schemas for real work
+
+- [ ] **169.** Schema versions: a schema carries a version; rows remember which one read them. Proof: tests.
+- [ ] **170.** Migrate stored rows when a schema changes: add, rename, retype with a rule. Proof: tests.
+- [ ] **171.** Nested rows: a document with a header and lines (an invoice and its lines) as two linked tables. Proof: `invoice` and `invoice_lines` read from one made-up file.
+- [ ] **172.** Field rules the user writes: a range, a pattern, a cross-field check, each a flag, never a correction. Proof: tests.
+- [ ] **173.** A schema designer in the web screen: build one from a sample file's headings by hand. Proof: browser check.
+- [ ] **174.** Suggest a schema from sample files, for a person to edit: clearly a draft, never used unreviewed. Proof: recorded eval; the draft is not usable until saved by a person.
+- [ ] **175.** Ten schemas for finance and operations documents, each with three made-up files and a score. Proof: in the golden set.
+- [ ] **176.** Ten schemas for other fields (logistics, property, lab, HR, energy), each with files and a score. Proof: as above.
+- [ ] **177.** More units: currency codes kept as units, temperature, pressure, data sizes, each sourced. Proof: unit tests with the source of every factor.
+- [ ] **178.** A custom unit table per schema. Proof: tests.
+- [ ] **179.** Languages: documents in five languages in the golden set; number and date formats per locale. Proof: scores per language.
+- [ ] **180.** A schema gallery page generated from the folder. Proof: generated file in `docs/`.
+- [ ] **181.** Contributor path for schemas: template, checklist, review rules. Proof: one schema added by following only the document.
+- [ ] **182.** Consumer use cases, written honestly: household bills, bank statements, receipts, with made-up files. Proof: three worked examples that run.
+- [ ] **183.** Use cases for startups: three product patterns built on Reader, each a small example app. Proof: each runs.
+- [ ] **184.** Blog draft: "Twenty schemas, and what we learned writing them". Proof: draft.
+
+## November 2027: 1.0
+
+- [ ] **185.** Freeze the library API and the store format; write the stability promise. Proof: `docs/STABILITY.md`; an API snapshot test.
+- [ ] **186.** A documentation site built from `docs/`. Proof: builds locally with no warnings.
+- [ ] **187.** An upgrade guide from every earlier version. Proof: followed on a 0.1.0 store.
+- [ ] **188.** Release the benchmark: the golden set, the scorer and the scorecards, so anyone can re-run them. Proof: runs from a clean clone with recordings; instructions for a live run.
+- [ ] **189.** Run the benchmark on two other open tools, by their own instructions, and publish how it was run. Proof: the method and the numbers; each project told before publication.
+- [ ] **190.** Close or restate every line of `KNOWN_ISSUES.md`. Proof: the file.
+- [ ] **191.** Final licence review of every dependency and model weight. Proof: report.
+- [ ] **192.** Final real-name and secret sweep over the whole history (the owner's list, the owner's run). Proof: his sign-off line in `STATUS.md`.
+- [ ] **193.** Choose the final name; check the package indexes and trademarks. Proof: a note with what was searched.
+- [ ] **194.** A governance note: who decides, how to propose a change, how security reports are handled. Proof: files.
+- [ ] **195.** A two-minute demo video script and a screenshot set from the made-up data. Proof: files in `docs/`.
+- [ ] **196.** The launch post, final, in the owner's voice, with every figure from the benchmark. Proof: draft approved by him.
+- [ ] **197.** A "good first issue" list of twenty real small tasks. Proof: the list.
+- [ ] **198.** Publish, on the owner's yes only: repository public, packages released, site up. Proof: his written yes recorded first.
+- [ ] **199.** A support plan for the first month after launch. Proof: document.
+- [ ] **200.** Write the next year's roadmap from what was learned. Proof: `ROADMAP.md` for 2028.

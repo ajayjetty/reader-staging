@@ -33,13 +33,19 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 
 See `KNOWN_ISSUES.md` for the full list.
 
+## Plan
+
+- `docs/STATE-OF-THE-ART.md`: what the best paid and open tools do, sourced, with the gap list against Reader.
+- `ROADMAP.md`: twelve months, December 2026 to November 2027. Targets.
+- `TASKS.md`: 200 numbered tasks with proofs. Tick a box only when its proof is in the repository.
+
 ## In progress
 
-Planning files ordered by the owner: `docs/STATE-OF-THE-ART.md`, `ROADMAP.md` (Dec 2026 to Nov 2027), `TASKS.md` (200 tasks).
+Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a model key is on file for this project; skip them, do the next one that needs none, and say so here.
 
 ## Next task
 
-Finish the three planning files, commit and push, then build from task 1 of `TASKS.md`.
+Task 001: `reader read --dry-run`.
 
 ## Rules for whoever continues
 
