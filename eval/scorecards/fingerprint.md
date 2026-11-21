@@ -20,7 +20,7 @@ Layouts whose twin did not match: none.
 
 ## Two different layouts: do they share a fingerprint?
 
-**1 of 663** pairs of different layouts collide. They are: eq-01 and eq-09.
+**2 of 1173** pairs of different layouts collide. They are: eq-01 and eq-09; trap-06 and trap-09.
 
 ## Before and after, and why not to trust the after too much
 
