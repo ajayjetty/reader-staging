@@ -212,6 +212,8 @@ When two files read the same row, the row that shows is put together field by fi
 - Market reports and surveys that gather several sources, where you need to see who said what.
 - Any monthly report that arrives as the same PDF with new numbers.
 
+Each of these is worked through, with what is proven today and what is not, in [docs/USE-CASES.md](docs/USE-CASES.md).
+
 ## Who it is for
 
 **For builders.** One small dependency list, TypeScript run as it is, no build step, no hosted service. The model is behind two functions in one file ([`src/model/anthropic.ts`](src/model/anthropic.ts)); the stand-in ([`src/model/standin.ts`](src/model/standin.ts)) shows what a replacement must do. The tests run with no key.

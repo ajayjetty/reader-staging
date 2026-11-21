@@ -33,6 +33,7 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `TASKS.md` 044, brought forward: **Reader reads real files with no key.** `reader read --map map.json` reads a sheet, a CSV or a text table by the user's own column map, in code, with no model (`src/mapread.ts`). Scored over the 24 golden documents that are not PDFs (`eval/scorecards/column-map.md`): 969 right, 9 kept raw, 0 wrong, 0 missed, 0 invented. The maps were written by the generator, so that is the best case.
 - `scripts/ship.sh "message"` runs the type check, the tests and the scan, and only then commits and pushes.
 - `TASKS.md` 045, brought forward: the column-map builder in the web screen (tick "Read sheets and CSVs by a column map"). Checked in a browser at desktop and phone width.
+- `docs/USE-CASES.md`: nine worked use cases for builders, startups and enterprises, each saying what is proven today. `docs/LAUNCH-POST-DRAFT.md`: a draft launch post in the owner's voice, not published, with three places marked to fill from real runs.
 - 55 tests pass.
 
 ## Not proven
