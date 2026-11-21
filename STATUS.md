@@ -34,7 +34,8 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `scripts/ship.sh "message"` runs the type check, the tests and the scan, and only then commits and pushes.
 - `TASKS.md` 045, brought forward: the column-map builder in the web screen (tick "Read sheets and CSVs by a column map"). Checked in a browser at desktop and phone width.
 - `docs/USE-CASES.md`: nine worked use cases for builders, startups and enterprises, each saying what is proven today. `docs/LAUNCH-POST-DRAFT.md`: a draft launch post in the owner's voice, not published, with three places marked to fill from real runs.
-- 55 tests pass.
+- `TASKS.md` 027: the scorecard gate is proven to bite (a reader broken on purpose, inventing or getting one thing wrong, no longer gives the committed card).
+- 56 tests pass.
 
 ## Not proven
 
@@ -57,7 +58,7 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-Task 027 (the gate as a test that a broken check fails), 037 to 043 (spreadsheet work that needs no model), and a fair test of the fingerprint on layouts made after its rule was fixed.
+Task 047 (CSV dialects: a byte-order mark, Latin-1, a quoted cell with a line break in it), then 037 (each sheet of a workbook a page of its own, named in every value's source), 041, 048, and a fair test of the fingerprint on layouts made after its rule was fixed.
 
 Skipped because they need a live key, which is not on file for this project: 008 to 012, 016, 017, 026, 030. When a key is put in `.env`: run `npm run reader -- doctor`, then task 008, then `READER_MODE=record npm run eval` for the first real scorecard over all 51 golden documents.
 

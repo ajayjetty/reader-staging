@@ -99,3 +99,31 @@ test("task 044: the golden sheets, CSVs and text tables read by their maps; the 
   assert.deepEqual([card.totals.wrong, card.totals.invented, card.totals.missed, card.totals.failed], [0, 0, 0, 0]);
   assert.equal(scorecardMarkdown(card), readFileSync(join(ROOT, "eval", "scorecards", "column-map.md"), "utf8"), "the column-map scorecard changed: run npm run eval -- --by-map, and say why in the commit");
 });
+
+test("task 027: the gate bites. A reader that gets one thing wrong, or invents one value, no longer gives the committed scorecard", async () => {
+  const { mapModel, parseMap: parse } = await import("../src/mapread");
+  const { ROWS_FILE } = await import("../src/handback");
+  const cases = loadGolden(join(ROOT, "eval", "golden")).filter((c) => c.map != null);
+  const committed = readFileSync(join(ROOT, "eval", "scorecards", "column-map.md"), "utf8");
+  // A reader broken on purpose: it reads by each case's map, then spoils what it hands back.
+  const broken = (spoil: (row: Record<string, { value: unknown; raw?: string } | undefined>, schema: string) => void) => ({
+    name: "broken on purpose",
+    sandbox: async (a: Parameters<ReturnType<typeof mapModel>["sandbox"]>[0]) => {
+      const c = cases.find((x) => x.key.file === a.file.name && x.schema.name === a.schema.name && a.file.bytes.equals(readFileSync(x.file)))!;
+      const got = await mapModel(parse(c.map, c.schema)).sandbox(a);
+      return { ...got, files: got.files.map((f) => (f.name !== ROWS_FILE ? f : { ...f, text: f.text.split("\n").filter(Boolean).map((l) => { const row = JSON.parse(l); spoil(row, a.schema.name); return JSON.stringify(row); }).join("\n") })) };
+    },
+    page: async () => "{\"no_rows\": true}",
+  });
+  const run = async (spoil: Parameters<typeof broken>[0]) => { const reader = await openReader({ dataDir: tmp(), model: broken(spoil) }); const card = await runEval(reader, cases); reader.close(); return { ...card, model: "column map (no model)" }; };
+  // 1. It fills every blank price with a number: the worst fault, an invented value.
+  const inventing = await run((row, schema) => { if (schema === "price_list" && (!row.unit_price || row.unit_price.value == null)) row.unit_price = { value: 1, unit: "usd_per_each", raw: "1" } as never; });
+  assert.ok(inventing.totals.invented > 0);
+  assert.notEqual(scorecardMarkdown(inventing), committed);
+  // 2. It rounds every quantity up by one.
+  const wrong = await run((row) => { if (row.quantity && typeof row.quantity.value === "number") row.quantity.value = row.quantity.value + 1; });
+  assert.ok(wrong.totals.wrong > 0 && wrong.totals.invented === 0);
+  assert.notEqual(scorecardMarkdown(wrong), committed);
+  // 3. Left alone, the same harness gives the committed card: the difference above is the fault, not the harness.
+  assert.equal(scorecardMarkdown(await run(() => undefined)), committed);
+});
