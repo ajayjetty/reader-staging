@@ -158,7 +158,7 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [x] **129.** (Brought forward.) Duplicate and near-duplicate files: the same report saved twice under other bytes is found by its text and said on the read; nothing is merged or removed for it. Proof: test. (Files that are nearly but not exactly the same text are not found.)
 - [ ] **130.** Structured logs and a metrics endpoint. Proof: tests.
 - [x] **131.** (Brought forward.) Clean-up: delete a document and everything read from it (`reader forget <file> --yes`); delete every file added before a date (`--older-than`). Rows it fed are put together again from the files that are left; a person's corrections are kept. Proof: tests that no row, no page, no run and no file of it is left.
-- [ ] **132.** Back up and restore the store. Proof: a restore test.
+- [x] **132.** (Brought forward.) Back up and restore the store: `reader backup <folder>` makes a whole, consistent copy (the database, the original files, the saved maps) while Reader runs; `reader restore` puts one back into a folder that holds no store, never over one that is there. Proof: a restore test.
 - [ ] **133.** Run on Linux and Windows in a CI matrix. Proof: green runs; `KNOWN_ISSUES.md` item 4 closed.
 - [ ] **134.** A container image and a compose file. Proof: the demo runs in the container.
 - [ ] **135.** Worked example: "A shared inbox of supplier files, read overnight". Proof: runs from a clean clone.

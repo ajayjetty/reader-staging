@@ -42,6 +42,8 @@ const HELP = `reader: messy files into typed rows
   reader files                                  every file on file
   reader forget <file name> [--older-than <date>] --yes
                                                 delete a file and everything read from it (or every file added before a date); cannot be undone
+  reader backup <folder>                        a whole copy of the data (the database, the original files, the saved maps) into a folder
+  reader restore <backup folder>                put a backup back, into a data folder that holds no store yet
   reader runs [--detail <run>]                  every read so far; one run's stages, times, model use and flags
   reader compare <run> <key.json> --schema <s>  score one read against an answer key: right, kept raw, wrong, missed, invented
   reader release <run> --schema <s>             save a read held for review, as it is
@@ -150,6 +152,14 @@ async function main(): Promise<void> {
   let reader: Reader | null = null;
   const need = () => { if (!flags.schema) throw new Error("Say which schema: --schema <name or path>. `reader schemas` lists the starters."); return loadSchema(flags.schema); };
   try {
+    if (cmd === "backup") { if (!rest[0]) throw new Error("Say where to: reader backup <folder>."); reader = await openReader(); const b = reader.backup(rest[0]); console.log(`Backed up to ${b.folder}: the database and ${b.files} file${b.files === 1 ? "" : "s"}. It is not encrypted; keep it as safe as the data.`); return; }
+    if (cmd === "restore") {
+      if (!rest[0]) throw new Error("Say which backup: reader restore <backup folder>.");
+      const { restoreBackup } = await import("./store");
+      const r = restoreBackup(rest[0], process.env.READER_DATA ?? ".reader");
+      console.log(`Restored into ${r.folder}.`);
+      return;
+    }
     if (cmd === "files" || cmd === "forget") {
       reader = await openReader();
       const all = reader.documents();

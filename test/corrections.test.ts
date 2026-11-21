@@ -235,3 +235,33 @@ test("task 129: the same report saved twice (other bytes, the same text) is said
   assert.equal(reader.history(PARTS, "a-1").length, 2);
   reader.close();
 });
+
+test("task 132: a backup is a whole copy, restored into an empty folder; it never writes over a store that is there", async () => {
+  const { restoreBackup } = await import("../src/index");
+  const { join } = await import("node:path");
+  const { existsSync, readdirSync } = await import("node:fs");
+  const live = tmp(), copy = join(tmp(), "backup"), back = join(tmp(), "restored");
+  const reader = await openReader({ dataDir: live, model: standInModel() });
+  await read(reader, "october.csv", "2026-10-01", "A-1,1.00,2,Yes\nA-2,5.00,1,No\n");
+  await read(reader, "november.csv", "2026-11-01", "A-1,1.30,2,Yes\n");
+  reader.correct(PARTS, "A-2", "price", { value: 5.5, unit: "usd_per_each" }, { who: "Sam" });
+  const made = reader.backup(copy);
+  // The originals, and the column map kept for the layout, are in it.
+  assert.deepEqual([made.files >= 3, existsSync(join(copy, "reader.db")), readdirSync(join(copy, "files")).length], [true, true, 2]);
+  assert.throws(() => reader.backup(copy), /already holds a backup/);
+  // After the backup, the live store goes on changing.
+  reader.forget("november.csv");
+  const before = { rows: reader.rows(PARTS).length, docs: reader.documents().length };
+  reader.close();
+  // Restored somewhere new: everything as it was at the moment of the backup.
+  restoreBackup(copy, back);
+  const restored = await openReader({ dataDir: back, model: standInModel() });
+  assert.deepEqual([restored.documents().map((d) => d.name), restored.rows(PARTS).map((r) => [r.sku, r.price, r.price__by]), restored.corrections(PARTS).length, restored.conflicts(PARTS).length > 0, restored.series(PARTS).length],
+    [["october.csv", "november.csv"], [["A-1", 1.3, null], ["A-2", 5.5, "corrected"]], 1, true, 3]);
+  assert.ok(restored.store.originalOf("november.csv")!.toString().includes("1.30") && restored.store.pageText("october.csv", 1)!.includes("5.00"));
+  restored.close();
+  assert.deepEqual(before, { rows: 2, docs: 1 });
+  // Never over a store that is there; never from a folder that is no backup.
+  assert.throws(() => restoreBackup(copy, live), /already holds a store\. A backup is restored into an empty folder/);
+  assert.throws(() => restoreBackup(tmp(), join(tmp(), "x")), /holds no backup/);
+});

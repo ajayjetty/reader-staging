@@ -13,7 +13,7 @@
  *   held                    a hand-back held for review (nothing of it is in rows_<schema> until it is released)
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { checkCell, keyOf, NOT_STATED, notStated, type Cell, type Row } from "./handback";
@@ -513,6 +513,21 @@ export class Store {
     return path ? JSON.parse(readFileSync(path, "utf8")) : null;
   }
 
+  /**
+   * A COPY OF EVERYTHING, IN A FOLDER: the database as it stands at this moment (a whole, consistent copy, made by the database
+   * itself, safe while Reader is running), the original files, the saved column maps and the user's own schemas. The folder
+   * must not hold a backup already. To restore, point Reader at the copy (READER_DATA), or see restoreBackup.
+   */
+  backup(to: string): { folder: string; files: number } {
+    const dest = resolve(to);
+    if (existsSync(join(dest, "reader.db"))) throw new Error(`"${dest}" already holds a backup. Give a folder that does not.`);
+    mkdirSync(dest, { recursive: true });
+    this.db.exec(`VACUUM INTO '${join(dest, "reader.db").replace(/'/g, "''")}'`);
+    let files = 0;
+    for (const part of ["files", "maps", "schemas"]) if (existsSync(join(this.dir, part))) { cpSync(join(this.dir, part), join(dest, part), { recursive: true }); files += readdirSync(join(dest, part)).length; }
+    return { folder: dest, files };
+  }
+
   /** Every file on file, oldest first, with when it was added. */
   documents(): Array<{ name: string; addedAt: string; bytes: number }> {
     return (this.db.prepare("SELECT name, added_at, bytes FROM documents ORDER BY id").all() as Array<{ name: string; added_at: string; bytes: number }>).map((d) => ({ name: d.name, addedAt: d.added_at, bytes: d.bytes }));
@@ -546,4 +561,17 @@ export class Store {
     return r ? { docId: r.doc_id, schema: r.schema, payload: JSON.parse(r.payload) } : null;
   }
   dropHeld(runId: number): void { this.db.prepare("DELETE FROM held WHERE run_id = ?").run(runId); }
+}
+
+/**
+ * A BACKUP PUT BACK: its folder copied into a data folder that holds no database yet. It never writes over a store that is
+ * there: restoring over live data is how data is lost.
+ */
+export function restoreBackup(from: string, dataDir: string): { folder: string } {
+  const src = resolve(from), dest = resolve(dataDir);
+  if (!existsSync(join(src, "reader.db"))) throw new Error(`"${src}" holds no backup (no reader.db in it).`);
+  if (existsSync(join(dest, "reader.db"))) throw new Error(`"${dest}" already holds a store. A backup is restored into an empty folder, never over a store that is there. Move that folder away first, or restore somewhere else and set READER_DATA to it.`);
+  mkdirSync(dest, { recursive: true });
+  cpSync(src, dest, { recursive: true });
+  return { folder: dest };
 }

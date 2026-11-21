@@ -58,7 +58,8 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `TASKS.md` 094 and 100: a schema that changed since the last read is said on the read, and the series converts a changed unit; `reader gaps --every month` reports a month with no file.
 - `TASKS.md` 131, brought forward: `reader forget <file> --yes` deletes a file and everything read from it (and `--older-than <date>` every file added before a date); rows it fed are put together again from what is left.
 - `TASKS.md` 121 and 129, brought forward: `reader watch <folder>` reads files as they arrive (by a saved column map with no model when the layout has one) and moves them to `done/` or `failed/`; the same report saved twice under other bytes is said on the read. A column map that reads a file is now kept for its layout wherever it was used (command, web screen, folder).
-- 98 tests pass.
+- `TASKS.md` 132, brought forward: `reader backup <folder>` and `reader restore <folder>`.
+- 99 tests pass.
 
 ## Not proven
 
@@ -81,7 +82,7 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-66 of the 200 tasks are ticked. Next, in order, of those that need no key: 120 (a queue on disk: many files, resumable after a stop), 132 (back up and restore the store), 124 (a progress view), 099 (a change report in the web screen), 075, 081 to 083 (review page by page, comments, bulk accept, an accessibility pass), 133 (run the tests on Linux and Windows in CI; needs the owner to turn CI on for the private repo).
+67 of the 200 tasks are ticked. Next, in order, of those that need no key: 120 (a queue on disk: many files, resumable after a stop), 124 (a progress view), 099 (a change report in the web screen), 075, 081 to 083 (review page by page, comments, bulk accept, an accessibility pass), 133 (run the tests on Linux and Windows in CI; needs the owner to turn CI on for the private repo).
 
 **Cannot be proven on this machine** (no data-frame library, no DuckDB, no Python packages; nothing was installed for them): 088 (Parquet), 089 (DuckDB), 095 to 097 (loaders, a validation schema, a worked panel analysis). 057 needs a model; 076 to 078 need real reads.
 

@@ -33,6 +33,7 @@ export type Reader = {
   /** What changed between two dates (the last two when none are given). */ diff: (schema: Schema, from?: string, to?: string) => Diff;
   /** A file forgotten: its bytes, its pages, every reading taken from it. Rows it fed are put together again from the files that are left. Cannot be undone. */ forget: Store["forget"];
   /** Every file on file. */ documents: Store["documents"];
+  /** A whole copy of the store, its files and its maps, into a folder. */ backup: Store["backup"];
   /** Every reading of one row, newest first. */ history: (schema: Schema, rowKey: string) => Array<Record<string, unknown>>;
   export: (schema: Schema, format: "csv" | "json", opts?: { plain?: boolean }) => string;
   /** Every read so far, newest first: its status, flags and timings. */ runs: (limit?: number, id?: number) => Array<Record<string, unknown>>;
@@ -64,6 +65,7 @@ export async function openReader(opts: { dataDir?: string; model?: Model } = {})
     diff: (schema, from, to) => diffOf(store, schema, from, to),
     forget: (file) => store.forget(file),
     documents: () => store.documents(),
+    backup: (to) => store.backup(to),
     history: (schema, key) => store.history(schema, key),
     export: (schema, format, o) => (format === "csv" ? toCsv(schema, store.rows(schema), o?.plain) : toJson(schema, store.rows(schema))),
     runs: (limit, id) => store.runs(limit, id),
@@ -77,7 +79,7 @@ export { loadSchema, parseSchema, starterSchemas, type Schema, type Field } from
 export { type ReadInput, type ReadPlan, type ReadResult } from "./read";
 export { estimateUsd, costSaid, PRICES, PRICES_AS_OF, type Usage } from "./model/prices";
 export { type Cell, type Row, NOT_STATED } from "./handback";
-export { type Conflict } from "./store";
+export { type Conflict, restoreBackup } from "./store";
 export { type Model, type SandboxCall, type PageCall } from "./extract";
 export { standInModel } from "./model/standin";
 export { watch, watchOnce, type WatchOptions, type WatchResult } from "./watch";
