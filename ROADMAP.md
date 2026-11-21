@@ -1,5 +1,7 @@
 # Roadmap: December 2026 to November 2027
 
+**The months below are grouped into four versions, each with an exit gate: see `VERSIONS.md`. Work does not move to a later version until the current one's gate has passed.**
+
 **Everything here is a target, not a promise.** The owner changes this file as he goes. Each month has a theme, what a user will be able to see, and the proof that counts as done. A month is done when its proof exists in the repository, not when its code is written. The 200 tasks that get there are in `TASKS.md`; the reasons for the order are in `docs/STATE-OF-THE-ART.md`.
 
 The aim for the year: the most complete open-source way to turn messy business files into typed, checkable rows, where every value can be traced to the words on the page, and where the same report read month after month becomes a data set you can analyse.

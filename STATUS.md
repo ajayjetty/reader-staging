@@ -2,6 +2,25 @@
 
 Updated 2026-11-21. This file is kept current after every finished task, so that anyone (a person, another account, another AI) can continue from this repository alone.
 
+## Progress by version
+
+Reader moves version by version (`VERSIONS.md`): finish a version and pass its gate before any task of the next. This table is the output of `node scripts/versions.mjs`.
+
+| Version | What it is | Tasks | Ticked and counted | Ticked early (not counted) | Open | Gate |
+|---|---|---|---|---|---|---|
+| V1 (current) | The first real read, honest and safe | 001 to 017 (17) | 10 | 0 | 7 | open |
+| V2 | Measured accuracy; spreadsheets and PDFs | 018 to 068 (51) | 0 | 34 | 17 | not started |
+| V3 | A person in the loop; repeated reports; any model; volume; controls | 069 to 152 (84) | 0 | 25 | 59 | not started |
+| V4 | Storage, schemas, 1.0 | 153 to 200 (48) | 0 | 0 | 48 | not started |
+
+**V1's gate is failed, and it is the only thing being worked on.** What it waits for:
+
+- **A model key on file for this project (the owner).** Tasks 008 to 011, 016 and 017 and eight quality checks cannot be done without it. Task 012 also needs three of the owner's own files, judged by him.
+- **The owner's own steps:** the real-name sweep; a maintainer's name and a contact address; a ruling on two level 1 checks that cannot fully pass before accounts exist (J1, K3); `gitleaks` (not installed here); the yes to publish.
+- **The build lane, with no key:** two level 1 checks (B3, M4) and fourteen level 2 checks that are partly met. This is the work in hand; `VERSIONS.md` lists them.
+
+59 ticks in V2 and V3 were built before their version came. They are marked "Early" in `TASKS.md`, the code stays, and they do not count until proved again at their version. No version has passed, so there is no git tag.
+
 ## What Reader is
 
 Messy files into typed rows. You define the rows (a schema); you drop in PDFs and spreadsheets; you get typed rows, each value with its unit, basis, the words as printed, the page and the file. A missing value is "Not stated", never guessed. Library, command and local web screen. MIT. Private staging repo; nothing is published.
@@ -89,19 +108,19 @@ The code is held to `~/Desktop/Claude Projects/OpenJetty-plan/QUALITY.md`. Read 
 
 ## In progress
 
-Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a model key is on file for this project; skip them, do the next one that needs none, and say so here.
+V1's gate, the items that need no key. A task or check that needs a key or the owner is not skipped: it is a gate item, named above, and the gate stays failed until it is done.
 
 ## Next task
 
-69 of the 200 tasks are ticked. Next, in order, of those that need no key: 120 (a queue on disk: many files, resumable after a stop), 124 (a progress view), 099 (a change report in the web screen), 075 (review page by page instead of holding a whole file), 083 (an accessibility pass on the whole web screen), 133 (run the tests on Linux and Windows in CI; needs the owner to turn CI on for the private repo).
+The current version is V1. In order, and nothing outside this list:
 
-**Cannot be proven on this machine** (no data-frame library, no DuckDB, no Python packages; nothing was installed for them): 088 (Parquet), 089 (DuckDB), 095 to 097 (loaders, a validation schema, a worked panel analysis). 057 needs a model; 076 to 078 need real reads.
+1. The build lane's V1 gate items that need no key (`VERSIONS.md`, V1, the rows marked "build lane"): B3, M4, then A7, B4, B6, C1, C3, D1, E5, I2, J5, K2, L1, L2, L5, M1. Worst first, one ship each, evidence in `quality/EVIDENCE.md`.
+2. When a key is put in `.env`: `npm run reader -- doctor`, then tasks 008 to 011 in order, then `READER_MODE=record npm run eval` for the first real scorecard, then 016 and 017.
+3. When those are done and the key or the owner's steps have not come: stop, and say so here. Do not start V2.
 
-**Needs the owner's decision:** 035 and 036 (a reader for old `.xls` files: the one on the npm registry has two open high-severity advisories; see the task). 046 and 056 are partly done (see each task).
+Not to be worked on now, whatever is easy: any task from 018 up. That includes the ones named here before this rule (120, 124, 099, 075, 083, 133) and the ones that could not be proven on this machine (088, 089, 095 to 097) or wait for the owner's decision on `.xls` (035, 036).
 
-Skipped because they need a live key, which is not on file for this project: 008 to 012, 016, 017, 026, 030. When a key is put in `.env`: run `npm run reader -- doctor`, then task 008, then `READER_MODE=record npm run eval` for the first real scorecard over all 51 golden documents.
-
-To ship a change: `sh scripts/ship.sh "message"`. It runs the type check, the linter, the format check, the six rule checks, the tests, the evidence check and the scan, and only then commits and pushes to the private repository.
+To ship a change: `sh scripts/ship.sh "message"`. It runs the type check, the linter, the format check, the rule checks, the dead-code check, the tests, the evidence check and the scan, and only then commits and pushes to the private repository.
 
 ## Rules for whoever continues
 
