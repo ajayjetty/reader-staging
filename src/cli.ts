@@ -21,6 +21,12 @@ const HELP = `reader: messy files into typed rows
   reader export --schema <s> --format csv|json  the rows out [--plain: values only] [--out <file>]
   reader conflicts --schema <s>                 where two readings of one row disagree, and which shows
   reader history --schema <s> --key <key>       every reading of one row
+  reader correct --schema <s> --key <key> --field <f> --value <v> [--unit <u>] [--who <name>] [--why "<reason>"]
+                                                correct a value yourself; it shows over every file from then on ("--value none" for no value)
+  reader confirm --schema <s> --key <key> --field <f> [--who <name>]
+                                                mark the value that shows as checked by you
+  reader corrections --schema <s>               every correction and confirmation, the undone ones too
+  reader undo <number> --schema <s>             take a correction back
   reader runs [--detail <run>]                  every read so far; one run's stages, times, model use and flags
   reader compare <run> <key.json> --schema <s>  score one read against an answer key: right, kept raw, wrong, missed, invented
   reader release <run> --schema <s>             save a read held for review, as it is
@@ -183,6 +189,21 @@ async function main(): Promise<void> {
         if (s.wrong + s.missed + s.invented) process.exitCode = 1;
         break;
       }
+      case "correct": case "confirm": {
+        if (!flags.key || !flags.field) throw new Error(`Say which value: reader ${cmd} --schema <s> --key <key> --field <field>${cmd === "correct" ? " --value <value>" : ""}.`);
+        const by = { who: flags.who, why: flags.why };
+        if (cmd === "confirm") { console.log(`Confirmed (number ${reader.confirm(schema, flags.key, flags.field, by)}): ${flags.field} of ${flags.key} is marked as checked for as long as this value shows.`); break; }
+        if (flags.value === undefined) throw new Error('Say the right value: --value <value> (or "--value none" when the file should state none).');
+        const f = schema.fields.find((x) => x.name === flags.field);
+        // The value as its field's type: a number for a number, yes or no for a yes-or-no. Anything that does not fit is left as typed and refused by the check, with the reason.
+        const typed = flags.value.toLowerCase() === "none" ? null : f?.type === "number" || f?.type === "integer" ? (Number.isFinite(Number(flags.value)) ? Number(flags.value) : flags.value)
+          : f?.type === "boolean" ? (/^(yes|true)$/i.test(flags.value) ? true : /^(no|false)$/i.test(flags.value) ? false : flags.value) : flags.value;
+        const id = reader.correct(schema, flags.key, flags.field, { value: typed, unit: flags.unit, basis: flags.basis }, by);
+        console.log(`Corrected (number ${id}): ${flags.field} of ${flags.key} now shows ${typed === null ? "no value" : typed}. Every file's own reading is kept. To take it back: reader undo ${id} --schema ${flags.schema}`);
+        break;
+      }
+      case "corrections": for (const c of reader.corrections(schema)) console.log(`#${c.id} ${c.at.slice(0, 10)} ${c.who} ${c.kind === "confirm" ? "confirmed" : "corrected"} ${c.rowKey} ${c.field}: ${c.kind === "confirm" ? `${c.value}${c.unit ? ` ${c.unit}` : ""}` : `${c.was.value ?? `[${c.was.raw}]`} to ${c.value ?? "no value"}${c.unit ? ` ${c.unit}` : ""}`}${c.why ? ` ("${c.why}")` : ""}${c.undoneAt ? " (undone)" : ""}`); break;
+      case "undo": { const id = Number(rest[0]); if (!Number.isInteger(id)) throw new Error("Say which correction: reader undo <number> --schema <s>."); reader.undo(schema, id); console.log(`Correction ${id} is undone; the row shows what the files say again.`); break; }
       case "release": { const id = Number(rest[0]); if (!Number.isInteger(id)) throw new Error("Say which run: reader release <run> --schema <s>."); const r = reader.release(schema, id); console.log(`Released run ${id}: ${r.stored} rows now showing, ${r.conflicts.length} disagreements recorded.`); break; }
       default: throw new Error(`"${cmd}" is not a command. Try: reader help`);
     }

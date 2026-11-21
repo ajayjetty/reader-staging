@@ -187,9 +187,23 @@ reader.close();
 
 `read` does not throw for a file it cannot read. The result says why, in one sentence.
 
+## When Reader is wrong, or you know better
+
+You can correct a value. Your correction shows over every file from then on, and it is kept with who made it, when and why. No file's reading is changed: each is still there, and each one that disagrees with you is listed as disagreeing.
+
+```bash
+npm run reader -- correct --schema price_list --key BW-1001 --field unit_price --value 0.21 --who Sam --why "confirmed by phone"
+```
+
+```bash
+npm run reader -- confirm --schema price_list --key BW-1002 --field unit_price --who Sam
+```
+
+A correction is checked like any other value (a price must be a number, in a unit the field takes) and refused with the reason when it does not fit. `reader corrections` lists them all; `reader undo <number>` takes one back. In the table and the exports, each field says whether a person corrected or confirmed it (`<field>__by`). A confirmation holds for as long as the same value shows; if a newer file shows another, the mark comes off and that is recorded.
+
 ## Where the rows go
 
-- **A database table.** A local SQLite file at `.reader/reader.db`. Each schema gets a table `rows_<name>`: one row per key, a typed column per field, and beside each field `__unit`, `__basis`, `__raw`, `__page`, `__cell` (for a value from a sheet or a CSV) and `__file`. Any SQLite tool can query it.
+- **A database table.** A local SQLite file at `.reader/reader.db`. Each schema gets a table `rows_<name>`: one row per key, a typed column per field, and beside each field `__unit`, `__basis`, `__raw`, `__page`, `__cell` (for a value from a sheet or a CSV) `__file`, and `__by` (set when a person corrected or confirmed it). Any SQLite tool can query it.
 - **CSV** and **JSON**, from `export`.
 
 Also kept: every reading every file gave (`readings`), every disagreement (`conflicts`), every read with its flags and timings (`runs`), the text of every page (`pages`), the parser for each layout (`parsers`), and the original files (`.reader/files`). Nothing leaves your disk except what is sent to the model when a key is set.

@@ -120,7 +120,7 @@ That is this case, on four made-up files.
 
 **With Reader.** Each value carries its file and page and the words as printed; each read is a run with its flags; each disagreement between sources is recorded with which value shows and why.
 
-**What is missing for a real audit.** Reader does not record who read or changed what. There are no accounts. Corrections by a person are not stored yet (April 2027). Treat today's trail as "where the value came from", not "who touched it".
+**What is missing for a real audit.** Reader does not record who read or changed what. There are no accounts. A person's corrections are stored with the name they give, when and why, but a name typed at a prompt is not proof of who it was. Treat today's trail as "where the value came from", not "who touched it".
 
 ### 9. Inspection and test records into one register
 

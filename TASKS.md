@@ -86,17 +86,17 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 
 ## April 2027: a person in the loop
 
-- [ ] **069.** A corrections table: field, old value, new value, who, when, why; never an overwrite of a reading. Proof: store tests.
-- [ ] **070.** A correction is a source that outranks every file, until a newer file is read; then the disagreement is recorded and the correction still shows. Proof: trust tests for each order of events.
+- [x] **069.** A corrections table: field, old value, new value, who, when, why; never an overwrite of a reading. A correction is checked against its field like any value and refused with the reason when it does not fit. Proof: store tests.
+- [x] **070.** A correction is a source that outranks every file. When a newer file is read the correction still shows, and each file that states something else is recorded as disagreeing with it. Proof: tests for a file read before, a newer file read after, a file that agrees, and the same file read again.
 - [ ] **071.** Correct a value from the web panel. Proof: browser check; survives a re-read of the same file.
-- [ ] **072.** Confirm a value ("I checked this"): stored, shown, exportable. Proof: test.
+- [x] **072.** Confirm a value ("I checked this"): stored, shown (`<field>__by`), exportable. The mark holds for as long as that same value shows; when a newer file shows another, the mark comes off and the confirmed value is recorded against it. Proof: test.
 - [ ] **073.** A review queue: every flag, every kept-raw value and every disagreement as a list to work through. Proof: browser check with the demo data; keyboard only.
 - [ ] **074.** Settle a disagreement: choose which reading shows, with a reason. Proof: the conflict is marked settled and stays settled across re-reads.
 - [ ] **075.** Per-value review instead of holding the whole file: save the good pages, queue the failing ones. Proof: test with a ten-page fake where three pages fail.
 - [ ] **076.** Calibrated confidence, only if earned: from the golden set, find which signals (fallback, OCR, flag kinds, fix rounds) predict a wrong value. Proof: a calibration table in the scorecard; if nothing predicts, the feature is not shipped and the document says so.
 - [ ] **077.** If task 76 earns it: show a three-level mark (checked by code, read, doubtful) per value. Proof: the levels' measured error rates printed beside them.
 - [ ] **078.** Corrections feed the parser: a corrected layout's next read is given the correction as an example. Proof: recorded eval showing the same mistake not repeated.
-- [ ] **079.** Undo and history for every correction. Proof: tests.
+- [x] **079.** Undo and history for every correction: an undone correction stays on the record, marked; the row goes back to the correction before it, or to what the files say. Proof: tests.
 - [ ] **080.** Export what a person changed, as a report. Proof: CSV of corrections; test.
 - [ ] **081.** Comments on a value, for a second reviewer. Proof: test; shown in the panel.
 - [ ] **082.** Bulk actions: accept all values of a file with no flags. Proof: test that flagged ones are left out.

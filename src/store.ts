@@ -16,7 +16,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { keyOf, NOT_STATED, notStated, type Cell, type Row } from "./handback";
+import { checkCell, keyOf, NOT_STATED, notStated, type Cell, type Row } from "./handback";
 import type { Page } from "./pages";
 import { schemaHash, type Field, type Schema } from "./schema";
 import { compareTrust, differingFields, whyShown, type Candidate } from "./trust";
@@ -31,6 +31,8 @@ export type RunPatch = Partial<{ status: string; cacheHit: boolean; rounds: numb
   rowsExtracted: number; rowsStored: number; statedRows: number | null; failedWhy: string; message: string; usage: Usage }>;
 
 const q = (name: string) => `"${name}"`;
+/** What a value's source says when a person, not a file, gave it. */
+export const CORRECTION_FILE = "a person's correction";
 const sqlType = (f: Field) => (f.type === "number" ? "REAL" : f.type === "integer" || f.type === "boolean" ? "INTEGER" : "TEXT");
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -55,6 +57,8 @@ export class Store {
       CREATE INDEX IF NOT EXISTS readings_key ON readings (schema, row_key);
       CREATE TABLE IF NOT EXISTS conflicts (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, kind TEXT NOT NULL, row_key TEXT NOT NULL, field TEXT NOT NULL, doc_id INTEGER NOT NULL, detail TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS page_runs (doc_id INTEGER NOT NULL, page_no INTEGER NOT NULL, width REAL NOT NULL, height REAL NOT NULL, runs TEXT NOT NULL, PRIMARY KEY (doc_id, page_no));
+      CREATE TABLE IF NOT EXISTS corrections (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, row_key TEXT NOT NULL, field TEXT NOT NULL, kind TEXT NOT NULL, cell TEXT NOT NULL, was TEXT NOT NULL,
+        who TEXT NOT NULL, why TEXT, at TEXT NOT NULL, undone_at TEXT);
       CREATE TABLE IF NOT EXISTS held (run_id INTEGER PRIMARY KEY, doc_id INTEGER NOT NULL, schema TEXT NOT NULL, payload TEXT NOT NULL);
     `);
     // A store made by an earlier version gets the columns added since.
@@ -142,7 +146,7 @@ export class Store {
   tableOf(schema: Schema): string { return `rows_${schema.name}`; }
   ensureTable(schema: Schema): void {
     const t = q(this.tableOf(schema));
-    const fieldCols = (f: Field) => [`${q(f.name)} ${sqlType(f)}`, `${q(`${f.name}__unit`)} TEXT`, `${q(`${f.name}__basis`)} TEXT`, `${q(`${f.name}__raw`)} TEXT`, `${q(`${f.name}__page`)} INTEGER`, `${q(`${f.name}__cell`)} TEXT`, `${q(`${f.name}__file`)} TEXT`];
+    const fieldCols = (f: Field) => [`${q(f.name)} ${sqlType(f)}`, `${q(`${f.name}__unit`)} TEXT`, `${q(`${f.name}__basis`)} TEXT`, `${q(`${f.name}__raw`)} TEXT`, `${q(`${f.name}__page`)} INTEGER`, `${q(`${f.name}__cell`)} TEXT`, `${q(`${f.name}__by`)} TEXT`, `${q(`${f.name}__file`)} TEXT`];
     this.db.exec(`CREATE TABLE IF NOT EXISTS ${t} (_reading_id INTEGER PRIMARY KEY, _key TEXT, _doc_id INTEGER NOT NULL, _file TEXT NOT NULL, _page INTEGER, _source TEXT, _source_kind TEXT, _observed_on TEXT NOT NULL,
       _from_fallback INTEGER NOT NULL, _extras TEXT NOT NULL, ${schema.fields.flatMap(fieldCols).join(", ")})`);
     // A row is found by its key on every save: without this, saving a large file looks through the whole table once per row.
@@ -190,57 +194,151 @@ export class Store {
         for (const f of differs) note({ kind: "within_file", rowKey: key, field: f, shown: side(file, before.statedSource, before.cells[f]), other: side(file, row.statedSource, row.cells[f]),
           why: "the file prints this row twice with different values; the first printed shows; check which is right" });
       });
-      // The reading that shows, for every row this file touches, across all files.
-      type R = { id: number; row_key: string | null; doc_id: number; page: number | null; stated_source: string | null; source_kind: string | null; observed_on: string; from_fallback: number; cells: string; extras: string };
-      const companions = (f: Field) => [f.name, `${f.name}__unit`, `${f.name}__basis`, `${f.name}__raw`, `${f.name}__page`, `${f.name}__cell`, `${f.name}__file`];
-      const cols = ["_reading_id", "_key", "_doc_id", "_file", "_page", "_source", "_source_kind", "_observed_on", "_from_fallback", "_extras", ...schema.fields.flatMap(companions)];
-      const putRow = this.db.prepare(`INSERT INTO ${t} (${cols.map(q).join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`);
-      const cand = (r: R): Candidate => ({ readingId: r.id, docId: r.doc_id, observedOn: r.observed_on, sourceKind: r.source_kind });
-      /**
-       * THE ROW THAT SHOWS, FIELD BY FIELD: the readings in trust order (trust.ts); each field is taken from the first reading
-       * that states a value for it, so a newer file that leaves a field out does not blank what an older file stated. With no
-       * value anywhere, the first reading that printed something there keeps its raw. Each field says which file it is from.
-       */
-      const show = (ordered: R[]) => {
-        const top = ordered[0];
-        const cells = ordered.map((r) => JSON.parse(r.cells) as Record<string, Cell>);
-        const extras: Record<string, Cell> = {};
-        for (const r of ordered) for (const [k, e] of Object.entries(JSON.parse(r.extras) as Record<string, Cell>)) if (!(k in extras)) extras[k] = e;
-        putRow.run(top.id, top.row_key, top.doc_id, fileOf(top.doc_id), top.page, top.stated_source, top.source_kind, top.observed_on, top.from_fallback, JSON.stringify(extras),
-          ...schema.fields.flatMap((f) => {
-            let at = cells.findIndex((c) => c[f.name]?.value != null);
-            if (at < 0) at = cells.findIndex((c) => c[f.name] && c[f.name].raw !== NOT_STATED);
-            const c = at < 0 ? notStated() : cells[at][f.name];
-            return [typeof c.value === "boolean" ? Number(c.value) : c.value, c.unit, c.basis, c.raw, c.page, c.cell ?? null, at < 0 ? null : fileOf(ordered[at].doc_id)];
-          }));
-        // Where two readings state a field differently: the one that shows, the other, and why.
-        for (const f of schema.fields) {
-          const stating = ordered.map((r, i) => ({ r, c: cells[i][f.name] })).filter((x) => x.c?.value != null);
-          const [w, ...others] = stating;
-          for (const o of others) {
-            if (o.c.value === w.c.value && (o.c.unit ?? null) === (w.c.unit ?? null)) continue;
-            const c: Conflict = { kind: "across_files", rowKey: String(top.row_key), field: f.name, shown: side(fileOf(w.r.doc_id), w.r.stated_source, w.c), other: side(fileOf(o.r.doc_id), o.r.stated_source, o.c), why: whyShown(schema, cand(w.r), cand(o.r)) };
-            putConflict.run(schema.name, c.kind, c.rowKey, c.field, docId, JSON.stringify(c));
-            if (w.r.doc_id === docId || o.r.doc_id === docId) conflicts.push(c);
-          }
+      // The row that shows, for every row this file touches, across all files (projection, below).
+      const project = this.projection(schema, docId, conflicts);
+      for (const key of affected) project.key(key);
+      // A row with no key (a key field not stated) is never merged with another: it is its own row.
+      for (const id of loose) project.loose(id);
+      const tableRows = Number((this.db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n);
+      return { stored: first.size + loose.length, readings: a.rows.length, sameRowTwice, tableRows, conflicts };
+    });
+  }
+
+  /**
+   * THE ROW THAT SHOWS, FIELD BY FIELD. The readings of a row in trust order (trust.ts); each field is taken from the first
+   * reading that states a value for it, so a newer file that leaves a field out does not blank what an older file stated. With
+   * no value anywhere, the first reading that printed something there keeps its raw. Each field says which file it is from.
+   *
+   * A PERSON'S CORRECTION OUTRANKS EVERY FILE. Where someone has corrected a field, the correction shows, whatever any file
+   * says, now or later; each file that states something else is recorded as disagreeing with it. Where someone has confirmed
+   * a value ("I checked this"), the field says so for as long as that same value shows; if a later file makes another value
+   * show, the mark comes off and the change is recorded. A correction never alters a reading: every file's reading is kept.
+   */
+  private projection(schema: Schema, docId: number, conflicts: Conflict[]) {
+    const t = q(this.tableOf(schema));
+    const names = new Map<number, string>();
+    const nameOf = this.db.prepare("SELECT name FROM documents WHERE id = ?");
+    const fileOf = (id: number): string => { let n = names.get(id); if (n === undefined) { n = String((nameOf.get(id) as { name: string } | undefined)?.name ?? `document ${id}`); names.set(id, n); } return n; };
+    const side = (file: string, source: string | null, c: Cell) => ({ file, source, value: c.value, unit: c.unit, raw: c.raw, page: c.page });
+    const putConflict = this.db.prepare("INSERT INTO conflicts (schema, kind, row_key, field, doc_id, detail) VALUES (?, ?, ?, ?, ?, ?)");
+    type R = { id: number; row_key: string | null; doc_id: number; page: number | null; stated_source: string | null; source_kind: string | null; observed_on: string; from_fallback: number; cells: string; extras: string };
+    const companions = (f: Field) => [f.name, `${f.name}__unit`, `${f.name}__basis`, `${f.name}__raw`, `${f.name}__page`, `${f.name}__cell`, `${f.name}__file`, `${f.name}__by`];
+    const cols = ["_reading_id", "_key", "_doc_id", "_file", "_page", "_source", "_source_kind", "_observed_on", "_from_fallback", "_extras", ...schema.fields.flatMap(companions)];
+    const putRow = this.db.prepare(`INSERT INTO ${t} (${cols.map(q).join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`);
+    const cand = (r: R): Candidate => ({ readingId: r.id, docId: r.doc_id, observedOn: r.observed_on, sourceKind: r.source_kind });
+    const fixesOf = this.db.prepare("SELECT id, field, kind, cell, who, at FROM corrections WHERE schema = ? AND row_key = ? AND undone_at IS NULL ORDER BY id");
+    const same = (x: Cell, y: Cell) => x.value === y.value && (x.unit ?? null) === (y.unit ?? null);
+    const record = (c: Conflict, mine: boolean) => { putConflict.run(schema.name, c.kind, c.rowKey, c.field, docId, JSON.stringify(c)); if (mine) conflicts.push(c); };
+    const show = (ordered: R[]) => {
+      const top = ordered[0];
+      const cells = ordered.map((r) => JSON.parse(r.cells) as Record<string, Cell>);
+      const extras: Record<string, Cell> = {};
+      for (const r of ordered) for (const [k, e] of Object.entries(JSON.parse(r.extras) as Record<string, Cell>)) if (!(k in extras)) extras[k] = e;
+      // The newest correction or confirmation of each field that has not been undone.
+      const fixes = new Map<string, { kind: string; cell: Cell; who: string; at: string }>();
+      if (top.row_key != null) for (const f of fixesOf.all(schema.name, top.row_key) as Array<{ field: string; kind: string; cell: string; who: string; at: string }>) fixes.set(f.field, { kind: f.kind, cell: JSON.parse(f.cell) as Cell, who: f.who, at: f.at });
+      putRow.run(top.id, top.row_key, top.doc_id, fileOf(top.doc_id), top.page, top.stated_source, top.source_kind, top.observed_on, top.from_fallback, JSON.stringify(extras),
+        ...schema.fields.flatMap((f) => {
+          let at = cells.findIndex((c) => c[f.name]?.value != null);
+          if (at < 0) at = cells.findIndex((c) => c[f.name] && c[f.name].raw !== NOT_STATED);
+          const read = at < 0 ? notStated() : cells[at][f.name];
+          const fix = fixes.get(f.name);
+          if (fix?.kind === "correct") { const c = fix.cell; return [typeof c.value === "boolean" ? Number(c.value) : c.value, c.unit, c.basis, c.raw, null, null, CORRECTION_FILE, "corrected"]; }
+          const confirmed = fix?.kind === "confirm" && same(fix.cell, read);
+          return [typeof read.value === "boolean" ? Number(read.value) : read.value, read.unit, read.basis, read.raw, read.page, read.cell ?? null, at < 0 ? null : fileOf(ordered[at].doc_id), confirmed ? "confirmed" : null];
+        }));
+      for (const f of schema.fields) {
+        const stating = ordered.map((r, i) => ({ r, c: cells[i][f.name] })).filter((x) => x.c?.value != null);
+        const fix = fixes.get(f.name);
+        const day = fix ? fix.at.slice(0, 10) : "";
+        if (fix?.kind === "correct") {
+          // Every file that states something other than the correction disagrees with it; the correction shows.
+          for (const o of stating) if (!same(fix.cell, o.c)) record({ kind: "across_files", rowKey: String(top.row_key), field: f.name, shown: side(CORRECTION_FILE, fix.who, fix.cell), other: side(fileOf(o.r.doc_id), o.r.stated_source, o.c),
+            why: `${fix.who} corrected this on ${day}; a person's correction shows over every file` }, o.r.doc_id === docId || docId < 0);
+          continue;
         }
-      };
-      const readingsOf = this.db.prepare("SELECT * FROM readings WHERE schema = ? AND row_key = ? AND dup = 0");
-      const dropKey = this.db.prepare(`DELETE FROM ${t} WHERE _key = ?`);
-      const dropConflicts = this.db.prepare("DELETE FROM conflicts WHERE schema = ? AND row_key = ? AND kind = 'across_files'");
-      for (const key of affected) {
+        const [w, ...others] = stating;
+        // A value someone confirmed, where another value shows now: said, so the confirmation is not silently lost.
+        if (fix?.kind === "confirm" && w && !same(fix.cell, w.c)) record({ kind: "across_files", rowKey: String(top.row_key), field: f.name, shown: side(fileOf(w.r.doc_id), w.r.stated_source, w.c), other: side(CORRECTION_FILE, fix.who, fix.cell),
+          why: `${fix.who} confirmed the other value on ${day}; a file read since shows this one; check which is right` }, w.r.doc_id === docId || docId < 0);
+        // Where two readings state a field differently: the one that shows, the other, and why.
+        for (const o of others ?? []) {
+          if (same(o.c, w.c)) continue;
+          record({ kind: "across_files", rowKey: String(top.row_key), field: f.name, shown: side(fileOf(w.r.doc_id), w.r.stated_source, w.c), other: side(fileOf(o.r.doc_id), o.r.stated_source, o.c), why: whyShown(schema, cand(w.r), cand(o.r)) }, w.r.doc_id === docId || o.r.doc_id === docId);
+        }
+      }
+    };
+    const readingsOf = this.db.prepare("SELECT * FROM readings WHERE schema = ? AND row_key = ? AND dup = 0");
+    const dropKey = this.db.prepare(`DELETE FROM ${t} WHERE _key = ?`);
+    const dropConflicts = this.db.prepare("DELETE FROM conflicts WHERE schema = ? AND row_key = ? AND kind = 'across_files'");
+    const one = this.db.prepare("SELECT * FROM readings WHERE id = ?");
+    return {
+      /** One keyed row put together again from all its readings and its corrections. */
+      key: (key: string) => {
         dropKey.run(key);
         dropConflicts.run(schema.name, key);
         const all = readingsOf.all(schema.name, key) as unknown as R[];
-        if (!all.length) continue;
+        if (!all.length) return;
         all.sort((x, y) => compareTrust(schema, cand(x), cand(y)));
         show(all);
-      }
-      // A row with no key (a key field not stated) is never merged with another: it is its own row.
-      const one = this.db.prepare("SELECT * FROM readings WHERE id = ?");
-      for (const id of loose) show([one.get(id) as unknown as R]);
-      const tableRows = Number((this.db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n);
-      return { stored: first.size + loose.length, readings: a.rows.length, sameRowTwice, tableRows, conflicts };
+      },
+      /** A row with no key is its own row. */
+      loose: (id: number) => show([one.get(id) as unknown as R]),
+    };
+  }
+
+  /**
+   * A PERSON CORRECTS A VALUE. The value is checked against its field like any other (a price must be a number in a unit the
+   * field takes); one that does not fit is refused with the reason. A figure given with no unit keeps the unit that shows: the
+   * person is putting the figure right, not the unit. The correction is kept with who made it, when and why,
+   * and what was showing before. No reading is changed. Returns the correction's number, for undoing it.
+   */
+  correct(schema: Schema, rowKey: string, field: string, given: { value: unknown; unit?: string | null; basis?: string | null }, by: { who?: string; why?: string } = {}): number {
+    return this.fix("correct", schema, rowKey, field, given, by);
+  }
+  /** A PERSON CONFIRMS THE VALUE THAT SHOWS ("I checked this"). It is marked for as long as that same value shows. */
+  confirm(schema: Schema, rowKey: string, field: string, by: { who?: string; why?: string } = {}): number {
+    return this.fix("confirm", schema, rowKey, field, null, by);
+  }
+  private fix(kind: "correct" | "confirm", schema: Schema, rowKey: string, field: string, given: { value: unknown; unit?: string | null; basis?: string | null } | null, by: { who?: string; why?: string }): number {
+    this.ensureTable(schema);
+    const key = rowKey.trim().toLowerCase();
+    const f = schema.fields.find((x) => x.name === field);
+    if (!f) throw new Error(`"${field}" is no field of ${schema.name}.`);
+    if (schema.key.includes(field)) throw new Error(`"${field}" is part of the row's key and cannot be corrected: it is what says which row this is. Read a file with the right ${field}, or correct the file.`);
+    const row = this.db.prepare(`SELECT * FROM ${q(this.tableOf(schema))} WHERE _key = ?`).get(key) as Record<string, unknown> | undefined;
+    if (!row) throw new Error(`There is no row "${rowKey}" in ${this.tableOf(schema)}.`);
+    const showing: Cell = { value: f.type === "boolean" && row[field] != null ? !!row[field] : (row[field] as Cell["value"]) ?? null, unit: (row[`${field}__unit`] as string | null) ?? null, basis: (row[`${field}__basis`] as string | null) ?? null, raw: String(row[`${field}__raw`] ?? NOT_STATED), page: (row[`${field}__page`] as number | null) ?? null };
+    let cell = showing;
+    if (kind === "confirm") { if (showing.value == null) throw new Error(`${field} of "${rowKey}" shows no value, so there is nothing to confirm. Correct it instead.`); }
+    else {
+      const flags: string[] = [];
+      const said = given!.value === null ? "none" : String(given!.value);
+      // A correction to "no value" is allowed: it says the file was wrong to state one. Its raw is the person's own words.
+      cell = given!.value === null ? { value: null, unit: null, basis: null, raw: "Corrected to no value", page: null }
+        : checkCell(f, { value: given!.value, unit: given!.unit ?? showing.unit ?? f.unit ?? (f.units?.length === 1 ? f.units[0] : null), basis: given!.basis ?? showing.basis ?? null, raw: said, page: null }, null, "the correction", flags);
+      if (flags.length || (given!.value !== null && cell.value == null)) throw new Error(`That correction cannot be used: ${(flags[0] ?? `${said} is not a value this field takes`).replace(/^the correction: /, "").replace(/; stored as none with its raw .*$/, "")}.`);
+      cell = { ...cell, page: null };
+    }
+    return this.inOneTransaction(() => {
+      const id = Number(this.db.prepare("INSERT INTO corrections (schema, row_key, field, kind, cell, was, who, why, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .run(schema.name, key, field, kind, JSON.stringify(cell), JSON.stringify(showing), (by.who ?? "").trim() || "a person", (by.why ?? "").trim() || null, new Date().toISOString()).lastInsertRowid);
+      this.projection(schema, -1, []).key(key);
+      return id;
+    });
+  }
+  /** A correction or confirmation taken back. It stays on the record, marked as undone; the row goes back to what the files say. */
+  undoCorrection(schema: Schema, id: number): void {
+    const c = this.db.prepare("SELECT row_key, undone_at FROM corrections WHERE id = ? AND schema = ?").get(id, schema.name) as { row_key: string; undone_at: string | null } | undefined;
+    if (!c) throw new Error(`There is no correction ${id} for ${schema.name}.`);
+    if (c.undone_at) throw new Error(`Correction ${id} was already undone.`);
+    this.inOneTransaction(() => { this.db.prepare("UPDATE corrections SET undone_at = ? WHERE id = ?").run(new Date().toISOString(), id); this.projection(schema, -1, []).key(c.row_key); });
+  }
+  /** Every correction and confirmation of a schema's rows, newest first, the undone ones too. */
+  corrections(schema: Schema): Array<{ id: number; rowKey: string; field: string; kind: "correct" | "confirm"; value: Cell["value"]; unit: string | null; was: Cell; who: string; why: string | null; at: string; undoneAt: string | null }> {
+    return (this.db.prepare("SELECT * FROM corrections WHERE schema = ? ORDER BY id DESC").all(schema.name) as Array<Record<string, unknown>>).map((r) => {
+      const cell = JSON.parse(String(r.cell)) as Cell;
+      return { id: Number(r.id), rowKey: String(r.row_key), field: String(r.field), kind: r.kind as "correct" | "confirm", value: cell.value, unit: cell.unit, was: JSON.parse(String(r.was)) as Cell, who: String(r.who), why: (r.why as string | null) ?? null, at: String(r.at), undoneAt: (r.undone_at as string | null) ?? null };
     });
   }
 

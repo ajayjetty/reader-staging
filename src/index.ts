@@ -21,6 +21,10 @@ export type Reader = {
   /** The schema's table: one row per key, the reading that shows. */ rows: (schema: Schema) => Array<Record<string, unknown>>;
   /** Where two readings of one row disagree, and which shows. */ conflicts: (schema: Schema) => Conflict[];
   /** For a value read from a PDF: the box round its printed words on its page, with the page's size and words. Null when there is none to give. */ box: (schema: Schema, readingId: number, field: string) => ReturnType<Store["boxFor"]>;
+  /** A person corrects a value; it shows over every file from then on. Returns the correction's number. Throws when the value does not fit its field. */ correct: Store["correct"];
+  /** A person confirms the value that shows. */ confirm: Store["confirm"];
+  /** A correction or confirmation taken back. */ undo: (schema: Schema, id: number) => void;
+  /** Every correction and confirmation, newest first. */ corrections: Store["corrections"];
   /** Every reading of one row, newest first. */ history: (schema: Schema, rowKey: string) => Array<Record<string, unknown>>;
   export: (schema: Schema, format: "csv" | "json", opts?: { plain?: boolean }) => string;
   /** Every read so far, newest first: its status, flags and timings. */ runs: (limit?: number, id?: number) => Array<Record<string, unknown>>;
@@ -41,6 +45,10 @@ export async function openReader(opts: { dataDir?: string; model?: Model } = {})
     rows: (schema) => store.rows(schema),
     conflicts: (schema) => store.conflicts(schema),
     box: (schema, readingId, field) => store.boxFor(schema, readingId, field),
+    correct: (schema, key, field, given, by) => store.correct(schema, key, field, given, by),
+    confirm: (schema, key, field, by) => store.confirm(schema, key, field, by),
+    undo: (schema, id) => store.undoCorrection(schema, id),
+    corrections: (schema) => store.corrections(schema),
     history: (schema, key) => store.history(schema, key),
     export: (schema, format, o) => (format === "csv" ? toCsv(schema, store.rows(schema), o?.plain) : toJson(schema, store.rows(schema))),
     runs: (limit, id) => store.runs(limit, id),
