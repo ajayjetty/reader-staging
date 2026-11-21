@@ -62,7 +62,7 @@ What a person deciding whether to adopt this should read before anything else.
 | C3 Outcome tests per flow | Partly | Tests assert on stored rows, not on calls. The flows named in the README are not yet mapped to their tests one by one |
 | C4 Tests can fail | Pass (three breaks) | Three deliberate breaks, each failed a test. No mutation score |
 | C5 Made-up fixtures | Partly | Every fixture was written as made-up data. The real-name sweep is the owner's and has not been run |
-| C6 Stand-in is not the only proof | **Fail** | It is the only proof of the model flow. One test now drives the vendor's real client over a pretend network (what is sent, in what order, and how a hung call ends); that exercises this code, not the model |
+| C6 Stand-in is not the only proof | **Fail** | It is the only proof of the model flow. Five tests (`test/vendor.test.ts`) now drive the vendor's real client over a pretend network: what is sent and in what order, a whole answer, a refusal, a cut-off answer, a failed delete, a hung call. That exercises this code, not the model, and no pretend answer contains a file written by a sandbox |
 | C7 Two-account isolation | Does not apply | No accounts. A limit; see "Worst first" |
 | D1 "Working" written down | Partly | `docs/EVAL.md` defines the five outcomes for a value. No `evals/README.md` with criteria per task |
 | D2 Eval set graded on the end state | **Fail for the model** | 51 made-up documents with known right values, graded on stored values. Run only with the stand-in and with column maps. No real-model run, so no pass rate and no cost |
