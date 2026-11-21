@@ -1,0 +1,117 @@
+# Quality audit
+
+Reader measured against `QUALITY.md`, the OpenJetty standard, in three levels. The standard's summary says 84 checks; its table has 80 rows (19 at level 1, 43 at level 2, 18 at level 3). This audit goes by the rows. Audited 2026-11-21 at commit `e4e748f`. The proof for every "pass" and "partly" is in [`quality/EVIDENCE.md`](quality/EVIDENCE.md): the command and its output, or the test by name. A verdict with no proof there is not a pass.
+
+**The verdict in one paragraph.** Reader is at level 1 (private build) with three checks only partly met, and it is not at level 2. The largest gap is not in this table's count: **no real model has ever read a file through this code.** There is no key on file for this project, so every test runs the stand-in model or a column map. Everything about parsing spreadsheets, storing, merging, correcting and tracing values is tested on stored results. Everything about the model writing a parser is tested only up to the edge of the vendor's API. Nobody should adopt Reader for PDFs on the strength of this repository until that run exists.
+
+| | Pass | Partly | Fail | Not run | Does not apply |
+|---|---|---|---|---|---|
+| Level 1 (19 checks) | 12 | 4 | 0 | 0 | 3 |
+| Level 2 (43 checks) | 7 | 16 | 7 | 6 | 7 |
+| Level 3 (18 checks) | not audited and none is claimed; two were looked at early and are listed below | | | | |
+
+## Worst first
+
+What a person deciding whether to adopt this should read before anything else.
+
+1. **C6, D2: the real-model path has no recorded run.** Fail. The stand-in is the only proof that the model flow works, which is exactly what C6 forbids. Needs a key for this project (the owner's step). Until then the README must not state how the model behaves as fact.
+2. **L1, L2: the README's claims are not mapped to proofs.** Fail. There is no `quality/CLAIMS.md` and no check. Some sentences describe unrun model behaviour ("minutes, not seconds"; that the vendor deletes copies after a day) as fact.
+3. **G1 to G4, C7: there are no accounts.** Does not apply as written, and that is a limit, not a pass: Reader is one person's store on one machine, and the web screen listens on 127.0.0.1 with no sign-in. It must not be put on a network.
+4. **A8: `src/store.ts` is 1,373 lines.** Fail. It is the one file that writes SQL (a rule this audit enforces), and it has grown to hold the projection, corrections, backup and forget. It should be split into files behind the same boundary.
+5. **A1, K2, L6: missing documents.** Fail. No `ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md` or `CODE_OF_CONDUCT.md`.
+6. **K3: `forget` deletes for real.** Partly. See below.
+7. **B3: readings are stored as JSON.** Partly. See below.
+8. **J5: no health endpoint.** Fail.
+9. **H1, A3, L5, M1: tools not yet run.** `gitleaks`, `knip`, a link checker and an accessibility checker have not been run. The repo's own secret scan (`scripts/scan.sh`) runs on every commit; it is not `gitleaks`.
+
+## Level 1: private build
+
+| Check | Verdict | What was found |
+|---|---|---|
+| A2 Boundaries by a check | Pass | `scripts/check-boundaries.mjs`, seven rules, in CI. Reader has no industry modules; the rules are its own boundaries |
+| A4 No word decisions | Pass | 185 places listed and reasoned in `quality/word-decisions.json`, kept by a check in CI. The stand-in model and the column map are named exceptions with reasons. One real breach was found and fixed (a locked PDF known by the word "password") |
+| A5 Old paths gone | Pass | The two replaced paths have no reference left. Thin evidence: two greps |
+| A6 One way to do each thing | Pass | One folder calls the vendor, one file writes SQL, one file reads settings. The default model id had been in two places |
+| B1 Strict types | Pass | `tsc --noEmit` exits 0 with `strict` and three more flags |
+| B3 Typed stored values | **Partly** | The rows tables, which are what a user queries, are typed by the schema with unit, basis, words and place in typed columns; a test checks it. But the readings (the record every row is built from) hold their cells as JSON in a text column. The values inside are typed JSON, not free text, yet SQLite cannot enforce or index them |
+| B5 Nothing fails quietly | Pass | No empty catch. 33 catches listed with what each does; 4 are quiet, each with its reason. Two real quiet failures were found and fixed while listing (an unsaid text encoding; a cut-off model message taken as whole) |
+| C2 Green on main | Pass | CI green on Linux at this commit |
+| F3 Unlisted tool cannot run | Does not apply | Reader runs no tool on a model's request. The one tool, code execution, runs in the vendor's sandbox; nothing the model writes is run on this machine |
+| F4 Nothing leaves without a yes | Does not apply, with one thing to know | Reader sends no email, text, post or payment. It does send a file's text to the model vendor, and only when the user runs a read with a key set. `reader read --dry-run` shows what would be sent, with no call |
+| F5 No double send | Does not apply | Nothing is sent to a person |
+| H2 Secrets from the environment | Pass | One tracked `.env` file, the example, with a name and no value |
+| I3 One lockfile | Pass | `package-lock.json`; CI installs with `npm ci` |
+| J1 Audit log of changes | **Partly** | A correction keeps the old value, the new value, who, why and when, and an undo is a mark. A re-read keeps the earlier readings. Missing: an id for the request that asked. Who is whatever name the person typed; there are no accounts to check it against |
+| J2 Model calls recorded | Pass, unproven on a real call | Every run stores tokens, calls, time and an estimated cost; `reader runs` prints them. No real call has been made, so the figures have only been seen from tests |
+| J4 Limits written; nothing cut | Pass | `quality/LIMITS.md`; a 20,000 row read stored whole. Listing the limits found `reader rows` dropping fields past the eighth without a word (fixed) |
+| K1 Old rows readable | Pass | A store built from the first commit's tables opens, keeps its rows and takes new reads; in CI. No release exists yet to upgrade from |
+| K3 Nothing deletes a user's rows | **Partly** | Readings are now marked superseded, not deleted (they were deleted before this audit). 15 deletes are listed: derived tables, scratch, the vendor's copy. The exception is `forget`, which erases a file and everything read from it, for real and for good. That is deliberate (H6 requires an erase that removes every copy) and it conflicts with "can be undone". The undo is a backup |
+| M4 Web and phone match | **Partly** | One responsive page. Checked by hand at phone width on 2026-11-21, which cannot be re-run. No change note per screen, no automated check |
+
+## Level 2: public alpha
+
+| Check | Verdict | What was found |
+|---|---|---|
+| A1 One page to find your way | Fail | No `ARCHITECTURE.md` |
+| A3 No dead code | Not run | `knip` has not been run. The type checker's unused-local and unused-parameter flags are on, which does not find unused exports or files |
+| A7 Config from the environment | Partly | Settings: yes, one file. State on its own disk: yes by design, it is a local tool with a data folder. Logs: run logs are written as files in the data folder, not to standard output |
+| B2 Type escapes counted | Pass | 2, both in `src/store.ts`. This is the first count |
+| B4 Input validated at the door | Partly | A schema and a column map are validated with a reason for each refusal; the web routes refuse bad JSON and oversize files. There is not one malformed-input test per route |
+| B6 Errors in plain words | Partly | Each known model error and file error has its sentence and a test. A vendor error passes on the first 200 characters of the vendor's own message, which can name a model |
+| C1 Clean clone, one command | Partly | CI does it from a clean clone with no key. "No network" is not proven: nothing stops a test from reaching out, though none does |
+| C3 Outcome tests per flow | Partly | Tests assert on stored rows, not on calls. The flows named in the README are not yet mapped to their tests one by one |
+| C4 Tests can fail | Pass (three breaks) | Three deliberate breaks, each failed a test. No mutation score |
+| C5 Made-up fixtures | Partly | Every fixture was written as made-up data. The real-name sweep is the owner's and has not been run |
+| C6 Stand-in is not the only proof | **Fail** | It is the only proof of the model flow |
+| C7 Two-account isolation | Does not apply | No accounts. A limit; see "Worst first" |
+| D1 "Working" written down | Partly | `docs/EVAL.md` defines the five outcomes for a value. No `evals/README.md` with criteria per task |
+| D2 Eval set graded on the end state | **Fail for the model** | 51 made-up documents with known right values, graded on stored values. Run only with the stand-in and with column maps. No real-model run, so no pass rate and no cost |
+| D3 Bugs become regression cases | Does not apply yet | No users, so no reported bugs. Bugs found while building each have a test |
+| D4 What must not happen | Partly | 12 trap documents; the scorer counts invented values. Never run against a real model |
+| D7 Tools designed like prompts | Partly | One tool, the vendor's. The prompt is tested for what it must say, which shows the words are there and not that a model follows them |
+| E1 Answers from a read, with source | Pass | Every value carries its file, page, cell or box, and words as printed; tested |
+| E2 Missing is "not stated" | Pass on what runs | Tested with column maps and in the golden set. Unproven for a real model |
+| E3 A failed read is reported as failed | Pass on what runs | Failed pages and failed reads are flagged and store nothing; tested |
+| E4 Nothing invented | Partly | The scorer counts invented values and the column-map scorecard shows none. Unproven for a real model |
+| E5 Model output is untrusted | Partly | The model's program runs only in the vendor's sandbox. Its rows are checked field by field before storing; SQL is parameterised; the page sets text, not markup. There is no hostile-output test per place |
+| F1 File text is data, not instructions | Partly | The file goes to the sandbox as a file, not into the instruction; the prompt for a single page says its text is data, not instructions. No eval case with a hidden instruction has run against a real model |
+| F2 Least power, tools rated | Does not apply | One vendor tool, no tools of Reader's own |
+| F6 Model-written queries read-only | Does not apply | The model writes no query |
+| F7 Secrets not reachable by asking | Not run | No eval case. The key is never placed in a prompt |
+| G1, G2 Isolation by the database | Does not apply | No accounts. A limit |
+| H1 No secret in code or history | Not run | `gitleaks` not run. `scripts/scan.sh` runs on every commit |
+| H4 No real names | Not run | The owner's sweep. No lane that builds may hold the list |
+| I1 No serious vulnerability | Pass | No high or critical. Two moderate (`uuid` through `exceljs`), listed in `KNOWN_ISSUES.md` |
+| I2 Licences compatible, list published | Partly | `npm run licences` passes but for `buffers@0.1.1`, which states no licence. No `THIRD_PARTY_NOTICES` |
+| J3 Cost and latency published | Partly | `docs/PERFORMANCE.md` has dated figures for reads with no model. None with a model |
+| J5 Health endpoint, stuck call times out | Fail | No health endpoint. A stuck stream is given up after a set time, but that path has no test |
+| K2 Upgrading documented | Fail | No `UPGRADING.md`. The upgrade itself is tested (K1) |
+| K5 Rollback | Does not apply | Nothing is deployed |
+| L1 Every README claim has a proof | **Fail** | No claims map, no check |
+| L2 README promises nothing unbuilt | Partly | Some sentences state unrun model behaviour as fact |
+| L3 Quick start from a clean machine | Partly | CI installs and tests from a clean clone. It does not run `sh setup.sh`, the documented quick start |
+| L4 Settings documented | Pass | A check in CI; it found three undocumented settings |
+| L5 Links work | Not run | |
+| L6 Standard files | Fail | `CODE_OF_CONDUCT.md` and a changelog are missing; `SECURITY.md` names no contact |
+| M1 Accessibility | Not run | |
+
+## Level 3, looked at early
+
+| Check | Verdict | What was found |
+|---|---|---|
+| A8 Reviewable files | Fail | `src/store.ts` 1,373 lines; next are `cli.ts` 596 and `mapread.ts` 518 |
+| I8 Dependencies kept current, actions pinned | Partly | The workflow uses no action. The image is named by tag. No update tool is configured |
+
+## What was fixed because of this audit
+
+In commit order, each with its test: readings deleted on a re-read are now kept and marked (`c41d60e`); a locked PDF known by a word in an error message, the default model id in two places, three undocumented settings (`e166459`); an unsaid text encoding, three empty catches in the web page (`abe0b9f`); a cut-off model message taken as whole, fields dropped from a listing without a word (`e4e748f`).
+
+## Order of work from here
+
+1. `quality/CLAIMS.md` and its check; reword every README sentence about the model that no run supports (L1, L2).
+2. `ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md` (A1, K2, L6).
+3. Split `src/store.ts` behind the same boundary (A8).
+4. A health endpoint, and a test that a stuck call ends with a clear sentence (J5).
+5. Run `knip`, a link checker and an accessibility checker; record the results (A3, L5, M1).
+6. A request id on corrections (J1). CI runs `setup.sh` (L3).
+7. Owner's steps, which no build lane can do: a key for this project and the first recorded real-model run (C6, D2, and every "unproven for a real model" above); the real-name sweep (H4); `gitleaks` before any publishing (H1).

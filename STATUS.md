@@ -66,10 +66,20 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 
 - **The real-model path has never been run** (`src/model/anthropic.ts` type-checks only). No key is on file for this project. `MANUAL_TEST.md` part B is the first live run.
 - Starter schemas `invoice_lines` and `equipment_readings` have never been read against.
-- Run on macOS only. No speed or cost figures.
+- Built on macOS; the checks and tests also run on Linux in CI. Never run on Windows. No speed or cost figures with a model.
 - The real-name sweep is the owner's (`scripts/name-sweep.sh`).
 
 See `KNOWN_ISSUES.md` for the full list.
+
+## Quality (this outranks the task count, by the owner's order)
+
+The code is held to `~/Desktop/Claude Projects/OpenJetty-plan/QUALITY.md`. Read `QUALITY-AUDIT.md` first: every check, its verdict, worst first. `quality/EVIDENCE.md` has the proof for each pass (command and output, or CI link). `quality/LIMITS.md` lists every limit in the code.
+
+- Level 1: 12 pass, 4 partly, 3 do not apply. Level 2: 7 pass, 16 partly, 7 fail, 6 not run, 7 do not apply. Not level 2.
+- CI: `.github/workflows/ci.yml` runs `npm run ci` on every push (type check, linter, format, four rule checks, tests, evidence). Green at `e4e748f`.
+- Four rule checks (`npm run rules`), each with a reviewed list a person must update when the code changes: `check-boundaries` (who may import what), `check-no-word-decisions` (`quality/word-decisions.json`), `check-reviewed` (every catch and delete, `quality/reviewed.json`), `check-settings` (`.env.example` against `src/settings.ts`).
+- Next quality work, in order: a claims map for the README and rewording what no run supports; `ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`; split `src/store.ts`; a health endpoint; run `knip`, a link checker and an accessibility checker.
+- Tick a task only with its evidence (`EVIDENCE.md`, made by the ship script; a ticked task with none fails the ship).
 
 ## Plan
 
@@ -91,7 +101,7 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 Skipped because they need a live key, which is not on file for this project: 008 to 012, 016, 017, 026, 030. When a key is put in `.env`: run `npm run reader -- doctor`, then task 008, then `READER_MODE=record npm run eval` for the first real scorecard over all 51 golden documents.
 
-To ship a change: `sh scripts/ship.sh "message"`. It runs the type check, the tests and the scan, and only then commits and pushes to the private repository.
+To ship a change: `sh scripts/ship.sh "message"`. It runs the type check, the linter, the format check, the four rule checks, the tests, the evidence check and the scan, and only then commits and pushes to the private repository.
 
 ## Rules for whoever continues
 

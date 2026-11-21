@@ -7,7 +7,7 @@ Written 2026-11-20, for version 0.1.0. Nothing here is hidden to make the tool l
 1. **The real-model path has never been run.** (Open, blocks any claim that Reader reads real files.) `src/model/anthropic.ts` is written against the vendor's SDK (version 1.12.0) and passes the type check. No key was used while building this repository, so no call was made. The first live read may fail on a detail the types do not show: the name of the sandbox's output folder, how files written by the sandbox come back, how a paused turn resumes. `MANUAL_TEST.md` part B is the test to run.
 2. **Two ways to read with no key, and what each proves.** The column map (`--map`, or the tick box in the web screen) is a real reader for sheets, CSVs and text tables: code reads by the user's own map. It cannot read a PDF. The stand-in model is not a reader: It is code that knows the layouts of the example files and the `price_list` schema. It proves the pipeline around the model (pages, fingerprint, cache, check, fallback, save, trust order, conflicts, exports). It proves nothing about how well a model reads a file.
 3. **The two other starter schemas have never been read against.** `invoice_lines` and `equipment_readings` load and pass the schema check. No file has been read with them.
-4. **Run on one machine only.** macOS, Node 22.20. Not run on Linux or Windows. `setup.sh` is a POSIX shell script; on Windows use `npm install` and `npm run demo`.
+4. **Run on macOS and on Linux; never on Windows.** Built on macOS with Node 22.20. The checks and the tests also run on Linux in CI (the `node:22` image) on every push. Windows has not been tried. `setup.sh` is a POSIX shell script; on Windows use `npm install` and `npm run demo`.
 5. **No measurement of speed or cost with a model.** No real-model read has been run. What has been measured, with no model: a large CSV by column map (`docs/PERFORMANCE.md`).
 5a. **Memory grows with the file.** A whole file's rows are held in memory while they are checked and saved: 486 MB for a 100,000-row CSV. Very large files need the batched save that task 046 still asks for.
 
@@ -42,6 +42,12 @@ Written 2026-11-20, for version 0.1.0. Nothing here is hidden to make the tool l
 20. **A failed read leaves the file on disk.** The original bytes and the page text of a file whose read failed stay in `.reader/`. No row of it is stored. `reader forget <file> --yes` removes it.
 21. **The demo empties its own folder.** `reader demo` deletes `.reader-demo` at its start, and only a folder of that name.
 22. **`node:sqlite` is marked experimental on Node 22.** Node prints a warning; the command quiets that one warning. If the API changes in a later Node, the store needs a small change.
+
+## Measured against the quality standard
+
+27a. **Reader holds level 1 of the OpenJetty quality standard with four checks only partly met, and does not hold level 2.** `QUALITY-AUDIT.md` gives the verdict on every check, worst first; `quality/EVIDENCE.md` gives the proof for each pass. The four partly met at level 1: the readings are stored as JSON in a text column, though the rows built from them are typed (B3); a correction records who, why and when but no id of the request, and "who" is a name the person typed (J1); `reader forget` erases for real and is undone only from a backup (K3); the phone width of the web screen was checked by hand, once (M4).
+27b. **Two moderate advisories in what is installed.** `uuid`, which comes in through `exceljs`. The advisory is about a function of `uuid` that `exceljs` does not call (it uses version 4 ids only). `npm audit` shows no high or critical advisory, and CI fails if one appears. The fix `npm` offers is a breaking change of `exceljs`.
+27c. **`src/store.ts` is 1,373 lines.** It is the one file that may write SQL, and it has grown. It is due to be split behind that same rule.
 
 ## Licences of what it installs
 
