@@ -9,6 +9,10 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { join } from "node:path";
 import { openReader } from "../index";
 import { loadSchema, parseSchema, starterSchemas, type Schema } from "../schema";
+import { parseMap } from "../mapread";
+import { fingerprintOf, pagesOf } from "../pages";
+import { splitRow } from "../rowCells";
+import { fileText } from "../text";
 import { PAGE } from "./page";
 
 /** The largest file the screen takes. */
@@ -18,6 +22,8 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
   const reader = await openReader({ dataDir: opts.dataDir });
   const own = join(reader.store.dir, "schemas");
   mkdirSync(own, { recursive: true });
+  const maps = join(reader.store.dir, "maps");
+  mkdirSync(maps, { recursive: true });
   const schemas = (): Schema[] => [
     ...starterSchemas().map((n) => loadSchema(n)),
     ...readdirSync(own).filter((f) => f.endsWith(".json")).map((f) => parseSchema(JSON.parse(readFileSync(join(own, f), "utf8")))),
@@ -77,10 +83,36 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
           writeFileSync(join(own, `${s.name}.json`), JSON.stringify(s, null, 2));
           return json(res, 200, { saved: s.name });
         }
-        if (p === "/api/read") {
+        // A LOOK AT A FILE BEFORE IT IS READ, for writing a column map: its first lines as cells, and the map saved for its layout
+        // if there is one. Nothing is stored and no model is asked.
+        if (p === "/api/peek") {
           const s = schemaOf(name), fileName = (url.searchParams.get("name") ?? "file").replace(/[\\/]/g, "-").slice(0, 200);
           const bytes = await body(req, MAX_FILE_MB * 1024 * 1024);
-          return json(res, 200, await reader.read({ file: { name: fileName, bytes }, schema: s, sourceKind: url.searchParams.get("source") || null }));
+          const { text } = await fileText(fileName, bytes);
+          const pages = pagesOf(text);
+          if (pages.length > 1 || /\.pdf$/i.test(fileName)) return json(res, 200, { mappable: false, why: "A column map reads a sheet, a CSV or a text table. A PDF needs a model." });
+          const fingerprint = fingerprintOf(pages);
+          const saved = join(maps, `${fingerprint.slice(0, 24)}-${s.name}.json`);
+          const sheets = /^# Sheet: /m.test(text)
+            ? text.split(/^# Sheet: /m).filter(Boolean).map((x) => ({ name: x.split("\n")[0].trim(), separator: null as string | null, lines: x.split("\n").slice(1, 41).map((l) => l.split("\t").map((c) => c.trim())) }))
+            : [(() => {
+              // The separator that gives the most lines the same number of cells, of the ones a file is usually written with.
+              const lines = text.split("\n").slice(0, 40);
+              const best = [",", ";", "\t", "|"].map((sep) => { const n = lines.map((l) => splitRow(l, sep).length).filter((c) => c > 1); const top = Math.max(0, ...Array.from(new Set(n)).map((c) => n.filter((x) => x === c).length)); return { sep, top }; }).sort((a, b) => b.top - a.top)[0];
+              const sep = best.top >= 2 ? best.sep : "fixed";
+              return { name: "", separator: sep, lines: lines.map((l) => (sep === "fixed" ? l.trim().split(/\s{2,}/).map((c) => c.trim()) : splitRow(l, sep))) };
+            })()];
+          return json(res, 200, { mappable: true, fingerprint, sheets, savedMap: existsSync(saved) ? JSON.parse(readFileSync(saved, "utf8")) : null });
+        }
+        if (p === "/api/read") {
+          const s = schemaOf(name), fileName = (url.searchParams.get("name") ?? "file").replace(/[\\/]/g, "-").slice(0, 200);
+          const given = url.searchParams.get("map");
+          const map = given ? parseMap(JSON.parse(given), s) : undefined;
+          const bytes = await body(req, MAX_FILE_MB * 1024 * 1024);
+          const result = await reader.read({ file: { name: fileName, bytes }, schema: s, sourceKind: url.searchParams.get("source") || null, map });
+          // A map that read its file is kept for the layout, so the next file of that layout is read with one click.
+          if (map && result.status === "saved") { const { text } = await fileText(fileName, bytes); writeFileSync(join(maps, `${fingerprintOf(pagesOf(text)).slice(0, 24)}-${s.name}.json`), JSON.stringify(map, null, 1)); }
+          return json(res, 200, result);
         }
       }
       return json(res, 404, { error: "Nothing here." });

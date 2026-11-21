@@ -32,6 +32,7 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `TASKS.md` 028: twelve trap documents with keys (`eval/make/traps.ts`). The golden set is now 51 made-up documents; 42 of them wait for a real model.
 - `TASKS.md` 044, brought forward: **Reader reads real files with no key.** `reader read --map map.json` reads a sheet, a CSV or a text table by the user's own column map, in code, with no model (`src/mapread.ts`). Scored over the 24 golden documents that are not PDFs (`eval/scorecards/column-map.md`): 969 right, 9 kept raw, 0 wrong, 0 missed, 0 invented. The maps were written by the generator, so that is the best case.
 - `scripts/ship.sh "message"` runs the type check, the tests and the scan, and only then commits and pushes.
+- `TASKS.md` 045, brought forward: the column-map builder in the web screen (tick "Read sheets and CSVs by a column map"). Checked in a browser at desktop and phone width.
 - 55 tests pass.
 
 ## Not proven
@@ -55,7 +56,7 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-Task 045: a column-map builder in the web screen (show the file's headings, tie each to a field, save the map, read with it), so a person with no key can use Reader from the browser. Then 027 (the gate as a test that a broken check fails), 037 to 043 (spreadsheet work that needs no model), and a fair test of the fingerprint on layouts made after its rule was fixed.
+Task 027 (the gate as a test that a broken check fails), 037 to 043 (spreadsheet work that needs no model), and a fair test of the fingerprint on layouts made after its rule was fixed.
 
 Skipped because they need a live key, which is not on file for this project: 008 to 012, 016, 017, 026, 030. When a key is put in `.env`: run `npm run reader -- doctor`, then task 008, then `READER_MODE=record npm run eval` for the first real scorecard over all 51 golden documents.
 

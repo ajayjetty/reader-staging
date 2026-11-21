@@ -14,6 +14,8 @@ select, button, textarea { font:inherit; color:inherit; background:var(--card); 
 button { cursor:pointer } button.main { background:var(--accent); color:var(--bg); border-color:var(--accent) }
 :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 #drop { border:2px dashed var(--line); border-radius:10px; padding:28px 16px; text-align:center; margin-top:12px } #drop.over { border-color:var(--accent) }
+#mapfields .f { display:flex; gap:8px; flex-wrap:wrap; align-items:end; padding:6px 0; border-bottom:1px solid var(--line) } #mapfields .f > b { min-width:130px } #mapfields input[type=text] { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 8px; width:120px }
+#mappreview td.head { background:var(--warnbg) }
 .note { background:var(--warnbg); color:var(--warn); border-radius:8px; padding:8px 12px; margin-top:12px }
 .wrap { overflow-x:auto } table { border-collapse:collapse; width:100%; font-size:13.5px } th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); white-space:nowrap; vertical-align:top }
 th { color:var(--soft); font-weight:600 } td small { display:block; color:var(--soft) } td.none { color:var(--soft); font-style:italic } td.kept { color:var(--warn) }
@@ -28,13 +30,14 @@ mark { background:#ffd54a; color:#1d1c1a; border-radius:2px; padding:0 1px }
 </style></head><body><main>
 <h1>Reader</h1>
 <p class="soft">Messy files into typed rows. Each value keeps its unit, its basis, the words as printed, and the page and file it came from. A value the file does not state is stored as not stated, never guessed.</p>
-<div id="standin" class="note" hidden>No key is set, so the stand-in model is reading. It only knows the example files in <code>examples/files</code>, with the schema <code>price_list</code>. To read your own files, put your key in <code>.env</code> and start again.</div>
+<div id="standin" class="note" hidden>No key is set, so the stand-in model is reading. It only knows the example files in <code>examples/files</code>, with the schema <code>price_list</code>. To read your own sheets and CSVs with no key, tick the column map box below. To read PDFs, put your key in <code>.env</code> and start again.</div>
 <div class="card">
   <div class="row">
     <div><label for="schema">Rows you want (schema)</label><select id="schema"></select></div>
     <div><label for="source">Kind of source (optional)</label><select id="source"></select></div>
     <div><button id="pick" class="main" type="button">Choose files</button><input id="files" type="file" multiple hidden accept=".pdf,.xlsx,.xlsm,.csv,.tsv,.txt,.md,.json"></div>
   </div>
+  <p><label style="display:inline;color:inherit"><input type="checkbox" id="bymap"> Read sheets and CSVs by a column map (no model, no key)</label></p>
   <p id="about" class="soft"></p>
   <div id="drop" tabindex="0" role="button" aria-label="Drop files here, or press Enter to choose files">Drop PDFs and spreadsheets here</div>
   <details><summary>Use your own schema</summary>
@@ -42,6 +45,14 @@ mark { background:#ffd54a; color:#1d1c1a; border-radius:2px; padding:0 1px }
     <textarea id="own" spellcheck="false" aria-label="Your schema, as JSON"></textarea>
     <p><button id="save" type="button">Save schema</button> <span id="saved" role="status"></span></p>
   </details>
+</div>
+<div id="mapper" class="card" hidden>
+  <h2 id="maptitle" style="margin-top:0">Column map</h2>
+  <p class="soft">No model is used. Say which heading is which field; code reads the file the same way every time. Leave a field as "not in this file" and it is stored as not stated.</p>
+  <div class="row" id="mapsheet"></div>
+  <div class="wrap"><table id="mappreview"><caption class="soft" style="text-align:left;padding:0 0 6px">The first lines of the file. Choose the line that holds the headings.</caption><tbody></tbody></table></div>
+  <div id="mapfields"></div>
+  <p><button id="mapread" class="main" type="button">Read with this map</button> <button id="mapcancel" type="button">Cancel</button> <span id="mapsaid" role="status"></span></p>
 </div>
 <div id="log" aria-live="polite"></div>
 <h2 id="count">Rows</h2>
@@ -63,6 +74,7 @@ async function load(keep) {
   $("schema").replaceChildren(...schemas.map((s) => { const o = el("option", s.name); o.value = s.name; return o; }));
   if (keep && schemas.some((s) => s.name === keep)) $("schema").value = keep;
   else if (got.standIn && schemas.some((s) => s.name === "price_list")) $("schema").value = "price_list";
+  if (got.standIn && !keep) $("bymap").checked = false;
   await show();
 }
 async function show() {
@@ -119,12 +131,72 @@ async function source(s, r, field) {
 }
 $("srcclose").addEventListener("click", () => $("src").close());
 $("src").addEventListener("click", (e) => { if (e.target === $("src")) $("src").close(); });
-async function send(files) {
+// THE COLUMN MAP BUILDER. One file at a time: look at its first lines, tie headings to fields, read.
+let pending = [], peeked = null, mapFile = null;
+const FORMATS = ["YYYY-MM-DD", "MM/DD/YYYY", "DD/MM/YYYY", "D MMMM YYYY", "MMM D, YYYY"];
+const option = (text, value) => { const o = el("option", text); o.value = value; return o; };
+// The line offered as the headings: of the first twelve, the one with the most filled cells and no digit in any. The user can choose another.
+function headingLine(lines) { let best = 0, most = 0; lines.slice(0, 12).forEach((l, i) => { const n = l.filter(Boolean).length; if (n > most && !l.some((c) => /[0-9]/.test(c))) { most = n; best = i; } }); return best; }
+function drawMap(keep) {
+  const s = current(), sheet = peeked.sheets[Number($("mapsheetpick") ? $("mapsheetpick").value : 0)] || peeked.sheets[0];
+  const at = keep != null ? keep : headingLine(sheet.lines);
+  $("mappreview").tBodies[0].replaceChildren(...sheet.lines.slice(0, 12).map((l, i) => {
+    const tr = el("tr"); const pick = el("td"); const r = el("input"); r.type = "radio"; r.name = "headrow"; r.checked = i === at; r.setAttribute("aria-label", "Line " + (i + 1) + " holds the headings");
+    r.addEventListener("change", () => drawMap(i)); pick.append(r); tr.append(pick);
+    for (const c of l) tr.append(el("td", c, i === at ? "head" : "")); return tr;
+  }));
+  const heads = (sheet.lines[at] || []).filter(Boolean), saved = peeked.savedMap && peeked.savedMap.columns ? peeked.savedMap.columns : {};
+  $("mapfields").replaceChildren(...s.fields.map((f) => {
+    const was = saved[f.name] == null ? {} : typeof saved[f.name] === "string" ? { heading: saved[f.name] } : saved[f.name];
+    const row = el("div", null, "f"); row.dataset.field = f.name; row.append(el("b", f.name + (s.key.includes(f.name) ? " (key)" : "")));
+    const sel = el("select"); sel.setAttribute("aria-label", "Heading for " + f.name); sel.className = "h";
+    sel.append(option("not in this file", ""), ...heads.map((h) => option(h, h)));
+    const same = heads.find((h) => h.trim().toLowerCase() === String(was.heading || "").trim().toLowerCase()); if (same) sel.value = same;
+    row.append(sel);
+    const text = (cls, label, value, hint) => { const w = el("label", label + " "); const i = el("input"); i.type = "text"; i.className = cls; i.value = value || ""; if (hint) i.placeholder = hint; w.append(i); row.append(w); };
+    if (f.type === "number" || f.type === "integer") { if (f.unit || f.units) text("u", "printed in", was.unit || f.unit || (f.units || [])[0], "unit"); text("w", "or unit words", was.unitWords ? Object.entries(was.unitWords).map((x) => x[0] + "=" + x[1]).join(", ") : "", "days=days, weeks=weeks"); text("b", "basis", was.basis, "optional"); }
+    if (f.type === "boolean") { text("y", "yes is", (was.yes || ["Yes", "Y"]).join(", ")); text("n", "no is", (was.no || ["No", "N"]).join(", ")); }
+    if (f.type === "date") { const w = el("label", "written as "); const d = el("select"); d.className = "d"; d.append(...FORMATS.map((x) => option(x, x))); if (was.dateFormat) d.value = was.dateFormat; w.append(d); row.append(w); }
+    return row;
+  }));
+  $("mapsaid").textContent = peeked.savedMap ? "A map saved for this layout is filled in. Check it, then read." : "";
+}
+function builtMap() {
+  const s = current(), idx = Number($("mapsheetpick") ? $("mapsheetpick").value : 0), sheet = peeked.sheets[idx] || peeked.sheets[0], columns = {};
+  for (const row of $("mapfields").children) {
+    const heading = row.querySelector(".h").value; if (!heading) continue;
+    const c = { heading }, get = (cls) => { const i = row.querySelector("." + cls); return i ? i.value.trim() : ""; }, list = (x) => x.split(",").map((y) => y.trim()).filter(Boolean);
+    if (get("u")) c.unit = get("u"); if (get("b")) c.basis = get("b");
+    if (get("w")) { c.unitWords = Object.fromEntries(list(get("w")).map((x) => x.split("=").map((y) => y.trim())).filter((x) => x.length === 2 && x[0] && x[1])); delete c.unit; } if (row.querySelector(".y")) { c.yes = list(get("y")); c.no = list(get("n")); } if (row.querySelector(".d")) c.dateFormat = row.querySelector(".d").value;
+    columns[row.dataset.field] = Object.keys(c).length === 1 ? heading : c;
+  }
+  const map = { schema: s.name, columns }; if (sheet.name) map.sheet = sheet.name; if (sheet.separator && sheet.separator !== ",") map.separator = sheet.separator;
+  return map;
+}
+async function nextMap() {
+  const s = current(); mapFile = pending.shift();
+  if (!mapFile || !s) { $("mapper").hidden = true; return; }
+  try {
+    peeked = await api("/api/peek?schema=" + encodeURIComponent(s.name) + "&name=" + encodeURIComponent(mapFile.name), { method: "POST", headers: { "X-Reader": "1", "Content-Type": "application/octet-stream" }, body: mapFile });
+    if (!peeked.mappable) { const card = el("div", null, "card"); card.append(el("p", mapFile.name + ": " + peeked.why, "bad")); $("log").prepend(card); return nextMap(); }
+    $("maptitle").textContent = "Column map for " + mapFile.name;
+    if (peeked.sheets.length > 1) { const w = el("label", "Sheet "); const p = el("select"); p.id = "mapsheetpick"; p.append(...peeked.sheets.map((x, i) => option(x.name, String(i)))); p.addEventListener("change", () => drawMap()); w.append(p); $("mapsheet").replaceChildren(w); } else $("mapsheet").replaceChildren();
+    $("mapper").hidden = false; drawMap(); $("mapper").scrollIntoView({ block: "start" });
+  } catch (e) { const card = el("div", null, "card"); card.append(el("p", mapFile.name + ": " + e.message, "bad")); $("log").prepend(card); return nextMap(); }
+}
+$("mapcancel").addEventListener("click", () => { pending = []; $("mapper").hidden = true; });
+$("mapread").addEventListener("click", async () => {
+  const s = current(), map = builtMap();
+  if (!s.key.every((k) => map.columns[k])) { $("mapsaid").textContent = "Tie a heading to each key field first: " + s.key.join(", ") + "."; return; }
+  $("mapper").hidden = true; await send([mapFile], map); await nextMap();
+});
+async function send(files, map) {
   const s = current(); if (!s) return;
+  if (!map && $("bymap").checked) { pending = [...files]; return nextMap(); }
   for (const f of files) {
     const card = el("div", null, "card"); card.append(el("p", "Reading " + f.name + " ...")); $("log").prepend(card);
     try {
-      const r = await api("/api/read?schema=" + encodeURIComponent(s.name) + "&name=" + encodeURIComponent(f.name) + "&source=" + encodeURIComponent($("source").value), { method: "POST", headers: { "X-Reader": "1", "Content-Type": "application/octet-stream" }, body: f });
+      const r = await api("/api/read?schema=" + encodeURIComponent(s.name) + "&name=" + encodeURIComponent(f.name) + "&source=" + encodeURIComponent($("source").value) + (map ? "&map=" + encodeURIComponent(JSON.stringify(map)) : ""), { method: "POST", headers: { "X-Reader": "1", "Content-Type": "application/octet-stream" }, body: f });
       card.replaceChildren(el("p", r.message, r.status === "saved" ? "ok" : "bad"));
       if (r.flags.length) { const d = el("details"); d.append(el("summary", r.flags.length + " flag" + (r.flags.length === 1 ? "" : "s"))); const ul = el("ul"); for (const x of r.flags) ul.append(el("li", x)); d.append(ul); card.append(d); }
     } catch (e) { card.replaceChildren(el("p", f.name + ": " + e.message, "bad")); }

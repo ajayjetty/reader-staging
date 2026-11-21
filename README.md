@@ -8,7 +8,7 @@ A value the file does not state is stored as **"Not stated"**. It is never guess
 
 Reader is an open-source tool from OpenJetty, under the MIT licence. Use it as a library, as a command, or through a small web screen that runs on your own machine.
 
-> Status: first cut, version 0.1.0. The whole pipeline runs and is tested with a stand-in model. The path that calls the real model has not been run in this repository yet. Read [KNOWN_ISSUES.md](KNOWN_ISSUES.md) before you depend on it.
+> Status: first cut, version 0.1.0. Sheets, CSVs and text tables can be read today with no key, by a column map you write (in a file or in the web screen). PDFs need the model, and the path that calls the real model has not been run in this repository yet; the pipeline around it is tested with a stand-in. Read [KNOWN_ISSUES.md](KNOWN_ISSUES.md) before you depend on it.
 
 ## Try it in one command
 

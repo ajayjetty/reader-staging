@@ -44,6 +44,20 @@ test("the web screen: this machine only, writes only from its own page, a file i
     assert.ok(src.pageText.includes(src.raw));
     assert.equal((await fetch(`${at}/api/source?schema=price_list&reading=${row._reading_id}&field=nope`)).status, 400);
     assert.equal((await fetch(`${at}/api/source?schema=price_list&reading=0&field=sku`)).status, 400);
+    // THE COLUMN MAP FROM THE SCREEN: a look at the file, a read by the map with no model, and the map kept for the layout.
+    const stock = (rows: string) => `Stock list\n\nItem code,Item name,Net price,Ships\n${rows}`;
+    const peekOf = async (name: string, text: string) => (await (await fetch(`${at}/api/peek?schema=price_list&name=${name}`, { method: "POST", headers: { "X-Reader": "1" }, body: text })).json()) as { mappable: boolean; why?: string; sheets: Array<{ separator: string | null; lines: string[][] }>; savedMap: unknown };
+    const peek = await peekOf("mine.csv", stock("ZX-1,Test bolt,1.50,3 days\nZX-2,Test nut,TBD,1 week\n"));
+    assert.deepEqual([peek.mappable, peek.sheets[0].separator, peek.sheets[0].lines[2], peek.savedMap], [true, ",", ["Item code", "Item name", "Net price", "Ships"], null]);
+    assert.equal((await fetch(`${at}/api/peek?schema=price_list&name=mine.csv`, { method: "POST", body: "x" })).status, 403);
+    const map = { schema: "price_list", columns: { sku: "Item code", description: "Item name", unit_price: { heading: "Net price", unit: "usd_per_each" }, lead_time: { heading: "Ships", unitWords: { days: "days", week: "weeks" } } } };
+    const byMap = await (await fetch(`${at}/api/read?schema=price_list&name=mine.csv&map=${encodeURIComponent(JSON.stringify(map))}`, { method: "POST", headers: { "X-Reader": "1" }, body: stock("ZX-1,Test bolt,1.50,3 days\nZX-2,Test nut,TBD,1 week\n") })).json() as { status: string; rows: Array<{ cells: Record<string, { value: unknown; raw: string }> }> };
+    assert.deepEqual([byMap.status, byMap.rows.map((r) => [r.cells.sku.value, r.cells.unit_price.value, r.cells.unit_price.raw, r.cells.lead_time.value])], ["saved", [["ZX-1", 1.5, "1.50", 3], ["ZX-2", null, "TBD", 7]]]);
+    // The next file of that layout is offered the map that read the first.
+    assert.deepEqual((await peekOf("next.csv", stock("ZX-9,Other pin,0.75,2 days\n"))).savedMap, map);
+    assert.equal((await peekOf("a.pdf", readFileSync(join(FILES, "1-price-list-brindlewick.pdf")) as unknown as string)).mappable, false);
+    const badMap = await fetch(`${at}/api/read?schema=price_list&name=mine.csv&map=${encodeURIComponent(JSON.stringify({ schema: "price_list", columns: { nope: "X" } }))}`, { method: "POST", headers: { "X-Reader": "1" }, body: "a,b" });
+    assert.match(((await badMap.json()) as { error: string }).error, /names "nope", which is no field/);
     assert.equal((await fetch(`${at}/nothing`)).status, 404);
   } finally { await s.close(); }
 });

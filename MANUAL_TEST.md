@@ -42,6 +42,8 @@ Four parts. Part A needs no key and takes a few minutes. Part B needs your key a
    - [ ] The table shows 24 rows. Clicking a price opens a panel with the words as printed, the file, the page, the page's text with those words marked, and the other readings of that row. It fits a phone-width window.
    - [ ] Drop `examples/files/3-price-survey.pdf` on the box. It says "Finished" and "read before".
    - [ ] Drop any other file of your own. It says, in one sentence, that the stand-in only knows the example files.
+   - [ ] Tick "Read sheets and CSVs by a column map". Drop a spreadsheet or CSV of your own. A panel shows its first lines; pick the heading line, tie each field to a heading, and read. Your rows appear, with no key set.
+   - [ ] Drop a second file of the same layout. The panel says a saved map is filled in.
    - [ ] "Download CSV" gives a file.
    - [ ] Stop it with Ctrl-C.
 
