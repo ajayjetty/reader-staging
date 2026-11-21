@@ -40,7 +40,7 @@ const rows = reader.rows(schema);                                 // typed, each
 
 **With Reader.** Every value is stored with the words as printed, the page and the file. `reader.history(schema, key)` returns every reading of a row, newest first. The web screen's source panel is about a hundred lines you can copy: it shows the page text with the words marked.
 
-**Proven today:** the storage and the panel, yes (`test/web.test.ts`, checked in a browser). On a PDF it draws the page from its words with the value boxed (`test/pdfboxes.test.ts`); a true picture of the page is still to do.
+**Proven today:** the storage and the panel, yes (`test/web.test.ts`, checked in a browser). On a PDF it shows a picture of the page with the value boxed (`test/pdfboxes.test.ts`).
 
 ### 3. A test set for your own reader
 

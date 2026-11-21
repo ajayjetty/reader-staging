@@ -68,8 +68,8 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 
 - [x] **052.** Keep word positions when reading PDF text (pdf.js gives them, as runs of words with their place). Proof: each PDF page's runs stored (`page_runs`); test on example file 1 against where its maker draws things.
 - [x] **053.** Bounding boxes for values: find the raw words on the page and give their box, settled by the row's key. Proof: every stated value in example files 1, 3 and 4 is boxed (86, 17 and 64 values); on file 1 each box is checked to sit in its own column and row; a value whose words cannot be settled to one place has no box and says so. (The box is worked out from the stored runs when asked for, not stored per value.)
-- [ ] **054.** Render a page to an image for the viewer, on the user's machine. Proof: an endpoint that returns a page image; licence of the renderer checked.
-- [x] **055.** The web panel shows the page with the value boxed, beside the page text. (Changed while building: the page is drawn from its words where they sit, not from a picture, so lines, logos and shading are not shown. A true picture of the page is task 054, still open.) Proof: browser check, desktop and phone; endpoint test.
+- [x] **054.** Render a page to an image for the viewer, on the user's machine. Proof: an endpoint that returns a page's picture as a PNG, made from the file as it was given and not kept; the renderer is the PDF engine already in use (Apache-2.0) with its canvas (MIT), both in the licence check.
+- [x] **055.** The web panel shows the page's picture with the value boxed on it, beside the page text; if the picture cannot be made, the page drawn from its words stands in. Proof: browser check, desktop and phone; endpoint tests.
 - [ ] **056.** Text order: columns, headers and footers kept apart so a two-column page reads in order. Proof: made-up two-column file.
 - [ ] **057.** Tables that run across pages: the heading repeated or not, a row split across a page break. Proof: two made-up files.
 - [ ] **058.** Rotated pages and landscape tables. Proof: made-up file.

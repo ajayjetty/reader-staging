@@ -13,6 +13,7 @@ import { parseMap } from "../mapread";
 import { fingerprintOf, headingKeyOf, pagesOf } from "../pages";
 import { csvLines, splitRow } from "../rowCells";
 import { fileText } from "../text";
+import { pagePicture } from "../pdfwords";
 import { PAGE } from "./page";
 
 /** The largest file the screen takes. */
@@ -41,7 +42,7 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
     req.on("error", bad);
   });
   const send = (res: ServerResponse, status: number, type: string, text: string, more: Record<string, string> = {}) => {
-    res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'", ...more });
+    res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'self'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'", ...more });
     res.end(text);
   };
   const json = (res: ServerResponse, status: number, v: unknown) => send(res, status, "application/json; charset=utf-8", JSON.stringify(v));
@@ -69,6 +70,16 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
         });
         return json(res, 200, { field, value: row[field] ?? null, unit: row[`${field}__unit`] ?? null, basis: row[`${field}__basis`] ?? null, raw: row[`${field}__raw`] ?? "Not stated", page, file, cell: row[`${field}__cell`] ?? null,
           pageText: file && page ? reader.store.pageText(file, page) : null, placed: reader.box(s, Number(row._reading_id), field), layout: file && page ? reader.store.runsOf(file, page) : null, sheet: file && page ? reader.store.pageOf(file, page)?.label ?? null : null, readings });
+      }
+      // A PICTURE OF A PDF'S PAGE, made here from the file as it was given.
+      if (req.method === "GET" && p === "/api/page.png") {
+        const file = url.searchParams.get("file") ?? "", pageNo = Number(url.searchParams.get("page"));
+        const bytes = /\.pdf$/i.test(file) && Number.isInteger(pageNo) && pageNo > 0 ? reader.store.originalOf(file) : null;
+        if (!bytes) throw new Error("There is no such page of a PDF on file.");
+        const pic = await pagePicture(bytes, pageNo);
+        res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+        res.end(pic.png);
+        return;
       }
       if (req.method === "GET" && p === "/api/export") {
         const s = schemaOf(name), format = url.searchParams.get("format") === "json" ? "json" : "csv";

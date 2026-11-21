@@ -27,6 +27,7 @@ dialog { background:var(--card); color:var(--ink); border:1px solid var(--line);
 dl { display:grid; grid-template-columns:max-content 1fr; gap:4px 14px; margin:0 0 10px } dt { color:var(--soft) } dd { margin:0; overflow-wrap:anywhere }
 pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; max-height:260px; font:12.5px/1.45 ui-monospace, monospace; white-space:pre; margin:6px 0 }
 mark { background:#ffd54a; color:#1d1c1a; border-radius:2px; padding:0 1px }
+.pic { position:relative; margin:6px 0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff } .pic img { display:block; width:100%; height:auto } .pic .hit { position:absolute; background:rgba(255,213,74,.5); outline:1.5px solid #b8860b; border-radius:2px }
 svg.pg { width:100%; height:auto; background:#fff; border:1px solid var(--line); border-radius:8px; margin:6px 0 } svg.pg text { fill:#1d1c1a; font-family:Helvetica, Arial, sans-serif } svg.pg rect.hit { fill:#ffd54a; fill-opacity:.55; stroke:#b8860b; stroke-width:.8 }
 </style></head><body><main>
 <h1>Reader</h1>
@@ -123,7 +124,16 @@ async function source(s, r, field) {
       svg.setAttribute("aria-label", "Page " + g.page + " of " + g.file + (g.placed ? ", with the value boxed" : ", the value could not be boxed"));
       if (g.placed) { const b = g.placed.box; svg.append(mk("rect", { class: "hit", x: b.x - 2, y: b.y - 2, width: b.w + 4, height: b.h + 4, rx: 2 })); }
       for (const r of g.layout.runs) { const t = mk("text", { x: r.x, y: r.y + r.h * 0.85, "font-size": r.h || 8 }); if (r.w) { t.setAttribute("textLength", r.w); t.setAttribute("lengthAdjust", "spacingAndGlyphs"); } t.textContent = r.text; svg.append(t); }
-      body.append(el("p", g.placed ? "Page " + g.page + ", drawn from its words, with the value boxed:" : "Page " + g.page + ", drawn from its words. The value could not be boxed: its printed words are not at one sure place on the page.", "soft"), svg);
+      // The page itself, as a picture made on this machine, with the box laid over it. If the picture cannot be made, the page drawn from its words stands in.
+      const pic = el("div", null, "pic"), img = el("img");
+      img.alt = "Page " + g.page + " of " + g.file + (g.placed ? ", with the value boxed" : "");
+      const said = el("p", g.placed ? "Page " + g.page + ", with the value boxed:" : "Page " + g.page + ". The value could not be boxed: its printed words are not at one sure place on the page.", "soft");
+      const drawn = el("details"); drawn.append(el("summary", "The page drawn from its words"), svg);
+      img.addEventListener("error", () => { pic.remove(); drawn.open = true; });
+      img.src = "/api/page.png?file=" + encodeURIComponent(g.file) + "&page=" + encodeURIComponent(g.page);
+      pic.append(img);
+      if (g.placed) { const b = g.placed.box, hit = el("div", null, "hit"), pct = (n, of) => (100 * n / of) + "%"; hit.style.left = pct(b.x - 2, g.layout.width); hit.style.top = pct(b.y - 2, g.layout.height); hit.style.width = pct(b.w + 4, g.layout.width); hit.style.height = pct(b.h + 4, g.layout.height); pic.append(hit); }
+      body.append(said, pic, drawn);
     }
     if (g.pageText) {
       const holder = g.layout ? el("details") : body; if (g.layout) { holder.append(el("summary", "The page's text, as it was read")); body.append(holder); }

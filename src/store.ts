@@ -13,7 +13,7 @@
  *   held                    a hand-back held for review (nothing of it is in rows_<schema> until it is released)
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { keyOf, NOT_STATED, notStated, type Cell, type Row } from "./handback";
@@ -284,6 +284,13 @@ export class Store {
     // The row's key settles which occurrence, when the key is printed in the same file as the value.
     const box = boxOf(page, raw, row[`${key}__file`] === file ? (row[`${key}__raw`] as string | null) : null);
     return box ? { box, page } : null;
+  }
+
+  /** A file's own bytes, as they were given (kept under .reader/files). Null when no file of that name is on file. */
+  originalOf(fileName: string): Buffer | null {
+    const r = this.db.prepare("SELECT stored_as FROM documents WHERE name = ?").get(fileName) as { stored_as: string } | undefined;
+    const path = r ? join(this.dir, "files", r.stored_as) : null;
+    return path && existsSync(path) ? readFileSync(path) : null;
   }
 
   /** The rows one run gave, as they were checked and stored (every printing, a second printing of a row too). Empty once a later read of the same file replaced them. */

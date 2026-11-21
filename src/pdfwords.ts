@@ -115,3 +115,18 @@ export function boxOf(page: PageRuns, raw: string, keyRaw?: string | null): Box 
   const only = settle(found);
   return only ? { ...only.box, by: "only one" } : null;
 }
+
+/**
+ * A PICTURE OF ONE PAGE OF A PDF, as a PNG, made on this machine (pdf.js draws the page; nothing is sent anywhere). It is
+ * made when it is asked for and not kept: the original file is the record, and the picture can always be made again.
+ */
+export async function pagePicture(buffer: Buffer, pageNo: number, width = 1100): Promise<{ png: Buffer; width: number; height: number }> {
+  const { PDFParse } = await import("pdf-parse");
+  const parser = new PDFParse({ data: new Uint8Array(buffer) });
+  try {
+    const shot = await parser.getScreenshot({ partial: [pageNo], desiredWidth: Math.max(200, Math.min(2400, Math.round(width))), imageDataUrl: false });
+    const page = shot.pages.find((p) => p.pageNumber === pageNo) ?? shot.pages[0];
+    if (!page) throw new Error(`there is no page ${pageNo}`);
+    return { png: Buffer.from(page.data), width: page.width, height: page.height };
+  } finally { await parser.destroy?.(); }
+}
