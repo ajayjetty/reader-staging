@@ -67,7 +67,7 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
           const c = (h.cells as Record<string, { value: unknown; unit: string | null; basis: string | null; raw: string; page: number | null }>)[field];
           return { file: h.file, source: h.stated_source, kind: h.source_kind, day: h.observed_on, twice: !!h.dup, ...(c ?? { value: null, unit: null, basis: null, raw: "Not stated", page: null }) };
         });
-        return json(res, 200, { field, value: row[field] ?? null, unit: row[`${field}__unit`] ?? null, basis: row[`${field}__basis`] ?? null, raw: row[`${field}__raw`] ?? "Not stated", page, file,
+        return json(res, 200, { field, value: row[field] ?? null, unit: row[`${field}__unit`] ?? null, basis: row[`${field}__basis`] ?? null, raw: row[`${field}__raw`] ?? "Not stated", page, file, cell: row[`${field}__cell`] ?? null,
           pageText: file && page ? reader.store.pageText(file, page) : null, sheet: file && page ? reader.store.pageOf(file, page)?.label ?? null : null, readings });
       }
       if (req.method === "GET" && p === "/api/export") {

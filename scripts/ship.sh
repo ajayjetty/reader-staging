@@ -4,6 +4,9 @@
 # Runs the type check, the tests and the scan. Any failure stops it before the commit.
 [ -n "$1" ] || { echo "Give the commit message."; exit 2; }
 cd "$(dirname "$0")/.." || exit 1
+# The laptop rule: a heavy job waits while the machine is busy (1-minute load above 5), for up to ten minutes.
+tries=0
+while [ "$(uptime | sed 's/.*load averages*: *//' | awk '{ print ($1 > 5) }')" = "1" ] && [ $tries -lt 40 ]; do sleep 15; tries=$((tries + 1)); done
 nice -n 10 npx tsc --noEmit || { echo "The type check failed. Nothing was committed."; exit 1; }
 out=$(nice -n 10 npm test 2>&1)
 echo "$out" | grep -E "^# (pass|fail)"

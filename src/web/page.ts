@@ -113,7 +113,7 @@ async function source(s, r, field) {
     pair("Stored value", g.value == null ? "none" : String(g.value) + (g.unit ? " " + g.unit : ""));
     if (g.basis) pair("Basis", g.basis);
     pair("Words as printed", g.raw === "Not stated" ? "Not stated in any file read" : g.raw);
-    if (g.file) pair("File", g.file); if (g.sheet) pair("Sheet", g.sheet); if (g.page) pair(g.sheet ? "Sheet number" : "Page", String(g.page));
+    if (g.file) pair("File", g.file); if (g.sheet) pair("Sheet", g.sheet); if (g.cell) pair("Cell", (g.sheet ? g.sheet + "!" : "") + g.cell); if (g.page) pair(g.sheet ? "Sheet number" : "Page", String(g.page));
     body.replaceChildren(dl);
     if (g.pageText) {
       body.append(el("p", (g.sheet ? "Sheet " + g.sheet : "Page " + g.page) + " of " + g.file + ", as it was read:", "soft"));

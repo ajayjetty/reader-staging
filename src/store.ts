@@ -8,7 +8,7 @@
  *   runs                    every read: what happened, how long each stage took, every flag
  *   readings                every row every file gave, whole ({value, unit, basis, raw, page} per field): the history
  *   rows_<schema>           the table to query: one row per key, each field from the most trusted reading that states it
- *                           (trust.ts), typed columns, each with its unit, basis, raw words, page and file beside it
+ *                           (trust.ts), typed columns, each with its unit, basis, raw words, page, cell (for a sheet) and file beside it
  *   conflicts               where two readings of one row disagree, in one file or across files, and which shows
  *   held                    a hand-back held for review (nothing of it is in rows_<schema> until it is released)
  */
@@ -128,7 +128,7 @@ export class Store {
   tableOf(schema: Schema): string { return `rows_${schema.name}`; }
   ensureTable(schema: Schema): void {
     const t = q(this.tableOf(schema));
-    const fieldCols = (f: Field) => [`${q(f.name)} ${sqlType(f)}`, `${q(`${f.name}__unit`)} TEXT`, `${q(`${f.name}__basis`)} TEXT`, `${q(`${f.name}__raw`)} TEXT`, `${q(`${f.name}__page`)} INTEGER`, `${q(`${f.name}__file`)} TEXT`];
+    const fieldCols = (f: Field) => [`${q(f.name)} ${sqlType(f)}`, `${q(`${f.name}__unit`)} TEXT`, `${q(`${f.name}__basis`)} TEXT`, `${q(`${f.name}__raw`)} TEXT`, `${q(`${f.name}__page`)} INTEGER`, `${q(`${f.name}__cell`)} TEXT`, `${q(`${f.name}__file`)} TEXT`];
     this.db.exec(`CREATE TABLE IF NOT EXISTS ${t} (_reading_id INTEGER PRIMARY KEY, _key TEXT, _doc_id INTEGER NOT NULL, _file TEXT NOT NULL, _page INTEGER, _source TEXT, _source_kind TEXT, _observed_on TEXT NOT NULL,
       _from_fallback INTEGER NOT NULL, _extras TEXT NOT NULL, ${schema.fields.flatMap(fieldCols).join(", ")})`);
     const have = new Set((this.db.prepare(`PRAGMA table_info(${t})`).all() as Array<{ name: string }>).map((c) => c.name));
@@ -174,7 +174,7 @@ export class Store {
       });
       // The reading that shows, for every row this file touches, across all files.
       type R = { id: number; row_key: string | null; doc_id: number; page: number | null; stated_source: string | null; source_kind: string | null; observed_on: string; from_fallback: number; cells: string; extras: string };
-      const companions = (f: Field) => [f.name, `${f.name}__unit`, `${f.name}__basis`, `${f.name}__raw`, `${f.name}__page`, `${f.name}__file`];
+      const companions = (f: Field) => [f.name, `${f.name}__unit`, `${f.name}__basis`, `${f.name}__raw`, `${f.name}__page`, `${f.name}__cell`, `${f.name}__file`];
       const cols = ["_reading_id", "_key", "_doc_id", "_file", "_page", "_source", "_source_kind", "_observed_on", "_from_fallback", "_extras", ...schema.fields.flatMap(companions)];
       const putRow = this.db.prepare(`INSERT INTO ${t} (${cols.map(q).join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`);
       const cand = (r: R): Candidate => ({ readingId: r.id, docId: r.doc_id, observedOn: r.observed_on, sourceKind: r.source_kind });
@@ -193,7 +193,7 @@ export class Store {
             let at = cells.findIndex((c) => c[f.name]?.value != null);
             if (at < 0) at = cells.findIndex((c) => c[f.name] && c[f.name].raw !== NOT_STATED);
             const c = at < 0 ? notStated() : cells[at][f.name];
-            return [typeof c.value === "boolean" ? Number(c.value) : c.value, c.unit, c.basis, c.raw, c.page, at < 0 ? null : fileOf(ordered[at].doc_id)];
+            return [typeof c.value === "boolean" ? Number(c.value) : c.value, c.unit, c.basis, c.raw, c.page, c.cell ?? null, at < 0 ? null : fileOf(ordered[at].doc_id)];
           }));
         // Where two readings state a field differently: the one that shows, the other, and why.
         for (const f of schema.fields) {

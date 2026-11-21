@@ -187,7 +187,7 @@ reader.close();
 
 ## Where the rows go
 
-- **A database table.** A local SQLite file at `.reader/reader.db`. Each schema gets a table `rows_<name>`: one row per key, a typed column per field, and beside each field `__unit`, `__basis`, `__raw`, `__page`, `__file`. Any SQLite tool can query it.
+- **A database table.** A local SQLite file at `.reader/reader.db`. Each schema gets a table `rows_<name>`: one row per key, a typed column per field, and beside each field `__unit`, `__basis`, `__raw`, `__page`, `__cell` (for a value from a sheet or a CSV) and `__file`. Any SQLite tool can query it.
 - **CSV** and **JSON**, from `export`.
 
 Also kept: every reading every file gave (`readings`), every disagreement (`conflicts`), every read with its flags and timings (`runs`), the text of every page (`pages`), the parser for each layout (`parsers`), and the original files (`.reader/files`). Nothing leaves your disk except what is sent to the model when a key is set.

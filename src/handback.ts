@@ -21,7 +21,8 @@ export const PARSER_FILE = "parser.py";
 export const NOT_STATED = "Not stated";
 
 /** One value as stored. `basis` says how to read the figure (a price's terms, or how exact a day is: month, quarter, year). */
-export type Cell = { value: string | number | boolean | null; unit: string | null; basis: string | null; raw: string; page: number | null };
+export type Cell = { value: string | number | boolean | null; unit: string | null; basis: string | null; raw: string; page: number | null;
+  /** For a value read from a sheet or a CSV: its cell, as a spreadsheet names it (D9). Not given for a value from a PDF. */ cell?: string };
 export type Row = {
   /** The page the row is printed on. */ page: number | null;
   /** The source a multi-source document credits the row to, as printed; null when it names none. */ statedSource: string | null;
@@ -75,7 +76,23 @@ function typed(f: Field, v: unknown): { value: Cell["value"] } | { why: string }
  * printed in another unit of the same measure; the raw keeps what was printed, so a conversion is no flag). Not of its type, or in a unit that cannot be
  * converted: stored as none with its raw, and flagged. Pure.
  */
+/** A cell's address as a spreadsheet names it: one to three letters, then the row. Anything else is not kept. Pure. */
+export const cellAddress = (x: unknown): string | undefined => (typeof x === "string" && /^[A-Z]{1,3}[1-9][0-9]{0,6}$/.test(x.trim().toUpperCase()) ? x.trim().toUpperCase() : undefined);
+/** The column's letters for its place, counted from 1 (1 is A, 27 is AA), with the row. Pure. */
+export function addressOf(column: number, row: number): string {
+  let letters = "";
+  for (let n = column; n > 0; n = Math.floor((n - 1) / 26)) letters = String.fromCharCode(65 + ((n - 1) % 26)) + letters;
+  return `${letters}${row}`;
+}
+
 export function checkCell(f: Field, given: unknown, linePage: number | null, where: string, flags: string[]): Cell {
+  const out = checkTyped(f, given, linePage, where, flags);
+  // The cell it was read from goes with the value whatever became of the value: a figure kept as words still has its place.
+  const at = given !== null && typeof given === "object" && !Array.isArray(given) ? cellAddress((given as { cell?: unknown }).cell) : undefined;
+  return at && out.raw !== NOT_STATED ? { ...out, cell: at } : out;
+}
+
+function checkTyped(f: Field, given: unknown, linePage: number | null, where: string, flags: string[]): Cell {
   const x = asValue(given, linePage);
   if (x === undefined) return notStated();
   const raw = rawIn(x), page = pageOf(x.page) ?? (x.value != null || (typeof x.raw === "string" && x.raw !== NOT_STATED) ? linePage : null);

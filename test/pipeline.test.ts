@@ -132,11 +132,11 @@ test("the four example files, read with the stand-in model: the values, the cach
 
   // Out: CSV with every value's companions, JSON with the value's own shape.
   const csv = reader.export(schema, "csv").split("\n");
-  assert.ok(csv[0].startsWith("sku,sku__unit,sku__basis,sku__raw,sku__page,sku__file,description"));
+  assert.ok(csv[0].startsWith("sku,sku__unit,sku__basis,sku__raw,sku__page,sku__cell,sku__file,description"));
   assert.equal(csv.length, 26);
   assert.equal(reader.export(schema, "csv", { plain: true }).split("\n")[0], "sku,description,category,pack_size,unit_price,weight,lead_time,in_stock,_file,_page,_source,_source_kind,_observed_on,_from_fallback,_extras");
   const json = JSON.parse(reader.export(schema, "json")) as Array<Record<string, { value: unknown; raw: string }>>;
-  assert.deepEqual(json.find((r) => r.sku.value === "BW-2003")!.unit_price, { value: null, unit: null, basis: "list", raw: "Call for quote", page: 2, file: "1-price-list-brindlewick.pdf" });
+  assert.deepEqual(json.find((r) => r.sku.value === "BW-2003")!.unit_price, { value: null, unit: null, basis: "list", raw: "Call for quote", page: 2, cell: null, file: "1-price-list-brindlewick.pdf" });
   assert.deepEqual(reader.runs().map((r) => r.status), ["saved", "saved", "saved", "saved", "saved"]);
   reader.close();
 });

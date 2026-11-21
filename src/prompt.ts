@@ -31,7 +31,7 @@ function typeSaid(f: Field): string {
 
 /** The schema, said once: every field of a row with its value's type. Pure. */
 export function schemaSaid(s: Schema): string {
-  return `EACH VALUE is ${VALUE}. A value the document does not state is {"value": null, "unit": null, "basis": null, "raw": "${NOT_STATED}", "page": null}. Never invent, guess, work out or carry a value from another row. A value that is printed but is not of its field's type ("Call for quote" where a price goes) is "value": null with the printed words in "raw".
+  return `EACH VALUE is ${VALUE}. For a value read from a spreadsheet or a CSV, add "cell": its cell as a spreadsheet names it ("D9": the column's letter and the sheet's own row). A value the document does not state is {"value": null, "unit": null, "basis": null, "raw": "${NOT_STATED}", "page": null}. Never invent, guess, work out or carry a value from another row. A value that is printed but is not of its field's type ("Call for quote" where a price goes) is "value": null with the printed words in "raw".
 
 ${ROWS_FILE}: one JSON object per line, one line per row. ONE ROW IS: ${s.row}. Each line has exactly these keys:
 - "page": the page the row is printed on (a whole number)

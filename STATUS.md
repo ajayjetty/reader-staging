@@ -37,7 +37,8 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `TASKS.md` 027: the scorecard gate is proven to bite (a reader broken on purpose, inventing or getting one thing wrong, no longer gives the committed card).
 - `TASKS.md` 047: CSV dialects (a byte-order mark, Windows-1252, UTF-16, a line break inside a quoted cell, semicolon, tab and pipe separators).
 - `TASKS.md` 037: each sheet of a workbook is a page of its own; a value from the second sheet says page 2, and the page knows its sheet's name (shown in the web screen's source panel).
-- 58 tests pass.
+- `TASKS.md` 038: a value read from a sheet or a CSV carries its cell (`D9`), stored beside it, exported, and shown in the web panel as `Stock!D9`.
+- 59 tests pass.
 
 ## Not proven
 
@@ -60,7 +61,7 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-26 of the 200 tasks are ticked. Next, in order, of those that need no key: 038 (cell addresses such as `Stock!D9` as a value's source), 039 (a category merged down several rows), 040 (formulas), 041 (hidden rows and sheets), 042 and 043 (dates, percents and number formats as the sheet shows them), 046 (very large sheets), 048 (totals checked against rows), 036 (old `.xls`), and a fair test of the fingerprint on layouts made after its rule was fixed.
+27 of the 200 tasks are ticked. Next, in order, of those that need no key: 039 (a category merged down several rows), 040 (formulas), 041 (hidden rows and sheets), 042 and 043 (dates, percents and number formats as the sheet shows them), 046 (very large sheets), 048 (totals checked against rows), 036 (old `.xls`), and a fair test of the fingerprint on layouts made after its rule was fixed.
 
 Skipped because they need a live key, which is not on file for this project: 008 to 012, 016, 017, 026, 030. When a key is put in `.env`: run `npm run reader -- doctor`, then task 008, then `READER_MODE=record npm run eval` for the first real scorecard over all 51 golden documents.
 

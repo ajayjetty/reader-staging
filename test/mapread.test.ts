@@ -185,3 +185,32 @@ test("task 037: each sheet of a workbook is a page of its own, and a value says 
   const stock = pagesOf((await fileText("s.xlsx", readFileSync(join(FILES, "2-stock-export-quorrin.xlsx")))).text);
   assert.deepEqual(stock.map((p) => p.label), ["Stock", "Notes"]);
 });
+
+test("task 038: a value read from a sheet or a CSV carries its cell, through the check, the store and the exports", async () => {
+  const { addressOf, cellAddress, checkCell } = await import("../src/handback");
+  assert.deepEqual([addressOf(1, 1), addressOf(4, 9), addressOf(26, 2), addressOf(27, 3), addressOf(703, 1)], ["A1", "D9", "Z2", "AA3", "AAA1"]);
+  assert.deepEqual([cellAddress("d9"), cellAddress(" AB12 "), cellAddress("D0"), cellAddress("9D"), cellAddress("Stock!D9"), cellAddress(4)], ["D9", "AB12", undefined, undefined, undefined, undefined]);
+  // From a model: kept when it is an address, dropped when it is not, and never on a value that is not stated.
+  const price = PARTS.fields.find((f) => f.name === "price")!;
+  assert.equal(checkCell(price, { value: 2, unit: "usd_per_each", raw: "2", page: 1, cell: "c7" }, 1, "w", []).cell, "C7");
+  assert.equal(checkCell(price, { value: null, raw: "TBD", page: 1, cell: "C8" }, 1, "w", []).cell, "C8");
+  assert.ok(!("cell" in checkCell(price, { value: 2, unit: "usd_per_each", raw: "2", page: 1, cell: "third column" }, 1, "w", [])));
+  assert.ok(!("cell" in checkCell(price, { value: null, raw: "Not stated", page: null, cell: "C9" }, 1, "w", [])));
+  // By the column map, on the example stock sheet: the headings are on row 4, the first item on row 6.
+  const schema = loadSchema("price_list");
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const m = JSON.parse(readFileSync(join(ROOT, "examples", "maps", "2-stock-export-quorrin.map.json"), "utf8"));
+  await reader.read({ file: join(FILES, "2-stock-export-quorrin.xlsx"), schema, map: m });
+  const rows = new Map(reader.rows(schema).map((r) => [r.sku, r]));
+  assert.deepEqual([rows.get("QH-0101")!.sku__cell, rows.get("QH-0101")!.unit_price__cell, rows.get("QH-0301")!.unit_price__cell, rows.get("QH-0104")!.unit_price__cell, rows.get("QH-0104")!.unit_price__raw], ["A6", "D6", "D18", "D9", "TBD"]);
+  // A cell the sheet leaves empty has no address; the category comes from a section row, not from a cell of the item's row.
+  assert.deepEqual([rows.get("QH-0202")!.lead_time__cell, rows.get("QH-0101")!.category__cell], [null, null]);
+  assert.ok(reader.export(schema, "csv").split("\n")[0].includes("unit_price__page,unit_price__cell,unit_price__file"));
+  assert.equal((JSON.parse(reader.export(schema, "json")) as Array<Record<string, { cell: string | null; value: unknown }>>).find((r) => r.sku.value === "QH-0301")!.weight.cell, "E18");
+  reader.close();
+  // A CSV's cells are named the same way; a fixed-width text table has none.
+  const csv = readByMap(PARTS, map({ columns: { sku: "code", price: "cost" } }), one("code,what,cost\nA-1,Bolt,1.50"), "p.csv").rows as Array<Record<string, { cell?: string }>>;
+  assert.deepEqual([csv[0].sku.cell, csv[0].price.cell], ["A2", "C2"]);
+  const fixed = readByMap(PARTS, map({ separator: "fixed", columns: { sku: "Code", price: "Cost" } }), one("Code   Cost\nA-1    1.50"), "p.txt").rows as Array<Record<string, { cell?: string }>>;
+  assert.equal(fixed[0].sku.cell, undefined);
+});

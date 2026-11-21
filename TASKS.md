@@ -49,7 +49,7 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [ ] **035.** Read old `.xls` files. Choose a reader whose licence fits MIT and say which. Proof: a made-up `.xls` in the golden set scoring like its `.xlsx` twin; licence check clean.
 - [ ] **036.** Replace or isolate the spreadsheet dependency that pulls in the package with no stated licence (`KNOWN_ISSUES.md` item 23). Proof: `npm run licences` with no note.
 - [x] **037.** Many sheets: each sheet a page, named in every value's source. Proof: a three-sheet made-up workbook; values cite the sheet name.
-- [ ] **038.** Cell addresses as the source for sheet values (`Stock!D9`) alongside page. Proof: stored column, shown in the web panel, tested.
+- [x] **038.** Cell addresses as the source for sheet and CSV values (`D9`, shown as `Stock!D9` with the sheet's name) alongside the page. Proof: a stored column per field (`<field>__cell`), in the exports and the web panel, tested; a model is asked for it too, and what it gives is kept only when it is an address.
 - [ ] **039.** Merged cells down a column carry their value to the rows they cover, marked as carried by the sheet's own merge (not a guess). Proof: test file with a merged category column.
 - [ ] **040.** Formulas: store the shown result, keep the formula text in raw, flag a formula with no cached result. Proof: made-up workbook with formulas; three assertions.
 - [ ] **041.** Hidden rows, hidden columns and hidden sheets: read, and flagged as hidden. Proof: test file.

@@ -15,7 +15,7 @@
  */
 import { z } from "zod";
 import type { Model, SandboxFile } from "./extract";
-import { PARSER_FILE, REPORT_FILE, ROWS_FILE } from "./handback";
+import { addressOf, PARSER_FILE, REPORT_FILE, ROWS_FILE } from "./handback";
 import type { Page } from "./pages";
 import { cellNumber, csvLines, splitRow } from "./rowCells";
 import type { Field, Schema } from "./schema";
@@ -166,6 +166,8 @@ export function readByMap(schema: Schema, map: ColumnMap, pages: Page[], fileNam
     shared[field] = cellValue(schema.fields.find((x) => x.name === field)!, sh, hit.slice(hit.indexOf(":") + 1), pageNo);
   }
   const keyAt = schema.key.map((k) => cols.findIndex((c) => c.field === k)).filter((i) => i >= 0);
+  // A text table's columns are not a sheet's: only a workbook and a separated file have cells to name.
+  const addressed = map.separator !== "fixed" && map.separator !== "spaces";
   const rows: unknown[] = [];
   let section: unknown;
   for (const l of lines.slice(start)) {
@@ -179,7 +181,8 @@ export function readByMap(schema: Schema, map: ColumnMap, pages: Page[], fileNam
     // A row is a line that fills its key columns and at least one more mapped column. Anything else is named, never read.
     if (!keyed || filled < Math.min(2, cols.length)) { notes.push(`line ${l.line} is not a row (${!keyed ? "its key column is empty" : "only its key column is filled"}) and was passed over: "${l.cells.filter(Boolean).join(" | ").slice(0, 80)}"`); continue; }
     const row: Record<string, unknown> = { page: pageNo, ...shared, ...(map.sections && section !== undefined ? { [map.sections.field]: section } : {}) };
-    cols.forEach((c, i) => { const v = cellValue(c.f, c.col, l.cells[at[i]] ?? "", pageNo); if (v !== undefined) row[c.field] = v; });
+    // Each value with its cell: the column's place and the line, which in a workbook is the sheet's own row.
+    cols.forEach((c, i) => { const v = cellValue(c.f, c.col, l.cells[at[i]] ?? "", pageNo); if (v !== undefined) row[c.field] = addressed ? { ...(v as object), cell: addressOf(at[i] + 1, l.line) } : v; });
     if (map.counted) row[map.counted] = { value: rows.length + 1, unit: null, basis: "counted", raw: `row ${rows.length + 1} of the table`, page: pageNo };
     rows.push(row);
   }
