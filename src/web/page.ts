@@ -37,7 +37,7 @@ svg.pg { width:100%; height:auto; background:#fff; border:1px solid var(--line);
   <div class="row">
     <div><label for="schema">Rows you want (schema)</label><select id="schema"></select></div>
     <div><label for="source">Kind of source (optional)</label><select id="source"></select></div>
-    <div><button id="pick" class="main" type="button">Choose files</button><input id="files" type="file" multiple hidden accept=".pdf,.xlsx,.xlsm,.csv,.tsv,.txt,.md,.json"></div>
+    <div><button id="pick" class="main" type="button">Choose files</button><input id="files" type="file" multiple hidden accept=".pdf,.xlsx,.xlsm,.docx,.csv,.tsv,.txt,.md,.json"></div>
   </div>
   <p><label style="display:inline;color:inherit"><input type="checkbox" id="bymap"> Read sheets and CSVs by a column map (no model, no key)</label></p>
   <p id="about" class="soft"></p>

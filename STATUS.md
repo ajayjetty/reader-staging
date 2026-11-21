@@ -48,7 +48,8 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `TASKS.md` 052, 053, 055: a PDF's words are kept with their places; a value read from a PDF gets a box round its printed words, settled by its row's key; the web panel draws the page from its words with the value boxed. On the three example PDFs every stated value is boxed (86, 17, 64), and on the price list each box is checked to be in its own column and row.
 - `TASKS.md` 063: a PDF locked by a password says so and says what to do; a cut-off PDF says it is damaged; a PDF that only limits printing is read.
 - `TASKS.md` 054: a true picture of a PDF's page, made on this machine when asked for, with the value's box laid over it in the web panel.
-- 73 tests pass.
+- `TASKS.md` 066: Word files (`.docx`) are read: paragraphs in order, each table row a line of cells (so a column map reads a table in a Word file), tracked changes read as accepted and said in a flag. Proven on a hand-built file only.
+- 75 tests pass.
 
 ## Not proven
 
@@ -71,7 +72,7 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-40 of the 200 tasks are ticked. Next, in order, of those that need no key: 056 (columns, headers and footers kept apart), 057 (tables across pages), 058 (rotated pages), 064 (form fields), 066 (Word files).
+41 of the 200 tasks are ticked. Next, in order, of those that need no key: 056 (columns, headers and footers kept apart), 057 (tables across pages), 058 (rotated pages), 064 (form fields), 065 (units said in a heading, carried as basis).
 
 **Needs the owner's decision:** 035 and 036 (a reader for old `.xls` files: the one on the npm registry has two open high-severity advisories; see the task). 046 is partly done (memory is not bounded yet).
 

@@ -9,10 +9,11 @@ export const extOf = (name: string): string => extname(name).slice(1).toLowerCas
 export const isSpreadsheet = (name: string): boolean => ["xlsx", "xlsm"].includes(extOf(name));
 const TEXT_KINDS = ["txt", "md", "csv", "tsv", "json", "log"];
 /** The kinds of file that can be read. */
-export const READABLE = ["pdf", "xlsx", "xlsm", ...TEXT_KINDS];
+export const READABLE = ["pdf", "xlsx", "xlsm", "docx", ...TEXT_KINDS];
 
 export const MIME: Record<string, string> = {
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", xlsm: "application/vnd.ms-excel.sheet.macroEnabled.12",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   csv: "text/csv", tsv: "text/tab-separated-values", pdf: "application/pdf", txt: "text/plain", md: "text/markdown", json: "application/json", log: "text/plain",
 };
 
@@ -178,7 +179,7 @@ export async function fileText(fileName: string, buffer: Buffer): Promise<{ text
   const clean = (t: string) => t.replace(/\u0000/g, "");
   // The first bytes say what a file is, whatever its name: an old Excel file (.xls) is a different file inside.
   const oldOffice = buffer.subarray(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]));
-  if (oldOffice || ext === "xls") throw new Error(`"${fileName}" is an older Excel file (.xls), which is not read. Open it and save it as .xlsx or .csv.`);
+  if ((oldOffice && ext !== "doc") || ext === "xls") throw new Error(`"${fileName}" is an older Excel file (.xls), which is not read. Open it and save it as .xlsx or .csv.`);
   if (isSpreadsheet(fileName)) {
     try { const got = await spreadsheetRead(buffer); return { text: clean(got.text), pdfPages: null, notes: got.notes }; }
     catch { throw new Error(`"${fileName}" could not be opened as a spreadsheet. Save it again as .xlsx and try again.`); }
@@ -200,6 +201,11 @@ export async function fileText(fileName: string, buffer: Buffer): Promise<{ text
       throw new Error(hasPdfHeader ? `"${fileName}" could not be read: the PDF seems damaged. Export it again.` : `"${fileName}" has a .pdf name but is not a readable PDF.`);
     }
   }
+  if (ext === "docx") {
+    try { const { docxText } = await import("./docx"); const got = await docxText(buffer); return { text: clean(got.text), pdfPages: null, notes: got.notes }; }
+    catch { throw new Error(`"${fileName}" could not be opened as a Word file. Save it again from Word as .docx, or as a PDF.`); }
+  }
+  if (ext === "doc" || (oldOffice && ext !== "xls")) throw new Error(`"${fileName}" is an older Word file (.doc), which is not read. Save it as .docx or as a PDF.`);
   if (TEXT_KINDS.includes(ext)) return { text: clean(textOfBytes(buffer).trim()), pdfPages: null };
   throw new Error(`"${fileName}" is a kind of file that is not read (${ext || "no extension"}). Read: ${READABLE.join(", ")}.`);
 }

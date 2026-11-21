@@ -125,7 +125,7 @@ Note that `npm run reader` uses the folder `.reader` and the demo uses `.reader-
    npm run reader -- export --schema ./my-schema.json --format csv --out rows.csv
    ```
 
-It reads PDF (with a text layer), `.xlsx`, `.xlsm`, `.csv`, `.tsv`, `.txt`, `.md` and `.json`.
+It reads PDF (with a text layer), `.xlsx`, `.xlsm`, `.docx`, `.csv`, `.tsv`, `.txt`, `.md` and `.json`.
 
 ## Read with no model at all: a column map
 
@@ -232,7 +232,7 @@ Each of these is worked through, with what is proven today and what is not, in [
 - **No OCR of its own.** A scanned PDF with no text layer is refused with a sentence saying so. Run it through an OCR tool first.
 - **The real-model path is untested here.** It is written against the vendor's SDK and type-checked. It was not run, because no key was used while building this. The stand-in model only reads the example files.
 - **Not for decisions nobody checks.** A model can misread a page. The raw words, the page and the flags are there so that a person can check. Use them.
-- No Word files, no old `.xls`, no images, no slides.
+- No old `.xls` or `.doc`, no images, no slides. Word files (`.docx`) are read, but that reader has only been tried on a file we built by hand.
 - One reader at a time, one machine, local disk.
 
 More in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).

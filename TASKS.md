@@ -80,7 +80,7 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [x] **063.** Password-protected and damaged PDFs: one plain sentence each. Proof: tests.
 - [ ] **064.** Forms: values in PDF form fields read from the field, cited to it. Proof: made-up fillable PDF.
 - [ ] **065.** Footnotes and units in headings ("all figures in thousands"): carried to the values as basis, never multiplied silently. Proof: made-up file; the raw unchanged and the basis says thousands.
-- [ ] **066.** Word files (`.docx`): text and tables read, tracked changes ignored and flagged. Proof: made-up file; reader's licence checked.
+- [x] **066.** Word files (`.docx`): text and tables read (a table's rows as lines of cells, so a column map reads it like a sheet); tracked changes read as accepted, and said. Proof: a made-up file built by hand in the test; the zip reader's licence is in the check (MIT). Not yet tried on a file saved by Word itself.
 - [ ] **067.** PDF section of the eval at the month's target, or a written account of why not. Proof: scorecard.
 - [ ] **068.** Worked example: "A 40-page report, and where every number came from". Proof: runs from a clean clone.
 
