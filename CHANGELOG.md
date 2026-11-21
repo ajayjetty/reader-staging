@@ -15,6 +15,8 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Fixed
 
+- A model call that hung was given up with only "the read was stopped". It now says the connection said nothing for the set time, and names the setting.
+
 - A model message cut off at its size limit was taken as a whole one. A page's answer cut between two lines would have passed as a page with fewer rows. It is now never used.
 - A unit, a basis or a source's name longer than a set length was cut without a word. They are kept whole.
 - A fillable PDF whose form fields could not be read was read as if it had none. The read now says so.
@@ -33,7 +35,7 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 - A watched folder. Forget a file and everything read from it. Back up and restore.
 - A dry run that shows what would be sent with no call; a cost estimate on every read; a spending cap; a doctor.
 - A golden set of 51 made-up documents, a scorer with five outcomes, scorecards that tests hold to.
-- A web screen on your own machine: drop files, see rows, click a value to see where it came from, correct it.
+- A web screen on your own machine: drop files, see rows, click a value to see where it came from, correct it. `GET /health` says whether the store can be read.
 - Checks that run on every push: boundaries, no word decisions, every catch and delete reviewed, settings documented, README claims proved. A CI workflow. An audit against the quality standard (`QUALITY-AUDIT.md`).
 
 ### Not done, and you should know

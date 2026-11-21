@@ -8,7 +8,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openReader } from "../index";
+import { openReader, type Reader } from "../index";
 import { loadSchema, parseSchema, starterSchemas, type Schema } from "../schema";
 import { valueFromText } from "../handback";
 import { parseMap } from "../mapread";
@@ -30,9 +30,13 @@ export const MAX_FILE_MB = 50;
 
 export async function serve(
   port: number,
-  opts: { dataDir?: string; quiet?: boolean } = {},
+  opts: {
+    dataDir?: string;
+    quiet?: boolean;
+    /** Serve a reader that is already open; it is then not closed here. */ reader?: Reader;
+  } = {},
 ): Promise<{ close: () => Promise<void>; port: number }> {
-  const reader = await openReader({ dataDir: opts.dataDir });
+  const reader = opts.reader ?? (await openReader({ dataDir: opts.dataDir }));
   const own = join(reader.store.dir, "schemas");
   mkdirSync(own, { recursive: true });
   const schemas = (): Schema[] => [
@@ -90,6 +94,17 @@ export async function serve(
       const asset = STATIC[p];
       if (req.method === "GET" && asset)
         return send(res, 200, asset.type, readFileSync(join(HERE, "static", asset.file), "utf8"));
+      // HEALTH, for whatever watches the process: can the store be read right now. It gives a count and no data of any file.
+      if (req.method === "GET" && p === "/health") {
+        try {
+          return json(res, 200, { ok: true, model: reader.model, files: reader.documents().length });
+        } catch (e) {
+          return json(res, 503, {
+            ok: false,
+            error: `the store cannot be read: ${(e as Error)?.message ?? String(e)}`,
+          });
+        }
+      }
       if (req.method === "GET" && p === "/api/schemas")
         return json(res, 200, {
           model: reader.model,
@@ -362,7 +377,7 @@ export async function serve(
     close: () =>
       new Promise<void>((ok) =>
         server.close(() => {
-          reader.close();
+          if (!opts.reader) reader.close();
           ok();
         }),
       ),

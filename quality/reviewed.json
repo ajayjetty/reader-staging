@@ -141,6 +141,11 @@
     ],
     "src/web/server.ts": [
       {
+        "text": "return json(res, 503, { ok: false, error: `the store cannot be read: ${(e as Error)?.message ?? String(e)}`, }",
+        "kind": "says",
+        "why": "The health check: a store that cannot be read is answered with status 503 and the reason, never with ok."
+      },
+      {
         "text": "if (!res.headersSent) json(res, 400, { error: e instanceof SyntaxError ? \"That is not whole JSON.\" : ((e as Er",
         "kind": "says",
         "why": "The request is answered with status 400 and the failure's sentence."

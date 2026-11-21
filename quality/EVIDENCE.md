@@ -165,3 +165,7 @@ Claims: 42 bullets in README.md, each with a row in quality/CLAIMS.md. 26 test, 
 ```
 
 Run at the commit that added it (after `d562cc3`). Runs in CI. Partly passed: bullets only, not the prose between them; five bullets are marked unproven.
+
+### J5. Health endpoint; a stuck call times out
+
+`test/web.test.ts`, "health": `GET /health` gives 200 and `{ ok: true, model, files }`; with the store closed under it, 503 and the reason. `test/quality.test.ts`, "a model call that hangs is given up after the set time": the vendor's real client over a pretend network that accepts the upload and then says nothing; the call ends near the set time with "the model's connection said nothing for 0 s and the call was given up as stuck", and the uploaded copy is asked to be deleted. Partly passed: logs are not structured.

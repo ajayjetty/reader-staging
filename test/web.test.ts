@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { openReader, standInModel } from "../src/index";
 import { serve } from "../src/web/server";
-import { FILES, tmp } from "./helpers";
+import { FILES, PARTS, tmp } from "./helpers";
 
 test("the web screen: this machine only, writes only from its own page, a file in and rows out", async () => {
   process.env.READER_MODE = "standin";
@@ -300,6 +301,30 @@ test("the web screen: this machine only, writes only from its own page, a file i
       /states no unit_price for "bw-1003"/,
     );
     assert.equal((await fetch(`${at}/nothing`)).status, 404);
+  } finally {
+    await s.close();
+  }
+});
+
+test("health: the screen says whether the store can be read, with a count and no data; a store that cannot be read is a 503 with why", async () => {
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const s = await serve(0, { reader, quiet: true });
+  const at = `http://127.0.0.1:${s.port}/health`;
+  try {
+    const ok = await fetch(at);
+    assert.deepEqual([ok.status, await ok.json()], [200, { ok: true, model: reader.model, files: 0 }]);
+    await reader.read({
+      file: { name: "a.csv", bytes: Buffer.from("code,cost\nA-1,1\n") },
+      schema: PARTS,
+      map: { schema: "parts", columns: { sku: "code", price: "cost" } },
+    });
+    assert.equal(((await (await fetch(at)).json()) as { files: number }).files, 1);
+    // The store goes away under the running screen: health says so, it does not answer "ok" or hang.
+    reader.close();
+    const bad = await fetch(at);
+    const body = (await bad.json()) as { ok: boolean; error: string };
+    assert.deepEqual([bad.status, body.ok], [503, false]);
+    assert.match(body.error, /^the store cannot be read: /);
   } finally {
     await s.close();
   }

@@ -7,7 +7,7 @@ Reader measured against `QUALITY.md`, the OpenJetty standard, in three levels. T
 | | Pass | Partly | Fail | Not run | Does not apply |
 |---|---|---|---|---|---|
 | Level 1 (19 checks) | 12 | 4 | 0 | 0 | 3 |
-| Level 2 (43 checks) | 8 | 19 | 3 | 6 | 7 |
+| Level 2 (43 checks) | 8 | 20 | 2 | 6 | 7 |
 | Level 3 (18 checks) | not audited and none is claimed; two were looked at early and are listed below | | | | |
 
 ## Worst first
@@ -21,7 +21,7 @@ What a person deciding whether to adopt this should read before anything else.
 5. **A1, K2, L6: missing documents.** Were fails when this audit began; written since (`ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`). Still missing: a named maintainer and a contact address, which are the owner's.
 6. **K3: `forget` deletes for real.** Partly. See below.
 7. **B3: readings are stored as JSON.** Partly. See below.
-8. **J5: no health endpoint.** Fail.
+8. **J5: no health endpoint.** Was a fail when this audit began; a health endpoint and a hung-call test were added since. Logs are still plain lines.
 9. **H1, A3, L5, M1: tools not yet run.** `gitleaks`, `knip`, a link checker and an accessibility checker have not been run. The repo's own secret scan (`scripts/scan.sh`) runs on every commit; it is not `gitleaks`.
 
 ## Level 1: private build
@@ -62,7 +62,7 @@ What a person deciding whether to adopt this should read before anything else.
 | C3 Outcome tests per flow | Partly | Tests assert on stored rows, not on calls. The flows named in the README are not yet mapped to their tests one by one |
 | C4 Tests can fail | Pass (three breaks) | Three deliberate breaks, each failed a test. No mutation score |
 | C5 Made-up fixtures | Partly | Every fixture was written as made-up data. The real-name sweep is the owner's and has not been run |
-| C6 Stand-in is not the only proof | **Fail** | It is the only proof of the model flow |
+| C6 Stand-in is not the only proof | **Fail** | It is the only proof of the model flow. One test now drives the vendor's real client over a pretend network (what is sent, in what order, and how a hung call ends); that exercises this code, not the model |
 | C7 Two-account isolation | Does not apply | No accounts. A limit; see "Worst first" |
 | D1 "Working" written down | Partly | `docs/EVAL.md` defines the five outcomes for a value. No `evals/README.md` with criteria per task |
 | D2 Eval set graded on the end state | **Fail for the model** | 51 made-up documents with known right values, graded on stored values. Run only with the stand-in and with column maps. No real-model run, so no pass rate and no cost |
@@ -84,7 +84,7 @@ What a person deciding whether to adopt this should read before anything else.
 | I1 No serious vulnerability | Pass | No high or critical. Two moderate (`uuid` through `exceljs`), listed in `KNOWN_ISSUES.md` |
 | I2 Licences compatible, list published | Partly | `npm run licences` passes but for `buffers@0.1.1`, which states no licence. No `THIRD_PARTY_NOTICES` |
 | J3 Cost and latency published | Partly | `docs/PERFORMANCE.md` has dated figures for reads with no model. None with a model |
-| J5 Health endpoint, stuck call times out | Fail | No health endpoint. A stuck stream is given up after a set time, but that path has no test |
+| J5 Health endpoint, stuck call times out | Partly | `GET /health` on the web screen answers 200 with a count, or 503 with the reason when the store cannot be read; tested both ways. A hung model call is given up after the set time with a sentence that says so; tested through the vendor's real client over a pretend network. Writing that test found the call failing with only "the read was stopped" (fixed). Not met: logs are plain lines, not structured |
 | K2 Upgrading documented | Partly | `UPGRADING.md` says what is promised, what is tested and what to do. The upgrade test (K1) opens an old store; it does not walk the document's steps, and there is no release to upgrade from |
 | K5 Rollback | Does not apply | Nothing is deployed |
 | L1 Every README claim has a proof | Partly | `quality/CLAIMS.md` gives every bullet of the README its proof, and `scripts/check-claims.mjs` fails in CI when a bullet has no row or a named test is gone. Of 42 bullets, 26 rest on tests and 5 are marked unproven (what the real model does, and uses nobody has run). The running prose between bullets is not covered |
@@ -111,7 +111,7 @@ In commit order, each with its test: readings deleted on a re-read are now kept 
 1. Done since the audit began: `quality/CLAIMS.md` and its check. Still open: the README's prose between bullets.
 2. Done since the audit began: `ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`.
 3. Split `src/store.ts` behind the same boundary (A8).
-4. A health endpoint, and a test that a stuck call ends with a clear sentence (J5).
+4. Done since the audit began: a health endpoint, and a test that a stuck call ends with a clear sentence.
 5. Run `knip`, a link checker and an accessibility checker; record the results (A3, L5, M1).
 6. A request id on corrections (J1). CI runs `setup.sh` (L3).
 7. Owner's steps, which no build lane can do: a key for this project and the first recorded real-model run (C6, D2, and every "unproven for a real model" above); the real-name sweep (H4); `gitleaks` before any publishing (H1).

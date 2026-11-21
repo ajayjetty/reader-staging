@@ -75,10 +75,10 @@ See `KNOWN_ISSUES.md` for the full list.
 
 The code is held to `~/Desktop/Claude Projects/OpenJetty-plan/QUALITY.md`. Read `QUALITY-AUDIT.md` first: every check, its verdict, worst first. `quality/EVIDENCE.md` has the proof for each pass (command and output, or CI link). `quality/LIMITS.md` lists every limit in the code.
 
-- Level 1: 12 pass, 4 partly, 3 do not apply. Level 2: 8 pass, 19 partly, 3 fail, 6 not run, 7 do not apply. Not level 2. The three fails: no recorded real-model run (C6, D2: needs a key), no health endpoint (J5).
+- Level 1: 12 pass, 4 partly, 3 do not apply. Level 2: 8 pass, 20 partly, 2 fail, 6 not run, 7 do not apply. Not level 2. The two fails are one thing: no recorded real-model run (C6, D2), which needs a key.
 - CI: `.github/workflows/ci.yml` runs `npm run ci` on every push (type check, linter, format, six rule checks, tests, evidence).
 - Six rule checks (`npm run rules`). Four have a reviewed list a person must update when the code changes: `check-boundaries` (who may import what), `check-no-word-decisions` (`quality/word-decisions.json`), `check-reviewed` (every catch and delete, `quality/reviewed.json`), `check-claims` (every README bullet, `quality/CLAIMS.md`). Two compare files: `check-settings` (`.env.example` against `src/settings.ts`), `check-paths` (paths named in `ARCHITECTURE.md` and the like exist).
-- Next quality work, in order: split `src/store.ts` (1,373 lines) behind the same boundary; a health endpoint and a test that a stuck call ends with a clear sentence; run `knip`, a link checker and an accessibility checker and record the results; a request id on corrections; CI runs `setup.sh`; reduce the tests that only check the prompt's wording (`pure.test.ts`, "the instruction is built from the schema").
+- Next quality work, in order: split `src/store.ts` (1,373 lines) behind the same boundary; more tests of `src/model/anthropic.ts` over the pretend network in `test/quality.test.ts` (a refusal, a cut-off message, the spending cap, a failed delete); run `knip`, a link checker and an accessibility checker and record the results; a request id on corrections; CI runs `setup.sh`; reduce the tests that only check the prompt's wording (`pure.test.ts`, "the instruction is built from the schema").
 - Tick a task only with its evidence (`EVIDENCE.md`, made by the ship script; a ticked task with none fails the ship).
 
 ## Plan

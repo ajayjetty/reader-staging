@@ -54,8 +54,12 @@ export function endedShort(stopReason: string | null, tokensMost: number): { sai
   return { said: `the model's message ended early (the vendor's reason: ${stopReason})`, refused: false };
 }
 
-export function anthropicModel(): Model {
-  const client = new Anthropic({ maxRetries: maxRetries() });
+/**
+ * The real model. `transport` is for tests only: a stand-in for the network, so that this file's own behaviour (what it
+ * sends, how it ends a stuck call) can be exercised with no key and no call. The vendor's client is still the real one.
+ */
+export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string }): Model {
+  const client = new Anthropic({ maxRetries: maxRetries(), ...(transport ?? {}) });
   const download = async (id: string): Promise<SandboxFile> => {
     const meta = await client.beta.files.retrieveMetadata(id);
     const got = await client.beta.files.download(id);
@@ -105,12 +109,14 @@ export function anthropicModel(): Model {
       });
       // THE STUCK-CONNECTION TIMEOUT: the call is ended only when the stream has said nothing for stuckMs.
       let quiet: ReturnType<typeof setTimeout> | undefined;
+      // Set when the timer below gives the call up, so that the failure says that, and not only that the read stopped.
+      let stuck: string | null = null;
       const alive = () => {
         if (quiet) clearTimeout(quiet);
-        quiet = setTimeout(
-          () => ctl.abort(new Error(`the connection said nothing for ${Math.round(stuckMs() / 1000)} s`)),
-          stuckMs(),
-        );
+        quiet = setTimeout(() => {
+          stuck = `the model's connection said nothing for ${Math.round(stuckMs() / 1000)} s and the call was given up as stuck (READER_STUCK_MS sets how long to wait)`;
+          ctl.abort(new Error(stuck));
+        }, stuckMs());
         quiet.unref?.();
       };
       const t0 = Date.now();
@@ -206,6 +212,7 @@ export function anthropicModel(): Model {
               `the spending cap of $${capUsd()} for one read was reached while the model was still working; nothing was saved. Raise READER_MAX_USD_PER_READ or unset it`,
               { cause: e },
             );
+          if (stuck) throw new ModelError({ said: stuck, tryAgain: true }, e);
           const hit = cap.hit;
           if (!hit) throw new ModelError(explainModelError(e), e);
           // The call was ended from our side before it reported its use: what is on file is short, and says so.
