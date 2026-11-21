@@ -1,0 +1,919 @@
+{
+  "src/cli.ts": [
+    {
+      "text": "argv[i].startsWith(\"--\")",
+      "kind": "format",
+      "why": "The shape of a command-line flag."
+    },
+    {
+      "text": "argv[i + 1].startsWith(\"--\")",
+      "kind": "format",
+      "why": "The shape of a command-line flag."
+    },
+    {
+      "text": "reader.model.startsWith(\"stand-in\")",
+      "kind": "own-text",
+      "why": "The name Reader gave its own stand-in model, to say in the output that no real model read."
+    },
+    {
+      "text": "c.id.startsWith(only)",
+      "kind": "membership",
+      "why": "Picks golden cases by the start of their id, as the person running the command typed it."
+    },
+    {
+      "text": "[\"month\", \"quarter\", \"week\", \"day\"].includes(flags.every)",
+      "kind": "membership",
+      "why": "Is the --every flag one of the four periods the command takes."
+    },
+    {
+      "text": "/^[=+\\-@]/",
+      "kind": "format",
+      "why": "CSV writing: which characters need quoting, and a leading =, +, - or @ that a spreadsheet would run as a formula."
+    },
+    {
+      "text": "/[\",\\n]/",
+      "kind": "format",
+      "why": "CSV writing: which characters need quoting, and a leading =, +, - or @ that a spreadsheet would run as a formula."
+    },
+    {
+      "text": "/\"/g",
+      "kind": "format",
+      "why": "CSV writing: which characters need quoting, and a leading =, +, - or @ that a spreadsheet would run as a formula."
+    }
+  ],
+  "src/docx.ts": [
+    {
+      "text": "/&(#x[0-9a-fA-F]+|#\\d+|amp|lt|gt|quot|apos);/g",
+      "kind": "format",
+      "why": "Word's XML markup: tags and character entities. No word of the document's own text is looked for."
+    },
+    {
+      "text": "new RegExp(`<w:(${tags.join(\"|\")})(?=[\\\\s>/])[^>]*?(/?)>`, \"g\")",
+      "kind": "format",
+      "why": "Word's XML markup: tags and character entities. No word of the document's own text is looked for."
+    },
+    {
+      "text": "new RegExp(`<w:${tag}(?=[\\\\s>/])[^>]*?(/?)>|</w:${tag}>`, \"g\")",
+      "kind": "format",
+      "why": "Word's XML markup: tags and character entities. No word of the document's own text is looked for."
+    },
+    {
+      "text": "k[0].startsWith(\"</\")",
+      "kind": "format",
+      "why": "Word's XML markup: tags and character entities. No word of the document's own text is looked for."
+    },
+    {
+      "text": "/<w:del(?=[\\s>])[^>]*>[\\s\\S]*?<\\/w:del>/g",
+      "kind": "format",
+      "why": "Word's XML markup: tags and character entities. No word of the document's own text is looked for."
+    },
+    {
+      "text": "/<w:delText(?=[\\s>])[^>]*>[\\s\\S]*?<\\/w:delText>/g",
+      "kind": "format",
+      "why": "Word's XML markup: tags and character entities. No word of the document's own text is looked for."
+    },
+    {
+      "text": "/<w:t(?=[\\s>])[^>]*>([\\s\\S]*?)<\\/w:t>|<w:tab(?=[\\s>/])[^>]*\\/?>|<w:(?:br|cr)(?=[\\s>/])[^>]*\\/?>/g",
+      "kind": "format",
+      "why": "Word's XML markup: tags and character entities. No word of the document's own text is looked for."
+    },
+    {
+      "text": "m[0].startsWith(\"<w:t>\")",
+      "kind": "format",
+      "why": "Word's XML markup: tags and character entities. No word of the document's own text is looked for."
+    },
+    {
+      "text": "m[0].startsWith(\"<w:t \")",
+      "kind": "format",
+      "why": "Word's XML markup: tags and character entities. No word of the document's own text is looked for."
+    },
+    {
+      "text": "m[0].startsWith(\"<w:tab\")",
+      "kind": "format",
+      "why": "Word's XML markup: tags and character entities. No word of the document's own text is looked for."
+    },
+    {
+      "text": "/[ \\u00a0]+/g",
+      "kind": "format",
+      "why": "Runs of spaces made one space."
+    },
+    {
+      "text": "/<w:body(?=[\\s>])[^>]*>([\\s\\S]*)<\\/w:body>/",
+      "kind": "format",
+      "why": "Word's XML markup: tags and character entities. No word of the document's own text is looked for."
+    },
+    {
+      "text": "/<w:ins(?=[\\s>])/g",
+      "kind": "format",
+      "why": "Word's XML markup: tags and character entities. No word of the document's own text is looked for."
+    },
+    {
+      "text": "/<w:del(?=[\\s>])/g",
+      "kind": "format",
+      "why": "Word's XML markup: tags and character entities. No word of the document's own text is looked for."
+    },
+    {
+      "text": "f.startsWith(`word/${n}`)",
+      "kind": "membership",
+      "why": "Names of the parts inside a Word file's zip (headers, footers, notes), to say which were not read."
+    },
+    {
+      "text": "f.endsWith(\".rels\")",
+      "kind": "format",
+      "why": "A file extension inside the zip."
+    },
+    {
+      "text": "/\\n{3,}/g",
+      "kind": "format",
+      "why": "Three or more line ends made two."
+    }
+  ],
+  "src/env.ts": [
+    {
+      "text": "/^\\s*([A-Z][A-Z0-9_]*)\\s*=\\s*(.*)\\s*$/",
+      "kind": "format",
+      "why": "The NAME=value shape of a line in a .env file, and quotes round a value."
+    },
+    {
+      "text": "/^([\"'])(.*)\\1$/",
+      "kind": "format",
+      "why": "The NAME=value shape of a line in a .env file, and quotes round a value."
+    },
+    {
+      "text": "[\"standin\", \"anthropic\", \"record\"].includes(mode)",
+      "kind": "membership",
+      "why": "Is READER_MODEL_MODE one of the three modes."
+    }
+  ],
+  "src/eval.ts": [
+    {
+      "text": "/^[a-z][a-z0-9_]*$/",
+      "kind": "format",
+      "why": "The shape of a golden case's id."
+    },
+    {
+      "text": "card.model.startsWith(\"column map\")",
+      "kind": "own-text",
+      "why": "The name Reader gave its own reader (column map, stand-in), to head the scorecard correctly."
+    },
+    {
+      "text": "card.model.startsWith(\"stand-in\")",
+      "kind": "own-text",
+      "why": "The name Reader gave its own reader (column map, stand-in), to head the scorecard correctly."
+    }
+  ],
+  "src/export.ts": [
+    {
+      "text": "/^[=+\\-@\\t\\r]/",
+      "kind": "format",
+      "why": "CSV writing: which characters need quoting, and a leading character a spreadsheet would run as a formula."
+    },
+    {
+      "text": "/[\",\\n\\r]/",
+      "kind": "format",
+      "why": "CSV writing: which characters need quoting, and a leading character a spreadsheet would run as a formula."
+    },
+    {
+      "text": "/\"/g",
+      "kind": "format",
+      "why": "CSV writing: which characters need quoting, and a leading character a spreadsheet would run as a formula."
+    }
+  ],
+  "src/extract.ts": [
+    {
+      "text": "ROUND_FILES.includes(name)",
+      "kind": "membership",
+      "why": "Is a file the sandbox handed back one of the three named files of a round."
+    },
+    {
+      "text": "l.startsWith(\"{\")",
+      "kind": "format",
+      "why": "A line of rows.jsonl is a JSON object; a line that is not is counted and reported, not read."
+    },
+    {
+      "text": "/\\.([A-Za-z0-9]{1,10})$/",
+      "kind": "format",
+      "why": "A file name's extension, and characters not safe in a file name sent to the sandbox."
+    },
+    {
+      "text": "/[^A-Za-z0-9 ._()-]/g",
+      "kind": "format",
+      "why": "A file name's extension, and characters not safe in a file name sent to the sandbox."
+    },
+    {
+      "text": "/^[\\s.]+|\\s+$/g",
+      "kind": "format",
+      "why": "A file name's extension, and characters not safe in a file name sent to the sandbox."
+    },
+    {
+      "text": "(a.noText ?? []).includes(p)",
+      "kind": "membership",
+      "why": "Is a page number in the list of pages that had no text."
+    }
+  ],
+  "src/handback.ts": [
+    {
+      "text": "/^\\d{4}-\\d{2}-\\d{2}$/",
+      "kind": "format",
+      "why": "The shape of an ISO date."
+    },
+    {
+      "text": "f.values!.includes(v)",
+      "kind": "users-words",
+      "why": "Is a value one of the values the user's schema lists for the field. Anything else is kept as its raw words."
+    },
+    {
+      "text": "/,/g",
+      "kind": "format",
+      "why": "Thousands separators taken out of a figure a person typed."
+    },
+    {
+      "text": "/^(yes|true|y)$/i",
+      "kind": "format",
+      "why": "A yes-or-no VALUE A PERSON TYPED into a correction (not a document's words): the written forms of true. Any other word is handed on unchanged and the check refuses it."
+    },
+    {
+      "text": "/^(no|false|n)$/i",
+      "kind": "format",
+      "why": "As above: the written forms of false in a value a person typed."
+    },
+    {
+      "text": "/^[A-Z]{1,3}[1-9][0-9]{0,6}$/",
+      "kind": "format",
+      "why": "The shape of a spreadsheet cell address."
+    }
+  ],
+  "src/mapread.ts": [
+    {
+      "text": "/^\\d{4}-\\d{2}-\\d{2}$/",
+      "kind": "format",
+      "why": "The shape of an ISO date."
+    },
+    {
+      "text": "/\\s+/g",
+      "kind": "format",
+      "why": "Runs of white space made one space."
+    },
+    {
+      "text": "c.startsWith(l)",
+      "kind": "users-words",
+      "why": "Is a cell the label the user's column map names for a stated line (a total, a count). The label is the user's; the code holds none."
+    },
+    {
+      "text": "/^(\\s*[:=]|\\s+[-$\\d])/",
+      "kind": "format",
+      "why": "After the user's label: a colon, an equals sign or a figure, so that the label 'Total' is not found in 'Total items'."
+    },
+    {
+      "text": "/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/",
+      "kind": "format",
+      "why": "The shape of a date written with slashes; which number is the day comes from the user's map."
+    },
+    {
+      "text": "/^(\\d{1,2}) ([A-Za-z]+) (\\d{4})$/",
+      "kind": "format",
+      "why": "The shapes of written dates (12 March 2026; Mar 12, 2026)."
+    },
+    {
+      "text": "MONTHS.indexOf(m[2].toLowerCase())",
+      "kind": "format",
+      "why": "A month's English name in a date, when the user's map says the column's dates are written that way. Part of a date's shape; a name that is not a month leaves the value as raw words."
+    },
+    {
+      "text": "/^([A-Za-z]{3}) (\\d{1,2}), (\\d{4})$/",
+      "kind": "format",
+      "why": "The shapes of written dates (12 March 2026; Mar 12, 2026)."
+    },
+    {
+      "text": "x.startsWith(m![1].toLowerCase())",
+      "kind": "format",
+      "why": "A month's three-letter English short form in a date, as above."
+    },
+    {
+      "text": "(col.yes ?? [\"yes\", \"true\"]).map(norm).includes(norm(raw))",
+      "kind": "users-words",
+      "why": "A yes-or-no column: the words that mean yes are the ones the user's map lists. With none listed, only the literal forms yes and true are taken; any other word is kept as raw words, never guessed. The default is written in the README's column map section."
+    },
+    {
+      "text": "(col.no ?? [\"no\", \"false\"]).map(norm).includes(norm(raw))",
+      "kind": "users-words",
+      "why": "As above, for no."
+    },
+    {
+      "text": "/^(-?[$\\d][\\d,.]*)\\s*(\\S.*)$/",
+      "kind": "format",
+      "why": "A figure followed by words: split so the words can be looked up in the unit words the user's map gives."
+    },
+    {
+      "text": "/^# Sheet: /m",
+      "kind": "own-text",
+      "why": "The heading Reader itself writes above each sheet of a workbook."
+    },
+    {
+      "text": "s.indexOf(\"\\n\")",
+      "kind": "format",
+      "why": "The end of the first line."
+    },
+    {
+      "text": "/\\.tsv$/i",
+      "kind": "format",
+      "why": "A file extension."
+    },
+    {
+      "text": "/\\s{2,}/",
+      "kind": "format",
+      "why": "Columns of a text table set apart by two or more spaces."
+    },
+    {
+      "text": "norm(x).startsWith(`${norm(sh.label)}:`)",
+      "kind": "users-words",
+      "why": "A value the user's map says is stated once for the whole file, found by the label the map names."
+    },
+    {
+      "text": "hit.indexOf(\":\")",
+      "kind": "format",
+      "why": "The colon after the user's label."
+    },
+    {
+      "text": "new RegExp(map.keyPattern)",
+      "kind": "users-words",
+      "why": "The shape of a row's key, given by the user in the map, so that footers are not read as rows."
+    },
+    {
+      "text": "cells[at2].toLowerCase().indexOf(label.toLowerCase())",
+      "kind": "users-words",
+      "why": "Where the user's label ends inside a cell, to take what follows it."
+    },
+    {
+      "text": "/^[\\s:=]+/",
+      "kind": "format",
+      "why": "A colon, equals sign or space before a stated figure."
+    }
+  ],
+  "src/model/anthropic.ts": [
+    {
+      "text": "String(b?.type ?? \"\").endsWith(\"code_execution_tool_result\")",
+      "kind": "membership",
+      "why": "The type code of a block in the vendor's reply (a code the vendor's interface defines), to find the files the sandbox wrote. No prose of the reply is read."
+    }
+  ],
+  "src/model/standin.ts": [
+    {
+      "text": "/^(\\d+) (day|week)s?$/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/^([A-Z]{2}-\\d+) (.+) ([A-Z][a-z]+) (\\d+) (\\$[\\d.,]+|Call for quote) ([\\d.]+ (?:kg|lb)|-) (\\d+ (?:days?|weeks?)|-) ?(Yes|No)$/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/^[A-Z]{2}-\\d+ /",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/^([\\d.]+) (kg|lb)$/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/Items listed: (\\d+)/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/Effective (\\d{4}-\\d{2}-\\d{2})/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/^[A-Z]+$/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/^[A-Z]{2}-\\d+$/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/s$/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "CATEGORIES.includes(cat)",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/As of (\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/Total items: (\\d+)/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/^Item ([A-Z]{2}-\\d+): (.+)$/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/^Source: (.+) \\| Price: (\\$[\\d.,]+) each \\((\\w+)\\) \\| Lead time: (.+)$/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/Compiled (\\d{4}-\\d{2}-\\d{2})/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/Quoted items: (\\d+)/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/valid from (\\d{4}-\\d{2}-\\d{2})/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "t.includes(\"Wholesale Price List\")",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "t.includes(\"Stock and net price export\")",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "t.includes(\"Price Survey\")",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "t.includes(\"quotation, valid from\")",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "t.startsWith(\"sku,description,price_usd_each\")",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "text.includes(\"Addendum: late quote\")",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/\\b([A-Z]{2}-\\d+)\\b/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    },
+    {
+      "text": "/from (.+?) by phone/",
+      "kind": "stand-in",
+      "why": "The stand-in is a pretend model for the made-up example files: reading their words is its whole job. It is named as a stand-in in every run and scorecard and is never used when a key is on file."
+    }
+  ],
+  "src/pages.ts": [
+    {
+      "text": "t.startsWith(`-- ${k} of `)",
+      "kind": "own-text",
+      "why": "The page mark Reader itself puts between pages."
+    },
+    {
+      "text": "t.endsWith(\" --\")",
+      "kind": "own-text",
+      "why": "The page mark Reader itself puts between pages."
+    },
+    {
+      "text": "/^# Sheet: (.*)$/m",
+      "kind": "own-text",
+      "why": "The heading Reader itself writes above each sheet."
+    },
+    {
+      "text": "/a( a)+/g",
+      "kind": "format",
+      "why": "Layout fingerprint: digits, letters, tabs and spaces are told apart to hash a page's shape. It picks which saved parser is tried first, and that parser's output goes through the same checks as a new one. No word is looked for."
+    },
+    {
+      "text": "/\\s+/g",
+      "kind": "format",
+      "why": "Layout fingerprint: digits, letters, tabs and spaces are told apart to hash a page's shape. It picks which saved parser is tried first, and that parser's output goes through the same checks as a new one. No word is looked for."
+    },
+    {
+      "text": "/[0-9]/",
+      "kind": "format",
+      "why": "Layout fingerprint: digits, letters, tabs and spaces are told apart to hash a page's shape. It picks which saved parser is tried first, and that parser's output goes through the same checks as a new one. No word is looked for."
+    },
+    {
+      "text": "/\\t+/g",
+      "kind": "format",
+      "why": "Layout fingerprint: digits, letters, tabs and spaces are told apart to hash a page's shape. It picks which saved parser is tried first, and that parser's output goes through the same checks as a new one. No word is looked for."
+    },
+    {
+      "text": "/\\t|\\s\\|\\s/",
+      "kind": "format",
+      "why": "Layout fingerprint: digits, letters, tabs and spaces are told apart to hash a page's shape. It picks which saved parser is tried first, and that parser's output goes through the same checks as a new one. No word is looked for."
+    },
+    {
+      "text": "part.indexOf(\":\")",
+      "kind": "format",
+      "why": "Layout fingerprint: the words before a colon are taken as a label of the template, whatever they are. No particular word is looked for; the words are hashed."
+    },
+    {
+      "text": "line.startsWith(\"# Sheet: \")",
+      "kind": "own-text",
+      "why": "The heading Reader itself writes above each sheet."
+    }
+  ],
+  "src/pdfwords.ts": [
+    {
+      "text": "/\\s+/g",
+      "kind": "format",
+      "why": "Runs of white space made one space."
+    },
+    {
+      "text": "text.indexOf(want)",
+      "kind": "format",
+      "why": "Finds the value's own raw words on its page to draw the box round them. It decides where a box is drawn, not what a value is."
+    },
+    {
+      "text": "text.indexOf(want, at + 1)",
+      "kind": "format",
+      "why": "Finds the value's own raw words on its page to draw the box round them. It decides where a box is drawn, not what a value is."
+    },
+    {
+      "text": "/[0-9A-Za-z.]/",
+      "kind": "format",
+      "why": "Whether the character before or after a match is a letter or digit, so that '50' is not boxed inside 'M10 x 50'."
+    },
+    {
+      "text": "/[0-9.]/",
+      "kind": "format",
+      "why": "Whether the character before or after a match is a letter or digit, so that '50' is not boxed inside 'M10 x 50'."
+    },
+    {
+      "text": "/[0-9A-Za-z]/",
+      "kind": "format",
+      "why": "Whether the character before or after a match is a letter or digit, so that '50' is not boxed inside 'M10 x 50'."
+    },
+    {
+      "text": "/[0-9]/",
+      "kind": "format",
+      "why": "Whether the character before or after a match is a letter or digit, so that '50' is not boxed inside 'M10 x 50'."
+    },
+    {
+      "text": "joined.indexOf(want)",
+      "kind": "format",
+      "why": "Finds the value's own raw words on its page to draw the box round them. It decides where a box is drawn, not what a value is."
+    }
+  ],
+  "src/read.ts": [
+    {
+      "text": "input.schema.sources.includes(input.sourceKind)",
+      "kind": "users-words",
+      "why": "Is the kind of source the caller named one of the kinds the user's schema lists."
+    },
+    {
+      "text": "/[.!?]$/",
+      "kind": "format",
+      "why": "Does a sentence already end in a full stop, before one is added."
+    }
+  ],
+  "src/rowCells.ts": [
+    {
+      "text": "/\\r?\\n/",
+      "kind": "format",
+      "why": "CSV lines, and the shape of a figure: currency sign, thousands separators, a percent sign."
+    },
+    {
+      "text": "/[$\\s]/g",
+      "kind": "format",
+      "why": "CSV lines, and the shape of a figure: currency sign, thousands separators, a percent sign."
+    },
+    {
+      "text": "/%$/",
+      "kind": "format",
+      "why": "CSV lines, and the shape of a figure: currency sign, thousands separators, a percent sign."
+    },
+    {
+      "text": "/^-?(\\d{1,3}(,\\d{3})+|\\d+)(\\.\\d+)?$/",
+      "kind": "format",
+      "why": "CSV lines, and the shape of a figure: currency sign, thousands separators, a percent sign."
+    },
+    {
+      "text": "/,/g",
+      "kind": "format",
+      "why": "CSV lines, and the shape of a figure: currency sign, thousands separators, a percent sign."
+    }
+  ],
+  "src/runlog.ts": [
+    {
+      "text": "/[^A-Za-z0-9._-]+/g",
+      "kind": "format",
+      "why": "Characters not safe in a file name."
+    },
+    {
+      "text": "l.startsWith(\"- \")",
+      "kind": "own-text",
+      "why": "Lines of the run log Reader itself wrote, read back to print it."
+    },
+    {
+      "text": "l.startsWith(\"Flags\")",
+      "kind": "own-text",
+      "why": "Lines of the run log Reader itself wrote, read back to print it."
+    }
+  ],
+  "src/schema.ts": [
+    {
+      "text": "/^[a-z][a-z0-9_]{0,47}$/",
+      "kind": "format",
+      "why": "The shape of a schema's name and of a field's name."
+    },
+    {
+      "text": "names.includes(k)",
+      "kind": "membership",
+      "why": "Is a key field one of the schema's own fields."
+    },
+    {
+      "text": "f.endsWith(\".json\")",
+      "kind": "format",
+      "why": "A file extension."
+    },
+    {
+      "text": "/^[a-z][a-z0-9_]*$/",
+      "kind": "format",
+      "why": "The shape of a schema's name and of a field's name."
+    }
+  ],
+  "src/score.ts": [
+    {
+      "text": "/\\s+/g",
+      "kind": "format",
+      "why": "Runs of white space made one space before two values are compared."
+    }
+  ],
+  "src/series.ts": [
+    {
+      "text": "/^[=+\\-@\\t\\r]/",
+      "kind": "format",
+      "why": "CSV writing: which characters need quoting, and a leading character a spreadsheet would run as a formula."
+    },
+    {
+      "text": "/[\",\\n\\r]/",
+      "kind": "format",
+      "why": "CSV writing: which characters need quoting, and a leading character a spreadsheet would run as a formula."
+    },
+    {
+      "text": "/\"/g",
+      "kind": "format",
+      "why": "CSV writing: which characters need quoting, and a leading character a spreadsheet would run as a formula."
+    },
+    {
+      "text": "keys.includes(f.name)",
+      "kind": "membership",
+      "why": "Is a field one of the schema's key fields."
+    },
+    {
+      "text": "dates.includes(d)",
+      "kind": "membership",
+      "why": "Is a date already in the list of dates."
+    }
+  ],
+  "src/settings.ts": [
+    {
+      "text": "(EFFORTS as readonly string[]).includes(e)",
+      "kind": "membership",
+      "why": "Is READER_EFFORT one of the five efforts."
+    }
+  ],
+  "src/sheetSummary.ts": [
+    {
+      "text": "/^# Sheet: (.*)$/",
+      "kind": "own-text",
+      "why": "The heading Reader itself writes above each sheet."
+    },
+    {
+      "text": "/^-- \\d+ of \\d+ --$/",
+      "kind": "own-text",
+      "why": "The page mark Reader itself puts between pages."
+    },
+    {
+      "text": "/^# Sheet: /m",
+      "kind": "own-text",
+      "why": "The heading Reader itself writes above each sheet."
+    },
+    {
+      "text": "/\\.(xlsx|xlsm)$/i",
+      "kind": "format",
+      "why": "A file extension."
+    },
+    {
+      "text": "/\\.csv$/i",
+      "kind": "format",
+      "why": "A file extension."
+    }
+  ],
+  "src/store.ts": [
+    {
+      "text": "schema.key.includes(field)",
+      "kind": "membership",
+      "why": "Is a field one of the schema's key fields."
+    },
+    {
+      "text": "/^the correction: /",
+      "kind": "own-text",
+      "why": "The start of the reason Reader's own check gave, taken off so the refusal reads as one sentence."
+    },
+    {
+      "text": "/; stored as none with its raw .*$/",
+      "kind": "own-text",
+      "why": "The end of the reason Reader's own check gave, taken off so the refusal reads as one sentence."
+    },
+    {
+      "text": "schema.key.includes(f.name)",
+      "kind": "membership",
+      "why": "Is a field one of the schema's key fields."
+    },
+    {
+      "text": "/\\s+/g",
+      "kind": "format",
+      "why": "Runs of white space made one space, to tell whether two files hold the same text."
+    },
+    {
+      "text": "/'/g",
+      "kind": "format",
+      "why": "A quote in the backup's path doubled for SQL."
+    }
+  ],
+  "src/text.ts": [
+    {
+      "text": "[\"xlsx\", \"xlsm\"].includes(extOf(name))",
+      "kind": "membership",
+      "why": "A file extension, one of two."
+    },
+    {
+      "text": "/\\[[^\\]]*\\]/g",
+      "kind": "format",
+      "why": "Excel number-format codes (colour and condition brackets, quoted text, date letters, currency signs, zeros and commas), to show a number as the sheet shows it."
+    },
+    {
+      "text": "/\"([^\"]*)\"/g",
+      "kind": "format",
+      "why": "Excel number-format codes (colour and condition brackets, quoted text, date letters, currency signs, zeros and commas), to show a number as the sheet shows it."
+    },
+    {
+      "text": "/[_*]./g",
+      "kind": "format",
+      "why": "Excel number-format codes (colour and condition brackets, quoted text, date letters, currency signs, zeros and commas), to show a number as the sheet shows it."
+    },
+    {
+      "text": "/^general$/i",
+      "kind": "format",
+      "why": "Excel's own number-format code 'General' (a code of the file format, not words of the document)."
+    },
+    {
+      "text": "/[ymdhsYMDHS]/",
+      "kind": "format",
+      "why": "Excel number-format codes (colour and condition brackets, quoted text, date letters, currency signs, zeros and commas), to show a number as the sheet shows it."
+    },
+    {
+      "text": "/[$€£]/g",
+      "kind": "format",
+      "why": "Excel number-format codes (colour and condition brackets, quoted text, date letters, currency signs, zeros and commas), to show a number as the sheet shows it."
+    },
+    {
+      "text": "/[eE?/]/",
+      "kind": "format",
+      "why": "Excel number-format codes (colour and condition brackets, quoted text, date letters, currency signs, zeros and commas), to show a number as the sheet shows it."
+    },
+    {
+      "text": "/^([$€£]?)\\s*([#0,]*0)(?:\\.(0+))?\\s*(%?)$/",
+      "kind": "format",
+      "why": "Excel number-format codes (colour and condition brackets, quoted text, date letters, currency signs, zeros and commas), to show a number as the sheet shows it."
+    },
+    {
+      "text": "whole.includes(\",\")",
+      "kind": "format",
+      "why": "Excel number-format codes (colour and condition brackets, quoted text, date letters, currency signs, zeros and commas), to show a number as the sheet shows it."
+    },
+    {
+      "text": "/\\B(?=(\\d{3})+(?!\\d))/g",
+      "kind": "format",
+      "why": "Excel number-format codes (colour and condition brackets, quoted text, date letters, currency signs, zeros and commas), to show a number as the sheet shows it."
+    },
+    {
+      "text": "/^-?\\d[\\d,]*(\\.\\d+)?$/",
+      "kind": "format",
+      "why": "The shape of a figure."
+    },
+    {
+      "text": "buffer.subarray(0, 1024).toString(\"latin1\").includes(\"%PDF-\")",
+      "kind": "format",
+      "why": "The marker every PDF file starts with."
+    },
+    {
+      "text": "/\\n{3,}/g",
+      "kind": "format",
+      "why": "Three or more line ends made two."
+    },
+    {
+      "text": "TEXT_KINDS.includes(ext)",
+      "kind": "membership",
+      "why": "Is a file extension one of the plain-text kinds."
+    }
+  ],
+  "src/trust.ts": [
+    {
+      "text": "(schema.sources ?? []).indexOf(kind)",
+      "kind": "users-words",
+      "why": "Where the source's kind stands in the order the user's schema gives."
+    }
+  ],
+  "src/watch.ts": [
+    {
+      "text": "e.name.startsWith(\".\")",
+      "kind": "format",
+      "why": "File names that start with a dot or with ~$ (hidden files, an open Office file's lock) are not waiting files."
+    },
+    {
+      "text": "e.name.startsWith(\"~$\")",
+      "kind": "format",
+      "why": "File names that start with a dot or with ~$ (hidden files, an open Office file's lock) are not waiting files."
+    },
+    {
+      "text": "READABLE.includes(extOf(name))",
+      "kind": "membership",
+      "why": "Is a file extension one of the kinds read."
+    }
+  ],
+  "src/web/server.ts": [
+    {
+      "text": "f.endsWith(\".json\")",
+      "kind": "format",
+      "why": "A file extension."
+    },
+    {
+      "text": "reader.model.startsWith(\"stand-in\")",
+      "kind": "own-text",
+      "why": "The name Reader gave its own stand-in model, to say on the screen that no real model reads."
+    },
+    {
+      "text": "s.key.includes(field)",
+      "kind": "membership",
+      "why": "Is a field one of the schema's key fields."
+    },
+    {
+      "text": "/\\.pdf$/i",
+      "kind": "format",
+      "why": "A file extension."
+    },
+    {
+      "text": "starterSchemas().includes(s.name)",
+      "kind": "membership",
+      "why": "Is a schema one of the starters."
+    },
+    {
+      "text": "/[\\\\/]/g",
+      "kind": "format",
+      "why": "Slashes taken out of an uploaded file's name."
+    },
+    {
+      "text": "/\\s{2,}/",
+      "kind": "format",
+      "why": "Columns of a text table set apart by two or more spaces, to offer the right separator."
+    }
+  ],
+  "src/web/static/app.js": [
+    {
+      "text": "/_/g",
+      "kind": "format",
+      "why": "Underscores in a field's name shown as spaces."
+    },
+    {
+      "text": "g.pageText.indexOf(g.raw)",
+      "kind": "format",
+      "why": "Finds the value's own raw words in the page's text to mark them. It decides what is highlighted, not what a value is."
+    },
+    {
+      "text": "/[0-9]/",
+      "kind": "format",
+      "why": "The line the screen OFFERS as the headings is one with no digit in it; the user can choose another. It offers, it does not decide."
+    },
+    {
+      "text": "s.key.includes(f.name)",
+      "kind": "membership",
+      "why": "Is a field one of the schema's key fields."
+    }
+  ]
+}

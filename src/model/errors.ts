@@ -6,11 +6,9 @@
  * tries again: a read that fails says why, stores nothing, and the user reads the file again when the cause is gone.
  */
 import Anthropic from "@anthropic-ai/sdk";
+import { settings } from "../settings";
 
-export const maxRetries = (): number => {
-  const n = Number(process.env.READER_MAX_RETRIES);
-  return Number.isInteger(n) && n >= 0 ? n : 2;
-};
+export const maxRetries = settings.maxRetries;
 
 export type Explained = { said: string; tryAgain: boolean };
 

@@ -5,6 +5,8 @@
  * as listed on the vendor's price page on the date below, and they change. A model not in the table has no estimate (none is
  * made up). Tokens written to the vendor's cache are counted at the plain input price, which may understate them.
  */
+import { settings } from "../settings";
+
 export const PRICES_AS_OF = "2026-11-03";
 export const PRICES_SOURCE = "https://platform.claude.com/docs/en/about-claude/pricing";
 
@@ -67,8 +69,7 @@ export function costSaid(u: Usage): string {
 
 /** THE SPENDING CAP FOR ONE READ, in US dollars (READER_MAX_USD_PER_READ); none when it is not set. */
 export function capUsd(): number | null {
-  const n = Number(process.env.READER_MAX_USD_PER_READ);
-  return Number.isFinite(n) && n > 0 ? n : null;
+  return settings.maxUsdPerRead();
 }
 
 /**

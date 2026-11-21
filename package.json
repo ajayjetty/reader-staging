@@ -31,6 +31,8 @@
     "example:year": "node --disable-warning=ExperimentalWarning --import tsx docs/examples/a-year-of-reports/run.mts",
     "example:suppliers": "node --disable-warning=ExperimentalWarning --import tsx docs/examples/twelve-suppliers/run.mts",
     "test": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx --test --test-concurrency=1 test/*.test.ts",
+    "rules": "node scripts/check-boundaries.mjs && node scripts/check-no-word-decisions.mjs && node scripts/check-settings.mjs",
+    "ci": "npm run check && npm run lint && npm run format:check && npm run rules && npm test && node scripts/evidence.mjs --check",
     "scan": "sh scripts/scan.sh",
     "licences": "node scripts/licences.mjs"
   },

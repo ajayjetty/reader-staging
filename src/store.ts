@@ -16,6 +16,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { DEFAULT_DATA, settings } from "./settings";
 import { checkCell, keyOf, NOT_STATED, notStated, type Cell, type Row } from "./handback";
 import { fingerprintOf, headingKeyOf, type Page } from "./pages";
 import { schemaHash, type Field, type Schema } from "./schema";
@@ -100,7 +101,7 @@ export class Store {
   readonly dir: string;
 
   constructor(dataDir?: string) {
-    this.dir = resolve(dataDir ?? process.env.READER_DATA ?? ".reader");
+    this.dir = resolve(dataDir ?? settings.dataDir() ?? DEFAULT_DATA);
     mkdirSync(join(this.dir, "files"), { recursive: true });
     this.db = new DatabaseSync(join(this.dir, "reader.db"));
     this.db.exec(`
@@ -1279,7 +1280,38 @@ export class Store {
     return path && existsSync(path) ? readFileSync(path) : null;
   }
 
-  /** The rows one run gave, as they were checked and stored (every printing, a second printing of a row too). Empty once a later read of the same file replaced them. */
+  /** Every reading that counts today and has a key, with its file's name, in order of key, then date, then when it was read. What the series is built from. */
+  keyedReadings(schema: Schema): Array<{
+    id: number;
+    row_key: string;
+    doc_id: number;
+    file: string;
+    stated_source: string | null;
+    source_kind: string | null;
+    observed_on: string;
+    dup: number;
+    cells: Record<string, Cell>;
+  }> {
+    return (
+      this.db
+        .prepare(
+          "SELECT r.id, r.row_key, r.doc_id, d.name AS file, r.stated_source, r.source_kind, r.observed_on, r.dup, r.cells FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key IS NOT NULL AND r.superseded_at IS NULL ORDER BY r.row_key, r.observed_on, r.id",
+        )
+        .all(schema.name) as Array<{
+        id: number;
+        row_key: string;
+        doc_id: number;
+        file: string;
+        stated_source: string | null;
+        source_kind: string | null;
+        observed_on: string;
+        dup: number;
+        cells: string;
+      }>
+    ).map((r) => ({ ...r, cells: JSON.parse(r.cells) as Record<string, Cell> }));
+  }
+
+  /** The rows one run gave, as they were checked and stored (every printing, a second printing of a row too). They stay on file when a later read of the same file replaces them. */
   readingsOfRun(runId: number): Row[] {
     return (
       this.db

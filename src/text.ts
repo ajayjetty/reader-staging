@@ -309,7 +309,8 @@ export async function fileText(
       };
     } catch (e) {
       // A password is not damage: say what it is, and what to do.
-      if (/password/i.test(String((e as Error)?.name)) || /password/i.test(String((e as Error)?.message)))
+      // Known by the name the PDF library gives the error, not by words in its message.
+      if ((e as Error)?.name === "PasswordException")
         throw new Error(
           `"${fileName}" is protected by a password, so it cannot be opened. Open it yourself, save a copy with no password, and read that.`,
           { cause: e },

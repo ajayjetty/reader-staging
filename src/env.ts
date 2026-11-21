@@ -6,6 +6,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Model } from "./extract";
+import { settings } from "./settings";
 
 let loaded = false;
 export function loadEnv(path = resolve(".env")): void {
@@ -26,12 +27,12 @@ export function loadEnv(path = resolve(".env")): void {
  */
 export async function pickModel(): Promise<Model> {
   loadEnv();
-  const mode = (process.env.READER_MODE || "").toLowerCase();
-  const recordings = resolve(process.env.READER_RECORDINGS || "eval/recordings");
+  const mode = settings.mode();
+  const recordings = resolve(settings.recordings());
   if (mode === "replay") return (await import("./model/recorded")).replayModel(recordings);
   if (mode && !["standin", "anthropic", "record"].includes(mode))
     throw new Error(`READER_MODE is "${mode}"; it is "standin", "anthropic", "record" or "replay".`);
-  const hasKey = !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+  const hasKey = settings.hasKey();
   if ((mode === "anthropic" || mode === "record") && !hasKey)
     throw new Error("READER_MODE is anthropic but no key is set. Put ANTHROPIC_API_KEY in .env.");
   if (mode === "standin" || (!mode && !hasKey)) return (await import("./model/standin")).standInModel();

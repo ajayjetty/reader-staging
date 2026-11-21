@@ -7,6 +7,7 @@ import { join, resolve } from "node:path";
 import { loadEnv } from "./env";
 import { explainModelError } from "./model/errors";
 import { PRICES, PRICES_AS_OF } from "./model/prices";
+import { DEFAULT_DATA, settings } from "./settings";
 
 export type Check = { name: string; ok: boolean | null; said: string };
 /** The two questions asked of the vendor, both free of charge: is this model known to this key, and does the files service answer. */
@@ -21,7 +22,7 @@ export async function doctor(opts: { vendor?: Vendor | null; dataDir?: string } 
     ok: major > 22 || (major === 22 && minor >= 13),
     said: `Node ${process.versions.node} (22.13 or newer is needed)`,
   });
-  const dir = resolve(opts.dataDir ?? process.env.READER_DATA ?? ".reader");
+  const dir = resolve(opts.dataDir ?? settings.dataDir() ?? DEFAULT_DATA);
   try {
     mkdirSync(dir, { recursive: true });
     const probe = join(dir, ".doctor");
@@ -31,10 +32,10 @@ export async function doctor(opts: { vendor?: Vendor | null; dataDir?: string } 
   } catch (e) {
     out.push({ name: "Data folder", ok: false, said: `${dir} cannot be written (${(e as Error).message})` });
   }
-  const hasKey = !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
-  const mode = (process.env.READER_MODE || "").toLowerCase();
+  const hasKey = settings.hasKey();
+  const mode = settings.mode();
   const standIn = mode === "standin" || (!mode && !hasKey);
-  const model = process.env.READER_MODEL || "claude-opus-5-5";
+  const model = settings.model();
   out.push({
     name: "Key",
     ok: hasKey ? true : null,
@@ -57,9 +58,8 @@ export async function doctor(opts: { vendor?: Vendor | null; dataDir?: string } 
   if (!standIn && opts.vendor !== null) {
     let vendor = opts.vendor;
     if (!vendor) {
-      const { default: Anthropic } = await import("@anthropic-ai/sdk");
-      const client = new Anthropic({ maxRetries: 0, timeout: 20_000 });
-      vendor = { model: (id) => client.models.retrieve(id), files: () => client.beta.files.list({ limit: 1 }) };
+      // The vendor is spoken to from one place only, the model folder; it is loaded here only when a key is on file.
+      vendor = (await import("./model/anthropic")).vendorQuestions();
     }
     for (const [name, ask, good] of [
       ["Vendor and model", () => vendor!.model(model), `the vendor answers and knows ${model}`],

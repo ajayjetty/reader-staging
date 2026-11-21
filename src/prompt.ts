@@ -7,11 +7,12 @@
 import type { Field, Schema } from "./schema";
 import { NOT_STATED, PARSER_FILE, REPORT_FILE, ROWS_FILE } from "./handback";
 import { UNIT_NAMES } from "./units";
+import { settings } from "./settings";
 
 export const FIX_ROUNDS_MOST = 3;
 export const FIX_MINUTES_MOST = 12;
 /** The minutes, as the prompt says them and the code's cap keeps them; env READER_FIX_MINUTES_MOST for a test of the cap. */
-export const fixMinutesMost = (): number => Number(process.env.READER_FIX_MINUTES_MOST) || FIX_MINUTES_MOST;
+export const fixMinutesMost = (): number => settings.fixMinutesMost(FIX_MINUTES_MOST);
 
 const VALUE = `{"value": <typed>, "unit": <string or null>, "basis": <string or null>, "raw": "<exactly as printed>", "page": <page number>}`;
 

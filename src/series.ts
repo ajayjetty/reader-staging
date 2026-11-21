@@ -52,20 +52,10 @@ export type SeriesOptions = {
     "one" | "all";
 };
 
-function readings(store: Store, schema: Schema): Reading[] {
-  return (
-    store.db
-      .prepare(
-        "SELECT r.id, r.row_key, r.doc_id, d.name AS file, r.stated_source, r.source_kind, r.observed_on, r.dup, r.cells FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key IS NOT NULL AND r.superseded_at IS NULL ORDER BY r.row_key, r.observed_on, r.id",
-      )
-      .all(schema.name) as Array<Omit<Reading, "cells"> & { cells: string }>
-  ).map((r) => ({ ...r, cells: JSON.parse(r.cells) as Record<string, Cell> }));
-}
-
 /** The series: one row per key per date (or per reading), oldest first within each key. */
 export function seriesOf(store: Store, schema: Schema, opts: SeriesOptions = {}): SeriesRow[] {
   const groups = new Map<string, Reading[]>();
-  for (const r of readings(store, schema)) {
+  for (const r of store.keyedReadings(schema) as Reading[]) {
     const g = `${r.row_key}\u001f${r.observed_on}`;
     groups.set(g, [...(groups.get(g) ?? []), r]);
   }

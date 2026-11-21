@@ -11,11 +11,12 @@ import { FIX_ROUNDS_MOST, fixMinutesMost } from "../prompt";
 import { extOf, MIME } from "../text";
 import { addUsage, capUsd, estimateUsd, noUsage, overCap, type Usage } from "./prices";
 import { explainModelError, maxRetries, ModelError } from "./errors";
+import { settings } from "../settings";
 
 /** The model, the effort, and how long a silent stream is taken as stuck. All may be set in .env. */
-const modelId = () => process.env.READER_MODEL || "claude-opus-5-5";
-const effort = () => (process.env.READER_EFFORT || "high") as "low" | "medium" | "high" | "xhigh" | "max";
-const stuckMs = () => Number(process.env.READER_STUCK_MS) || 600_000;
+const modelId = settings.model;
+const effort = settings.effort;
+const stuckMs = settings.stuckMs;
 /** Uploaded copies are deleted by the provider after this long; they are also deleted by us when the read ends. */
 const EXPIRES_SECONDS = 86_400;
 
@@ -234,4 +235,13 @@ export function anthropicModel(): Model {
       return { text: message.content.map((b) => (b.type === "text" ? b.text : "")).join(""), usage: used(message) };
     },
   };
+}
+
+/**
+ * The two questions the doctor asks of the vendor, both free of charge: does it know this model for this key, and does its
+ * files service answer. One short try each, no retries: the doctor reports what it found, it does not wait.
+ */
+export function vendorQuestions(): { model: (id: string) => Promise<unknown>; files: () => Promise<unknown> } {
+  const client = new Anthropic({ maxRetries: 0, timeout: 20_000 });
+  return { model: (id) => client.models.retrieve(id), files: () => client.beta.files.list({ limit: 1 }) };
 }

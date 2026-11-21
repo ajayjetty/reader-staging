@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { loadEnv } from "./env";
 import { valueFromText } from "./handback";
 import { openReader, type Reader } from "./index";
+import { standInModel } from "./model/standin";
+import { DEFAULT_DATA, settings } from "./settings";
 import type { ReadResult } from "./read";
 import { runDetail, writeRunLog } from "./runlog";
 import { score, scoreSaid, type AnswerKey } from "./score";
@@ -111,11 +113,11 @@ const MOST_SHOWN = 5;
 async function demo(): Promise<void> {
   const here = dirname(fileURLToPath(import.meta.url));
   const files = join(here, "..", "examples", "files");
-  const dataDir = resolve(process.env.READER_DATA ?? ".reader-demo");
+  const dataDir = resolve(settings.dataDir() ?? ".reader-demo");
   // The demo starts from nothing each time: its own folder, and only that folder, is emptied.
   if (basename(dataDir) === ".reader-demo" && existsSync(dataDir)) rmSync(dataDir, { recursive: true, force: true });
-  process.env.READER_MODE = process.env.READER_MODE || "standin";
-  const reader = await openReader({ dataDir });
+  // The demo is read by the stand-in, key or no key, unless READER_MODE asks for another reader.
+  const reader = await openReader({ dataDir, ...(settings.mode() ? {} : { model: standInModel() }) });
   const schema = loadSchema("price_list");
   console.log(
     `Reader demo. Model: ${reader.model}. Schema: price_list (key: ${schema.key.join(", ")}). Data: ${dataDir}\nEvery company, item and figure in the example files is made up.`,
@@ -235,7 +237,7 @@ async function main(): Promise<void> {
     if (cmd === "restore") {
       if (!rest[0]) throw new Error("Say which backup: reader restore <backup folder>.");
       const { restoreBackup } = await import("./store");
-      const r = restoreBackup(rest[0], process.env.READER_DATA ?? ".reader");
+      const r = restoreBackup(rest[0], settings.dataDir() ?? DEFAULT_DATA);
       console.log(`Restored into ${r.folder}.`);
       return;
     }

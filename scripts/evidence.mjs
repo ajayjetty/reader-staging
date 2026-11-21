@@ -4,6 +4,7 @@
 //
 //   node scripts/evidence.mjs            write EVIDENCE.md, fail if a ticked task has none
 //   node scripts/evidence.mjs "<result>" the same, with the result of the test run just made written at the top
+//   node scripts/evidence.mjs --check    only check; write nothing
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -81,6 +82,15 @@ for (const t of done) {
   );
 }
 
+// --check: say whether every ticked task has its evidence, and write nothing (what CI runs).
+if (process.argv[2] === "--check") {
+  if (bare.length) {
+    console.error(`Ticked with no evidence: ${bare.join(", ")}.`);
+    process.exit(1);
+  }
+  console.log(`${done.length} ticked tasks, each with its proof.`);
+  process.exit(0);
+}
 const result = process.argv[2];
 const unnamed = tests.filter((x) => !x.ids.size).length;
 writeFileSync(
