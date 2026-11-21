@@ -472,7 +472,7 @@ export function readByMap(
   return { rows, notes, statedRows };
 }
 
-export const MAP_MODEL_NAME = "column map (no model)";
+const MAP_MODEL_NAME = "column map (no model)";
 
 /** The map as a model: its one "call" is code. A page is never read alone: a map has no second opinion to give. */
 export function mapModel(map: ColumnMap): Model {

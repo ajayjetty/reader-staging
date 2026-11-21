@@ -10,7 +10,7 @@ import { UNIT_NAMES } from "./units";
 import { settings } from "./settings";
 
 export const FIX_ROUNDS_MOST = 3;
-export const FIX_MINUTES_MOST = 12;
+const FIX_MINUTES_MOST = 12;
 /** The minutes, as the prompt says them and the code's cap keeps them; env READER_FIX_MINUTES_MOST for a test of the cap. */
 export const fixMinutesMost = (): number => settings.fixMinutesMost(FIX_MINUTES_MOST);
 
@@ -37,7 +37,7 @@ function typeSaid(f: Field): string {
 }
 
 /** The schema, said once: every field of a row with its value's type. Pure. */
-export function schemaSaid(s: Schema): string {
+function schemaSaid(s: Schema): string {
   return `EACH VALUE is ${VALUE}. For a value read from a spreadsheet or a CSV, add "cell": its cell as a spreadsheet names it ("D9": the column's letter and the sheet's own row). A value the document does not state is {"value": null, "unit": null, "basis": null, "raw": "${NOT_STATED}", "page": null}. Never invent, guess, work out or carry a value from another row. A value that is printed but is not of its field's type ("Call for quote" where a price goes) is "value": null with the printed words in "raw".
 
 ${ROWS_FILE}: one JSON object per line, one line per row. ONE ROW IS: ${s.row}. Each line has exactly these keys:

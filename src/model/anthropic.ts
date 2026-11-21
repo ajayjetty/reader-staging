@@ -21,7 +21,7 @@ const stuckMs = settings.stuckMs;
 const EXPIRES_SECONDS = 86_400;
 
 /** The ids of the files a code run left in its output folder, from a reply's own blocks, in the order written. Pure. */
-export function fileIdsWritten(content: unknown): string[] {
+function fileIdsWritten(content: unknown): string[] {
   const ids: string[] = [];
   for (const b of Array.isArray(content)
     ? (content as Array<{ type?: string; content?: { content?: Array<{ file_id?: unknown }> } }>)
@@ -34,7 +34,7 @@ export function fileIdsWritten(content: unknown): string[] {
 }
 
 /** The most the model may write in one message: while it writes and fixes a parser, and when it reads one page. */
-export const PARSER_TOKENS_MOST = 64_000;
+const PARSER_TOKENS_MOST = 64_000;
 export const PAGE_TOKENS_MOST = 32_000;
 const ENDED_WHOLE = ["end_turn", "stop_sequence", "tool_use", "pause_turn"];
 

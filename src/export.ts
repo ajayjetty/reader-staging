@@ -12,7 +12,7 @@ const csvCell = (v: unknown): string => {
   return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 };
 
-export function columnsOf(schema: Schema, plain = false): string[] {
+function columnsOf(schema: Schema, plain = false): string[] {
   return [
     ...schema.fields.flatMap((f) =>
       plain

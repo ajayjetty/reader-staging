@@ -89,7 +89,7 @@ export const ADDED_COLUMNS: ReadonlyArray<readonly [string, string, string]> = [
   ["readings", "superseded_at", "TEXT"],
 ];
 /** The longest comment taken. A longer one is refused with its length, never cut. */
-export const COMMENT_MOST = 2000;
+const COMMENT_MOST = 2000;
 /** What a value's source says when a person, not a file, gave it. */
 export const CORRECTION_FILE = "a person's correction";
 const sqlType = (f: Field) =>

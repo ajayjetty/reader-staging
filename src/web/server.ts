@@ -26,7 +26,7 @@ const STATIC: Record<string, { file: string; type: string }> = {
 };
 
 /** The largest file the screen takes. */
-export const MAX_FILE_MB = 50;
+const MAX_FILE_MB = 50;
 
 export async function serve(
   port: number,

@@ -40,7 +40,7 @@ export type Row = {
 export const notStated = (): Cell => ({ value: null, unit: null, basis: null, raw: NOT_STATED, page: null });
 
 /** A day, YYYY-MM-DD, that is a real day. Pure. */
-export function isIsoDay(v: unknown): v is string {
+function isIsoDay(v: unknown): v is string {
   if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
   const d = new Date(`${v}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;

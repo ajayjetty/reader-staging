@@ -6,7 +6,7 @@
 import { cellNumber, rowsOf, splitRow } from "./rowCells";
 
 /** A column with this many different values or fewer is counted value by value. */
-export const FEW_VALUES = 12;
+const FEW_VALUES = 12;
 /** How many of the most common values a column with many is shown with. */
 const TOP = 5;
 
@@ -30,7 +30,7 @@ function sheetsOfWorkbook(text: string): Sheet[] {
 }
 
 /** The sheets of a file, when it is a spreadsheet: a workbook as text, or a CSV. Else null. */
-export function sheetsOf(fileName: string, text: string): Sheet[] | null {
+function sheetsOf(fileName: string, text: string): Sheet[] | null {
   if (/^# Sheet: /m.test(text) && /\.(xlsx|xlsm)$/i.test(fileName)) return sheetsOfWorkbook(text);
   if (/\.csv$/i.test(fileName)) {
     const rows = rowsOf(text);

@@ -14,6 +14,7 @@ nice -n 10 npx prettier --check . > /dev/null || { nice -n 10 npx prettier --che
 for check in check-boundaries check-no-word-decisions check-reviewed check-settings check-claims check-paths; do
   node scripts/$check.mjs > /dev/null || { node scripts/$check.mjs; echo "$check failed. Nothing was committed."; exit 1; }
 done
+nice -n 10 npx knip --no-progress > /dev/null || { nice -n 10 npx knip --no-progress | tail -20; echo "Dead code: an unused file, export or dependency. Nothing was committed."; exit 1; }
 out=$(nice -n 10 npm test 2>&1)
 echo "$out" | grep -E "^# (pass|fail)"
 echo "$out" | grep -q "^# fail 0" || { echo "$out" | grep "^not ok"; echo "Tests failed. Nothing was committed."; exit 1; }

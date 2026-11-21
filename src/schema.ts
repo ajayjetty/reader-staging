@@ -9,8 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 
-export const FIELD_TYPES = ["text", "number", "integer", "boolean", "date", "email", "enum"] as const;
-export type FieldType = (typeof FIELD_TYPES)[number];
+const FIELD_TYPES = ["text", "number", "integer", "boolean", "date", "email", "enum"] as const;
 
 /** A name used as a column or table name: lower case letters, digits and underscores, starting with a letter. */
 const NAME = z
@@ -72,7 +71,7 @@ export function parseSchema(input: unknown): Schema {
 }
 
 /** The version of the hand-back shape: a parser kept for another version is not used. */
-export const HANDBACK_VERSION = 1;
+const HANDBACK_VERSION = 1;
 
 /** A schema's hash: a parser is kept for one layout AND one schema, so a changed schema writes its parsers again. */
 export function schemaHash(s: Schema): string {

@@ -169,3 +169,12 @@ Run at the commit that added it (after `d562cc3`). Runs in CI. Partly passed: bu
 ### J5. Health endpoint; a stuck call times out
 
 `test/web.test.ts`, "health": `GET /health` gives 200 and `{ ok: true, model, files }`; with the store closed under it, 503 and the reason. `test/vendor.test.ts`, "a stream that says nothing is given up at the set time": the vendor's real client over a pretend network that accepts the upload and then says nothing; the call ends near the set time with "the model's connection said nothing for 0 s and the call was given up as stuck", and the uploaded copy is asked to be deleted. Partly passed: logs are not structured.
+
+### A3. No dead code
+
+```
+$ npx knip --no-progress; echo $?
+0
+```
+
+`knip.json` names the entry points. Runs in CI (`npm run dead`). The first run, before the clean-up, listed 1 file (the web page's script, which is served and not imported: a false alarm), 25 exports and 16 types.

@@ -63,7 +63,7 @@ export function year(): Month[] {
 }
 
 /** The column map for the layout used from January to September, and the one for the layout used from October. A person writes two maps for the year. */
-export const MAPS = {
+const MAPS = {
   old: {
     schema: "price_list",
     columns: {

@@ -9,10 +9,10 @@
 const env = (name: string): string | undefined => process.env[name] || undefined;
 
 /** The model used when READER_MODEL names none. */
-export const DEFAULT_MODEL = "claude-opus-5-5";
+const DEFAULT_MODEL = "claude-opus-5-5";
 /** The folder used when READER_DATA names none. */
 export const DEFAULT_DATA = ".reader";
-export const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
+const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
 
 export const settings = {
   /** ANTHROPIC_API_KEY (or ANTHROPIC_AUTH_TOKEN): is a key on file. The key itself is read only by the vendor's own client. */

@@ -7,7 +7,7 @@ Reader measured against `QUALITY.md`, the OpenJetty standard, in three levels. T
 | | Pass | Partly | Fail | Not run | Does not apply |
 |---|---|---|---|---|---|
 | Level 1 (19 checks) | 12 | 4 | 0 | 0 | 3 |
-| Level 2 (43 checks) | 8 | 20 | 2 | 6 | 7 |
+| Level 2 (43 checks) | 9 | 20 | 2 | 5 | 7 |
 | Level 3 (18 checks) | not audited and none is claimed; two were looked at early and are listed below | | | | |
 
 ## Worst first
@@ -22,7 +22,7 @@ What a person deciding whether to adopt this should read before anything else.
 6. **K3: `forget` deletes for real.** Partly. See below.
 7. **B3: readings are stored as JSON.** Partly. See below.
 8. **J5: no health endpoint.** Was a fail when this audit began; a health endpoint and a hung-call test were added since. Logs are still plain lines.
-9. **H1, A3, L5, M1: tools not yet run.** `gitleaks`, `knip`, a link checker and an accessibility checker have not been run. The repo's own secret scan (`scripts/scan.sh`) runs on every commit; it is not `gitleaks`.
+9. **H1, L5, M1: tools not yet run.** `gitleaks`, a link checker and an accessibility checker have not been run (`knip` has, since the audit began, and is clean). The repo's own secret scan (`scripts/scan.sh`) runs on every commit; it is not `gitleaks`.
 
 ## Level 1: private build
 
@@ -53,7 +53,7 @@ What a person deciding whether to adopt this should read before anything else.
 | Check | Verdict | What was found |
 |---|---|---|
 | A1 One page to find your way | Pass | `ARCHITECTURE.md`, one page; `scripts/check-paths.mjs` fails in CI when a path it names is gone. Written after this audit began |
-| A3 No dead code | Not run | `knip` has not been run. The type checker's unused-local and unused-parameter flags are on, which does not find unused exports or files |
+| A3 No dead code | Pass | `knip` reports no unused file, export or dependency, and runs in CI. Its first run found 25 exports nothing imported (24 were used only inside their own file and are no longer exported; one function and one type were dead and are deleted). Types used only in their own file are allowed to stay exported |
 | A7 Config from the environment | Partly | Settings: yes, one file. State on its own disk: yes by design, it is a local tool with a data folder. Logs: run logs are written as files in the data folder, not to standard output |
 | B2 Type escapes counted | Pass | 2, both in `src/store.ts`. This is the first count |
 | B4 Input validated at the door | Partly | A schema and a column map are validated with a reason for each refusal; the web routes refuse bad JSON and oversize files. There is not one malformed-input test per route |
@@ -112,6 +112,6 @@ In commit order, each with its test: readings deleted on a re-read are now kept 
 2. Done since the audit began: `ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`.
 3. Split `src/store.ts` behind the same boundary (A8).
 4. Done since the audit began: a health endpoint, and a test that a stuck call ends with a clear sentence.
-5. Run `knip`, a link checker and an accessibility checker; record the results (A3, L5, M1).
+5. Run a link checker and an accessibility checker; record the results (L5, M1). `knip` is done and in CI.
 6. A request id on corrections (J1). CI runs `setup.sh` (L3).
 7. Owner's steps, which no build lane can do: a key for this project and the first recorded real-model run (C6, D2, and every "unproven for a real model" above); the real-name sweep (H4); `gitleaks` before any publishing (H1).

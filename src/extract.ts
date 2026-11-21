@@ -41,7 +41,7 @@ export class NoRoundInTime extends Error {
     this.name = "NoRoundInTime";
   }
 }
-export class ExtractionFailed extends Error {
+class ExtractionFailed extends Error {
   constructor(message: string) {
     super(message);
     this.name = "ExtractionFailed";
@@ -160,8 +160,8 @@ export function roundsCap(a: {
 }
 
 /** THE PAGE READ'S SANITY LIMIT: flagged pages above either of these, and none is read one at a time. */
-export const FALLBACK_PAGES_MOST = 10;
-export const FALLBACK_SHARE_MOST = 0.2;
+const FALLBACK_PAGES_MOST = 10;
+const FALLBACK_SHARE_MOST = 0.2;
 /**
  * Whether the flagged pages are too many to read one at a time. A short document (five pages or fewer) is never held by the
  * share alone: one odd page of two is half the document and still only one page to read. Pure.
@@ -222,7 +222,7 @@ export type ParserCache = {
 
 const fileNamed = (files: SandboxFile[], name: string) => files.filter((f) => f.name === name).pop();
 /** A file's name as it is sent to the sandbox: letters, digits, space, dot, dash, underscore, parentheses; the extension kept. Pure. */
-export function safeFileName(name: string): string {
+function safeFileName(name: string): string {
   const ext = /\.([A-Za-z0-9]{1,10})$/.exec(name)?.[1] ?? "";
   const base = ext ? name.slice(0, -(ext.length + 1)) : name;
   const safe =

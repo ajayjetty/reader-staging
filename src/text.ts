@@ -8,7 +8,7 @@ import { pagesOf, textOfPages } from "./pages";
 import type { FormField } from "./pdfwords";
 
 export const extOf = (name: string): string => extname(name).slice(1).toLowerCase();
-export const isSpreadsheet = (name: string): boolean => ["xlsx", "xlsm"].includes(extOf(name));
+const isSpreadsheet = (name: string): boolean => ["xlsx", "xlsm"].includes(extOf(name));
 const TEXT_KINDS = ["txt", "md", "csv", "tsv", "json", "log"];
 /** The kinds of file that can be read. */
 export const READABLE = ["pdf", "xlsx", "xlsm", "docx", ...TEXT_KINDS];
@@ -187,13 +187,9 @@ export async function workbookRows(buffer: Buffer): Promise<WorkbookRead["sheets
 /**
  * A workbook as plain text, each sheet under its own heading and, when there are several, each a page of its own. A blank row stays as an empty line, so line N under a sheet's heading is the sheet's row N and a
  * row number the model reads off the text is the sheet's own.
+ * Comes with what a reader should be told about the workbook (workbookRead's notes).
  */
-export async function spreadsheetText(buffer: Buffer): Promise<string> {
-  return (await spreadsheetRead(buffer)).text;
-}
-
-/** The same, with what a reader should be told about the workbook (workbookRead's notes). */
-export async function spreadsheetRead(buffer: Buffer): Promise<{ text: string; notes: string[] }> {
+async function spreadsheetRead(buffer: Buffer): Promise<{ text: string; notes: string[] }> {
   const out: string[] = [];
   const { sheets, notes } = await workbookRead(buffer);
   for (const sheet of sheets) {

@@ -49,7 +49,7 @@ type Supplier = {
   opts?: Spec["opts"];
   twist?: (items: Item[]) => void;
 };
-export const SUPPLIERS: Supplier[] = [
+const SUPPLIERS: Supplier[] = [
   {
     name: "Brindlewick Supply",
     day: "2026-09-01",
@@ -193,7 +193,7 @@ export const SUPPLIERS: Supplier[] = [
   },
 ];
 
-export function specOf(s: Supplier, i: number): Spec {
+function specOf(s: Supplier, i: number): Spec {
   const items: Item[] = Array.from({ length: s.take }, (_, k) => {
     const [sku, d, c, pack, price, kg] = CATALOGUE[(s.first + k) % CATALOGUE.length];
     return {
