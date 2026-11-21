@@ -39,7 +39,8 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `TASKS.md` 037: each sheet of a workbook is a page of its own; a value from the second sheet says page 2, and the page knows its sheet's name (shown in the web screen's source panel).
 - `TASKS.md` 038: a value read from a sheet or a CSV carries its cell (`D9`), stored beside it, exported, and shown in the web panel as `Stock!D9`.
 - `TASKS.md` 039 to 043: a workbook read as it really is. A value merged down a column reaches every row it covers; a formula gives its stored result; hidden rows, columns and sheets are read and named; a number is given as the sheet shows it ("$1,204.50", "12.5%"). Each of these is said in a flag on the read. A column map can also carry a `keyPattern`, the user's own pattern for what a row's key looks like.
-- 62 tests pass.
+- `TASKS.md` 046, partly: a large CSV measured (`docs/PERFORMANCE.md`: 20,000 rows in 1.0 s and 214 MB; 100,000 rows in 4.3 s and 486 MB). The save was 17 times slower before an index on the row key was added. Memory still grows with the file; the task stays open.
+- 63 tests pass.
 
 ## Not proven
 
@@ -62,7 +63,7 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-32 of the 200 tasks are ticked. Next, in order, of those that need no key: 046 (very large sheets), 048 (totals checked against rows), 036 (old `.xls`), and a fair test of the fingerprint on layouts made after its rule was fixed.
+32 of the 200 tasks are ticked. Next, in order, of those that need no key: 048 (totals checked against rows), 036 (old `.xls`), and a fair test of the fingerprint on layouts made after its rule was fixed.
 
 Skipped because they need a live key, which is not on file for this project: 008 to 012, 016, 017, 026, 030. When a key is put in `.env`: run `npm run reader -- doctor`, then task 008, then `READER_MODE=record npm run eval` for the first real scorecard over all 51 golden documents.
 

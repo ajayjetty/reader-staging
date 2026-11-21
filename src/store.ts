@@ -131,6 +131,8 @@ export class Store {
     const fieldCols = (f: Field) => [`${q(f.name)} ${sqlType(f)}`, `${q(`${f.name}__unit`)} TEXT`, `${q(`${f.name}__basis`)} TEXT`, `${q(`${f.name}__raw`)} TEXT`, `${q(`${f.name}__page`)} INTEGER`, `${q(`${f.name}__cell`)} TEXT`, `${q(`${f.name}__file`)} TEXT`];
     this.db.exec(`CREATE TABLE IF NOT EXISTS ${t} (_reading_id INTEGER PRIMARY KEY, _key TEXT, _doc_id INTEGER NOT NULL, _file TEXT NOT NULL, _page INTEGER, _source TEXT, _source_kind TEXT, _observed_on TEXT NOT NULL,
       _from_fallback INTEGER NOT NULL, _extras TEXT NOT NULL, ${schema.fields.flatMap(fieldCols).join(", ")})`);
+    // A row is found by its key on every save: without this, saving a large file looks through the whole table once per row.
+    this.db.exec(`CREATE INDEX IF NOT EXISTS ${q(`${this.tableOf(schema)}_key`)} ON ${t} (_key)`);
     const have = new Set((this.db.prepare(`PRAGMA table_info(${t})`).all() as Array<{ name: string }>).map((c) => c.name));
     for (const f of schema.fields) for (const col of fieldCols(f)) if (!have.has(col.split('"')[1])) this.db.exec(`ALTER TABLE ${t} ADD COLUMN ${col}`);
   }
@@ -144,7 +146,9 @@ export class Store {
     const { schema, docId } = a;
     const observedOn = a.observedOn ?? today();
     const t = q(this.tableOf(schema));
-    const fileOf = (id: number) => String((this.db.prepare("SELECT name FROM documents WHERE id = ?").get(id) as { name: string } | undefined)?.name ?? `document ${id}`);
+    const names = new Map<number, string>();
+    const nameOf = this.db.prepare("SELECT name FROM documents WHERE id = ?");
+    const fileOf = (id: number): string => { let n = names.get(id); if (n === undefined) { n = String((nameOf.get(id) as { name: string } | undefined)?.name ?? `document ${id}`); names.set(id, n); } return n; };
     const side = (file: string, source: string | null, c: Cell) => ({ file, source, value: c.value, unit: c.unit, raw: c.raw, page: c.page });
     return this.inOneTransaction(() => {
       this.ensureTable(schema);

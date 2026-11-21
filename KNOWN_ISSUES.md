@@ -8,7 +8,8 @@ Written 2026-11-20, for version 0.1.0. Nothing here is hidden to make the tool l
 2. **Two ways to read with no key, and what each proves.** The column map (`--map`, or the tick box in the web screen) is a real reader for sheets, CSVs and text tables: code reads by the user's own map. It cannot read a PDF. The stand-in model is not a reader: It is code that knows the layouts of the example files and the `price_list` schema. It proves the pipeline around the model (pages, fingerprint, cache, check, fallback, save, trust order, conflicts, exports). It proves nothing about how well a model reads a file.
 3. **The two other starter schemas have never been read against.** `invoice_lines` and `equipment_readings` load and pass the schema check. No file has been read with them.
 4. **Run on one machine only.** macOS, Node 22.20. Not run on Linux or Windows. `setup.sh` is a POSIX shell script; on Windows use `npm install` and `npm run demo`.
-5. **No measurement of speed or cost.** The limits in the README are stated in words because there are no figures yet.
+5. **No measurement of speed or cost with a model.** No real-model read has been run. What has been measured, with no model: a large CSV by column map (`docs/PERFORMANCE.md`).
+5a. **Memory grows with the file.** A whole file's rows are held in memory while they are checked and saved: 486 MB for a 100,000-row CSV. Very large files need the batched save that task 046 still asks for.
 
 ## Limits by design
 

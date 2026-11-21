@@ -79,3 +79,18 @@ test("tasks 039 to 041: what the workbook has to say about itself is on the read
   assert.match(bad.message, /keyPattern "\(\[" is not a pattern that can be used/);
   reader.close();
 });
+
+test("task 046, the part that is done: a row is found by its key through an index, so a large file does not search the table once per row", async () => {
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const csv = ["code,cost", ...Array.from({ length: 3000 }, (_, i) => `MU-${i + 1},${(i % 97) / 10 + 0.5}`)].join("\n");
+  const t0 = Date.now();
+  const r = await reader.read({ file: { name: "many.csv", bytes: Buffer.from(csv) }, schema: PARTS, map: { schema: "parts", columns: { sku: "code", price: "cost" } } });
+  assert.deepEqual([r.status, r.rows.length, reader.rows(PARTS).length], ["saved", 3000, 3000]);
+  const indexes = (reader.store.db.prepare("PRAGMA index_list(rows_parts)").all() as Array<{ name: string }>).map((i) => i.name);
+  assert.ok(indexes.includes("rows_parts_key"), indexes.join(", "));
+  const plan = (reader.store.db.prepare("EXPLAIN QUERY PLAN DELETE FROM rows_parts WHERE _key = ?").all("x") as Array<{ detail: string }>).map((p) => p.detail).join(" ");
+  assert.match(plan, /USING INDEX rows_parts_key/);
+  // Generous on purpose: before the index this took tens of seconds at this size on a busy machine; with it, well under one.
+  assert.ok(Date.now() - t0 < 20_000, `${Date.now() - t0} ms`);
+  reader.close();
+});
