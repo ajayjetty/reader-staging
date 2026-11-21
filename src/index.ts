@@ -25,6 +25,9 @@ export type Reader = {
   /** A person corrects a value; it shows over every file from then on. Returns the correction's number. Throws when the value does not fit its field. */ correct: Store["correct"];
   /** A person confirms the value that shows. */ confirm: Store["confirm"];
   /** A person settles a disagreement by choosing which file's value shows. */ settle: Store["settle"];
+  /** Every undisputed value of one file confirmed in one go; the rest are returned for a person to look at. */ confirmFile: Store["confirmFile"];
+  /** A note left on a value. */ comment: Store["comment"];
+  /** The notes left on values. */ comments: Store["comments"];
   /** A correction or confirmation taken back. */ undo: (schema: Schema, id: number) => void;
   /** Every correction and confirmation, newest first. */ corrections: Store["corrections"];
   /** Repeated reports as one table over time: one row per key per date, as the files stated it. */ series: (schema: Schema, opts?: SeriesOptions) => SeriesRow[];
@@ -57,6 +60,9 @@ export async function openReader(opts: { dataDir?: string; model?: Model } = {})
     correct: (schema, key, field, given, by) => store.correct(schema, key, field, given, by),
     confirm: (schema, key, field, by) => store.confirm(schema, key, field, by),
     settle: (schema, key, field, pick, by) => store.settle(schema, key, field, pick, by),
+    confirmFile: (schema, file, by) => store.confirmFile(schema, file, by),
+    comment: (schema, key, field, said, who) => store.comment(schema, key, field, said, who),
+    comments: (schema, key, field) => store.comments(schema, key, field),
     undo: (schema, id) => store.undoCorrection(schema, id),
     corrections: (schema) => store.corrections(schema),
     series: (schema, o) => seriesOf(store, schema, o),

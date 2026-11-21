@@ -36,6 +36,10 @@ const HELP = `reader: messy files into typed rows
                                                 mark the value that shows as checked by you
   reader settle --schema <s> --key <key> --field <f> --file <file> [--source <name>] [--who <name>] [--why "<reason>"]
                                                 settle a disagreement: choose which file's value shows
+  reader confirm --schema <s> --file <file> [--who <name>]
+                                                confirm every undisputed value of one file; the rest are listed for you to look at
+  reader comment --schema <s> --key <key> --field <f> --say "<words>" [--who <name>]
+                                                leave a note on a value for whoever looks next (reader comments lists them)
   reader corrections --schema <s> [--format csv] [--out <file>]
                                                 everything a person corrected, confirmed or settled, the undone ones too
   reader undo <number> --schema <s>             take a correction back
@@ -238,7 +242,15 @@ async function main(): Promise<void> {
         if (s.wrong + s.missed + s.invented) process.exitCode = 1;
         break;
       }
+      case "comment": { if (!flags.key || !flags.field || !flags.say) throw new Error('Say which value and what: reader comment --schema <s> --key <key> --field <field> --say "<words>".'); console.log(`Noted (number ${reader.comment(schema, flags.key, flags.field, flags.say, flags.who)}).`); break; }
+      case "comments": for (const c of reader.comments(schema, flags.key, flags.field)) console.log(`#${c.id} ${c.at.slice(0, 10)} ${c.who} on ${c.rowKey} ${c.field}: ${c.said}`); break;
       case "correct": case "confirm": {
+        if (cmd === "confirm" && flags.file) {
+          const got = reader.confirmFile(schema, flags.file, { who: flags.who, why: flags.why });
+          console.log(`Confirmed ${got.confirmed} value${got.confirmed === 1 ? "" : "s"} from ${flags.file}. ${got.left.length} left for you to look at${got.left.length ? ":" : "."}`);
+          for (const l of got.left) console.log(`  ${l.row} ${l.field}: ${l.why}`);
+          break;
+        }
         if (!flags.key || !flags.field) throw new Error(`Say which value: reader ${cmd} --schema <s> --key <key> --field <field>${cmd === "correct" ? " --value <value>" : ""}.`);
         const by = { who: flags.who, why: flags.why };
         if (cmd === "confirm") { console.log(`Confirmed (number ${reader.confirm(schema, flags.key, flags.field, by)}): ${flags.field} of ${flags.key} is marked as checked for as long as this value shows.`); break; }

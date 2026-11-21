@@ -189,9 +189,11 @@ async function source(s, r, field) {
       const ok = el("button", "I checked this value"); ok.type = "button"; ok.addEventListener("click", () => act("/api/confirm", {}));
       fix.append(el("p", "If you know better, say so. Your correction shows over every file from then on; every file's own reading is kept.", "soft"), input("fixvalue", "The right value", "none, for no value", ""));
       const f = s.fields.find((x) => x.name === field); if (f && (f.unit || f.units)) fix.append(input("fixunit", "in", "unit", g.unitShown || f.unit || (f.units || [])[0] || ""));
-      fix.append(input("fixwhy", "Why", "optional", ""), input("fixwho", "Your name", "optional", name), el("br"), save, document.createTextNode(" "));
+      fix.append(input("fixwhy", "Why, or a note", "optional", ""), input("fixwho", "Your name", "optional", name), el("br"), save, document.createTextNode(" "));
       if (g.value != null && g.by !== "confirmed") fix.append(ok, document.createTextNode(" "));
-      fix.append(status); body.append(fix);
+      const note = el("button", "Leave a note"); note.type = "button"; note.addEventListener("click", () => act("/api/comment", { value: $("fixwhy").value.trim() || $("fixvalue").value }));
+      fix.append(note, document.createTextNode(" "), status); body.append(fix);
+      if (g.comments && g.comments.length) { fix.append(el("p", "Notes left on this value:", "soft")); const ul = el("ul"); for (const c of g.comments) ul.append(el("li", c.who + ", " + c.at.slice(0, 10) + ": " + c.said)); fix.append(ul); }
     }
   } catch (e) { body.replaceChildren(el("p", e.message, "bad")); }
 }

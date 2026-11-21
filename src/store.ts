@@ -61,6 +61,7 @@ export class Store {
       CREATE TABLE IF NOT EXISTS corrections (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, row_key TEXT NOT NULL, field TEXT NOT NULL, kind TEXT NOT NULL, cell TEXT NOT NULL, was TEXT NOT NULL,
         who TEXT NOT NULL, why TEXT, at TEXT NOT NULL, undone_at TEXT);
       CREATE TABLE IF NOT EXISTS schemas_seen (name TEXT NOT NULL, hash TEXT NOT NULL, body TEXT NOT NULL, first_seen TEXT NOT NULL, PRIMARY KEY (name, hash));
+      CREATE TABLE IF NOT EXISTS comments (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, row_key TEXT NOT NULL, field TEXT NOT NULL, who TEXT NOT NULL, said TEXT NOT NULL, at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS held (run_id INTEGER PRIMARY KEY, doc_id INTEGER NOT NULL, schema TEXT NOT NULL, payload TEXT NOT NULL);
     `);
     // A store made by an earlier version gets the columns added since.
@@ -384,6 +385,46 @@ export class Store {
       this.projection(schema, -1, []).key(key);
       return id;
     });
+  }
+  /**
+   * EVERY UNDISPUTED VALUE OF ONE FILE CONFIRMED IN ONE GO. A value is confirmed when it shows from that file, is a typed value
+   * (words kept with no value are not), is not already corrected, settled or confirmed, and is not part of a disagreement
+   * nobody has settled. Everything else is left for a person to look at one by one, and counted. The key's own fields are not
+   * confirmed: they are what says which row it is.
+   */
+  confirmFile(schema: Schema, fileName: string, by: { who?: string; why?: string } = {}): { confirmed: number; left: Array<{ row: string; field: string; why: string }> } {
+    if (!this.db.prepare("SELECT 1 FROM documents WHERE name = ?").get(fileName)) throw new Error(`There is no file named "${fileName}" on file.`);
+    const open = new Set(this.conflicts(schema).filter((c) => !c.settled).map((c) => `${c.rowKey}\u001f${c.field}`));
+    const left: Array<{ row: string; field: string; why: string }> = [];
+    let confirmed = 0;
+    for (const row of this.rows(schema)) {
+      if (row._key == null) continue;
+      for (const f of schema.fields) {
+        if (schema.key.includes(f.name) || row[`${f.name}__file`] !== fileName) continue;
+        const where = { row: String(row._key), field: f.name };
+        if (row[f.name] == null) { if (row[`${f.name}__raw`] !== NOT_STATED) left.push({ ...where, why: `the file prints "${row[`${f.name}__raw`]}", which is no typed value` }); continue; }
+        if (row[`${f.name}__by`]) continue;
+        if (open.has(`${row._key}\u001f${f.name}`)) { left.push({ ...where, why: "another reading disagrees and nobody has settled it" }); continue; }
+        this.confirm(schema, String(row._key), f.name, by);
+        confirmed++;
+      }
+    }
+    return { confirmed, left };
+  }
+  /** A NOTE LEFT ON A VALUE, for whoever looks at it next. It changes nothing about the value. */
+  comment(schema: Schema, rowKey: string, field: string, said: string, who?: string): number {
+    const key = rowKey.trim().toLowerCase(), text = said.trim();
+    if (!schema.fields.some((x) => x.name === field)) throw new Error(`"${field}" is no field of ${schema.name}.`);
+    if (!text) throw new Error("A comment needs some words.");
+    this.ensureTable(schema);
+    if (!this.db.prepare(`SELECT 1 FROM ${q(this.tableOf(schema))} WHERE _key = ?`).get(key)) throw new Error(`There is no row "${rowKey}" in ${this.tableOf(schema)}.`);
+    return Number(this.db.prepare("INSERT INTO comments (schema, row_key, field, who, said, at) VALUES (?, ?, ?, ?, ?, ?)").run(schema.name, key, field, (who ?? "").trim() || "a person", text.slice(0, 2000), new Date().toISOString()).lastInsertRowid);
+  }
+  /** The comments on a schema's values, oldest first; on one row, or on one field of it, when asked. */
+  comments(schema: Schema, rowKey?: string, field?: string): Array<{ id: number; rowKey: string; field: string; who: string; said: string; at: string }> {
+    return (this.db.prepare("SELECT id, row_key, field, who, said, at FROM comments WHERE schema = ? AND (? IS NULL OR row_key = ?) AND (? IS NULL OR field = ?) ORDER BY id")
+      .all(schema.name, rowKey?.trim().toLowerCase() ?? null, rowKey?.trim().toLowerCase() ?? null, field ?? null, field ?? null) as Array<{ id: number; row_key: string; field: string; who: string; said: string; at: string }>)
+      .map((c) => ({ id: c.id, rowKey: c.row_key, field: c.field, who: c.who, said: c.said, at: c.at }));
   }
   /** A correction or confirmation taken back. It stays on the record, marked as undone; the row goes back to what the files say. */
   undoCorrection(schema: Schema, id: number): void {

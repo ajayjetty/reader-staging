@@ -265,3 +265,28 @@ test("task 132: a backup is a whole copy, restored into an empty folder; it neve
   assert.throws(() => restoreBackup(copy, live), /already holds a store\. A backup is restored into an empty folder/);
   assert.throws(() => restoreBackup(tmp(), join(tmp(), "x")), /holds no backup/);
 });
+
+test("tasks 081 and 082: a note left on a value; every undisputed value of a file confirmed in one go, the disputed and the untyped left for a person", async () => {
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  await read(reader, "october.csv", "2026-10-01", "A-1,1.00,2,Yes\nA-2,ask,1,No\n");
+  await read(reader, "november.csv", "2026-11-01", "A-1,1.30,2,Yes\nA-3,9.00,3,Yes\n");
+  // A note changes nothing about the value, and is there for the next person.
+  const n = reader.comment(PARTS, "A-1", "price", "Ask the supplier which month is right.", "Sam");
+  reader.comment(PARTS, "a-1", "price", "They say November.", "Lee");
+  assert.deepEqual(reader.comments(PARTS, "A-1", "price").map((c) => [c.id, c.who, c.said]), [[n, "Sam", "Ask the supplier which month is right."], [n + 1, "Lee", "They say November."]]);
+  assert.deepEqual([reader.comments(PARTS).length, reader.comments(PARTS, "A-2").length, reader.rows(PARTS).find((r) => r.sku === "A-1")!.price__by], [2, 0, null]);
+  assert.throws(() => reader.comment(PARTS, "A-1", "price", "   "), /A comment needs some words/);
+  assert.throws(() => reader.comment(PARTS, "Z-9", "price", "x"), /There is no row "Z-9"/);
+  // November's values, confirmed in one go. A-1's price is disputed by October's list and is left; the rest of what shows from November is confirmed.
+  const got = reader.confirmFile(PARTS, "november.csv", { who: "Sam" });
+  assert.deepEqual(got.left, [{ row: "a-1", field: "price", why: "another reading disagrees and nobody has settled it" }]);
+  const by = (sku: string) => { const r = reader.rows(PARTS).find((x) => x.sku === sku)!; return [r.price__by, r.weight__by, r.stocked__by]; };
+  assert.deepEqual([got.confirmed, by("A-1"), by("A-3"), by("A-2")], [5, [null, "confirmed", "confirmed"], ["confirmed", "confirmed", "confirmed"], [null, null, null]]);
+  // October's: A-2's price is words, and is left with the reason. Its other values show from October and are confirmed. A-1 shows from November now, so October confirms nothing of it.
+  const oct = reader.confirmFile(PARTS, "october.csv");
+  assert.deepEqual([oct.confirmed, oct.left], [2, [{ row: "a-2", field: "price", why: 'the file prints "ask", which is no typed value' }]]);
+  // Doing it again confirms nothing twice.
+  assert.equal(reader.confirmFile(PARTS, "november.csv").confirmed, 0);
+  assert.throws(() => reader.confirmFile(PARTS, "january.csv"), /There is no file named "january.csv"/);
+  reader.close();
+});

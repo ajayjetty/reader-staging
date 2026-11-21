@@ -98,8 +98,8 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [ ] **078.** Corrections feed the parser: a corrected layout's next read is given the correction as an example. Proof: recorded eval showing the same mistake not repeated.
 - [x] **079.** Undo and history for every correction: an undone correction stays on the record, marked; the row goes back to the correction before it, or to what the files say. Proof: tests.
 - [x] **080.** Export what a person changed, as a report. Proof: `reader corrections --format csv`: one line per correction, confirmation or choice, with what it was, what it is now, who, why, and whether it was undone; test.
-- [ ] **081.** Comments on a value, for a second reviewer. Proof: test; shown in the panel.
-- [ ] **082.** Bulk actions: accept all values of a file with no flags. Proof: test that flagged ones are left out.
+- [x] **081.** Comments on a value, for a second reviewer: a note changes nothing about the value and is shown with it. Proof: test; shown in the web panel (`reader comment`, `reader comments`).
+- [x] **082.** Bulk actions: confirm every undisputed value of a file in one go (`reader confirm --file`). Proof: test that a value another reading disputes, and words kept with no value, are left out and listed with the reason.
 - [ ] **083.** Accessibility pass on the whole web screen: labels, focus order, contrast, screen reader run. Proof: a written checklist with each item checked in a browser.
 - [ ] **084.** Worked example: "Checking 500 values in ten minutes". Proof: timed by a person on the demo set, the time stated as one person's time.
 - [ ] **085.** Blog draft: "A reader that tells you when it is not sure". Proof: draft in `docs/blog/`.

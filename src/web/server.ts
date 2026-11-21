@@ -78,6 +78,7 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
           return { file: h.file, source: h.stated_source, kind: h.source_kind, day: h.observed_on, twice: !!h.dup, ...(c ?? { value: null, unit: null, basis: null, raw: "Not stated", page: null }) };
         });
         return json(res, 200, { field, value: row[field] ?? null, unit: row[`${field}__unit`] ?? null, basis: row[`${field}__basis`] ?? null, raw: row[`${field}__raw`] ?? "Not stated", page, file, cell: row[`${field}__cell`] ?? null,
+          comments: row._key == null ? [] : reader.comments(s, String(row._key), field),
           key: row._key ?? null, by: row[`${field}__by`] ?? null, isKey: s.key.includes(field), unitShown: row[`${field}__unit`] ?? null,
           pageText: file && page ? reader.store.pageText(file, page) : null, placed: reader.box(s, Number(row._reading_id), field), layout: file && page ? reader.store.runsOf(file, page) : null, sheet: file && page ? reader.store.pageOf(file, page)?.label ?? null : null, readings });
       }
@@ -99,10 +100,11 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
         // A write must carry the page's own header, which another site's form cannot send.
         if (req.headers["x-reader"] !== "1") return json(res, 403, { error: "Not from this screen." });
         // A PERSON'S OWN WORD ON A VALUE: correct it, confirm it, or take a correction back.
-        if (p === "/api/correct" || p === "/api/confirm" || p === "/api/undo" || p === "/api/settle") {
+        if (p === "/api/correct" || p === "/api/confirm" || p === "/api/undo" || p === "/api/settle" || p === "/api/comment") {
           const b = JSON.parse((await body(req, 20_000)).toString("utf8")) as { schema?: string; key?: string; field?: string; value?: string; unit?: string; who?: string; why?: string; id?: number; file?: string; source?: string | null };
           const s = schemaOf(b.schema ?? null);
           if (p === "/api/undo") { reader.undo(s, Number(b.id)); return json(res, 200, { undone: Number(b.id) }); }
+          if (p === "/api/comment") return json(res, 200, { id: reader.comment(s, String(b.key ?? ""), String(b.field ?? ""), String(b.value ?? ""), b.who) });
           if (p === "/api/settle") return json(res, 200, { id: reader.settle(s, String(b.key ?? ""), String(b.field ?? ""), { file: String(b.file ?? ""), source: b.source ?? null }, { who: b.who, why: b.why }) });
           const f = s.fields.find((x) => x.name === b.field);
           if (!f || !b.key) throw new Error("Say which row and which field.");
