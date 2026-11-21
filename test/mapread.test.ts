@@ -315,9 +315,18 @@ test("task 047: CSV dialects. A byte-order mark, an older Windows encoding, UTF-
   const bom = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from("code,cost\nA-1,2\n")]);
   assert.ok((await fileText("b.csv", bom)).text.startsWith("code,cost"));
   // A file saved in Windows-1252: "Café" with one byte for the e-acute, which is not sound UTF-8.
-  assert.equal(textOfBytes(Buffer.from([0x43, 0x61, 0x66, 0xe9, 0x2c, 0x31])), "Café,1");
-  assert.equal(textOfBytes(Buffer.from("Café,1", "utf8")), "Café,1");
-  assert.equal(textOfBytes(Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from("a,b", "utf16le")])), "a,b");
+  assert.deepEqual(textOfBytes(Buffer.from([0x43, 0x61, 0x66, 0xe9, 0x2c, 0x31])), {
+    text: "Café,1",
+    readAs: "Windows-1252",
+  });
+  assert.deepEqual(textOfBytes(Buffer.from("Café,1", "utf8")), { text: "Café,1", readAs: "UTF-8" });
+  assert.equal(textOfBytes(Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from("a,b", "utf16le")])).text, "a,b");
+  // Reading a file as Windows-1252 is a choice the file did not ask for, so the read says it; a UTF-8 file says nothing.
+  assert.match(
+    (await fileText("old.csv", Buffer.from([0x43, 0x61, 0x66, 0xe9, 0x2c, 0x31]))).notes![0],
+    /not UTF-8 and does not say what it is; it was read as Windows-1252/,
+  );
+  assert.equal((await fileText("new.csv", Buffer.from("Café,1", "utf8"))).notes, undefined);
   // A quoted cell that holds a line break is one cell of one row; the row is numbered by the line it starts on.
   const text = 'code,what,cost\nA-1,"Bolt,\nlong, with a ""quoted"" word",1.50\nB-1,Pin,0.20\n';
   assert.deepEqual(

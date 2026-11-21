@@ -11,7 +11,7 @@ nice -n 10 npx tsc --noEmit || { echo "The type check failed. Nothing was commit
 nice -n 10 npx eslint . || { echo "The linter found something. Nothing was committed."; exit 1; }
 nice -n 10 npx prettier --check . > /dev/null || { nice -n 10 npx prettier --check . | tail -5; echo "Some files are not formatted (npm run format). Nothing was committed."; exit 1; }
 # The rules a reader of the code is promised: boundaries, no word decisions, settings that match their documentation.
-for check in check-boundaries check-no-word-decisions check-settings; do
+for check in check-boundaries check-no-word-decisions check-reviewed check-settings; do
   node scripts/$check.mjs > /dev/null || { node scripts/$check.mjs; echo "$check failed. Nothing was committed."; exit 1; }
 done
 out=$(nice -n 10 npm test 2>&1)
@@ -19,7 +19,7 @@ echo "$out" | grep -E "^# (pass|fail)"
 echo "$out" | grep -q "^# fail 0" || { echo "$out" | grep "^not ok"; echo "Tests failed. Nothing was committed."; exit 1; }
 # Every ticked task must have its evidence; the result of the run just made is written at the top of EVIDENCE.md.
 passed=$(echo "$out" | grep "^# pass" | sed 's/# pass //')
-node scripts/evidence.mjs "$(date -u +%Y-%m-%d), \`npm test\`: $passed pass, 0 fail (Node $(node -v), $(uname -s)); type check, linter, format check, boundary, word-decision and settings checks and scan clean. It is the check of the commit that carries this file." || { echo "A ticked task has no evidence. Nothing was committed."; exit 1; }
+node scripts/evidence.mjs "$(date -u +%Y-%m-%d), \`npm test\`: $passed pass, 0 fail (Node $(node -v), $(uname -s)); type check, linter, format check, boundary, word-decision, catch-and-delete and settings checks and scan clean. It is the check of the commit that carries this file." || { echo "A ticked task has no evidence. Nothing was committed."; exit 1; }
 git add -A
 sh scripts/scan.sh > /dev/null || { sh scripts/scan.sh | grep -v "^ok"; echo "The scan found something. Nothing was committed."; exit 1; }
 git commit -q -m "$1

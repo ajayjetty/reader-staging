@@ -215,16 +215,19 @@ export async function spreadsheetRead(buffer: Buffer): Promise<{ text: string; n
 
 /**
  * A text file's bytes as text. UTF-8, with its byte-order mark taken off; UTF-16 when the file's first bytes say so; and when
- * the bytes are not sound UTF-8 (a file saved by an older program), Windows-1252, which reads every byte. Pure.
+ * the bytes are not sound UTF-8 (a file saved by an older program), Windows-1252, which reads every byte. It says which it took. Pure.
  */
-export function textOfBytes(buffer: Buffer): string {
-  if (buffer[0] === 0xff && buffer[1] === 0xfe) return new TextDecoder("utf-16le").decode(buffer.subarray(2));
-  if (buffer[0] === 0xfe && buffer[1] === 0xff) return new TextDecoder("utf-16be").decode(buffer.subarray(2));
+export function textOfBytes(buffer: Buffer): { text: string; readAs: "UTF-8" | "UTF-16" | "Windows-1252" } {
+  if (buffer[0] === 0xff && buffer[1] === 0xfe)
+    return { text: new TextDecoder("utf-16le").decode(buffer.subarray(2)), readAs: "UTF-16" };
+  if (buffer[0] === 0xfe && buffer[1] === 0xff)
+    return { text: new TextDecoder("utf-16be").decode(buffer.subarray(2)), readAs: "UTF-16" };
   const from = buffer[0] === 0xef && buffer[1] === 0xbb && buffer[2] === 0xbf ? 3 : 0;
   try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(from));
+    return { text: new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(from)), readAs: "UTF-8" };
   } catch {
-    return new TextDecoder("windows-1252").decode(buffer.subarray(from));
+    // Not sound UTF-8. The file does not say what it is, so this is a choice, and the caller says it was made.
+    return { text: new TextDecoder("windows-1252").decode(buffer.subarray(from)), readAs: "Windows-1252" };
   }
 }
 
@@ -337,7 +340,21 @@ export async function fileText(
   }
   if (ext === "doc" || (oldOffice && ext !== "xls"))
     throw new Error(`"${fileName}" is an older Word file (.doc), which is not read. Save it as .docx or as a PDF.`);
-  if (TEXT_KINDS.includes(ext)) return { text: clean(textOfBytes(buffer).trim()), pdfPages: null };
+  if (TEXT_KINDS.includes(ext)) {
+    const { text, readAs } = textOfBytes(buffer);
+    return {
+      text: clean(text.trim()),
+      pdfPages: null,
+      // A file that is not UTF-8 does not say what it is. Reading it as Windows-1252 is a choice, so it is said.
+      ...(readAs === "Windows-1252"
+        ? {
+            notes: [
+              "this file is not UTF-8 and does not say what it is; it was read as Windows-1252. If letters with accents look wrong, save it again as UTF-8",
+            ],
+          }
+        : {}),
+    };
+  }
   throw new Error(
     `"${fileName}" is a kind of file that is not read (${ext || "no extension"}). Read: ${READABLE.join(", ")}.`,
   );

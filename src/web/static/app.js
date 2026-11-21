@@ -8,6 +8,22 @@ const el = (tag, text, cls) => {
   return e;
 };
 let schemas = [];
+// The name a person last gave for their corrections, kept in this browser so they need not type it each time. A browser
+// may refuse storage (a private window): then no name is remembered and the person types it, which is all that is lost.
+const rememberedName = () => {
+  try {
+    return localStorage.getItem("reader-name") || "";
+  } catch {
+    return "";
+  }
+};
+const rememberName = (name) => {
+  try {
+    localStorage.setItem("reader-name", name);
+  } catch {
+    return;
+  }
+};
 const current = () => schemas.find((s) => s.name === $("schema").value);
 const api = async (path, opts) => {
   const r = await fetch(path, opts);
@@ -169,12 +185,7 @@ async function show() {
   // Each disagreement, with a way to settle it: choose which file's value shows. One a person has settled says who.
   const PERSON = "a person's correction";
   const settle = async (c, side) => {
-    let who = "";
-    try {
-      who = localStorage.getItem("reader-name") || "";
-    } catch {
-      /* the browser may refuse storage; the remembered name is only a convenience */
-    }
+    const who = rememberedName();
     try {
       await api("/api/settle", {
         method: "POST",
@@ -386,19 +397,10 @@ async function source(s, r, field) {
         w.append(i);
         return w;
       };
-      let name = "";
-      try {
-        name = localStorage.getItem("reader-name") || "";
-      } catch {
-        /* the browser may refuse storage; the remembered name is only a convenience */
-      }
+      const name = rememberedName();
       const act = async (path, more) => {
         const who = $("fixwho").value.trim();
-        try {
-          localStorage.setItem("reader-name", who);
-        } catch {
-          /* the browser may refuse storage; the remembered name is only a convenience */
-        }
+        rememberName(who);
         try {
           await api(path, {
             method: "POST",

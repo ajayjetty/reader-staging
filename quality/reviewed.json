@@ -1,0 +1,274 @@
+{
+  "catches": {
+    "src/cli.ts": [
+      {
+        "text": "(e: unknown) => { console.error((e as Error)?.message ?? e); process.exit(1); }",
+        "kind": "says",
+        "why": "The top of the command: the failure's sentence is printed and the command ends with a failing exit code."
+      }
+    ],
+    "src/doctor.ts": [
+      {
+        "text": "out.push({ name: \"Data folder\", ok: false, said: `${dir} cannot be written (${(e as Error).message})` });",
+        "kind": "says",
+        "why": "The doctor's job is to report: the failed check is listed as failed, with the reason."
+      },
+      {
+        "text": "out.push({ name, ok: false, said: explainModelError(e).said });",
+        "kind": "says",
+        "why": "The doctor's job is to report: the failed check is listed as failed, with the reason."
+      }
+    ],
+    "src/extract.ts": [
+      {
+        "text": "(e: unknown) => a.log(`a file the call wrote (${id}) could not be looked at: ${(e as Error)?.message ?? e}`)",
+        "kind": "says",
+        "why": "A file the model's call wrote could not be fetched: written to the run's log; the hand-back check then fails on the missing file with its own sentence."
+      },
+      {
+        "text": "return { why: `page ${pageNo}: a line of the page read is not whole JSON` };",
+        "kind": "returns-failure",
+        "why": "Returns a typed {why}; the caller flags the page as not read."
+      },
+      {
+        "text": "lines = { why: `page ${pageNo}: the page read failed (${(e as Error)?.message ?? e})` };",
+        "kind": "returns-failure",
+        "why": "Becomes a typed {why}; the page is flagged as not read and the read says so."
+      }
+    ],
+    "src/handback.ts": [
+      {
+        "text": "flags.push(`${REPORT_FILE} is not whole JSON; the read is taken with no report`);",
+        "kind": "says",
+        "why": "A line or report that is not whole JSON is refused by name in the flags; the rest of the hand-back is still checked."
+      },
+      {
+        "text": "refused.push({ file, line: i + 1, why: \"not whole JSON\" });",
+        "kind": "says",
+        "why": "A line or report that is not whole JSON is refused by name in the flags; the rest of the hand-back is still checked."
+      }
+    ],
+    "src/index.ts": [
+      {
+        "text": "() => undefined",
+        "kind": "quiet",
+        "why": "Only the queue's own copy of the promise is quieted, so one failed read does not block the next. The caller holds the original promise and gets the failure in full."
+      }
+    ],
+    "src/mapread.ts": [
+      {
+        "text": "return { rows: [], notes: [], why: `the map's keyPattern \"${map.keyPattern}\" is not a pattern that can be used",
+        "kind": "returns-failure",
+        "why": "A keyPattern that is not a usable pattern returns a typed {why}; the read fails with that sentence."
+      }
+    ],
+    "src/model/anthropic.ts": [
+      {
+        "text": "if (spent) throw new Error( `the spending cap of $${capUsd()} for one read was reached while the model was sti",
+        "kind": "rethrows",
+        "why": "Rethrown as a ModelError with a plain sentence (or as the spending-cap sentence when the cap ended the call)."
+      },
+      {
+        "text": "const said = `a copy of the file sent to the model vendor (${id}) could not be deleted (${explainModelError(e)",
+        "kind": "says",
+        "why": "A copy at the vendor that could not be deleted becomes a note on the read (a flag the user sees) and a line on standard error."
+      },
+      {
+        "text": "(e: unknown) => { throw new ModelError(explainModelError(e), e); }",
+        "kind": "rethrows",
+        "why": "Rethrown as a ModelError with a plain sentence."
+      }
+    ],
+    "src/read.ts": [
+      {
+        "text": "noPlaces = true;",
+        "kind": "says",
+        "why": "The PDF is still read; a flag says its values have a page but no box."
+      },
+      {
+        "text": "if (e instanceof NoRoundInTime && runId != null) { const message = `${name} is held for review: ${e.message}. ",
+        "kind": "returns-failure",
+        "why": "Every failure of a read ends here: it is stored on the run and returned as a failed (or held) result with its sentence. Nothing is saved from a failed read."
+      }
+    ],
+    "src/schema.ts": [
+      {
+        "text": "throw new Error(`${path} is not whole JSON.`, { cause: e });",
+        "kind": "rethrows",
+        "why": "Rethrown naming the file that is not whole JSON."
+      }
+    ],
+    "src/store.ts": [
+      {
+        "text": "this.db.exec(\"ROLLBACK\");",
+        "kind": "rethrows",
+        "why": "The transaction is rolled back and the failure rethrown unchanged."
+      }
+    ],
+    "src/text.ts": [
+      {
+        "text": "return { text: new TextDecoder(\"windows-1252\").decode(buffer.subarray(from)), readAs: \"Windows-1252\" };",
+        "kind": "says",
+        "why": "Bytes that are not UTF-8 are read as Windows-1252 and the result says so (readAs); the read carries a note."
+      },
+      {
+        "text": "throw new Error(`\"${fileName}\" could not be opened as a spreadsheet. Save it again as .xlsx and try again.`, {",
+        "kind": "rethrows",
+        "why": "Rethrown as one plain sentence naming the file and what to do, with the cause kept."
+      },
+      {
+        "text": "return { text, pdfPages: pages, notes: [ `this PDF's form fields could not be looked at (${(e as Error)?.messa",
+        "kind": "says",
+        "why": "The PDF's text is still read; a note says its form fields could not be looked at."
+      },
+      {
+        "text": "if ((e as Error)?.name === \"PasswordException\") throw new Error( `\"${fileName}\" is protected by a password, so",
+        "kind": "rethrows",
+        "why": "Rethrown as one plain sentence naming the file and what to do, with the cause kept."
+      },
+      {
+        "text": "throw new Error( `\"${fileName}\" could not be opened as a Word file. Save it again from Word as .docx, or as a ",
+        "kind": "rethrows",
+        "why": "Rethrown as one plain sentence naming the file and what to do, with the cause kept."
+      }
+    ],
+    "src/watch.ts": [
+      {
+        "text": "() => null",
+        "kind": "quiet",
+        "why": "Only the look for a saved column map is skipped. The file is read on the next line, which meets the same failure and reports it; the file is moved to failed/ with the reason beside it."
+      }
+    ],
+    "src/web/server.ts": [
+      {
+        "text": "if (!res.headersSent) json(res, 400, { error: e instanceof SyntaxError ? \"That is not whole JSON.\" : ((e as Er",
+        "kind": "says",
+        "why": "The request is answered with status 400 and the failure's sentence."
+      }
+    ],
+    "src/web/static/app.js": [
+      {
+        "text": "return \"\";",
+        "kind": "quiet",
+        "why": "The browser refused storage (a private window): no name is remembered and the person types it. Nothing they asked for is lost."
+      },
+      {
+        "text": "return;",
+        "kind": "quiet",
+        "why": "The browser refused storage: the name is not remembered for next time. Nothing they asked for is lost."
+      },
+      {
+        "text": "const card = el(\"div\", null, \"card\");",
+        "kind": "says",
+        "why": "The failure's sentence is shown on the screen where the person was working."
+      },
+      {
+        "text": "status.textContent = e.message;",
+        "kind": "says",
+        "why": "The failure's sentence is shown on the screen where the person was working."
+      },
+      {
+        "text": "body.replaceChildren(el(\"p\", e.message, \"bad\"));",
+        "kind": "says",
+        "why": "The failure's sentence is shown on the screen where the person was working."
+      },
+      {
+        "text": "card.replaceChildren(el(\"p\", f.name + \": \" + e.message, \"bad\"));",
+        "kind": "says",
+        "why": "The failure's sentence is shown on the screen where the person was working."
+      },
+      {
+        "text": "$(\"saved\").textContent = e.message;",
+        "kind": "says",
+        "why": "The failure's sentence is shown on the screen where the person was working."
+      },
+      {
+        "text": "(e) => { $(\"log\").append(el(\"p\", e.message, \"bad\")); }",
+        "kind": "says",
+        "why": "The failure's sentence is shown on the screen where the person was working."
+      }
+    ]
+  },
+  "deletes": {
+    "src/cli.ts": [
+      {
+        "text": "rmSync(dataDir, { recursive: true, force: true })",
+        "kind": "temporary",
+        "why": "The demo's own folder (.reader-demo, and only a folder of that name) is emptied so each demo starts from nothing."
+      }
+    ],
+    "src/doctor.ts": [
+      {
+        "text": "rmSync(probe)",
+        "kind": "temporary",
+        "why": "The doctor's own probe file, written a line earlier to test that the data folder can be written."
+      }
+    ],
+    "src/model/anthropic.ts": [
+      {
+        "text": "client.beta.files.delete(id)",
+        "kind": "vendor",
+        "why": "The copy of the file uploaded to the model vendor for this read, removed when the read ends. The user's file on this machine is untouched."
+      }
+    ],
+    "src/store.ts": [
+      {
+        "text": "\"DELETE FROM conflicts WHERE schema = ? AND doc_id = ? AND kind = 'within_file'\"",
+        "kind": "derived",
+        "why": "Disagreements are worked out from the readings on file and are worked out again in the same transaction. A person's settling of one is kept in corrections, which nothing deletes."
+      },
+      {
+        "text": "`DELETE FROM ${t} WHERE _doc_id = ?`",
+        "kind": "derived",
+        "why": "The rows table is a projection of the readings and is put together again from them in the same transaction."
+      },
+      {
+        "text": "`DELETE FROM ${t} WHERE _key = ?`",
+        "kind": "derived",
+        "why": "The rows table is a projection of the readings and is put together again from them in the same transaction."
+      },
+      {
+        "text": "\"DELETE FROM conflicts WHERE schema = ? AND row_key = ? AND kind = 'across_files'\"",
+        "kind": "derived",
+        "why": "Disagreements are worked out from the readings on file and are worked out again in the same transaction. A person's settling of one is kept in corrections, which nothing deletes."
+      },
+      {
+        "text": "\"DELETE FROM readings WHERE doc_id = ?\"",
+        "kind": "erase",
+        "why": "forget: the one place a user's readings are deleted. The user asks for it by the file's name; it is the erase that privacy needs and it erases every copy. It is not undone; restore from a backup."
+      },
+      {
+        "text": "`DELETE FROM ${t} WHERE _doc_id = ? AND _key IS NULL`",
+        "kind": "erase",
+        "why": "Part of forget: the user asked by name for this file to be erased (see the entry for readings)."
+      },
+      {
+        "text": "`DELETE FROM ${table} WHERE doc_id = ?`",
+        "kind": "erase",
+        "why": "Part of forget: the file's pages, runs and other records."
+      },
+      {
+        "text": "\"DELETE FROM documents WHERE id = ?\"",
+        "kind": "erase",
+        "why": "Part of forget: the file's own record."
+      },
+      {
+        "text": "rmSync(join(this.dir, \"files\", doc.stored_as), { force: true })",
+        "kind": "erase",
+        "why": "Part of forget: the stored copy of the original file."
+      },
+      {
+        "text": "\"DELETE FROM held WHERE run_id = ?\"",
+        "kind": "temporary",
+        "why": "A read held for review waits in held. When a person releases it, its rows are saved as readings and only then is this holding copy removed; the run records the release."
+      }
+    ],
+    "src/watch.ts": [
+      {
+        "text": "sizes.delete(name)",
+        "kind": "not-data",
+        "why": "A Map entry in memory (the file's last seen size), not stored data."
+      }
+    ]
+  }
+}
