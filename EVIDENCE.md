@@ -6,7 +6,7 @@ For every ticked task: the test that proves it, by file and title, or the other 
 Run them all with `npm test`. A proof that says "checked by hand" was looked at once by a person or an agent and
 cannot be re-run from this file; it is weaker than a test and is marked so that nobody takes it for one.
 
-**Last full check:** 2026-11-21, `npm test`: 106 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check, boundary, word-decision, catch-and-delete and settings checks and scan clean. It is the check of the commit that carries this file.
+**Last full check:** 2026-11-21, `npm test`: 106 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check, boundary, word-decision, catch-and-delete, settings and README-claims checks and scan clean. It is the check of the commit that carries this file.
 
 69 of 200 tasks are ticked. 106 tests; 41 of them guard behaviour that no single task names.
 

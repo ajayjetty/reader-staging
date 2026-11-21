@@ -7,7 +7,7 @@ Reader measured against `QUALITY.md`, the OpenJetty standard, in three levels. T
 | | Pass | Partly | Fail | Not run | Does not apply |
 |---|---|---|---|---|---|
 | Level 1 (19 checks) | 12 | 4 | 0 | 0 | 3 |
-| Level 2 (43 checks) | 7 | 16 | 7 | 6 | 7 |
+| Level 2 (43 checks) | 7 | 17 | 6 | 6 | 7 |
 | Level 3 (18 checks) | not audited and none is claimed; two were looked at early and are listed below | | | | |
 
 ## Worst first
@@ -15,7 +15,7 @@ Reader measured against `QUALITY.md`, the OpenJetty standard, in three levels. T
 What a person deciding whether to adopt this should read before anything else.
 
 1. **C6, D2: the real-model path has no recorded run.** Fail. The stand-in is the only proof that the model flow works, which is exactly what C6 forbids. Needs a key for this project (the owner's step). Until then the README must not state how the model behaves as fact.
-2. **L1, L2: the README's claims are not mapped to proofs.** Fail. There is no `quality/CLAIMS.md` and no check. Some sentences describe unrun model behaviour ("minutes, not seconds"; that the vendor deletes copies after a day) as fact.
+2. **L1, L2: the README's claims.** Was a fail when this audit began; now partly met. Every bullet has a row in `quality/CLAIMS.md`, kept by a check; five bullets are marked unproven and say so in the README. Mapping them found the README describing the layout fingerprint wrongly, now corrected.
 3. **G1 to G4, C7: there are no accounts.** Does not apply as written, and that is a limit, not a pass: Reader is one person's store on one machine, and the web screen listens on 127.0.0.1 with no sign-in. It must not be put on a network.
 4. **A8: `src/store.ts` is 1,373 lines.** Fail. It is the one file that writes SQL (a rule this audit enforces), and it has grown to hold the projection, corrections, backup and forget. It should be split into files behind the same boundary.
 5. **A1, K2, L6: missing documents.** Fail. No `ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md` or `CODE_OF_CONDUCT.md`.
@@ -87,8 +87,8 @@ What a person deciding whether to adopt this should read before anything else.
 | J5 Health endpoint, stuck call times out | Fail | No health endpoint. A stuck stream is given up after a set time, but that path has no test |
 | K2 Upgrading documented | Fail | No `UPGRADING.md`. The upgrade itself is tested (K1) |
 | K5 Rollback | Does not apply | Nothing is deployed |
-| L1 Every README claim has a proof | **Fail** | No claims map, no check |
-| L2 README promises nothing unbuilt | Partly | Some sentences state unrun model behaviour as fact |
+| L1 Every README claim has a proof | Partly | `quality/CLAIMS.md` gives every bullet of the README its proof, and `scripts/check-claims.mjs` fails in CI when a bullet has no row or a named test is gone. Of 42 bullets, 26 rest on tests and 5 are marked unproven (what the real model does, and uses nobody has run). The running prose between bullets is not covered |
+| L2 README promises nothing unbuilt | Partly | Reworded in this audit: the parser step, the time a first read takes, what the vendor keeps, and the fingerprint (which the README had described wrongly). The README still describes the model flow, which is built and not run |
 | L3 Quick start from a clean machine | Partly | CI installs and tests from a clean clone. It does not run `sh setup.sh`, the documented quick start |
 | L4 Settings documented | Pass | A check in CI; it found three undocumented settings |
 | L5 Links work | Not run | |
@@ -108,7 +108,7 @@ In commit order, each with its test: readings deleted on a re-read are now kept 
 
 ## Order of work from here
 
-1. `quality/CLAIMS.md` and its check; reword every README sentence about the model that no run supports (L1, L2).
+1. Done since the audit began: `quality/CLAIMS.md` and its check. Still open: the README's prose between bullets.
 2. `ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md` (A1, K2, L6).
 3. Split `src/store.ts` behind the same boundary (A8).
 4. A health endpoint, and a test that a stuck call ends with a clear sentence (J5).

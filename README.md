@@ -4,7 +4,7 @@
 
 You say what rows you want. You drop in PDFs and spreadsheets. You get typed rows back, and every value carries five things with it: its **unit**, its **basis**, the **words exactly as printed**, the **page**, and the **file** it came from.
 
-A value the file does not state is stored as **"Not stated"**. It is never guessed, worked out, or carried over from the row above.
+A value the file does not state is stored as **"Not stated"**. Reader's own code never guesses a value, works one out, or carries one over from the row above (the one exception is a cell a spreadsheet itself merges down several rows, and that is flagged). A model is told the same rule and can still slip, which is why the printed words and the page sit beside every value.
 
 Reader is an open-source tool from OpenJetty, under the MIT licence. Use it as a library, as a command, or through a small web screen that runs on your own machine.
 
@@ -171,7 +171,7 @@ Each file that is read moves to `inbox/done/`; one that cannot be read moves to 
 
 ## Three ways to use it
 
-**As a command.** `npm run reader -- help` lists everything: `read`, `rows`, `export`, `conflicts`, `history`, `runs`, `release`, `schemas`, `serve`, `demo`.
+**As a command.** `npm run reader -- help` lists every command. The ones used most: `read`, `rows`, `export`, `conflicts`, `history`, `correct`, `series`, `watch`, `runs`, `serve`, `demo`.
 
 **As a web screen.** `npm run serve`, then open `http://127.0.0.1:4380`. Pick a schema, drop files, click a value to see where it came from: for a PDF, a picture of the page with the value boxed; for a sheet, its cell; and every other reading of that row. It answers on your own machine only.
 
@@ -255,8 +255,8 @@ Also kept: every reading every file gave (`readings`), every disagreement (`conf
 ## How it works
 
 1. **Text.** The file's text is taken page by page. No word is cut.
-2. **Layout fingerprint.** A hash of the layout's shape (letters and digits reduced to marks), not of its words. Two reports from one template share it.
-3. **Parser.** The model is given the file in its code sandbox and writes a small parser for that layout, runs it, checks its own output (lines it missed, pages with no rows, the count the document states), and fixes it. The loop is capped in code at 3 fix rounds or 12 minutes, whichever comes first.
+2. **Layout fingerprint.** A hash of the template's own words (the lines and labels that hold no figure) and of the table's shape, not of the data. Two reports from one template are meant to share it. The rule is simple and it misses. Measured on made-up layouts: 30 of 30 twin pairs in a first set; in a harder set, 4 of 10 by the fingerprint alone and 8 of 10 with the heading row as a second key ([scorecard](eval/scorecards/fingerprint.md)). Both sets were used to shape the rule, so neither is a fair test of it any more.
+3. **Parser.** The model is given the file in its code sandbox and is asked to write a small parser for that layout, run it, check its own output (lines it missed, pages with no rows, the count the document states), and fix it. The loop is capped in code at 3 fix rounds or 12 minutes, whichever comes first. This step is the one that has not been run against the real model yet.
 4. **Check.** Every line that comes back is checked in code against your schema. A value of the wrong type is stored as none with its printed words, and flagged. Nothing refuses the whole file.
 5. **Page fallback.** A page the parser left failing is read by itself. If too many pages fail (more than 10, or more than a fifth of a document longer than 5 pages), nothing is saved and the read is held for you to look at.
 6. **Save.** One transaction per document. If any part fails, nothing of that document is stored.
@@ -266,11 +266,13 @@ When two files read the same row, the row that shows is put together field by fi
 
 ## Use cases
 
+What it is built for. Only the first and the last have been run end to end, on made-up files with no model; the others are what the design is for and have not been shown.
+
 - Supplier price lists and stock exports, in whatever layout each supplier sends, into one table.
 - Invoices and statements into lines you can total and check (`schemas/invoice_lines.json`).
 - Inspection reports, test sheets and equipment schedules into readings (`schemas/equipment_readings.json`).
 - Market reports and surveys that gather several sources, where you need to see who said what.
-- Any monthly report that arrives as the same PDF with new numbers.
+- Any monthly report that arrives in the same layout with new numbers.
 
 Each of these is worked through, with what is proven today and what is not, in [docs/USE-CASES.md](docs/USE-CASES.md). One of them runs end to end with no key: [twelve suppliers, twelve spreadsheets, one table](docs/examples/twelve-suppliers/) (`npm run example:suppliers`). Where spreadsheets stand in full: [docs/SPREADSHEETS.md](docs/SPREADSHEETS.md).
 
@@ -284,7 +286,7 @@ Each of these is worked through, with what is proven today and what is not, in [
 
 ## Honest limits
 
-- **Slow and costly the first time it sees a layout.** The model writes and tests a program for that layout, which is minutes, not seconds, and uses a capable model with a code sandbox. We have not measured cost in this repository, so we give no figure.
+- **Slow and costly the first time it sees a layout.** The model writes and tests a program for that layout, using a capable model with a code sandbox. We expect that to take minutes, not seconds. We have measured neither the time nor the cost, so we give no figure for either.
 - **A kept parser is not free.** The next file of the same layout skips the writing, but the kept parser is still run in the model's sandbox, so it is still one model call.
 - **One model vendor.** Anthropic's API, with its Files API and code execution tool. No other vendor is supported.
 - **No OCR of its own.** A scanned PDF with no text layer is refused with a sentence saying so. Run it through an OCR tool first.
@@ -298,7 +300,7 @@ More in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 ## Your data and your key
 
 - Your key lives in `.env`, which git ignores. It is read once and sent only to the model vendor's API.
-- With a key set, each file you read, and its text, is uploaded to the model vendor so its sandbox can open it. Reader asks the vendor to delete those copies when the read ends.
+- With a key set, each file you read, and its text, is uploaded to the model vendor so its sandbox can open it. Reader asks the vendor to delete those copies when the read ends, and says so on the read if a delete fails. What the vendor keeps and for how long is the vendor's policy, not something Reader can promise.
 - With no key, nothing leaves your machine.
 
 See [SECURITY.md](SECURITY.md).

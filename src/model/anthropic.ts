@@ -17,7 +17,7 @@ import { settings } from "../settings";
 const modelId = settings.model;
 const effort = settings.effort;
 const stuckMs = settings.stuckMs;
-/** Uploaded copies are deleted by the provider after this long; they are also deleted by us when the read ends. */
+/** Each upload asks the provider to expire the copy after this long; we also delete it ourselves when the read ends. */
 const EXPIRES_SECONDS = 86_400;
 
 /** The ids of the files a code run left in its output folder, from a reply's own blocks, in the order written. Pure. */
@@ -226,12 +226,12 @@ export function anthropicModel(): Model {
         if (quiet) clearTimeout(quiet);
         cap.stop();
         // The copies we sent are deleted now. A delete that fails is SAID (on the read, and on the error stream if the read itself
-        // failed): the copy is then left to the provider's own expiry, a day after it was sent.
+        // failed): the copy is then left to the expiry asked for at upload, a day after it was sent.
         for (const id of uploaded) {
           try {
             await client.beta.files.delete(id);
           } catch (e) {
-            const said = `a copy of the file sent to the model vendor (${id}) could not be deleted (${explainModelError(e).said}); it expires by itself a day after it was sent`;
+            const said = `a copy of the file sent to the model vendor (${id}) could not be deleted (${explainModelError(e).said}). It was uploaded with a request to expire a day after it was sent; if that matters, check it in the vendor's console`;
             notes.push(said);
             console.error(`[reader] ${said}`);
           }

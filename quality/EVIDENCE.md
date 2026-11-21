@@ -156,3 +156,12 @@ Settings agree: 11 settings, each read in src/settings.ts and documented in .env
 ```
 
 Runs in CI. Three settings were read by the code and not documented before this check was written.
+
+### L1. Every README claim has a proof
+
+```
+$ node scripts/check-claims.mjs
+Claims: 42 bullets in README.md, each with a row in quality/CLAIMS.md. 26 test, 1 file, 6 limit, 4 how-to, 5 unproven.
+```
+
+Run at the commit that added it (after `d562cc3`). Runs in CI. Partly passed: bullets only, not the prose between them; five bullets are marked unproven.
