@@ -133,3 +133,46 @@ test("task 064: what is typed into a fillable PDF's fields is read from the fiel
   const box = boxOf(runs, "6.2", "P-101")!;
   assert.deepEqual([Math.round(box.x), Math.round(box.y), box.by], [120, 112, "below key"]);
 });
+
+test("task 058: a page stored sideways and marked to be turned is read, and its words are placed as the page is shown", async () => {
+  const PDFDocument = (await import("pdfkit")).default;
+  const { fileText } = await import("../src/text");
+  const make = (turn: number | null) => new Promise<Buffer>((ok) => {
+    const d = new PDFDocument({ size: "LETTER", margin: 48 }); const parts: Buffer[] = []; d.on("data", (c: Buffer) => parts.push(c)); d.on("end", () => ok(Buffer.concat(parts)));
+    if (turn != null) (d.page as unknown as { dictionary: { data: Record<string, unknown> } }).dictionary.data.Rotate = turn;
+    d.fontSize(10).text("RT-1 Made-up bolt $1.00 and a few more words", 48, 48, { lineBreak: false });
+    d.text("RT-2 Made-up nut $2.00 and a few more words", 48, 70, { lineBreak: false });
+    d.end();
+  });
+  const upright = (await pdfRuns(await make(null)))[0], turned = (await pdfRuns(await make(90)))[0];
+  // The text is read either way.
+  assert.match((await fileText("turned.pdf", await make(90))).text, /RT-1 Made-up bolt \$1\.00[\s\S]*RT-2 Made-up nut \$2\.00/);
+  // Upright: a letter page, the first line near the top left, wider than tall.
+  assert.deepEqual([upright.width, upright.height], [612, 792]);
+  assert.ok(Math.abs(upright.runs[0].x - 48) < 1 && upright.runs[0].y > 40 && upright.runs[0].y < 60 && upright.runs[0].w > 150 && upright.runs[0].h < 15, JSON.stringify(upright.runs[0]));
+  // Turned a quarter: the page is shown wide, every run is inside it, and the line that ran across now runs down (a tall box).
+  assert.deepEqual([turned.width, turned.height], [792, 612]);
+  for (const r of turned.runs) assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.w <= turned.width + 1 && r.y + r.h <= turned.height + 1, JSON.stringify(r));
+  assert.ok(turned.runs[0].h > 150 && turned.runs[0].w < 15, JSON.stringify(turned.runs[0]));
+  // A box is still found, on the turned page, for a value on its key's line.
+  const box = boxOf(turned, "$2.00", "RT-2")!;
+  assert.ok(box && box.x >= 0 && box.y >= 0 && box.x <= turned.width && box.y <= turned.height, JSON.stringify(box));
+});
+
+test("task 056, the part that holds: a page in two columns is read down the left column, then down the right, when the PDF lists its words that way", async () => {
+  const PDFDocument = (await import("pdfkit")).default;
+  const { fileText } = await import("../src/text");
+  const left = ["Left one: the first line of the left column.", "Left two: it goes on down the left.", "Left three: and ends here."], right = ["Right one: the right column starts.", "Right two: read after the left.", "Right three: the end."];
+  const make = (byRows: boolean) => new Promise<Buffer>((ok) => {
+    const d = new PDFDocument({ size: "LETTER", margin: 48 }); const parts: Buffer[] = []; d.on("data", (c: Buffer) => parts.push(c)); d.on("end", () => ok(Buffer.concat(parts)));
+    d.fontSize(9);
+    const put = (t: string, col: number, i: number) => d.text(t, col ? 320 : 48, 80 + i * 14, { lineBreak: false });
+    if (byRows) left.forEach((_, i) => { put(left[i], 0, i); put(right[i], 1, i); }); else { left.forEach((t, i) => put(t, 0, i)); right.forEach((t, i) => put(t, 1, i)); }
+    d.end();
+  });
+  // Listed column by column, as a layout program writes it: read in order.
+  assert.deepEqual((await fileText("two.pdf", await make(false))).text.split("\n").slice(0, 6), [...left, ...right]);
+  // Listed row by row, the two columns come out side by side on each line, as a table's cells do. Code cannot tell prose in two
+  // columns from a table of two columns; this is the known limit, written down here so that it is seen if it ever changes.
+  assert.ok((await fileText("rows.pdf", await make(true))).text.split("\n")[0].startsWith("Left one: the first line of the left column. Right one"));
+});

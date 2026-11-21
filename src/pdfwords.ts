@@ -63,9 +63,14 @@ export async function pdfRuns(buffer: Buffer): Promise<PageRuns[]> {
       const runs: Run[] = [];
       for (const it of content.items as Array<{ str?: string; transform?: number[]; width?: number; height?: number }>) {
         if (!it.str || !it.str.trim() || !it.transform) continue;
-        // The run's baseline is at transform[5], measured from the bottom; its height is the size of its letters.
-        const h = it.height || Math.abs(it.transform[3]) || 0;
-        runs.push({ text: it.str, x: round(it.transform[4]), y: round(view.height - it.transform[5] - h), w: round(it.width ?? 0), h: round(h) });
+        // The run's place as the page is SHOWN: the page's own turn (a page stored sideways and marked to be turned) is applied,
+        // so a box drawn over a picture of the page lands on the words. The run's four corners are worked out along its own
+        // direction, and the box is the upright rectangle that holds them, so sideways text gets a tall box, not a wrong one.
+        const m = pdfjs.Util.transform(view.transform, it.transform) as number[];
+        const size = Math.hypot(m[2], m[3]) || it.height || 0, along = Math.hypot(m[0], m[1]) || 1, w = it.width ?? 0;
+        const dir = [m[0] / along, m[1] / along], up = size ? [m[2] / size, m[3] / size] : [0, -1];
+        const xs = [m[4], m[4] + dir[0] * w, m[4] + up[0] * size, m[4] + dir[0] * w + up[0] * size], ys = [m[5], m[5] + dir[1] * w, m[5] + up[1] * size, m[5] + dir[1] * w + up[1] * size];
+        runs.push({ text: it.str, x: round(Math.min(...xs)), y: round(Math.min(...ys)), w: round(Math.max(...xs) - Math.min(...xs)), h: round(Math.max(...ys) - Math.min(...ys)) });
       }
       for (const f of fieldsOf(await page.getAnnotations(), n, view.height)) if (f.kind !== "tick" && f.value) runs.push({ text: f.value, x: f.x, y: f.y, w: f.w, h: f.h });
       out.push({ pageNo: n, width: round(view.width), height: round(view.height), runs });

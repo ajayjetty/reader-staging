@@ -246,3 +246,19 @@ test("task 048: a total is never a row; the file's own count and totals are chec
   assert.equal(reader.runs()[0].stated_rows, 8);
   reader.close();
 });
+
+test("task 065: a heading that says figures are in thousands is carried as the basis of each figure; the figure stays as printed", async () => {
+  const { extractionPrompt } = await import("../src/prompt");
+  // To a model: said in the instruction.
+  assert.match(extractionPrompt({ schema: PARTS, fileName: "f.pdf", sandboxName: "f.pdf", textName: "t", pages: 1, cached: null }), /A HEADING OR A NOTE THAT CHANGES HOW EVERY FIGURE IS READ[\s\S]*Never multiply, divide or convert a figure because of such a note/);
+  // By a column map: the user gives the basis for the column; the trap's sheet says pack sizes are in thousands and prices per thousand.
+  const c = loadGolden(join(ROOT, "eval", "golden")).find((x) => x.id === "trap-12")!;
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const m = { schema: "price_list", columns: { sku: "SKU", description: "Description", pack_size: { heading: "Pack", basis: "thousands of pieces" }, unit_price: { heading: "Price each (USD)", unit: "usd_per_each", basis: "per thousand" } } };
+  const r = await reader.read({ file: c.file, schema: c.schema, map: m });
+  assert.deepEqual(r.rows.map((x) => [x.cells.pack_size.value, x.cells.pack_size.basis, x.cells.unit_price.value, x.cells.unit_price.raw, x.cells.unit_price.basis]),
+    [[5, "thousands of pieces", 12.5, "$12.50", "per thousand"], [5, "thousands of pieces", 9.75, "$9.75", "per thousand"]]);
+  const row = reader.rows(c.schema)[0];
+  assert.deepEqual([row.pack_size, row.pack_size__basis, row.unit_price, row.unit_price__basis], [5, "thousands of pieces", 12.5, "per thousand"]);
+  reader.close();
+});

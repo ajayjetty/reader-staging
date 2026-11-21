@@ -50,7 +50,8 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `TASKS.md` 054: a true picture of a PDF's page, made on this machine when asked for, with the value's box laid over it in the web panel.
 - `TASKS.md` 066: Word files (`.docx`) are read: paragraphs in order, each table row a line of cells (so a column map reads a table in a Word file), tracked changes read as accepted and said in a flag. Proven on a hand-built file only.
 - `TASKS.md` 064: what is typed into a fillable PDF's form fields is read from the fields themselves (it is not in the PDF's text), by name, and can be boxed.
-- 76 tests pass.
+- `TASKS.md` 058 and 065: a page stored sideways is read and its words placed as the page is shown; a heading that says figures are in thousands is carried as each figure's basis, and the figure is never multiplied. 056 is partly done (see the task).
+- 79 tests pass.
 
 ## Not proven
 
@@ -73,9 +74,9 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-42 of the 200 tasks are ticked. Next, in order, of those that need no key: 056 (columns, headers and footers kept apart), 057 (tables across pages), 058 (rotated pages), 065 (units said in a heading, carried as basis).
+44 of the 200 tasks are ticked. Next, in order, of those that need no key: 057 (tables that run across pages), then month 5's review work: 069 (a corrections table), 070 (a correction outranks every file), 071 (correct a value from the web panel), 072 (confirm a value), 073 (a review queue). Month 6's series export (086 onward) needs no key either and can come before month 5 if the owner wants the analysis story sooner.
 
-**Needs the owner's decision:** 035 and 036 (a reader for old `.xls` files: the one on the npm registry has two open high-severity advisories; see the task). 046 is partly done (memory is not bounded yet).
+**Needs the owner's decision:** 035 and 036 (a reader for old `.xls` files: the one on the npm registry has two open high-severity advisories; see the task). 046 and 056 are partly done (see each task).
 
 Skipped because they need a live key, which is not on file for this project: 008 to 012, 016, 017, 026, 030. When a key is put in `.env`: run `npm run reader -- doctor`, then task 008, then `READER_MODE=record npm run eval` for the first real scorecard over all 51 golden documents.
 
