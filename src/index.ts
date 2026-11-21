@@ -20,6 +20,7 @@ export type Reader = {
   /** What a read would send to the model, with no call made and nothing stored. */ plan: (input: ReadInput) => Promise<ReadPlan>;
   /** The schema's table: one row per key, the reading that shows. */ rows: (schema: Schema) => Array<Record<string, unknown>>;
   /** Where two readings of one row disagree, and which shows. */ conflicts: (schema: Schema) => Conflict[];
+  /** For a value read from a PDF: the box round its printed words on its page, with the page's size and words. Null when there is none to give. */ box: (schema: Schema, readingId: number, field: string) => ReturnType<Store["boxFor"]>;
   /** Every reading of one row, newest first. */ history: (schema: Schema, rowKey: string) => Array<Record<string, unknown>>;
   export: (schema: Schema, format: "csv" | "json", opts?: { plain?: boolean }) => string;
   /** Every read so far, newest first: its status, flags and timings. */ runs: (limit?: number, id?: number) => Array<Record<string, unknown>>;
@@ -39,6 +40,7 @@ export async function openReader(opts: { dataDir?: string; model?: Model } = {})
     plan: (input) => planRead(store, model, input),
     rows: (schema) => store.rows(schema),
     conflicts: (schema) => store.conflicts(schema),
+    box: (schema, readingId, field) => store.boxFor(schema, readingId, field),
     history: (schema, key) => store.history(schema, key),
     export: (schema, format, o) => (format === "csv" ? toCsv(schema, store.rows(schema), o?.plain) : toJson(schema, store.rows(schema))),
     runs: (limit, id) => store.runs(limit, id),
@@ -57,3 +59,4 @@ export { type Model, type SandboxCall, type PageCall } from "./extract";
 export { standInModel } from "./model/standin";
 export { mapModel, parseMap, readByMap, type ColumnMap } from "./mapread";
 export { convertUnit, UNIT_TABLE } from "./units";
+export { boxOf, pdfRuns, type Box, type PageRuns, type Run } from "./pdfwords";

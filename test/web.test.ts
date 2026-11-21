@@ -44,6 +44,12 @@ test("the web screen: this machine only, writes only from its own page, a file i
     assert.ok(src.pageText.includes(src.raw));
     assert.equal((await fetch(`${at}/api/source?schema=price_list&reading=${row._reading_id}&field=nope`)).status, 400);
     assert.equal((await fetch(`${at}/api/source?schema=price_list&reading=0&field=sku`)).status, 400);
+    // A sheet's value has no box (and here no cell either: the stand-in names none; a read by column map does). A PDF's value has a box and the page's words to draw it on.
+    assert.deepEqual([(src as unknown as { placed: unknown }).placed, (src as unknown as { layout: unknown }).layout, (src as unknown as { cell: string | null }).cell], [null, null, null]);
+    await fetch(`${at}/api/read?schema=price_list&name=1-price-list-brindlewick.pdf`, { method: "POST", headers: { "X-Reader": "1" }, body: readFileSync(join(FILES, "1-price-list-brindlewick.pdf")) });
+    const pdfRow = ((await (await fetch(`${at}/api/rows?schema=price_list`)).json()) as { rows: Array<{ sku: string; _reading_id: number }> }).rows.find((r) => r.sku === "BW-2003")!;
+    const boxed = await (await fetch(`${at}/api/source?schema=price_list&reading=${pdfRow._reading_id}&field=unit_price`)).json() as { raw: string; placed: { box: { x: number; by: string } }; layout: { width: number; runs: unknown[] } };
+    assert.deepEqual([boxed.raw, Math.round(boxed.placed.box.x), boxed.placed.box.by, boxed.layout.width, boxed.layout.runs.length > 20], ["Call for quote", 390, "key line", 612, true]);
     // THE COLUMN MAP FROM THE SCREEN: a look at the file, a read by the map with no model, and the map kept for the layout.
     const stock = (rows: string) => `Stock list\n\nItem code,Item name,Net price,Ships\n${rows}`;
     const peekOf = async (name: string, text: string) => (await (await fetch(`${at}/api/peek?schema=price_list&name=${name}`, { method: "POST", headers: { "X-Reader": "1" }, body: text })).json()) as { mappable: boolean; why?: string; sheets: Array<{ separator: string | null; lines: string[][] }>; savedMap: unknown };

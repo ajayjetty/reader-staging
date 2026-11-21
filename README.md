@@ -161,7 +161,7 @@ Scored on the 24 golden documents that are sheets, CSVs or text tables: 969 valu
 
 **As a command.** `npm run reader -- help` lists everything: `read`, `rows`, `export`, `conflicts`, `history`, `runs`, `release`, `schemas`, `serve`, `demo`.
 
-**As a web screen.** `npm run serve`, then open `http://127.0.0.1:4380`. Pick a schema, drop files, click a value to see the printed words marked on the text of their page, and every other reading of that row. It answers on your own machine only.
+**As a web screen.** `npm run serve`, then open `http://127.0.0.1:4380`. Pick a schema, drop files, click a value to see where it came from: for a PDF, the page drawn from its words with the value boxed; for a sheet, its cell; and every other reading of that row. It answers on your own machine only.
 
 **As a library.**
 

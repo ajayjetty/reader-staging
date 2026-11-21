@@ -27,6 +27,7 @@ dialog { background:var(--card); color:var(--ink); border:1px solid var(--line);
 dl { display:grid; grid-template-columns:max-content 1fr; gap:4px 14px; margin:0 0 10px } dt { color:var(--soft) } dd { margin:0; overflow-wrap:anywhere }
 pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; max-height:260px; font:12.5px/1.45 ui-monospace, monospace; white-space:pre; margin:6px 0 }
 mark { background:#ffd54a; color:#1d1c1a; border-radius:2px; padding:0 1px }
+svg.pg { width:100%; height:auto; background:#fff; border:1px solid var(--line); border-radius:8px; margin:6px 0 } svg.pg text { fill:#1d1c1a; font-family:Helvetica, Arial, sans-serif } svg.pg rect.hit { fill:#ffd54a; fill-opacity:.55; stroke:#b8860b; stroke-width:.8 }
 </style></head><body><main>
 <h1>Reader</h1>
 <p class="soft">Messy files into typed rows. Each value keeps its unit, its basis, the words as printed, and the page and file it came from. A value the file does not state is stored as not stated, never guessed.</p>
@@ -115,12 +116,22 @@ async function source(s, r, field) {
     pair("Words as printed", g.raw === "Not stated" ? "Not stated in any file read" : g.raw);
     if (g.file) pair("File", g.file); if (g.sheet) pair("Sheet", g.sheet); if (g.cell) pair("Cell", (g.sheet ? g.sheet + "!" : "") + g.cell); if (g.page) pair(g.sheet ? "Sheet number" : "Page", String(g.page));
     body.replaceChildren(dl);
+    // THE PAGE, DRAWN FROM ITS WORDS, WITH THE VALUE BOXED (a PDF only). Not a picture of the page: its text where it sits.
+    if (g.layout) {
+      const NS = "http://www.w3.org/2000/svg", mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+      const svg = mk("svg", { viewBox: "0 0 " + g.layout.width + " " + g.layout.height, class: "pg", role: "img" });
+      svg.setAttribute("aria-label", "Page " + g.page + " of " + g.file + (g.placed ? ", with the value boxed" : ", the value could not be boxed"));
+      if (g.placed) { const b = g.placed.box; svg.append(mk("rect", { class: "hit", x: b.x - 2, y: b.y - 2, width: b.w + 4, height: b.h + 4, rx: 2 })); }
+      for (const r of g.layout.runs) { const t = mk("text", { x: r.x, y: r.y + r.h * 0.85, "font-size": r.h || 8 }); if (r.w) { t.setAttribute("textLength", r.w); t.setAttribute("lengthAdjust", "spacingAndGlyphs"); } t.textContent = r.text; svg.append(t); }
+      body.append(el("p", g.placed ? "Page " + g.page + ", drawn from its words, with the value boxed:" : "Page " + g.page + ", drawn from its words. The value could not be boxed: its printed words are not at one sure place on the page.", "soft"), svg);
+    }
     if (g.pageText) {
-      body.append(el("p", (g.sheet ? "Sheet " + g.sheet : "Page " + g.page) + " of " + g.file + ", as it was read:", "soft"));
+      const holder = g.layout ? el("details") : body; if (g.layout) { holder.append(el("summary", "The page's text, as it was read")); body.append(holder); }
+      holder.append(el("p", (g.sheet ? "Sheet " + g.sheet : "Page " + g.page) + " of " + g.file + ", as it was read:", "soft"));
       const pre = el("pre"); pre.tabIndex = 0; const at = g.raw && g.raw !== "Not stated" ? g.pageText.indexOf(g.raw) : -1;
-      if (at < 0) { pre.textContent = g.pageText; if (g.raw !== "Not stated") body.append(el("p", "These exact words are not on the page as one run of text; the value was read from this page.", "soft")); }
+      if (at < 0) { pre.textContent = g.pageText; if (g.raw !== "Not stated") holder.append(el("p", "These exact words are not on the page as one run of text; the value was read from this page.", "soft")); }
       else { const m = el("mark", g.raw); pre.append(g.pageText.slice(0, at), m, g.pageText.slice(at + g.raw.length)); setTimeout(() => m.scrollIntoView({ block: "center" }), 0); }
-      body.append(pre);
+      holder.append(pre);
     }
     if (g.readings.length > 1) {
       body.append(el("p", "Every reading of this row, newest first:", "soft")); const ul = el("ul");

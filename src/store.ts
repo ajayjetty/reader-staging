@@ -21,6 +21,7 @@ import type { Page } from "./pages";
 import { schemaHash, type Field, type Schema } from "./schema";
 import { compareTrust, differingFields, whyShown, type Candidate } from "./trust";
 import { extOf } from "./text";
+import { boxOf, type Box, type PageRuns } from "./pdfwords";
 import { estimateUsd, type Usage } from "./model/prices";
 
 export type Conflict = { kind: "within_file" | "across_files"; rowKey: string; field: string; shown: { file: string; source: string | null; value: Cell["value"]; unit: string | null; raw: string; page: number | null };
@@ -53,6 +54,7 @@ export class Store {
         observed_on TEXT NOT NULL, from_fallback INTEGER NOT NULL, dup INTEGER NOT NULL DEFAULT 0, cells TEXT NOT NULL, extras TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS readings_key ON readings (schema, row_key);
       CREATE TABLE IF NOT EXISTS conflicts (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, kind TEXT NOT NULL, row_key TEXT NOT NULL, field TEXT NOT NULL, doc_id INTEGER NOT NULL, detail TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS page_runs (doc_id INTEGER NOT NULL, page_no INTEGER NOT NULL, width REAL NOT NULL, height REAL NOT NULL, runs TEXT NOT NULL, PRIMARY KEY (doc_id, page_no));
       CREATE TABLE IF NOT EXISTS held (run_id INTEGER PRIMARY KEY, doc_id INTEGER NOT NULL, schema TEXT NOT NULL, payload TEXT NOT NULL);
     `);
     // A store made by an earlier version gets the columns added since.
@@ -260,6 +262,28 @@ export class Store {
   history(schema: Schema, rowKey: string): Array<Record<string, unknown>> {
     return (this.db.prepare(`SELECT r.id, d.name AS file, r.page, r.stated_source, r.source_kind, r.observed_on, r.dup, r.cells, r.extras FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key = ? ORDER BY r.observed_on DESC, r.id DESC`)
       .all(schema.name, rowKey) as Array<Record<string, unknown>>).map((r) => ({ ...r, cells: JSON.parse(String(r.cells)), extras: JSON.parse(String(r.extras)) }));
+  }
+
+  /** Where the words sit on each page of a PDF (pdfwords.ts), kept so that a value can be boxed on its page later. */
+  storeRuns(docId: number, pages: PageRuns[]): void {
+    const put = this.db.prepare("INSERT INTO page_runs (doc_id, page_no, width, height, runs) VALUES (?, ?, ?, ?, ?) ON CONFLICT (doc_id, page_no) DO UPDATE SET width = excluded.width, height = excluded.height, runs = excluded.runs");
+    this.inOneTransaction(() => { for (const p of pages) put.run(docId, p.pageNo, p.width, p.height, JSON.stringify(p.runs)); });
+  }
+  runsOf(fileName: string, pageNo: number): PageRuns | null {
+    const r = this.db.prepare("SELECT r.width, r.height, r.runs FROM page_runs r JOIN documents d ON d.id = r.doc_id WHERE d.name = ? AND r.page_no = ?").get(fileName, pageNo) as { width: number; height: number; runs: string } | undefined;
+    return r ? { pageNo, width: r.width, height: r.height, runs: JSON.parse(r.runs) } : null;
+  }
+  /** The box of one value on its page: of the row that shows (by its reading id), for one field. Null when the file is no PDF, or the words cannot be settled to one place. */
+  boxFor(schema: Schema, readingId: number, field: string): { box: Box; page: PageRuns } | null {
+    const row = this.rows(schema).find((r) => r._reading_id === readingId);
+    const file = row?.[`${field}__file`] as string | null, pageNo = row?.[`${field}__page`] as number | null, raw = row?.[`${field}__raw`] as string | null;
+    if (!row || !file || !pageNo || !raw || raw === NOT_STATED) return null;
+    const page = this.runsOf(file, pageNo);
+    if (!page) return null;
+    const key = schema.key[0];
+    // The row's key settles which occurrence, when the key is printed in the same file as the value.
+    const box = boxOf(page, raw, row[`${key}__file`] === file ? (row[`${key}__raw`] as string | null) : null);
+    return box ? { box, page } : null;
   }
 
   /** The rows one run gave, as they were checked and stored (every printing, a second printing of a row too). Empty once a later read of the same file replaced them. */
