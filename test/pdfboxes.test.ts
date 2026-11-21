@@ -102,3 +102,34 @@ test("task 063: a PDF locked by a password, and a PDF cut off part way, each say
   assert.match(r.message, /locked.pdf was not read: "locked.pdf" is protected by a password/);
   reader.close();
 });
+
+test("task 064: what is typed into a fillable PDF's fields is read from the fields, by name, and can be boxed", async () => {
+  const PDFDocument = (await import("pdfkit")).default;
+  const { fileText } = await import("../src/text");
+  const { pdfFormFields } = await import("../src/pdfwords");
+  const { pagesOf } = await import("../src/pages");
+  const bytes = await new Promise<Buffer>((ok) => {
+    const d = new PDFDocument({ size: "LETTER", margin: 48 }); const parts: Buffer[] = []; d.on("data", (c: Buffer) => parts.push(c)); d.on("end", () => ok(Buffer.concat(parts)));
+    d.font("Helvetica"); d.initForm(); d.fontSize(12).text("Made-up inspection form, with enough words to be a page", 48, 48);
+    d.fontSize(9).text("Tag", 48, 90); d.formText("tag", 120, 86, 150, 16, { value: "P-101" });
+    d.text("Reading (bar)", 48, 116); d.formText("reading", 120, 112, 150, 16, { value: "6.2" });
+    d.text("Passed", 48, 142); d.formCheckbox("passed", 120, 138, 12, 12, { value: "Yes", defaultValue: "Yes" });
+    d.text("Notes", 48, 168); d.formText("notes", 120, 164, 300, 16, {});
+    d.end();
+  });
+  const fields = await pdfFormFields(bytes);
+  assert.deepEqual(fields.map((f) => [f.name, f.kind, f.value]), [["tag", "text", "P-101"], ["reading", "text", "6.2"], ["passed", "tick", "ticked"], ["notes", "text", ""]]);
+  // The tag's field sits where the file's maker put it: 120 points from the left, 86 from the top.
+  assert.deepEqual([Math.round(fields[0].x), Math.round(fields[0].y), Math.round(fields[0].w)], [120, 86, 150]);
+  const { text, notes } = await fileText("form.pdf", bytes);
+  const page = pagesOf(text)[0].text;
+  assert.ok(page.endsWith("Form fields on this page, as filled in:\ntag: P-101\nreading: 6.2\npassed: ticked\nnotes: (left blank)"), page);
+  assert.deepEqual(notes, ["this PDF is a form with 4 fields, 1 of them left blank; what was typed into them was read from the fields themselves"]);
+  // A PDF with no form is as it was: no fields, no note.
+  const plain = await fileText("1.pdf", readFileSync(join(FILES, "1-price-list-brindlewick.pdf")));
+  assert.deepEqual([(await pdfFormFields(readFileSync(join(FILES, "1-price-list-brindlewick.pdf")))).length, plain.notes, plain.text.includes("Form fields")], [0, undefined, false]);
+  // What was typed is a run on the page, so a value read from a field can be boxed where the field is.
+  const [runs] = await pdfRuns(bytes);
+  const box = boxOf(runs, "6.2", "P-101")!;
+  assert.deepEqual([Math.round(box.x), Math.round(box.y), box.by], [120, 112, "below key"]);
+});

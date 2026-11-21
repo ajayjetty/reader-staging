@@ -22,6 +22,7 @@ Written 2026-11-20, for version 0.1.0. Nothing here is hidden to make the tool l
 10b. **A column map takes a footer line for a row** when the line fills the key column and one more mapped column (a label and a date under two headings, say). Give the map a `keyPattern` and such lines are passed over and named.
 10a. **Old Excel files (`.xls`) are refused, on purpose for now.** The reader on the npm registry has open high-severity advisories with no fix there. See task 036.
 10c. **File kinds.** PDF with a text layer, `.xlsx`, `.xlsm`, `.docx`, `.csv`, `.tsv`, `.txt`, `.md`, `.json`. No `.xls`, no `.doc`, no images, no slides.
+10e. **Fillable PDFs.** What is typed into form fields is read by each field's own name, which is whatever the form's maker called it (`Text1`, `tag`); a model or a person has to tie that name to a field of the schema. Signature fields and push buttons are not read. Tried on a form made in the test, not on forms from the wild.
 10d. **Word files are proven on a hand-built file only.** The reader takes paragraphs and tables from the document's main part. It has not been tried on a file saved by Word itself, which carries more kinds of markup. Headers, footers, footnotes, text boxes and comments are not read (a flag says when the file has some). A Word file has no pages here: it is one page.
 11. **One reader, one machine.** Reads run one at a time. The store is one SQLite file. There are no accounts and no access control. The web screen answers on 127.0.0.1 only and has no sign-in.
 

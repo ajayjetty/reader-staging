@@ -4,6 +4,7 @@
  * are. Whole text kept, no cuts. There is no OCR here: a PDF with no text layer is said as that.
  */
 import { extname } from "node:path";
+import { pagesOf, textOfPages } from "./pages";
 
 export const extOf = (name: string): string => extname(name).slice(1).toLowerCase();
 export const isSpreadsheet = (name: string): boolean => ["xlsx", "xlsm"].includes(extOf(name));
@@ -194,7 +195,14 @@ export async function fileText(fileName: string, buffer: Buffer): Promise<{ text
       const result = await parser.getText();
       await parser.destroy?.();
       const pages = Number.isInteger(result.total) && result.total > 0 ? result.total : null;
-      return { text: clean((result.text || "").replace(/\n{3,}/g, "\n\n").trim()), pdfPages: pages };
+      const text = clean((result.text || "").replace(/\n{3,}/g, "\n\n").trim());
+      // A FILLABLE PDF: what was typed into its fields is not in its text. Each page's fields are added under its text, by the
+      // field's own name, so a value typed into a form is read like any printed one. A field left blank says so.
+      const fields = await import("./pdfwords").then((m) => m.pdfFormFields(buffer)).catch(() => []);
+      if (!fields.length) return { text, pdfPages: pages };
+      const withFields = pagesOf(text).map((p) => { const own = fields.filter((f) => f.page === p.pageNo); return own.length ? { ...p, text: `${p.text}\n\nForm fields on this page, as filled in:\n${own.map((f) => `${f.name}: ${f.value || "(left blank)"}`).join("\n")}` } : p; });
+      const blank = fields.filter((f) => !f.value).length;
+      return { text: textOfPages(withFields).trim(), pdfPages: pages, notes: [`this PDF is a form with ${fields.length} field${fields.length === 1 ? "" : "s"}${blank ? `, ${blank} of them left blank` : ""}; what was typed into them was read from the fields themselves`] };
     } catch (e) {
       // A password is not damage: say what it is, and what to do.
       if (/password/i.test(String((e as Error)?.name)) || /password/i.test(String((e as Error)?.message))) throw new Error(`"${fileName}" is protected by a password, so it cannot be opened. Open it yourself, save a copy with no password, and read that.`);

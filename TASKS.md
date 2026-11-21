@@ -78,7 +78,7 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [ ] **061.** Ten made-up scanned documents (printed, rendered to images with noise and skew) with keys. Proof: in the golden set.
 - [ ] **062.** An optional layout front end: use Docling, when installed, to hand the model tables as structure. Proof: an adapter behind a flag; eval scores with and without, published.
 - [x] **063.** Password-protected and damaged PDFs: one plain sentence each. Proof: tests.
-- [ ] **064.** Forms: values in PDF form fields read from the field, cited to it. Proof: made-up fillable PDF.
+- [x] **064.** Forms: values typed into a PDF's form fields are read from the fields, by the field's name, added under the page's text; a field left blank says so; a typed value can be boxed where its field is. Proof: a made-up fillable PDF built in the test (text fields, a tick box, a blank field).
 - [ ] **065.** Footnotes and units in headings ("all figures in thousands"): carried to the values as basis, never multiplied silently. Proof: made-up file; the raw unchanged and the basis says thousands.
 - [x] **066.** Word files (`.docx`): text and tables read (a table's rows as lines of cells, so a column map reads it like a sheet); tracked changes read as accepted, and said. Proof: a made-up file built by hand in the test; the zip reader's licence is in the check (MIT). Not yet tried on a file saved by Word itself.
 - [ ] **067.** PDF section of the eval at the month's target, or a written account of why not. Proof: scorecard.

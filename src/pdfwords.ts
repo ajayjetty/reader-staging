@@ -21,7 +21,36 @@ export type Box = { x: number; y: number; w: number; h: number; /** How it was s
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
-/** Every run of every page, in reading order as the PDF gives them. */
+/** A form field of a fillable PDF: its name, what was typed or ticked in it, and its place. */
+export type FormField = { page: number; name: string; kind: "text" | "tick" | "choice"; value: string; x: number; y: number; w: number; h: number };
+
+/** One page's form fields from its annotations. A tick box says "ticked" or "not ticked"; a field left blank has an empty value. */
+function fieldsOf(annotations: unknown[], pageNo: number, pageHeight: number): FormField[] {
+  const out: FormField[] = [];
+  for (const a of annotations as Array<{ subtype?: string; fieldType?: string; fieldName?: string; fieldValue?: unknown; checkBox?: boolean; radioButton?: boolean; rect?: number[] }>) {
+    if (a.subtype !== "Widget" || !a.fieldName || !a.rect || a.fieldType === "Sig") continue;
+    const tick = a.fieldType === "Btn" && (a.checkBox || a.radioButton);
+    if (a.fieldType === "Btn" && !tick) continue; // a push button holds nothing
+    const given = Array.isArray(a.fieldValue) ? a.fieldValue.join(", ") : a.fieldValue == null ? "" : String(a.fieldValue);
+    const value = tick ? (given && given !== "Off" ? "ticked" : "not ticked") : given.trim();
+    const [x1, y1, x2, y2] = a.rect;
+    out.push({ page: pageNo, name: a.fieldName, kind: tick ? "tick" : a.fieldType === "Ch" ? "choice" : "text", value, x: round(Math.min(x1, x2)), y: round(pageHeight - Math.max(y1, y2)), w: round(Math.abs(x2 - x1)), h: round(Math.abs(y2 - y1)) });
+  }
+  return out;
+}
+
+/** The form fields of a fillable PDF, page by page. Empty for a PDF with no form. */
+export async function pdfFormFields(buffer: Buffer): Promise<FormField[]> {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(buffer), useSystemFonts: true, verbosity: 0 }).promise;
+  const out: FormField[] = [];
+  try {
+    for (let n = 1; n <= doc.numPages; n++) { const page = await doc.getPage(n); out.push(...fieldsOf(await page.getAnnotations(), n, page.getViewport({ scale: 1 }).height)); }
+  } finally { await doc.destroy(); }
+  return out;
+}
+
+/** Every run of every page, in reading order as the PDF gives them. What is typed into a form field is a run too, at the field's place. */
 export async function pdfRuns(buffer: Buffer): Promise<PageRuns[]> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const doc = await pdfjs.getDocument({ data: new Uint8Array(buffer), useSystemFonts: true, verbosity: 0 }).promise;
@@ -38,6 +67,7 @@ export async function pdfRuns(buffer: Buffer): Promise<PageRuns[]> {
         const h = it.height || Math.abs(it.transform[3]) || 0;
         runs.push({ text: it.str, x: round(it.transform[4]), y: round(view.height - it.transform[5] - h), w: round(it.width ?? 0), h: round(h) });
       }
+      for (const f of fieldsOf(await page.getAnnotations(), n, view.height)) if (f.kind !== "tick" && f.value) runs.push({ text: f.value, x: f.x, y: f.y, w: f.w, h: f.h });
       out.push({ pageNo: n, width: round(view.width), height: round(view.height), runs });
     }
   } finally { await doc.destroy(); }
