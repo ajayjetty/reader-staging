@@ -46,7 +46,7 @@ export class Store {
       CREATE TABLE IF NOT EXISTS documents (id INTEGER PRIMARY KEY, name TEXT NOT NULL, sha256 TEXT NOT NULL UNIQUE, bytes INTEGER NOT NULL, pages INTEGER, stored_as TEXT NOT NULL, added_at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS pages (doc_id INTEGER NOT NULL, page_no INTEGER NOT NULL, text TEXT NOT NULL, label TEXT, PRIMARY KEY (doc_id, page_no));
       CREATE TABLE IF NOT EXISTS parsers (id INTEGER PRIMARY KEY, fingerprint TEXT NOT NULL, schema_hash TEXT NOT NULL, program TEXT NOT NULL, uses INTEGER NOT NULL DEFAULT 0,
-        created_at TEXT NOT NULL, last_used_at TEXT, fixed_at TEXT, UNIQUE (fingerprint, schema_hash));
+        created_at TEXT NOT NULL, last_used_at TEXT, fixed_at TEXT, heading_key TEXT, UNIQUE (fingerprint, schema_hash));
       CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, doc_id INTEGER NOT NULL, schema TEXT NOT NULL, model TEXT NOT NULL, status TEXT NOT NULL, cache_hit INTEGER, rounds INTEGER, pages INTEGER,
         fingerprint TEXT, fallback_pages TEXT, flags TEXT, timings TEXT, rows_extracted INTEGER, rows_stored INTEGER, stated_rows INTEGER, failed_why TEXT, message TEXT, started_at TEXT NOT NULL, finished_at TEXT, usage TEXT, est_cost_usd REAL);
       CREATE TABLE IF NOT EXISTS readings (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, row_key TEXT, doc_id INTEGER NOT NULL, run_id INTEGER NOT NULL, page INTEGER, stated_source TEXT, source_kind TEXT,
@@ -58,6 +58,7 @@ export class Store {
     // A store made by an earlier version gets the columns added since.
     const have = new Set((this.db.prepare("PRAGMA table_info(runs)").all() as Array<{ name: string }>).map((c) => c.name));
     for (const [col, type] of [["usage", "TEXT"], ["est_cost_usd", "REAL"]]) if (!have.has(col)) this.db.exec(`ALTER TABLE runs ADD COLUMN ${col} ${type}`);
+    if (!(this.db.prepare("PRAGMA table_info(parsers)").all() as Array<{ name: string }>).some((c) => c.name === "heading_key")) this.db.exec("ALTER TABLE parsers ADD COLUMN heading_key TEXT");
     if (!(this.db.prepare("PRAGMA table_info(pages)").all() as Array<{ name: string }>).some((c) => c.name === "label")) this.db.exec("ALTER TABLE pages ADD COLUMN label TEXT");
   }
 
@@ -88,20 +89,24 @@ export class Store {
     this.inOneTransaction(() => { for (const p of pages) put.run(docId, p.pageNo, p.text, p.label ?? null); });
   }
 
-  cachedParser(fingerprint: string, schema: Schema): { id: number; program: string } | null {
-    return (this.db.prepare("SELECT id, program FROM parsers WHERE fingerprint = ? AND schema_hash = ?").get(fingerprint, schemaHash(schema)) as { id: number; program: string } | undefined) ?? null;
+  /** The parser kept for this layout and schema: by the layout's fingerprint, or failing that by its row of headings (pages.ts headingKeyOf), the newest used. */
+  cachedParser(fingerprint: string, schema: Schema, headingKey?: string | null): { id: number; program: string; by: "fingerprint" | "headings" } | null {
+    const exact = this.db.prepare("SELECT id, program FROM parsers WHERE fingerprint = ? AND schema_hash = ?").get(fingerprint, schemaHash(schema)) as { id: number; program: string } | undefined;
+    if (exact) return { ...exact, by: "fingerprint" };
+    const near = headingKey ? (this.db.prepare("SELECT id, program FROM parsers WHERE heading_key = ? AND schema_hash = ? ORDER BY last_used_at DESC, id DESC LIMIT 1").get(headingKey, schemaHash(schema)) as { id: number; program: string } | undefined) : undefined;
+    return near ? { ...near, by: "headings" } : null;
   }
 
   /** The parser kept for its layout and schema: a new one made, a kept one put right when the model fixed it, its use counted. */
-  keepParser(fingerprint: string, schema: Schema, program: string, hit: { id: number; program: string } | null): number {
+  keepParser(fingerprint: string, schema: Schema, program: string, hit: { id: number; program: string } | null, headingKey?: string | null): number {
     const now = new Date().toISOString();
     if (hit) {
       const fixed = program !== hit.program;
       this.db.prepare(`UPDATE parsers SET uses = uses + 1, last_used_at = ?${fixed ? ", program = ?, fixed_at = ?" : ""} WHERE id = ?`).run(...(fixed ? [now, program, now, hit.id] : [now, hit.id]));
       return hit.id;
     }
-    const r = this.db.prepare(`INSERT INTO parsers (fingerprint, schema_hash, program, uses, created_at, last_used_at) VALUES (?, ?, ?, 1, ?, ?)
-      ON CONFLICT (fingerprint, schema_hash) DO UPDATE SET program = excluded.program, uses = uses + 1, last_used_at = excluded.last_used_at RETURNING id`).get(fingerprint, schemaHash(schema), program, now, now) as { id: number };
+    const r = this.db.prepare(`INSERT INTO parsers (fingerprint, schema_hash, program, uses, created_at, last_used_at, heading_key) VALUES (?, ?, ?, 1, ?, ?, ?)
+      ON CONFLICT (fingerprint, schema_hash) DO UPDATE SET program = excluded.program, uses = uses + 1, last_used_at = excluded.last_used_at RETURNING id`).get(fingerprint, schemaHash(schema), program, now, now, headingKey ?? null) as { id: number };
     return r.id;
   }
 

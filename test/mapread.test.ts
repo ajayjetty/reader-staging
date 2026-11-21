@@ -116,7 +116,9 @@ test("task 027: the gate bites. A reader that gets one thing wrong, or invents o
     },
     page: async () => "{\"no_rows\": true}",
   });
-  const run = async (spoil: Parameters<typeof broken>[0]) => { const reader = await openReader({ dataDir: tmp(), model: broken(spoil) }); const card = await runEval(reader, cases); reader.close(); return { ...card, model: "column map (no model)" }; };
+  const run = async (spoil: Parameters<typeof broken>[0]) => { const reader = await openReader({ dataDir: tmp(), model: broken(spoil) }); const card = await runEval(reader, cases); reader.close();
+    // The harness is a model, so it keeps parsers, and two golden sheets share a row of headings; a read by map keeps none. That column is set aside.
+    return { ...card, model: "column map (no model)", cases: card.cases.map((c) => ({ ...c, cacheHit: false })) }; };
   // 1. It fills every blank price with a number: the worst fault, an invented value.
   const inventing = await run((row, schema) => { if (schema === "price_list" && (!row.unit_price || row.unit_price.value == null)) row.unit_price = { value: 1, unit: "usd_per_each", raw: "1" } as never; });
   assert.ok(inventing.totals.invented > 0);

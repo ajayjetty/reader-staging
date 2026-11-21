@@ -95,3 +95,22 @@ export function fingerprintOf(pages: Page[]): string {
   const usual = Array.from(cells).sort((x, y) => y[1] - x[1] || y[0] - x[0])[0]?.[0] ?? 0;
   return createHash("sha256").update(JSON.stringify({ words: Array.from(words).sort(), usual })).digest("hex");
 }
+
+/**
+ * THE HEADING ROW, AS A SECOND, LOOSER KEY FOR A LAYOUT. When the fingerprint above misses (a month in the title, a subtotal
+ * line that comes and goes, a note that changes), a table still has the same row of headings. That row is taken to be the
+ * line with no digit in it that splits into the most cells, by tabs or by one of the separators a file is written with, and
+ * it counts only when it has at least three cells. Its cells, lower-cased, are hashed.
+ *
+ * Null when no such line is there: a PDF's table (its cells are one run of words), a table with no headings, a table of two
+ * columns. Those have only the fingerprint. As with the fingerprint, a wrong match costs a round and never a wrong row. Pure.
+ */
+export function headingKeyOf(pages: Page[]): string | null {
+  let best: string[] = [];
+  for (const line of (pages[0]?.text ?? "").split("\n").slice(0, 80)) {
+    if (!line.trim() || /[0-9]/.test(line) || line.startsWith("# Sheet: ")) continue;
+    const cells = ["\t", ",", ";", "|"].map((sep) => line.split(sep).map((c) => c.trim().replace(/\s+/g, " ").toLowerCase()).filter(Boolean)).sort((a, b) => b.length - a.length)[0];
+    if (cells.length > best.length) best = cells;
+  }
+  return best.length >= 3 ? createHash("sha256").update(JSON.stringify(best)).digest("hex") : null;
+}

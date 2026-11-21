@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { extract, NoRoundInTime, planExtract, type Model } from "./extract";
 import type { Row } from "./handback";
-import { fingerprintOf, pagesOf } from "./pages";
+import { fingerprintOf, headingKeyOf, pagesOf } from "./pages";
 import type { Schema } from "./schema";
 import { summarizeSheets } from "./sheetSummary";
 import type { Conflict, Store } from "./store";
@@ -65,13 +65,13 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
     store.storePages(doc.id, pages);
     runId = store.startRun(doc.id, input.schema, model.name);
     const scanned = pages.filter((p) => p.text.trim().length < NO_TEXT_BELOW).map((p) => p.pageNo);
-    const fingerprint = fingerprintOf(pages);
+    const fingerprint = fingerprintOf(pages), headingKey = headingKeyOf(pages);
     const textMs = Date.now() - tText;
     store.patchRun(runId, { pages: pages.length, fingerprint });
     // Extract, the loop inside it, then the fallback.
     const got = await extract({ schema: input.schema, model, fileName: name, bytes, pages, fingerprint, summary: summarizeSheets(name, text), noText: scanned, signal, onStep,
       // A column map is the user's own, given with each read: it is not kept as a layout's parser, and a kept parser is not for it.
-      cache: input.map != null ? { get: () => null, keep: () => undefined } : { get: (f) => store.cachedParser(f, input.schema), keep: (f, program, hit) => { store.keepParser(f, input.schema, program, hit); } } });
+      cache: input.map != null ? { get: () => null, keep: () => undefined } : { get: (f) => store.cachedParser(f, input.schema, headingKey), keep: (f, program, hit) => { store.keepParser(f, input.schema, program, hit, headingKey); } } });
     // What the file itself has to say (a hidden sheet, a merge down a column, a formula with no result) comes first.
     const flags = [...(fileNotes ?? []), ...got.flags];
     if (scanned.length) flags.unshift(`page${scanned.length === 1 ? "" : "s"} ${scanned.join(", ")} had no text layer and ${scanned.length === 1 ? "was" : "were"} not read (there is no OCR here)`);
@@ -130,7 +130,7 @@ export async function planRead(store: Store, model: Model, input: ReadInput): Pr
   const { text, pdfPages } = await fileText(name, bytes);
   if (text.trim().length < NO_TEXT_BELOW) throw new Error(pdfPages ? `${name} has no text layer (a scan), and this tool has no OCR of its own.` : `${name} holds no text.`);
   const pages = pagesOf(text), fingerprint = fingerprintOf(pages);
-  const plan = planExtract({ schema: input.schema, fileName: name, bytes, pages, fingerprint, summary: summarizeSheets(name, text), cache: { get: (f) => store.cachedParser(f, input.schema) } });
+  const plan = planExtract({ schema: input.schema, fileName: name, bytes, pages, fingerprint, summary: summarizeSheets(name, text), cache: { get: (f) => store.cachedParser(f, input.schema, headingKeyOf(pages)) } });
   return { file: name, pages: pages.length, noTextPages: pages.filter((p) => p.text.trim().length < NO_TEXT_BELOW).map((p) => p.pageNo), fingerprint, parserKept: !!plan.hit, model: model.name, instruction: plan.instruction,
     uploads: [{ name: plan.sandboxName, bytes: bytes.length }, ...plan.extra.map((f) => ({ name: f.name, bytes: Buffer.byteLength(f.text) }))] };
 }

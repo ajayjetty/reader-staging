@@ -143,3 +143,29 @@ test("task 028: twelve traps, each with a dull right answer: what is printed, as
   assert.deepEqual(key("trap-09").map((r) => [r.unit_price, r.lead_time]), [[31, 7], [2.75, 7], [12.4, 10]]);
   assert.deepEqual(key("trap-12").map((r) => [r.pack_size, r.unit_price]), [[5, 12.5], [5, 9.75]]);
 });
+
+test("the heading row is a second key: a parser kept for a table is found again when a subtotal line or the title's month changes", async () => {
+  const { headingKeyOf, fingerprintOf, pagesOf } = await import("../src/pages");
+  const { PARTS, fakeModel, line } = await import("./helpers");
+  const file = (title: string, rows: string, tail = "") => `${title}\n\ncode,what,cost,kilos\n${rows}${tail}`;
+  const october = file("Prices for October", "A-1,Bolt,1.50,2\nA-2,Nut,0.40,1\n", "Subtotal,,,\n"), november = file("Prices for November", "B-7,Pin,0.20,0.5\n");
+  // The fingerprints differ (the month, the subtotal line); the row of headings is the same.
+  assert.notEqual(fingerprintOf(pagesOf(october)), fingerprintOf(pagesOf(november)));
+  assert.equal(headingKeyOf(pagesOf(october)), headingKeyOf(pagesOf(november)));
+  // No heading row to go by: two columns only, a table with a digit in every line, a PDF's run of words.
+  assert.deepEqual([headingKeyOf(pagesOf("code,what\nA,Bolt")), headingKeyOf(pagesOf("2026 rates,Q3,Q4\n1,2,3")), headingKeyOf(pagesOf("SKU Description Category Pack Price\nA-1 Bolt Tool 1 $2"))], [null, null, null]);
+  const calls = { sandbox: 0, page: [] as number[], cached: [] as boolean[] };
+  const reader = await openReader({ dataDir: tmp(), model: fakeModel({ rows: line("A", 1), calls }) });
+  await reader.read({ file: { name: "october.csv", bytes: Buffer.from(october) }, schema: PARTS });
+  const next = await reader.read({ file: { name: "november.csv", bytes: Buffer.from(november) }, schema: PARTS });
+  assert.deepEqual([calls.cached, next.cacheHit], [[false, true], true]);
+  // Another table, with other headings, is not given that parser.
+  const other = await reader.read({ file: { name: "other.csv", bytes: Buffer.from("item,colour,size,grade\nA-1,red,2,b\n") }, schema: PARTS });
+  assert.equal(other.cacheHit, false);
+  assert.equal((reader.store.db.prepare("SELECT COUNT(*) AS n FROM parsers WHERE heading_key IS NOT NULL").get() as { n: number }).n, 2);
+  reader.close();
+  // The measured counts on the harder set, as committed: 4 of 10 by the fingerprint alone, 8 of 10 with the headings.
+  const { measure } = await import("../eval/make/fingerprint.mts");
+  const m = await measure();
+  assert.deepEqual([m.fair.filter((f) => f.match).length, m.fair.filter((f) => f.either).length, m.pairs.filter((p) => p.either).length], [4, 8, 30]);
+});
