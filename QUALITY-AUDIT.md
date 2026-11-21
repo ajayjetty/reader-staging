@@ -7,7 +7,7 @@ Reader measured against `QUALITY.md`, the OpenJetty standard, in three levels. T
 | | Pass | Partly | Fail | Not run | Does not apply |
 |---|---|---|---|---|---|
 | Level 1 (19 checks) | 12 | 4 | 0 | 0 | 3 |
-| Level 2 (43 checks) | 9 | 21 | 2 | 4 | 7 |
+| Level 2 (43 checks) | 10 | 20 | 2 | 4 | 7 |
 | Level 3 (18 checks) | not audited and none is claimed; two were looked at early and are listed below | | | | |
 
 ## Worst first
@@ -41,7 +41,7 @@ What a person deciding whether to adopt this should read before anything else.
 | F5 No double send | Does not apply | Nothing is sent to a person |
 | H2 Secrets from the environment | Pass | One tracked `.env` file, the example, with a name and no value |
 | I3 One lockfile | Pass | `package-lock.json`; CI installs with `npm ci` |
-| J1 Audit log of changes | **Partly** | A correction keeps the old value, the new value, who, why and when, and an undo is a mark. A re-read keeps the earlier readings. Missing: an id for the request that asked. Who is whatever name the person typed; there are no accounts to check it against |
+| J1 Audit log of changes | **Partly** | A correction keeps the old value, the new value, who, why, when and (since this audit began) the id of the request that asked: one per call from the web screen, one per run of the command. A re-read keeps the earlier readings. Still missing: an undo records when, not who or which request; and who is whatever name the person typed, because there are no accounts to check it against |
 | J2 Model calls recorded | Pass, unproven on a real call | Every run stores tokens, calls, time and an estimated cost; `reader runs` prints them. No real call has been made, so the figures have only been seen from tests |
 | J4 Limits written; nothing cut | Pass | `quality/LIMITS.md`; a 20,000 row read stored whole. Listing the limits found `reader rows` dropping fields past the eighth without a word (fixed) |
 | K1 Old rows readable | Pass | A store built from the first commit's tables opens, keeps its rows and takes new reads; in CI. No release exists yet to upgrade from |
@@ -74,7 +74,7 @@ What a person deciding whether to adopt this should read before anything else.
 | E3 A failed read is reported as failed | Pass on what runs | Failed pages and failed reads are flagged and store nothing; tested |
 | E4 Nothing invented | Partly | The scorer counts invented values and the column-map scorecard shows none. Unproven for a real model |
 | E5 Model output is untrusted | Partly | The model's program runs only in the vendor's sandbox. Its rows are checked field by field before storing; SQL is parameterised; the page sets text, not markup. There is no hostile-output test per place |
-| F1 File text is data, not instructions | Partly | The file goes to the sandbox as a file, not into the instruction; the prompt for a single page says its text is data, not instructions. No eval case with a hidden instruction has run against a real model |
+| F1 File text is data, not instructions | Partly | The file goes to the sandbox as a file, not into the instruction, and both instructions (for a document and for a single page) say the file's text is data, not instructions. No eval case with a hidden instruction has run against a real model |
 | F2 Least power, tools rated | Does not apply | One vendor tool, no tools of Reader's own |
 | F6 Model-written queries read-only | Does not apply | The model writes no query |
 | F7 Secrets not reachable by asking | Not run | No eval case. The key is never placed in a prompt |
@@ -89,7 +89,7 @@ What a person deciding whether to adopt this should read before anything else.
 | K5 Rollback | Does not apply | Nothing is deployed |
 | L1 Every README claim has a proof | Partly | `quality/CLAIMS.md` gives every bullet of the README its proof, and `scripts/check-claims.mjs` fails in CI when a bullet has no row or a named test is gone. Of 42 bullets, 26 rest on tests and 5 are marked unproven (what the real model does, and uses nobody has run). The running prose between bullets is not covered |
 | L2 README promises nothing unbuilt | Partly | Reworded in this audit: the parser step, the time a first read takes, what the vendor keeps, and the fingerprint (which the README had described wrongly). The README still describes the model flow, which is built and not run |
-| L3 Quick start from a clean machine | Partly | CI installs and tests from a clean clone. It does not run `sh setup.sh`, the documented quick start |
+| L3 Quick start from a clean machine | Pass | CI removes what it installed and runs `sh setup.sh`, the documented quick start, in the `node:22` image with no key, then checks that the demo wrote its store |
 | L4 Settings documented | Pass | A check in CI; it found three undocumented settings |
 | L5 Links work | Partly | Every link from one of the repository's Markdown files to another file in it is checked in CI (`scripts/check-paths.mjs`). The 53 links to the web are not fetched: `lychee` has not been run |
 | L6 Standard files | Partly | All five files are there now. No maintainer is named and no contact address is written, in `SECURITY.md` or in `CODE_OF_CONDUCT.md`: the owner's step before publishing |
@@ -113,5 +113,5 @@ In commit order, each with its test: readings deleted on a re-read are now kept 
 3. Done since the audit began: `src/store.ts` split behind the same boundary. Still open: the 240-line `projection` function.
 4. Done since the audit began: a health endpoint, and a test that a stuck call ends with a clear sentence.
 5. Run an accessibility checker and fetch the links to the web; record the results (M1, L5). `knip` and the check of links inside the repository are done and in CI.
-6. A request id on corrections (J1). CI runs `setup.sh` (L3).
+6. Done since the audit began: a request id on corrections; CI runs `setup.sh` from nothing. Still open: who undid a correction (J1).
 7. Owner's steps, which no build lane can do: a key for this project and the first recorded real-model run (C6, D2, and every "unproven for a real model" above); the real-name sweep (H4); `gitleaks` before any publishing (H1).

@@ -30,7 +30,7 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 - Reading sheets, CSVs, text tables and tables in Word files by a column map, with no model and no key.
 - Workbooks as they are: several sheets, merged cells, formulas, hidden rows and sheets, shown number formats. A value from a sheet carries its cell.
 - For a PDF: where each value sits on its page, a picture of the page with the value boxed, form fields, turned pages, a clear sentence for a locked or damaged file.
-- Corrections by a person: correct, confirm, settle a disagreement by choosing a file, undo, notes, a report of what was changed.
+- Corrections by a person: correct, confirm, settle a disagreement by choosing a file, undo, notes, a report of what was changed. Each change records the request that asked for it (the report has a `request` column).
 - Repeated reports as a series over time, with gaps reported and changes between two dates.
 - A watched folder. Forget a file and everything read from it. Back up and restore.
 - A dry run that shows what would be sent with no call; a cost estimate on every read; a spending cap; a doctor.

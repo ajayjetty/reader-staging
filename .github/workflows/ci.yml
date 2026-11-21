@@ -33,3 +33,8 @@ jobs:
         run: npm run ci
       - name: No known high or critical advisory in what is installed
         run: npm audit --audit-level=high
+      - name: The documented quick start, from nothing (README, "Try it in one command")
+        run: |
+          rm -rf node_modules .env .reader-demo
+          sh setup.sh
+          test -f .env && test -f .reader-demo/reader.db

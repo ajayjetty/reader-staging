@@ -323,7 +323,13 @@ test("task 080: what a person changed, as a report: one line each, with what it 
   const reader = await openReader({ dataDir: dir, model: standInModel() });
   await read(reader, "october.csv", "2026-10-01", "A-1,1.00,2,Yes\nA-2,ask,1,No\n");
   await read(reader, "november.csv", "2026-11-01", "A-1,1.30,2,Yes\n");
-  reader.settle(PARTS, "A-1", "price", { file: "october.csv" }, { who: "Sam", why: "a slip, said the supplier" });
+  reader.settle(
+    PARTS,
+    "A-1",
+    "price",
+    { file: "october.csv" },
+    { who: "Sam", why: "a slip, said the supplier", request: "made-up-request-7" },
+  );
   reader.correct(PARTS, "A-2", "price", { value: 4.5, unit: "usd_per_each" }, { who: "=Lee" });
   reader.confirm(PARTS, "A-1", "weight", { who: "Sam" });
   reader.undo(PARTS, reader.corrections(PARTS)[0].id);
@@ -336,7 +342,12 @@ test("task 080: what a person changed, as a report: one line each, with what it 
     { env: { ...process.env, READER_DATA: dir, READER_MODE: "standin" }, encoding: "utf8" },
   );
   const lines = out.trim().split("\n");
-  assert.equal(lines[0], "number,when,who,what,row,field,was,was_printed_as,now,unit,chosen_from_file,why,undone_at");
+  assert.equal(
+    lines[0],
+    "number,when,who,what,row,field,was,was_printed_as,now,unit,chosen_from_file,why,undone_at,request",
+  );
+  // The request that asked for a change is its last column; a change made with none named has none, not a made-up one.
+  assert.ok(lines[3].endsWith(",made-up-request-7") && lines[2].endsWith(",") && lines[2].split(",").length === 14);
   assert.equal(lines.length, 4);
   const cells = lines.slice(1).map((l) => l.split(","));
   // Newest first: the confirmation (undone), the correction, the choice between files.

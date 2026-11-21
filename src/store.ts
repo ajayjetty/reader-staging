@@ -26,7 +26,7 @@ import { estimateUsd, type Usage } from "./model/prices";
 import * as corrections from "./store/corrections";
 import * as forget from "./store/forget";
 import * as save from "./store/save";
-import { q, sqlType } from "./store/shared";
+import { q, sqlType, type By } from "./store/shared";
 
 export { CORRECTION_FILE } from "./store/shared";
 
@@ -91,6 +91,7 @@ export const ADDED_COLUMNS: ReadonlyArray<readonly [string, string, string]> = [
   ["parsers", "heading_key", "TEXT"],
   ["pages", "label", "TEXT"],
   ["readings", "superseded_at", "TEXT"],
+  ["corrections", "request", "TEXT"],
 ];
 
 export class Store {
@@ -385,12 +386,12 @@ export class Store {
     rowKey: string,
     field: string,
     given: { value: unknown; unit?: string | null; basis?: string | null },
-    by: { who?: string; why?: string } = {},
+    by: By = {},
   ): number {
     return corrections.correct(this, schema, rowKey, field, given, by);
   }
   /** In store/corrections.ts. */
-  confirm(schema: Schema, rowKey: string, field: string, by: { who?: string; why?: string } = {}): number {
+  confirm(schema: Schema, rowKey: string, field: string, by: By = {}): number {
     return corrections.confirm(this, schema, rowKey, field, by);
   }
   /** In store/corrections.ts. */
@@ -399,7 +400,7 @@ export class Store {
     rowKey: string,
     field: string,
     pick: { file: string; source?: string | null },
-    by: { who?: string; why?: string } = {},
+    by: By = {},
   ): number {
     return corrections.settle(this, schema, rowKey, field, pick, by);
   }
@@ -407,7 +408,7 @@ export class Store {
   confirmFile(
     schema: Schema,
     fileName: string,
-    by: { who?: string; why?: string } = {},
+    by: By = {},
   ): { confirmed: number; left: Array<{ row: string; field: string; why: string }> } {
     return corrections.confirmFile(this, schema, fileName, by);
   }
@@ -440,6 +441,8 @@ export class Store {
     who: string;
     why: string | null;
     at: string;
+    /** The request that asked for it; none where none was named. */
+    request: string | null;
     undoneAt: string | null;
   }> {
     return corrections.corrections(this, schema);

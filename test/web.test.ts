@@ -216,7 +216,7 @@ test("the web screen: this machine only, writes only from its own page, a file i
       (await (await fetch(`${at}/api/review?schema=price_list`)).json()) as {
         kept: Array<{ row: string; field: string; raw: string }>;
         flagged: Array<{ file: string; flags: string[] }>;
-        corrections: Array<{ id: number; kind: string }>;
+        corrections: Array<{ id: number; kind: string; request: string | null }>;
       };
     const before = await review();
     assert.ok(before.kept.some((k) => k.row === "BW-2003" && k.field === "unit_price" && k.raw === "Call for quote"));
@@ -266,6 +266,9 @@ test("the web screen: this machine only, writes only from its own page, a file i
       200,
     );
     assert.deepEqual((await review()).corrections.map((c) => c.kind).sort(), ["confirm", "correct"]);
+    // Each change made from the screen names the request that asked for it, one id per call.
+    const asked = (await review()).corrections.map((c) => c.request ?? "");
+    assert.ok(asked.every((r) => /^web-[0-9a-f-]{36}$/.test(r)) && asked[0] !== asked[1], asked.join(" "));
     assert.equal((await say("/api/undo", { schema: "price_list", id: fixed.id })).status, 200);
     assert.ok((await review()).kept.some((k) => k.row === "BW-2003" && k.field === "unit_price"));
     // Settle a disagreement from the screen: the survey prints BW-1003 twice; choose the second supplier's price.

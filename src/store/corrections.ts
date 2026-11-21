@@ -7,7 +7,7 @@
 import { checkCell, NOT_STATED, type Cell } from "../handback";
 import { type Schema } from "../schema";
 import type { Store } from "../store";
-import { COMMENT_MOST, q } from "./shared";
+import { COMMENT_MOST, q, type By } from "./shared";
 import { projection } from "./save";
 
 /**
@@ -22,19 +22,13 @@ export function correct(
   rowKey: string,
   field: string,
   given: { value: unknown; unit?: string | null; basis?: string | null },
-  by: { who?: string; why?: string } = {},
+  by: By = {},
 ): number {
   return fix(s, "correct", schema, rowKey, field, given, by);
 }
 
 /** A PERSON CONFIRMS THE VALUE THAT SHOWS ("I checked this"). It is marked for as long as that same value shows. */
-export function confirm(
-  s: Store,
-  schema: Schema,
-  rowKey: string,
-  field: string,
-  by: { who?: string; why?: string } = {},
-): number {
+export function confirm(s: Store, schema: Schema, rowKey: string, field: string, by: By = {}): number {
   return fix(s, "confirm", schema, rowKey, field, null, by);
 }
 
@@ -49,7 +43,7 @@ export function settle(
   rowKey: string,
   field: string,
   pick: { file: string; source?: string | null },
-  by: { who?: string; why?: string } = {},
+  by: By = {},
 ): number {
   s.ensureTable(schema);
   const key = rowKey.trim().toLowerCase();
@@ -91,7 +85,7 @@ export function settle(
     const id = Number(
       s.db
         .prepare(
-          "INSERT INTO corrections (schema, row_key, field, kind, cell, was, who, why, at) VALUES (?, ?, ?, 'settle', ?, ?, ?, ?, ?)",
+          "INSERT INTO corrections (schema, row_key, field, kind, cell, was, who, why, at, request) VALUES (?, ?, ?, 'settle', ?, ?, ?, ?, ?, ?)",
         )
         .run(
           schema.name,
@@ -102,6 +96,7 @@ export function settle(
           (by.who ?? "").trim() || "a person",
           (by.why ?? "").trim() || null,
           new Date().toISOString(),
+          (by.request ?? "").trim() || null,
         ).lastInsertRowid,
     );
     projection(s, schema, -1, []).key(key);
@@ -116,7 +111,7 @@ function fix(
   rowKey: string,
   field: string,
   given: { value: unknown; unit?: string | null; basis?: string | null } | null,
-  by: { who?: string; why?: string },
+  by: By,
 ): number {
   s.ensureTable(schema);
   const key = rowKey.trim().toLowerCase();
@@ -170,7 +165,7 @@ function fix(
     const id = Number(
       s.db
         .prepare(
-          "INSERT INTO corrections (schema, row_key, field, kind, cell, was, who, why, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "INSERT INTO corrections (schema, row_key, field, kind, cell, was, who, why, at, request) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         )
         .run(
           schema.name,
@@ -182,6 +177,7 @@ function fix(
           (by.who ?? "").trim() || "a person",
           (by.why ?? "").trim() || null,
           new Date().toISOString(),
+          (by.request ?? "").trim() || null,
         ).lastInsertRowid,
     );
     projection(s, schema, -1, []).key(key);
@@ -199,7 +195,7 @@ export function confirmFile(
   s: Store,
   schema: Schema,
   fileName: string,
-  by: { who?: string; why?: string } = {},
+  by: By = {},
 ): { confirmed: number; left: Array<{ row: string; field: string; why: string }> } {
   if (!s.db.prepare("SELECT 1 FROM documents WHERE name = ?").get(fileName))
     throw new Error(`There is no file named "${fileName}" on file.`);
@@ -302,6 +298,8 @@ export function corrections(
   who: string;
   why: string | null;
   at: string;
+  /** The request that asked for it; none on a change made before requests were recorded, or by a caller that named none. */
+  request: string | null;
   undoneAt: string | null;
 }> {
   return (
@@ -322,6 +320,7 @@ export function corrections(
       who: String(r.who),
       why: (r.why as string | null) ?? null,
       at: String(r.at),
+      request: (r.request as string | null) ?? null,
       undoneAt: (r.undone_at as string | null) ?? null,
     };
   });

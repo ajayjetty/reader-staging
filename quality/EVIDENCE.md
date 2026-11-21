@@ -178,3 +178,11 @@ $ npx knip --no-progress; echo $?
 ```
 
 `knip.json` names the entry points. Runs in CI (`npm run dead`). The first run, before the clean-up, listed 1 file (the web page's script, which is served and not imported: a false alarm), 25 exports and 16 types.
+
+### J1 (added). The request that asked for a change
+
+`test/web.test.ts`, "the web screen": two changes made from the screen each carry an id of the form `web-<uuid>`, and the two differ. `test/corrections.test.ts`, "task 080": the report's last column is the request; a change made with none named has none.
+
+### L3. The quick start from a clean machine
+
+The CI step "The documented quick start, from nothing" removes `node_modules`, `.env` and the demo's folder, runs `sh setup.sh`, and checks that `.env` and `.reader-demo/reader.db` are there. See the CI run of the commit that added it.

@@ -5,6 +5,7 @@
  * own page.
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -227,6 +228,8 @@ export async function serve(
           p === "/api/settle" ||
           p === "/api/comment"
         ) {
+          // One id for this request: every change it makes carries it, so a change can be traced to the call that asked.
+          const request = `web-${randomUUID()}`;
           const b = JSON.parse((await body(req, 20_000)).toString("utf8")) as {
             schema?: string;
             key?: string;
@@ -255,12 +258,12 @@ export async function serve(
                 String(b.key ?? ""),
                 String(b.field ?? ""),
                 { file: String(b.file ?? ""), source: b.source ?? null },
-                { who: b.who, why: b.why },
+                { who: b.who, why: b.why, request },
               ),
             });
           const f = s.fields.find((x) => x.name === b.field);
           if (!f || !b.key) throw new Error("Say which row and which field.");
-          const by = { who: b.who, why: b.why };
+          const by = { who: b.who, why: b.why, request };
           return json(res, 200, {
             id:
               p === "/api/confirm"

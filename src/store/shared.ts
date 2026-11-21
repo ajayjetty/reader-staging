@@ -9,3 +9,9 @@ export const CORRECTION_FILE = "a person's correction";
 export const sqlType = (f: Field) =>
   f.type === "number" ? "REAL" : f.type === "integer" || f.type === "boolean" ? "INTEGER" : "TEXT";
 export const today = () => new Date().toISOString().slice(0, 10);
+/**
+ * Who is making a change, and why. `request` names the one request that asked for it (a command run, a call from the web
+ * screen), so that changes made together can be found together. `who` is the name the person gave: Reader has no accounts,
+ * so it is their word and not a checked identity.
+ */
+export type By = { who?: string; why?: string; request?: string };

@@ -255,7 +255,9 @@ test("schemas: the starters load; a bad one says what is wrong; names cannot car
   assert.notEqual(schemaHash(s), schemaHash({ ...s, fields: s.fields.slice(1) }));
 });
 
-test("the instruction is built from the schema and says the rules that matter", () => {
+// WHAT THIS IS AND IS NOT: it shows the schema's fields and the rules are in the words sent to the model, so that an edit
+// cannot drop one unnoticed. It does not show that a model follows them; only a run against the real model can.
+test("the instruction carries the schema's fields and the rules, in words (that a model follows them is not shown here)", () => {
   const p = extractionPrompt({
     schema: PARTS,
     fileName: "f.pdf",

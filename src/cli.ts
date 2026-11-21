@@ -1,4 +1,5 @@
 /** READER, AS A COMMAND. `reader help` lists what it does. */
+import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -125,6 +126,8 @@ function printResult(r: ReadResult): void {
 }
 /** How many disagreements a read prints before it says "and N more". */
 const MOST_SHOWN = 5;
+/** One id for this run of the command: every change it makes carries it. */
+const REQUEST = `cli-${randomUUID()}`;
 
 async function demo(): Promise<void> {
   const here = dirname(fileURLToPath(import.meta.url));
@@ -419,7 +422,7 @@ async function main(): Promise<void> {
       case "correct":
       case "confirm": {
         if (cmd === "confirm" && flags.file) {
-          const got = reader.confirmFile(schema, flags.file, { who: flags.who, why: flags.why });
+          const got = reader.confirmFile(schema, flags.file, { who: flags.who, why: flags.why, request: REQUEST });
           console.log(
             `Confirmed ${got.confirmed} value${got.confirmed === 1 ? "" : "s"} from ${flags.file}. ${got.left.length} left for you to look at${got.left.length ? ":" : "."}`,
           );
@@ -430,7 +433,7 @@ async function main(): Promise<void> {
           throw new Error(
             `Say which value: reader ${cmd} --schema <s> --key <key> --field <field>${cmd === "correct" ? " --value <value>" : ""}.`,
           );
-        const by = { who: flags.who, why: flags.why };
+        const by = { who: flags.who, why: flags.why, request: REQUEST };
         if (cmd === "confirm") {
           console.log(
             `Confirmed (number ${reader.confirm(schema, flags.key, flags.field, by)}): ${flags.field} of ${flags.key} is marked as checked for as long as this value shows.`,
@@ -513,7 +516,7 @@ async function main(): Promise<void> {
           flags.key,
           flags.field,
           { file: flags.file, source: flags.source ?? null },
-          { who: flags.who, why: flags.why },
+          { who: flags.who, why: flags.why, request: REQUEST },
         );
         console.log(
           `Settled (number ${id}): ${flags.field} of ${flags.key} shows the value from ${flags.file}${flags.source ? ` (${flags.source})` : ""}. To take it back: reader undo ${id} --schema ${flags.schema}`,
@@ -530,7 +533,7 @@ async function main(): Promise<void> {
           };
           const out =
             [
-              "number,when,who,what,row,field,was,was_printed_as,now,unit,chosen_from_file,why,undone_at",
+              "number,when,who,what,row,field,was,was_printed_as,now,unit,chosen_from_file,why,undone_at,request",
               ...reader
                 .corrections(schema)
                 .map((c) =>
@@ -548,6 +551,7 @@ async function main(): Promise<void> {
                     c.file,
                     c.why,
                     c.undoneAt,
+                    c.request,
                   ]
                     .map(cell)
                     .join(","),
