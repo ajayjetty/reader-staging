@@ -1,11 +1,12 @@
 /** READER, AS A COMMAND. `reader help` lists what it does. */
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "./env";
 import { openReader, type Reader } from "./index";
 import type { ReadResult } from "./read";
 import { runDetail, writeRunLog } from "./runlog";
+import { score, scoreSaid, type AnswerKey } from "./score";
 import { loadSchema, starterSchemas, type Schema } from "./schema";
 
 const HELP = `reader: messy files into typed rows
@@ -20,6 +21,7 @@ const HELP = `reader: messy files into typed rows
   reader conflicts --schema <s>                 where two readings of one row disagree, and which shows
   reader history --schema <s> --key <key>       every reading of one row
   reader runs [--detail <run>]                  every read so far; one run's stages, times, model use and flags
+  reader compare <run> <key.json> --schema <s>  score one read against an answer key: right, kept raw, wrong, missed, invented
   reader release <run> --schema <s>             save a read held for review, as it is
   reader doctor                                 check the setup and the key before a first real read (reads no file, uses no tokens)
   reader schemas                                the starter schemas
@@ -145,6 +147,18 @@ async function main(): Promise<void> {
       }
       case "conflicts": for (const c of reader.conflicts(schema)) console.log(`${c.kind === "within_file" ? "in one file" : "across files"}: ${c.rowKey} ${c.field}: ${c.shown.value}${c.shown.unit ? ` ${c.shown.unit}` : ""} "${c.shown.raw}" (${c.shown.file}${c.shown.source ? `, ${c.shown.source}` : ""}, p.${c.shown.page ?? "?"}, shown) against ${c.other.value}${c.other.unit ? ` ${c.other.unit}` : ""} "${c.other.raw}" (${c.other.file}${c.other.source ? `, ${c.other.source}` : ""}, p.${c.other.page ?? "?"}); ${c.why}`); break;
       case "history": if (!flags.key) throw new Error("Say which row: --key <key>."); console.log(JSON.stringify(reader.history(schema, flags.key.toLowerCase()), null, 2)); break;
+      case "compare": {
+        const id = Number(rest[0]);
+        if (!Number.isInteger(id) || !rest[1]) throw new Error("Say which run and which key: reader compare <run> <key.json> --schema <s>.");
+        const key = JSON.parse(readFileSync(rest[1], "utf8")) as AnswerKey;
+        if (key.schema !== schema.name) throw new Error(`That key is for the schema "${key.schema}", not "${schema.name}".`);
+        const rows = reader.store.readingsOfRun(id);
+        if (!rows.length && key.rows.length) console.log(`Run ${id} has no rows on file (it failed, was held, or a later read of the same file replaced it).`);
+        const s = score(schema, key, rows);
+        console.log(scoreSaid(s).join("\n"));
+        if (s.wrong + s.missed + s.invented) process.exitCode = 1;
+        break;
+      }
       case "release": { const id = Number(rest[0]); if (!Number.isInteger(id)) throw new Error("Say which run: reader release <run> --schema <s>."); const r = reader.release(schema, id); console.log(`Released run ${id}: ${r.stored} rows now showing, ${r.conflicts.length} disagreements recorded.`); break; }
       default: throw new Error(`"${cmd}" is not a command. Try: reader help`);
     }

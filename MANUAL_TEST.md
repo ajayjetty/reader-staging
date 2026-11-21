@@ -84,7 +84,13 @@ Add `--log docs/runs` to each read below. It writes a dated record of the read (
    ```
 
    - [ ] It finishes and says "11 rows read".
-   - [ ] `npm run reader -- rows --schema price_list` shows the same values as the demo did for these 11 rows.
+   - [ ] Score it against the answer key (use the run number the read printed in its record, or `npm run reader -- runs`):
+
+     ```bash
+     npm run reader -- compare 1 examples/keys/1-price-list-brindlewick.pdf.key.json --schema price_list
+     ```
+
+     It should say wrong 0, missed 0, invented 0. Whatever it says, keep the output: it is the first real measurement of this tool.
    - [ ] BW-2003's price is `[Call for quote]`, not a number.
    - [ ] If it fails, copy the whole message into `KNOWN_ISSUES.md` item 1. That is the most useful thing this test can produce.
 

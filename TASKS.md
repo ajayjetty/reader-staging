@@ -18,8 +18,8 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [ ] **010.** (Needs a key.) Read example file 4 and confirm the kept parser is used. Proof: run log shows the cache hit and both times side by side.
 - [ ] **011.** (Needs a key.) Read example files 2, 3, 7 and 8. Proof: run logs; each compared by hand with the stand-in's rows, differences listed in `docs/runs/`.
 - [ ] **012.** (Needs a key, and the owner's own files.) Three real files of the owner's, read on his machine, results judged by him. Proof: his notes, with no content of the files, in `docs/runs/`.
-- [ ] **013.** Compare a live read's rows with an answer key automatically (`reader compare <run> <key.json>`): right, wrong, missed, extra. Proof: test with made-up keys for example files 1 to 4.
-- [ ] **014.** Answer keys for the nine example files, generated from `examples/make.ts` so they cannot drift. Proof: a test that the stand-in scores full marks against them.
+- [x] **013.** Compare a live read's rows with an answer key automatically (`reader compare <run> <key.json>`): right, wrong, missed, extra. Proof: test with made-up keys for example files 1 to 4.
+- [x] **014.** Answer keys for the nine example files, generated from `examples/make.ts` so they cannot drift. Proof: a test that the stand-in scores full marks against them.
 - [x] **015.** Retry rules for the model edge: which errors are tried again, how many times, and what the user is told. Proof: tests with a fake client for rate limit, overload, timeout and refusal.
 - [ ] **016.** Write `docs/FIRST-REAL-READ.md`: what happened in month 1, with the measured times and costs, and nothing rounded in our favour. Proof: the file, every figure traceable to a run log.
 - [ ] **017.** Replace the README's "no figure" limits with the measured ones, or keep "not measured" where month 1 did not measure. Proof: README diff reviewed against the run logs.

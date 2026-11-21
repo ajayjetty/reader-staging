@@ -14,7 +14,7 @@
     "reader": "node bin/reader.mjs",
     "demo": "node bin/reader.mjs demo",
     "serve": "node bin/reader.mjs serve",
-    "examples": "tsx examples/make.ts",
+    "examples": "tsx examples/make.ts && tsx examples/keys.ts",
     "check": "tsc --noEmit",
     "test": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx --test --test-concurrency=1 test/*.test.ts",
     "scan": "sh scripts/scan.sh",
