@@ -103,3 +103,50 @@ test("tasks 091, 092 and 101: a made-up year of monthly lists, with a layout cha
   assert.deepEqual(overYear.changed.find((c) => c.key === "yr-06"), { key: "yr-06", field: "unit_price", from: 64, to: 76.07, unit: "usd_per_each", by: 12.07, share: 0.1886 });
   assert.equal(wide.trim().split("\n").length, 70);
 });
+
+test("task 100: say how often a file is expected, and a date with no file is reported", async () => {
+  const { expectedDates } = await import("../src/series");
+  assert.deepEqual(expectedDates("2026-01-01", "2026-04-01", "month"), ["2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01"]);
+  // A month too short for the day gives its last day, and the next month goes back to the day.
+  assert.deepEqual(expectedDates("2026-01-31", "2026-04-30", "month"), ["2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30"]);
+  assert.deepEqual(expectedDates("2026-01-15", "2026-10-15", "quarter"), ["2026-01-15", "2026-04-15", "2026-07-15", "2026-10-15"]);
+  assert.deepEqual(expectedDates("2026-02-23", "2026-03-09", "week"), ["2026-02-23", "2026-03-02", "2026-03-09"]);
+  assert.deepEqual(expectedDates("2026-02-27", "2026-03-01", "day"), ["2026-02-27", "2026-02-28", "2026-03-01"]);
+  // The made-up year: a list every month, and July's never came.
+  const { makeYear } = await import("../docs/examples/a-year-of-reports/make");
+  const { loadSchema } = await import("../src/schema");
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const schema = loadSchema("price_list");
+  for (const m of await makeYear()) if (m.path) await reader.read({ file: m.path, schema, map: m.map });
+  assert.deepEqual([reader.gaps(schema).noFile, reader.gaps(schema, "month").noFile, reader.gaps(schema, "quarter").noFile], [[], ["2026-07-01"], ["2026-07-01"]]);
+  assert.deepEqual(reader.gaps(schema, ["2026-12-01", "2027-01-01"]).noFile, ["2027-01-01"]);
+  reader.close();
+});
+
+test("task 094: a schema that changed since the last read is said on the read; earlier readings keep what they had, and the series converts a changed unit", async () => {
+  const { parseSchema } = await import("../src/schema");
+  const v1 = parseSchema({ name: "stock", row: "one part", key: ["sku"], fields: [{ name: "sku", type: "text" }, { name: "weight", type: "number", unit: "kg" }, { name: "colour", type: "text" }, { name: "qty", type: "integer" }] });
+  const v2 = parseSchema({ name: "stock", row: "one part", key: ["sku"], fields: [{ name: "sku", type: "text" }, { name: "weight", type: "number", unit: "lbs" }, { name: "qty", type: "number" }, { name: "grade", type: "enum", values: ["a", "b"] }] });
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const csv = (name: string, day: string, rows: string, schema: typeof v1, more: Record<string, unknown> = {}) => reader.read({ file: { name, bytes: Buffer.from(`code,kilos,colour,qty\n${rows}`) }, schema, map: { schema: "stock", reportDate: day, columns: { sku: "code", weight: { heading: "kilos", unit: "kg" }, qty: "qty", ...more } } });
+  const jan = await csv("jan.csv", "2026-01-01", "A-1,2,red,4\n", v1, { colour: "colour" });
+  const feb = await csv("feb.csv", "2026-02-01", "A-1,2.5,red,5\n", v1, { colour: "colour" });
+  assert.equal([...jan.flags, ...feb.flags].filter((f) => f.includes("has changed")).length, 0);
+  // The schema is changed: weight now in pounds, colour gone, qty retyped, grade new.
+  const mar = await csv("mar.csv", "2026-03-01", "A-1,3,blue,6\n", v2);
+  const said = mar.flags.filter((f) => f.startsWith("the schema stock has changed since it was last read against: "));
+  assert.equal(said.length, 4);
+  for (const part of ['"qty" was integer and is now number; earlier readings hold values of the old type', '"weight" was stored in kg and is now stored in lbs; in the series, earlier figures are converted where the unit table can',
+    'the field "colour" was taken out; earlier readings still hold it', 'the field "grade" is new; earlier readings do not state it']) assert.ok(said.some((f) => f.includes(part)), part);
+  // Said once: the next read under the same schema does not repeat it.
+  assert.equal((await csv("apr.csv", "2026-04-01", "A-1,3.5,blue,7\n", v2)).flags.filter((f) => f.includes("has changed")).length, 0);
+  // The series, in today's unit: January's 2 kg is 4.409245 lbs; March's 3 kg, read when the field was already in pounds, likewise.
+  const s = reader.series(v2);
+  assert.deepEqual(s.map((r) => [r.date, r.cells.weight.value, r.cells.weight.unit, r.cells.weight.raw]), [["2026-01-01", 4.409245, "lbs", "2"], ["2026-02-01", 5.511557, "lbs", "2.5"], ["2026-03-01", 6.613868, "lbs", "3"], ["2026-04-01", 7.716179, "lbs", "3.5"]]);
+  // The reading itself is as it was read: January's is still 2 kg on file.
+  assert.deepEqual(reader.history(v2, "a-1").map((h) => (h.cells as Record<string, { value: unknown; unit: unknown }>).weight).at(-1), { value: 2, unit: "kg", basis: null, raw: "2", page: 1, cell: "B2" });
+  // A changed key is said in the plainest words: old rows will not meet new ones.
+  const v3 = parseSchema({ ...v2, key: ["sku", "grade"] });
+  assert.ok(reader.store.schemaChanges(v3).some((c) => c.includes("the key was sku and is now sku + grade")));
+  reader.close();
+});

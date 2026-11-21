@@ -12,7 +12,7 @@ import { pickModel } from "./env";
 import { toCsv, toJson } from "./export";
 import { planRead, readOne, release, type ReadInput, type ReadPlan, type ReadResult } from "./read";
 import type { Schema } from "./schema";
-import { diffOf, gapsOf, seriesCsv, seriesOf, type Diff, type Gaps, type SeriesOptions, type SeriesRow } from "./series";
+import { diffOf, gapsOf, seriesCsv, seriesOf, type Diff, type Expect, type Gaps, type SeriesOptions, type SeriesRow } from "./series";
 import { Store, type Conflict } from "./store";
 
 export type Reader = {
@@ -29,7 +29,7 @@ export type Reader = {
   /** Every correction and confirmation, newest first. */ corrections: Store["corrections"];
   /** Repeated reports as one table over time: one row per key per date, as the files stated it. */ series: (schema: Schema, opts?: SeriesOptions) => SeriesRow[];
   /** The series as CSV, wide (a column per field) or long (a line per field). */ seriesCsv: (schema: Schema, shape?: "wide" | "long", opts?: SeriesOptions) => string;
-  /** Where the series has holes: reported, never filled. */ gaps: (schema: Schema) => Gaps;
+  /** Where the series has holes: reported, never filled. Say how often a file is expected and a date with no file is reported too. */ gaps: (schema: Schema, expect?: Expect) => Gaps;
   /** What changed between two dates (the last two when none are given). */ diff: (schema: Schema, from?: string, to?: string) => Diff;
   /** Every reading of one row, newest first. */ history: (schema: Schema, rowKey: string) => Array<Record<string, unknown>>;
   export: (schema: Schema, format: "csv" | "json", opts?: { plain?: boolean }) => string;
@@ -58,7 +58,7 @@ export async function openReader(opts: { dataDir?: string; model?: Model } = {})
     corrections: (schema) => store.corrections(schema),
     series: (schema, o) => seriesOf(store, schema, o),
     seriesCsv: (schema, shape, o) => seriesCsv(schema, seriesOf(store, schema, o), shape),
-    gaps: (schema) => gapsOf(store, schema),
+    gaps: (schema, expect) => gapsOf(store, schema, expect),
     diff: (schema, from, to) => diffOf(store, schema, from, to),
     history: (schema, key) => store.history(schema, key),
     export: (schema, format, o) => (format === "csv" ? toCsv(schema, store.rows(schema), o?.plain) : toJson(schema, store.rows(schema))),
@@ -78,5 +78,6 @@ export { type Model, type SandboxCall, type PageCall } from "./extract";
 export { standInModel } from "./model/standin";
 export { mapModel, parseMap, readByMap, type ColumnMap } from "./mapread";
 export { convertUnit, UNIT_TABLE } from "./units";
+export { expectedDates, type Expect } from "./series";
 export { type Diff, type Gaps, type SeriesOptions, type SeriesRow, type Change } from "./series";
 export { boxOf, pdfRuns, type Box, type PageRuns, type Run } from "./pdfwords";

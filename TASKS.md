@@ -114,13 +114,13 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [x] **091.** A made-up 12-month series: one supplier's list over a year with prices drifting, items appearing and going, one month missing, one item left off one month, and a changed layout from October. Proof: `docs/examples/a-year-of-reports/make.ts`.
 - [x] **092.** Read the 12-month series end to end. Proof: by column maps, with no model; a test checks all 69 rows of the series against what the supplier listed.
 - [x] **093.** Missing waves: say which keys have no reading on which dates between their first and last, which are not in the latest file and which are new; never fill them. Proof: `reader gaps`; tests. (A month with no file at all is not known to be missing: that needs the dates to expect, task 100.)
-- [ ] **094.** Schema drift between waves: a field added, a unit changed, an enum widened; detect, report, and convert what the unit table can. Proof: tests.
+- [x] **094.** Schema drift between waves: a field added, a field taken out, a type or a unit changed, a list of values changed, a changed key; detected and said once, on the first read under the changed schema. Earlier readings keep what they had; in the series a figure read under the old unit is converted where the unit table can. Proof: tests.
 - [ ] **095.** A pandas and a Polars loader (`docs/python/`): one function that returns a typed frame with entity and time as the index. Proof: a script that runs in a clean virtual environment.
 - [ ] **096.** A pandera schema written from a Reader schema. Proof: generated file validates the series; a deliberately wrong frame fails.
 - [ ] **097.** A worked notebook: does lead time move with price within an item over the year? Entity effects with linearmodels. Proof: the notebook runs top to bottom on the made-up series; it says in plain words that this shows movement together, not cause.
 - [x] **098.** Change detection between two waves: what appeared, what went, what changed, by how much. Proof: `reader diff`; tests.
 - [ ] **099.** A change report in the web screen. Proof: browser check.
-- [ ] **100.** Period handling: a document's date as a day, a month, a quarter or a fiscal period, stated by the schema. Proof: tests.
+- [x] **100.** Period handling: say how often a file is expected (every month, quarter, week or day, or the dates themselves) and a date with no file is reported. (Changed while building: dates stay days; a fiscal calendar is not built, and the schema does not carry the period, the question does.) Proof: `reader gaps --every month`; tests, the made-up year's missing July among them.
 - [x] **101.** Worked example: "A year of monthly reports into one analysis-ready file". Proof: `npm run example:year` runs from a clean clone with no key.
 - [x] **102.** Use-case page for analysts in `docs/`: what the data set is, what it can and cannot support. Proof: `docs/ANALYSIS.md`, written from what the series tests prove; no analysis is claimed, because none was run.
 

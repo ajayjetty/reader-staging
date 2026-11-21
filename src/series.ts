@@ -16,9 +16,21 @@ import type { Cell } from "./handback";
 import type { Schema } from "./schema";
 import type { Store } from "./store";
 import { compareTrust } from "./trust";
+import { convertUnit } from "./units";
 
 type Reading = { id: number; row_key: string; doc_id: number; file: string; stated_source: string | null; source_kind: string | null; observed_on: string; dup: number; cells: Record<string, Cell> };
 export type SeriesRow = { key: string; date: string; /** How many readings of this key on this date were put together. */ readings: number; /** The file of the first reading in trust order. */ file: string; cells: Record<string, Cell & { file?: string }> };
+/**
+ * A figure read when the field was stored in another unit (the schema has been changed since), in the field's unit of today,
+ * where the unit table can convert it. Where it cannot, the figure is left as it was read, with its own unit beside it: it is
+ * never relabelled. Pure.
+ */
+function inFieldUnit(cell: Cell, unit: string | undefined): Cell {
+  if (!unit || typeof cell.value !== "number" || !cell.unit || cell.unit === unit) return cell;
+  const c = convertUnit(cell.value, cell.unit, unit);
+  return "value" in c ? { ...cell, value: c.value, unit } : cell;
+}
+
 export type SeriesOptions = { /** "one": one row per key per date, by the trust order (the default). "all": every reading its own row. */ sameDay?: "one" | "all" };
 
 function readings(store: Store, schema: Schema): Reading[] {
@@ -34,11 +46,12 @@ export function seriesOf(store: Store, schema: Schema, opts: SeriesOptions = {})
   for (const group of groups.values()) {
     // In trust order: the more trusted kind of source first; a row's first printing before its second; then the later read.
     const ordered = [...group].sort((a, b) => a.dup - b.dup || compareTrust(schema, { readingId: a.id, docId: a.doc_id, observedOn: a.observed_on, sourceKind: a.source_kind }, { readingId: b.id, docId: b.doc_id, observedOn: b.observed_on, sourceKind: b.source_kind }));
-    if (opts.sameDay === "all") { for (const r of ordered) out.push({ key: r.row_key, date: r.observed_on, readings: 1, file: r.file, cells: Object.fromEntries(Object.entries(r.cells).map(([k, c]) => [k, { ...c, file: r.file }])) }); continue; }
+    const unitOf = new Map(schema.fields.map((f) => [f.name, f.unit]));
+    if (opts.sameDay === "all") { for (const r of ordered) out.push({ key: r.row_key, date: r.observed_on, readings: 1, file: r.file, cells: Object.fromEntries(Object.entries(r.cells).map(([k, c]) => [k, { ...inFieldUnit(c, unitOf.get(k)), file: r.file }])) }); continue; }
     const cells: SeriesRow["cells"] = {};
     for (const f of schema.fields) {
       const from = ordered.find((r) => r.cells[f.name]?.value != null) ?? ordered.find((r) => r.cells[f.name] && r.cells[f.name].raw !== "Not stated");
-      cells[f.name] = from ? { ...from.cells[f.name], file: from.file } : { value: null, unit: null, basis: null, raw: "Not stated", page: null };
+      cells[f.name] = from ? { ...inFieldUnit(from.cells[f.name], f.unit), file: from.file } : { value: null, unit: null, basis: null, raw: "Not stated", page: null };
     }
     out.push({ key: ordered[0].row_key, date: ordered[0].observed_on, readings: ordered.length, file: ordered[0].file, cells });
   }
@@ -59,16 +72,40 @@ export function seriesCsv(schema: Schema, rows: SeriesRow[], shape: "wide" | "lo
     ...rows.map((r) => [...keyCells(r), r.date, ...rest.flatMap((f) => (f.type === "number" || f.type === "integer" ? [r.cells[f.name].value, r.cells[f.name].unit] : [r.cells[f.name].value])), r.file, r.readings].map(csvCell).join(","))].join("\n") + "\n";
 }
 
-export type Gaps = { /** Every date a file was read for. */ dates: string[]; /** For each key that is missing somewhere between its first and last date: the dates it is missing on. */ missing: Array<{ key: string; first: string; last: string; absent: string[] }>;
+/** How often a file is expected: the dates between the first and the last on file are worked out from it. Or the dates themselves. */
+export type Expect = "month" | "quarter" | "week" | "day" | string[];
+
+/** The dates expected from the first to the last, stepping from the first by the period named. Pure. */
+export function expectedDates(first: string, last: string, every: Exclude<Expect, string[]>): string[] {
+  const out: string[] = [];
+  const d = new Date(`${first}T00:00:00Z`), day = d.getUTCDate();
+  for (let i = 0; i < 5000; i++) {
+    const at = new Date(d);
+    if (every === "day") at.setUTCDate(d.getUTCDate() + i);
+    else if (every === "week") at.setUTCDate(d.getUTCDate() + 7 * i);
+    else {
+      // A month or a quarter on from the same day of the month; a month too short for that day gives its last day.
+      at.setUTCDate(1); at.setUTCMonth(d.getUTCMonth() + i * (every === "quarter" ? 3 : 1));
+      at.setUTCDate(Math.min(day, new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth() + 1, 0)).getUTCDate()));
+    }
+    const iso = at.toISOString().slice(0, 10);
+    if (iso > last) break;
+    out.push(iso);
+  }
+  return out;
+}
+
+export type Gaps = { /** Every date a file was read for. */ dates: string[]; /** Dates a file was expected for and none was read. Empty unless the dates to expect were given. */ noFile: string[]; /** For each key that is missing somewhere between its first and last date: the dates it is missing on. */ missing: Array<{ key: string; first: string; last: string; absent: string[] }>;
   /** Keys that were in an earlier file and are not in the latest one. Gone, or left out: the files do not say which. */ notInLatest: string[]; /** Keys seen for the first time in the latest file. */ newInLatest: string[] };
 
 /**
  * WHERE THE SERIES HAS HOLES. For each key, the dates between its first and last appearance on which no file states it.
  * A hole is reported, never filled: the item may have been out of the list that month, or the file may have been short.
  */
-export function gapsOf(store: Store, schema: Schema): Gaps {
+export function gapsOf(store: Store, schema: Schema, expect?: Expect): Gaps {
   const rows = seriesOf(store, schema);
   const dates = Array.from(new Set(rows.map((r) => r.date))).sort();
+  const wanted = !expect || !dates.length ? [] : Array.isArray(expect) ? expect : expectedDates(dates[0], dates[dates.length - 1], expect);
   const byKey = new Map<string, Set<string>>();
   for (const r of rows) byKey.set(r.key, (byKey.get(r.key) ?? new Set()).add(r.date));
   const missing: Gaps["missing"] = [], latest = dates[dates.length - 1];
@@ -77,7 +114,7 @@ export function gapsOf(store: Store, schema: Schema): Gaps {
     const absent = dates.filter((d) => d > first && d < last && !seen.has(d));
     if (absent.length) missing.push({ key, first, last, absent });
   }
-  return { dates, missing: missing.sort((a, b) => a.key.localeCompare(b.key)), notInLatest: dates.length > 1 ? Array.from(byKey).filter(([, s]) => !s.has(latest)).map(([k]) => k).sort() : [],
+  return { dates, noFile: wanted.filter((d) => !dates.includes(d)).sort(), missing: missing.sort((a, b) => a.key.localeCompare(b.key)), notInLatest: dates.length > 1 ? Array.from(byKey).filter(([, s]) => !s.has(latest)).map(([k]) => k).sort() : [],
     newInLatest: dates.length > 1 ? Array.from(byKey).filter(([, s]) => s.size === 1 && s.has(latest)).map(([k]) => k).sort() : [] };
 }
 

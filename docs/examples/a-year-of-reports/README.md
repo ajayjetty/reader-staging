@@ -59,7 +59,7 @@ It is written as two CSVs in `out/`: **wide** (one line per item per month, a co
 
 ## What Reader cannot know
 
-- **That July is missing.** It knows the months it was given files for. If you expect a file every month, the missing month is yours to notice from the list of dates on file. (Telling Reader the dates to expect is task 100.)
+- **That July is missing, unless you say a list comes every month.** It knows the months it was given files for. `npm run reader -- gaps --schema price_list --every month` reports the month with no file.
 - **Why a row is gone.** "Not on the latest list" may mean discontinued, or a short file. The files do not say.
 - **What it means.** A series made this way shows that things moved together in the reports that were read. It does not show why.
 

@@ -16,7 +16,7 @@ export async function run(out: string | null = join(HERE, "out")) {
   const schema = loadSchema("price_list");
   const reads = [];
   for (const m of months) if (m.path) reads.push({ date: m.month.date, ...(await reader.read({ file: m.path, schema, sourceKind: "supplier_price_list", map: m.map })) });
-  const series = reader.series(schema), gaps = reader.gaps(schema), lastChange = reader.diff(schema), overYear = reader.diff(schema, "2026-01-01", "2026-12-01");
+  const series = reader.series(schema), gaps = reader.gaps(schema, "month"), lastChange = reader.diff(schema), overYear = reader.diff(schema, "2026-01-01", "2026-12-01");
   const wide = reader.seriesCsv(schema, "wide"), long = reader.seriesCsv(schema, "long");
   if (out) { mkdirSync(out, { recursive: true }); writeFileSync(join(out, "price_series_wide.csv"), wide); writeFileSync(join(out, "price_series_long.csv"), long); }
   reader.close();
@@ -34,7 +34,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   console.log("WHAT IS MISSING, reported and not filled:");
   for (const m of gaps.missing) console.log(`  ${m.key.toUpperCase()} is on the lists from ${m.first} to ${m.last}, but not on ${m.absent.join(", ")}`);
   console.log(`  Not on the latest list: ${gaps.notInLatest.map((k) => k.toUpperCase()).join(", ") || "none"}`);
-  console.log(`  There is no file for July at all. Reader cannot know a month is missing unless it is told the months to expect; the months on file are listed above.\n`);
+  console.log(`  Told that a list comes every month, Reader names the month with no file: ${gaps.noFile.join(", ")}\n`);
   console.log(`JANUARY TO DECEMBER: ${overYear.appeared.length} item appeared, ${overYear.gone.length} is no longer listed, ${overYear.changed.length} values changed.`);
   for (const c of overYear.changed.filter((x) => x.field === "unit_price")) console.log(`  ${c.key.toUpperCase()} price: ${c.from} to ${c.to} (${c.share != null ? `${c.share > 0 ? "+" : ""}${Math.round(c.share * 1000) / 10}%` : ""})`);
   console.log(`\nWrote docs/examples/a-year-of-reports/out/price_series_wide.csv and price_series_long.csv.`);

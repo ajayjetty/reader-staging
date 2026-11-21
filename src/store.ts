@@ -60,11 +60,12 @@ export class Store {
       CREATE TABLE IF NOT EXISTS page_runs (doc_id INTEGER NOT NULL, page_no INTEGER NOT NULL, width REAL NOT NULL, height REAL NOT NULL, runs TEXT NOT NULL, PRIMARY KEY (doc_id, page_no));
       CREATE TABLE IF NOT EXISTS corrections (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, row_key TEXT NOT NULL, field TEXT NOT NULL, kind TEXT NOT NULL, cell TEXT NOT NULL, was TEXT NOT NULL,
         who TEXT NOT NULL, why TEXT, at TEXT NOT NULL, undone_at TEXT);
+      CREATE TABLE IF NOT EXISTS schemas_seen (name TEXT NOT NULL, hash TEXT NOT NULL, body TEXT NOT NULL, first_seen TEXT NOT NULL, PRIMARY KEY (name, hash));
       CREATE TABLE IF NOT EXISTS held (run_id INTEGER PRIMARY KEY, doc_id INTEGER NOT NULL, schema TEXT NOT NULL, payload TEXT NOT NULL);
     `);
     // A store made by an earlier version gets the columns added since.
     const have = new Set((this.db.prepare("PRAGMA table_info(runs)").all() as Array<{ name: string }>).map((c) => c.name));
-    for (const [col, type] of [["usage", "TEXT"], ["est_cost_usd", "REAL"]]) if (!have.has(col)) this.db.exec(`ALTER TABLE runs ADD COLUMN ${col} ${type}`);
+    for (const [col, type] of [["usage", "TEXT"], ["est_cost_usd", "REAL"], ["schema_hash", "TEXT"]]) if (!have.has(col)) this.db.exec(`ALTER TABLE runs ADD COLUMN ${col} ${type}`);
     if (!(this.db.prepare("PRAGMA table_info(documents)").all() as Array<{ name: string }>).some((c) => c.name === "given_name")) this.db.exec("ALTER TABLE documents ADD COLUMN given_name TEXT");
     if (!(this.db.prepare("PRAGMA table_info(parsers)").all() as Array<{ name: string }>).some((c) => c.name === "heading_key")) this.db.exec("ALTER TABLE parsers ADD COLUMN heading_key TEXT");
     if (!(this.db.prepare("PRAGMA table_info(pages)").all() as Array<{ name: string }>).some((c) => c.name === "label")) this.db.exec("ALTER TABLE pages ADD COLUMN label TEXT");
@@ -125,7 +126,33 @@ export class Store {
   }
 
   startRun(docId: number, schema: Schema, model: string): number {
-    return Number(this.db.prepare("INSERT INTO runs (doc_id, schema, model, status, started_at) VALUES (?, ?, ?, 'running', ?)").run(docId, schema.name, model, new Date().toISOString()).lastInsertRowid);
+    const hash = schemaHash(schema), now = new Date().toISOString();
+    this.db.prepare("INSERT OR IGNORE INTO schemas_seen (name, hash, body, first_seen) VALUES (?, ?, ?, ?)").run(schema.name, hash, JSON.stringify(schema), now);
+    return Number(this.db.prepare("INSERT INTO runs (doc_id, schema, schema_hash, model, status, started_at) VALUES (?, ?, ?, ?, 'running', ?)").run(docId, schema.name, hash, model, now).lastInsertRowid);
+  }
+
+  /**
+   * HOW A SCHEMA HAS CHANGED SINCE IT WAS LAST READ AGAINST: fields added, fields taken away, and fields whose type, unit or
+   * list of values is different. Empty when it is the same, or when nothing was read against it before. Earlier readings are
+   * never rewritten: they hold what was read under the schema of their day.
+   */
+  schemaChanges(schema: Schema): string[] {
+    const last = this.db.prepare("SELECT s.body FROM runs r JOIN schemas_seen s ON s.name = r.schema AND s.hash = r.schema_hash WHERE r.schema = ? AND r.schema_hash IS NOT NULL AND r.schema_hash <> ? ORDER BY r.id DESC LIMIT 1").get(schema.name, schemaHash(schema)) as { body: string } | undefined;
+    const newest = this.db.prepare("SELECT schema_hash FROM runs WHERE schema = ? AND schema_hash IS NOT NULL ORDER BY id DESC LIMIT 1").get(schema.name) as { schema_hash: string } | undefined;
+    if (!last || !newest || newest.schema_hash === schemaHash(schema)) return [];
+    const was = JSON.parse(last.body) as Schema, out: string[] = [];
+    const before = new Map(was.fields.map((f) => [f.name, f])), after = new Map(schema.fields.map((f) => [f.name, f]));
+    for (const f of schema.fields) if (!before.has(f.name)) out.push(`the field "${f.name}" is new; earlier readings do not state it`);
+    for (const f of was.fields) if (!after.has(f.name)) out.push(`the field "${f.name}" was taken out; earlier readings still hold it, and it is no longer shown`);
+    for (const f of schema.fields) {
+      const b = before.get(f.name);
+      if (!b) continue;
+      if (b.type !== f.type) out.push(`"${f.name}" was ${b.type} and is now ${f.type}; earlier readings hold values of the old type`);
+      else if ((b.unit ?? null) !== (f.unit ?? null)) out.push(`"${f.name}" was stored in ${b.unit ?? "no unit"} and is now stored in ${f.unit ?? "no unit"}; in the series, earlier figures are converted where the unit table can`);
+      else if (JSON.stringify(b.values ?? null) !== JSON.stringify(f.values ?? null)) out.push(`the list of values for "${f.name}" changed`);
+    }
+    if (JSON.stringify(was.key) !== JSON.stringify(schema.key)) out.push(`the key was ${was.key.join(" + ")} and is now ${schema.key.join(" + ")}; rows read before are keyed the old way and will not meet rows read now`);
+    return out;
   }
 
   patchRun(id: number, p: RunPatch, finished = false): void {

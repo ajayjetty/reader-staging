@@ -41,10 +41,10 @@ npm run reader -- diff --schema price_list --from 2026-01-01 --to 2026-12-01
 ## What you must not assume
 
 - **That the panel is balanced.** Items appear and go. `reader gaps` lists every hole. It does not fill them, and neither should you without saying so.
-- **That the dates are evenly spaced.** A month with no file is simply not there. Reader does not know your reporting calendar.
+- **That the dates are evenly spaced.** A month with no file is simply not there. Reader does not know your reporting calendar unless you say it: `reader gaps --every month` then names the dates with no file.
 - **That two readings on one date agree.** When two files of one day state a key, the row is put together by the trust order, field by field. `--every-reading` gives each reading its own row instead.
 - **That the series holds your corrections.** It holds what the files stated. Corrections are in the table of rows that show (`reader rows`, `reader export`), and listed by `reader corrections`.
-- **That the schema stayed the same.** If you change a schema between months, earlier readings keep what they had. Detecting that is not built yet (task 094).
+- **That the schema stayed the same.** If you change a schema between months, the first read afterwards says what changed. Earlier readings keep what they had; in the series a figure read under an old unit is converted to today's where the unit table can, and left in its own unit where it cannot.
 - **That it has been read by a model.** Everything proven here was read by column maps from sheets and CSVs. PDFs need the model, and that path has not been run.
 
 ## What it can support, and what it cannot

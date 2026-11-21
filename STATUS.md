@@ -55,7 +55,8 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `TASKS.md` 071 and 073: in the web screen, a "To check" list of what Reader could not settle (values kept as words, flags of each file's last read); click one to see its source and correct or confirm it there. Checked in a browser at desktop and phone width.
 - `TASKS.md` 074 and 080: a disagreement can be settled by choosing which file's value shows (`reader settle`, or a button beside each disagreement in the web screen); a report of everything a person changed (`reader corrections --format csv`).
 - `TASKS.md` 086, 087, 090 to 093, 098, 101, 102: repeated reports as one table over time. `reader series` gives one row per key per date (wide or long), `reader gaps` says where it has holes and fills none, `reader diff` says what changed between two dates. A worked example reads a made-up year of monthly lists with no key (`npm run example:year`); `docs/ANALYSIS.md` says what the data set is and is not.
-- 92 tests pass.
+- `TASKS.md` 094 and 100: a schema that changed since the last read is said on the read, and the series converts a changed unit; `reader gaps --every month` reports a month with no file.
+- 94 tests pass.
 
 ## Not proven
 
@@ -78,7 +79,7 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-61 of the 200 tasks are ticked. Next, in order, of those that need no key: 094 (a schema that changed between months: detect and report), 100 (dates as periods, and the dates to expect), 099 (a change report in the web screen), then 075, 081 to 083 in month 5 (review page by page, comments, bulk accept, an accessibility pass), then month 8's queue and watch folder (120, 121).
+63 of the 200 tasks are ticked. Next, in order, of those that need no key: 099 (a change report in the web screen), then 075, 081 to 083 in month 5 (review page by page, comments, bulk accept, an accessibility pass), then month 8's queue and watch folder (120, 121).
 
 **Cannot be proven on this machine** (no data-frame library, no DuckDB, no Python packages; nothing was installed for them): 088 (Parquet), 089 (DuckDB), 095 to 097 (loaders, a validation schema, a worked panel analysis). 057 needs a model; 076 to 078 need real reads.
 

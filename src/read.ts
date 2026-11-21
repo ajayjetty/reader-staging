@@ -71,6 +71,7 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
     // A PDF's words with their places, for boxing a value on its page later. A PDF whose places cannot be read is still read.
     let noPlaces = false;
     if (pdfPages) { try { store.storeRuns(doc.id, await pdfRuns(bytes)); } catch { noPlaces = true; } }
+    const schemaChanged = store.schemaChanges(input.schema);
     runId = store.startRun(doc.id, input.schema, model.name);
     const scanned = scannedPages(pages, pdfPages);
     const fingerprint = fingerprintOf(pages), headingKey = headingKeyOf(pages);
@@ -82,6 +83,7 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
       cache: input.map != null ? { get: () => null, keep: () => undefined } : { get: (f) => store.cachedParser(f, input.schema, headingKey), keep: (f, program, hit) => { store.keepParser(f, input.schema, program, hit, headingKey); } } });
     // What the file itself has to say (a hidden sheet, a merge down a column, a formula with no result) comes first.
     const flags = [...(fileNotes ?? []), ...got.flags];
+    if (schemaChanged.length) flags.unshift(...schemaChanged.map((c) => `the schema ${input.schema.name} has changed since it was last read against: ${c}`));
     if (noPlaces) flags.push("where the words sit on this PDF's pages could not be read; its values have a page but no box");
     if (doc.name !== name) flags.unshift(`another file named "${name}" is already on file with other contents; this one is kept as "${doc.name}", and its values say so`);
     if (scanned.length) flags.unshift(`page${scanned.length === 1 ? "" : "s"} ${scanned.join(", ")} had no text layer and ${scanned.length === 1 ? "was" : "were"} not read (there is no OCR here)`);

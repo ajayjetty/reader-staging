@@ -22,7 +22,8 @@ const HELP = `reader: messy files into typed rows
   reader export --schema <s> --format csv|json  the rows out [--plain: values only] [--out <file>]
   reader series --schema <s> [--shape wide|long] [--every-reading] [--format csv|json] [--out <file>]
                                                 repeated reports as one table over time: one row per key per date
-  reader gaps --schema <s>                      where that series has holes (reported, never filled)
+  reader gaps --schema <s> [--every month|quarter|week|day]
+                                                where that series has holes (reported, never filled); with --every, dates with no file too
   reader diff --schema <s> [--from <date>] [--to <date>]
                                                 what changed between two dates (the last two unless said)
   reader conflicts --schema <s>                 where two readings of one row disagree, and which shows
@@ -216,8 +217,10 @@ async function main(): Promise<void> {
         break;
       }
       case "gaps": {
-        const g = reader.gaps(schema);
+        if (flags.every && !["month", "quarter", "week", "day"].includes(flags.every)) throw new Error("--every is month, quarter, week or day.");
+        const g = reader.gaps(schema, flags.every as "month" | undefined);
         console.log(`${g.dates.length} date${g.dates.length === 1 ? "" : "s"} on file: ${g.dates.join(", ") || "none"}.`);
+        if (flags.every) console.log(g.noFile.length ? `No file was read for: ${g.noFile.join(", ")} (one was expected every ${flags.every}).` : `A file was read for every ${flags.every} from the first to the last.`);
         for (const m of g.missing) console.log(`${m.key}: listed from ${m.first} to ${m.last}, but not on ${m.absent.join(", ")}`);
         if (!g.missing.length) console.log("No row is missing between its first and last date.");
         if (g.notInLatest.length) console.log(`Not in the latest file (gone, or left out; the files do not say which): ${g.notInLatest.join(", ")}`);
