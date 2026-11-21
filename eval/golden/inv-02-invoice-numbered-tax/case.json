@@ -1,0 +1,56 @@
+{
+ "id": "inv-02",
+ "schema": "invoice_lines",
+ "file": "document.pdf",
+ "layout": "invoice-numbered-tax",
+ "rows": [
+  {
+   "invoice_number": "INV-4114",
+   "line_number": 1,
+   "invoice_date": "2026-05-11",
+   "vendor": "Orlowe Freight",
+   "description": "Site survey, half day",
+   "quantity": 1,
+   "unit_price": 380,
+   "line_total": 380,
+   "tax_rate": 20,
+   "due_date": "2026-06-11"
+  },
+  {
+   "invoice_number": "INV-4114",
+   "line_number": 2,
+   "invoice_date": "2026-05-11",
+   "vendor": "Orlowe Freight",
+   "description": "Calibration certificate",
+   "quantity": 6,
+   "unit_price": 35,
+   "line_total": 210,
+   "tax_rate": 20,
+   "due_date": "2026-06-11"
+  },
+  {
+   "invoice_number": "INV-4114",
+   "line_number": 3,
+   "invoice_date": "2026-05-11",
+   "vendor": "Orlowe Freight",
+   "description": "Cable ties, bag of 100",
+   "quantity": 15,
+   "unit_price": 2.4,
+   "line_total": 36,
+   "tax_rate": 20,
+   "due_date": "2026-06-11"
+  },
+  {
+   "invoice_number": "INV-4114",
+   "line_number": 4,
+   "invoice_date": "2026-05-11",
+   "vendor": "Orlowe Freight",
+   "description": "Safety signage kit",
+   "quantity": 2,
+   "unit_price": 129.99,
+   "line_total": 259.98,
+   "tax_rate": 20,
+   "due_date": "2026-06-11"
+  }
+ ]
+}

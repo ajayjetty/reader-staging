@@ -1,0 +1,9 @@
+Thistlecombe Trade Supply
+Price list 8, effective 2026-09-01
+
+FS-112B   Penny washer M10        0.05               Y
+TL-300B   Ring spanner 13 mm      6.91               Y
+TL-301B   Ring spanner 17 mm      8.8                Y
+FS-110B   Coach screw M10 x 80    0.48               Y
+FS-111B   Coach screw M12 x 100   0.77               N
+FT-020B   Push-fit elbow 22 mm    3.29               Y

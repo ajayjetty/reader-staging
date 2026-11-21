@@ -1,0 +1,12 @@
+Sedgeby Print Works
+Invoice
+Invoice number: INV-4142
+Vendor: Sedgeby Print Works
+Invoice date: Apr 15, 2026
+
+Qty   Description               Unit price   Amount
+1     Site survey, half day     $380.00      $380.00
+6     Calibration certificate   $35.00       $210.00
+15    Cable ties, bag of 100    $2.40        $36.00
+2     Safety signage kit        $129.99      $259.98
+8     Lab consumables pack      $17.75       $142.00

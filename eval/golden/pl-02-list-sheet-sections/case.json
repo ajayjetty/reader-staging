@@ -1,0 +1,68 @@
+{
+ "id": "pl-02",
+ "schema": "price_list",
+ "file": "document.xlsx",
+ "layout": "list-sheet-sections",
+ "rows": [
+  {
+   "sku": "FS-110",
+   "description": "Coach screw M10 x 80",
+   "category": null,
+   "pack_size": 50,
+   "unit_price": 0.45,
+   "weight": 2.1,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "FS-111",
+   "description": "Coach screw M12 x 100",
+   "category": null,
+   "pack_size": 25,
+   "unit_price": 0.72,
+   "weight": 2.6,
+   "lead_time": null,
+   "in_stock": false
+  },
+  {
+   "sku": "FT-020",
+   "description": "Push-fit elbow 22 mm",
+   "category": null,
+   "pack_size": 10,
+   "unit_price": 3.11,
+   "weight": 0.5,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "FT-021",
+   "description": "Push-fit tee 22 mm",
+   "category": null,
+   "pack_size": 10,
+   "unit_price": 4.28,
+   "weight": 0.7,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "FT-022",
+   "description": "Isolating valve 15 mm",
+   "category": null,
+   "pack_size": 5,
+   "unit_price": 5.71,
+   "weight": 0.6,
+   "lead_time": null,
+   "in_stock": false
+  },
+  {
+   "sku": "TL-302",
+   "description": "Pipe wrench 250 mm",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 20.3,
+   "weight": 1.1,
+   "lead_time": null,
+   "in_stock": true
+  }
+ ]
+}

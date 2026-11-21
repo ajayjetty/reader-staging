@@ -1,0 +1,74 @@
+{
+ "id": "eq-10",
+ "schema": "equipment_readings",
+ "file": "document.xlsx",
+ "layout": "inspection-no-headings",
+ "rows": [
+  {
+   "equipment_id": "P-101",
+   "measure": "Discharge pressure (bar)",
+   "read_on": "2026-03-23",
+   "reading": 6.2,
+   "limit_low": null,
+   "limit_high": null,
+   "passed": true,
+   "inspector_email": "inspector10@example.com",
+   "location": null
+  },
+  {
+   "equipment_id": "P-101",
+   "measure": "Motor current (A)",
+   "read_on": "2026-03-23",
+   "reading": 41.5,
+   "limit_low": null,
+   "limit_high": null,
+   "passed": true,
+   "inspector_email": "inspector10@example.com",
+   "location": null
+  },
+  {
+   "equipment_id": "P-102",
+   "measure": "Discharge pressure (bar)",
+   "read_on": "2026-03-23",
+   "reading": 4.9,
+   "limit_low": null,
+   "limit_high": null,
+   "passed": false,
+   "inspector_email": "inspector10@example.com",
+   "location": null
+  },
+  {
+   "equipment_id": "V-220",
+   "measure": "Seat leakage (ml/min)",
+   "read_on": "2026-03-23",
+   "reading": 0.4,
+   "limit_low": null,
+   "limit_high": null,
+   "passed": true,
+   "inspector_email": "inspector10@example.com",
+   "location": null
+  },
+  {
+   "equipment_id": "HX-07",
+   "measure": "Outlet temperature (C)",
+   "read_on": "2026-03-23",
+   "reading": 71,
+   "limit_low": null,
+   "limit_high": null,
+   "passed": true,
+   "inspector_email": "inspector10@example.com",
+   "location": null
+  },
+  {
+   "equipment_id": "HX-07",
+   "measure": "Pressure drop (kPa)",
+   "read_on": "2026-03-23",
+   "reading": 38,
+   "limit_low": null,
+   "limit_high": null,
+   "passed": false,
+   "inspector_email": "inspector10@example.com",
+   "location": null
+  }
+ ]
+}

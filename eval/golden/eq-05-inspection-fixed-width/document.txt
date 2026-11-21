@@ -1,0 +1,12 @@
+Marrowgate Site Services
+Inspection record
+Inspector: inspector5@example.com
+Inspected on: Jul 13, 2026
+
+Tag     Measure                    Reading   Max   Result
+P-101   Discharge pressure (bar)   6.2       7.5   PASS
+P-101   Motor current (A)          41.5      48    PASS
+P-102   Discharge pressure (bar)   4.9       7.5   FAIL
+V-220   Seat leakage (ml/min)      0.4       1     PASS
+HX-07   Outlet temperature (C)     71        80    PASS
+HX-07   Pressure drop (kPa)        38        35    FAIL

@@ -1,0 +1,58 @@
+{
+ "id": "pl-04",
+ "schema": "price_list",
+ "file": "document.pdf",
+ "layout": "list-cards-pounds-weeks",
+ "rows": [
+  {
+   "sku": "FT-020",
+   "description": "Push-fit elbow 22 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 3.17,
+   "weight": 0.498952,
+   "lead_time": 7,
+   "in_stock": true
+  },
+  {
+   "sku": "FT-021",
+   "description": "Push-fit tee 22 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 4.37,
+   "weight": 0.680389,
+   "lead_time": 7,
+   "in_stock": true
+  },
+  {
+   "sku": "FT-022",
+   "description": "Isolating valve 15 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 5.82,
+   "weight": 0.58967,
+   "lead_time": 14,
+   "in_stock": false
+  },
+  {
+   "sku": "TL-302",
+   "description": "Pipe wrench 250 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 20.7,
+   "weight": 1.088622,
+   "lead_time": 7,
+   "in_stock": true
+  },
+  {
+   "sku": "FS-112",
+   "description": "Penny washer M10",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 0.05,
+   "weight": 1.315418,
+   "lead_time": 7,
+   "in_stock": true
+  }
+ ]
+}

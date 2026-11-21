@@ -1,0 +1,63 @@
+{
+ "id": "eq-03",
+ "schema": "equipment_readings",
+ "file": "document.pdf",
+ "layout": "inspection-cards",
+ "rows": [
+  {
+   "equipment_id": "FAN-3",
+   "measure": "Vibration (mm/s)",
+   "read_on": "2026-05-09",
+   "reading": 2.8,
+   "limit_low": null,
+   "limit_high": 4.5,
+   "passed": true,
+   "inspector_email": "inspector3@example.com",
+   "location": "Roof"
+  },
+  {
+   "equipment_id": "TK-12",
+   "measure": "Level (%)",
+   "read_on": "2026-05-09",
+   "reading": 64,
+   "limit_low": 20,
+   "limit_high": 90,
+   "passed": true,
+   "inspector_email": "inspector3@example.com",
+   "location": "Tank farm"
+  },
+  {
+   "equipment_id": "TK-12",
+   "measure": "Wall thickness (mm)",
+   "read_on": "2026-05-09",
+   "reading": 7.6,
+   "limit_low": 6,
+   "limit_high": null,
+   "passed": true,
+   "inspector_email": "inspector3@example.com",
+   "location": "Tank farm"
+  },
+  {
+   "equipment_id": "CMP-1",
+   "measure": "Oil temperature (C)",
+   "read_on": "2026-05-09",
+   "reading": 88,
+   "limit_low": null,
+   "limit_high": 85,
+   "passed": false,
+   "inspector_email": "inspector3@example.com",
+   "location": "Compressor bay"
+  },
+  {
+   "equipment_id": "P-101",
+   "measure": "Discharge pressure (bar)",
+   "read_on": "2026-05-09",
+   "reading": 6.2,
+   "limit_low": 5.5,
+   "limit_high": 7.5,
+   "passed": true,
+   "inspector_email": "inspector3@example.com",
+   "location": "Pump room A"
+  }
+ ]
+}

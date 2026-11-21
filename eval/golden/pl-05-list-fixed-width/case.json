@@ -1,0 +1,68 @@
+{
+ "id": "pl-05",
+ "schema": "price_list",
+ "file": "document.txt",
+ "layout": "list-fixed-width",
+ "rows": [
+  {
+   "sku": "FT-021",
+   "description": "Push-fit tee 22 mm",
+   "category": null,
+   "pack_size": 10,
+   "unit_price": 4.41,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "FT-022",
+   "description": "Isolating valve 15 mm",
+   "category": null,
+   "pack_size": 5,
+   "unit_price": 5.88,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": false
+  },
+  {
+   "sku": "TL-302",
+   "description": "Pipe wrench 250 mm",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 20.9,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "FS-112",
+   "description": "Penny washer M10",
+   "category": null,
+   "pack_size": 200,
+   "unit_price": 0.05,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "TL-300",
+   "description": "Ring spanner 13 mm",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 6.72,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "TL-301",
+   "description": "Ring spanner 17 mm",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 8.56,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  }
+ ]
+}

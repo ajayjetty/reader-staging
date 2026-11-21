@@ -1,0 +1,56 @@
+{
+ "id": "inv-01",
+ "schema": "invoice_lines",
+ "file": "document.pdf",
+ "layout": "invoice-classic",
+ "rows": [
+  {
+   "invoice_number": "INV-4107",
+   "line_number": 1,
+   "invoice_date": "2026-03-10",
+   "vendor": "Sedgeby Print Works",
+   "description": "Delivery, pallet",
+   "quantity": 1,
+   "unit_price": 45,
+   "line_total": 45,
+   "tax_rate": null,
+   "due_date": "2026-04-10"
+  },
+  {
+   "invoice_number": "INV-4107",
+   "line_number": 2,
+   "invoice_date": "2026-03-10",
+   "vendor": "Sedgeby Print Works",
+   "description": "Business cards, 500",
+   "quantity": 4,
+   "unit_price": 22,
+   "line_total": 88,
+   "tax_rate": null,
+   "due_date": "2026-04-10"
+  },
+  {
+   "invoice_number": "INV-4107",
+   "line_number": 3,
+   "invoice_date": "2026-03-10",
+   "vendor": "Sedgeby Print Works",
+   "description": "A2 poster print",
+   "quantity": 40,
+   "unit_price": 3.1,
+   "line_total": 124,
+   "tax_rate": null,
+   "due_date": "2026-04-10"
+  },
+  {
+   "invoice_number": "INV-4107",
+   "line_number": 4,
+   "invoice_date": "2026-03-10",
+   "vendor": "Sedgeby Print Works",
+   "description": "Site survey, half day",
+   "quantity": 1,
+   "unit_price": 380,
+   "line_total": 380,
+   "tax_rate": null,
+   "due_date": "2026-04-10"
+  }
+ ]
+}

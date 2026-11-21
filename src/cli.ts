@@ -23,7 +23,7 @@ const HELP = `reader: messy files into typed rows
   reader runs [--detail <run>]                  every read so far; one run's stages, times, model use and flags
   reader compare <run> <key.json> --schema <s>  score one read against an answer key: right, kept raw, wrong, missed, invented
   reader release <run> --schema <s>             save a read held for review, as it is
-  reader eval [--golden eval/golden] [--out eval/scorecards] [--name <n>]
+  reader eval [--golden eval/golden] [--out eval/scorecards] [--name <n>] [--only <id prefix>]
                                                 read the golden set from nothing and write a scorecard
   reader doctor                                 check the setup and the key before a first real read (reads no file, uses no tokens)
   reader schemas                                the starter schemas
@@ -99,9 +99,13 @@ async function main(): Promise<void> {
     const { loadGolden, runEval, writeScorecard } = await import("./eval");
     const { mkdtempSync } = await import("node:fs");
     const { tmpdir } = await import("node:os");
-    const cases = loadGolden(resolve(flags.golden ?? "eval/golden"));
     // A store of its own, empty, in a temporary folder: the eval never touches your data.
     const reader = await openReader({ dataDir: mkdtempSync(join(tmpdir(), "reader-eval-")) });
+    const all = loadGolden(resolve(flags.golden ?? "eval/golden"));
+    // The stand-in knows the example files only, so with it the eval reads those and says so.
+    const only = flags.only ?? (reader.model.startsWith("stand-in") ? "ex-" : "");
+    const cases = all.filter((c) => c.id.startsWith(only));
+    if (cases.length < all.length) console.log(`${all.length - cases.length} of the ${all.length} golden documents are left out (only "${only}"${flags.only ? "" : ": the stand-in model cannot read the others; they wait for a real model"}).`);
     console.log(`Reading ${cases.length} golden documents with ${reader.model}.`);
     const card = await runEval(reader, cases, (r) => console.log(`  ${r.id}: ${r.refusal === "expected" ? "refused, as it should be" : r.status}${r.score ? `; right ${r.score.right + r.score.keptRaw}, wrong ${r.score.wrong}, missed ${r.score.missed}, invented ${r.score.invented}` : ""}`));
     reader.close();

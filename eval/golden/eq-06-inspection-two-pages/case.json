@@ -1,0 +1,118 @@
+{
+ "id": "eq-06",
+ "schema": "equipment_readings",
+ "file": "document.pdf",
+ "layout": "inspection-two-pages",
+ "rows": [
+  {
+   "equipment_id": "P-102",
+   "measure": "Discharge pressure (bar)",
+   "read_on": "2026-08-15",
+   "reading": 4.9,
+   "limit_low": 5.5,
+   "limit_high": 7.5,
+   "passed": false,
+   "inspector_email": "inspector6@example.com",
+   "location": "Pump room A"
+  },
+  {
+   "equipment_id": "V-220",
+   "measure": "Seat leakage (ml/min)",
+   "read_on": "2026-08-15",
+   "reading": 0.4,
+   "limit_low": null,
+   "limit_high": 1,
+   "passed": true,
+   "inspector_email": "inspector6@example.com",
+   "location": "Line 2"
+  },
+  {
+   "equipment_id": "HX-07",
+   "measure": "Outlet temperature (C)",
+   "read_on": "2026-08-15",
+   "reading": 71,
+   "limit_low": 60,
+   "limit_high": 80,
+   "passed": true,
+   "inspector_email": "inspector6@example.com",
+   "location": "Boiler house"
+  },
+  {
+   "equipment_id": "HX-07",
+   "measure": "Pressure drop (kPa)",
+   "read_on": "2026-08-15",
+   "reading": 38,
+   "limit_low": null,
+   "limit_high": 35,
+   "passed": false,
+   "inspector_email": "inspector6@example.com",
+   "location": "Boiler house"
+  },
+  {
+   "equipment_id": "FAN-3",
+   "measure": "Vibration (mm/s)",
+   "read_on": "2026-08-15",
+   "reading": 2.8,
+   "limit_low": null,
+   "limit_high": 4.5,
+   "passed": true,
+   "inspector_email": "inspector6@example.com",
+   "location": "Roof"
+  },
+  {
+   "equipment_id": "TK-12",
+   "measure": "Level (%)",
+   "read_on": "2026-08-15",
+   "reading": 64,
+   "limit_low": 20,
+   "limit_high": 90,
+   "passed": true,
+   "inspector_email": "inspector6@example.com",
+   "location": "Tank farm"
+  },
+  {
+   "equipment_id": "TK-12",
+   "measure": "Wall thickness (mm)",
+   "read_on": "2026-08-15",
+   "reading": 7.6,
+   "limit_low": 6,
+   "limit_high": null,
+   "passed": true,
+   "inspector_email": "inspector6@example.com",
+   "location": "Tank farm"
+  },
+  {
+   "equipment_id": "CMP-1",
+   "measure": "Oil temperature (C)",
+   "read_on": "2026-08-15",
+   "reading": 88,
+   "limit_low": null,
+   "limit_high": 85,
+   "passed": false,
+   "inspector_email": "inspector6@example.com",
+   "location": "Compressor bay"
+  },
+  {
+   "equipment_id": "P-101",
+   "measure": "Discharge pressure (bar)",
+   "read_on": "2026-08-15",
+   "reading": 6.2,
+   "limit_low": 5.5,
+   "limit_high": 7.5,
+   "passed": true,
+   "inspector_email": "inspector6@example.com",
+   "location": "Pump room A"
+  },
+  {
+   "equipment_id": "P-101",
+   "measure": "Motor current (A)",
+   "read_on": "2026-08-15",
+   "reading": 41.5,
+   "limit_low": null,
+   "limit_high": 48,
+   "passed": true,
+   "inspector_email": "inspector6@example.com",
+   "location": "Pump room A"
+  }
+ ]
+}

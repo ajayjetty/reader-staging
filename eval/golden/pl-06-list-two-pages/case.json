@@ -1,0 +1,98 @@
+{
+ "id": "pl-06",
+ "schema": "price_list",
+ "file": "document.pdf",
+ "layout": "list-two-pages",
+ "rows": [
+  {
+   "sku": "FT-022B",
+   "description": "Isolating valve 15 mm",
+   "category": "fitting",
+   "pack_size": null,
+   "unit_price": 5.94,
+   "weight": 0.6,
+   "lead_time": 14,
+   "in_stock": null
+  },
+  {
+   "sku": "TL-302B",
+   "description": "Pipe wrench 250 mm",
+   "category": "tool",
+   "pack_size": null,
+   "unit_price": 21.09,
+   "weight": 1.1,
+   "lead_time": 4,
+   "in_stock": null
+  },
+  {
+   "sku": "FS-112B",
+   "description": "Penny washer M10",
+   "category": "fastener",
+   "pack_size": null,
+   "unit_price": 0.05,
+   "weight": 1.3,
+   "lead_time": 6,
+   "in_stock": null
+  },
+  {
+   "sku": "TL-300B",
+   "description": "Ring spanner 13 mm",
+   "category": "tool",
+   "pack_size": null,
+   "unit_price": 6.78,
+   "weight": 0.2,
+   "lead_time": 4,
+   "in_stock": null
+  },
+  {
+   "sku": "TL-301B",
+   "description": "Ring spanner 17 mm",
+   "category": "tool",
+   "pack_size": null,
+   "unit_price": 8.64,
+   "weight": 0.3,
+   "lead_time": 4,
+   "in_stock": null
+  },
+  {
+   "sku": "FS-110B",
+   "description": "Coach screw M10 x 80",
+   "category": "fastener",
+   "pack_size": null,
+   "unit_price": 0.47,
+   "weight": 2.1,
+   "lead_time": 6,
+   "in_stock": null
+  },
+  {
+   "sku": "FS-111B",
+   "description": "Coach screw M12 x 100",
+   "category": "fastener",
+   "pack_size": null,
+   "unit_price": 0.75,
+   "weight": 2.6,
+   "lead_time": 6,
+   "in_stock": null
+  },
+  {
+   "sku": "FT-020B",
+   "description": "Push-fit elbow 22 mm",
+   "category": "fitting",
+   "pack_size": null,
+   "unit_price": 3.23,
+   "weight": 0.5,
+   "lead_time": 10,
+   "in_stock": null
+  },
+  {
+   "sku": "FT-021B",
+   "description": "Push-fit tee 22 mm",
+   "category": "fitting",
+   "pack_size": null,
+   "unit_price": 4.45,
+   "weight": 0.7,
+   "lead_time": 10,
+   "in_stock": null
+  }
+ ]
+}

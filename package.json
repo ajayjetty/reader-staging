@@ -17,6 +17,7 @@
     "examples": "tsx examples/make.ts && tsx examples/keys.ts",
     "check": "tsc --noEmit",
     "eval": "node bin/reader.mjs eval",
+    "golden": "tsx eval/make/run.mts",
     "test": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx --test --test-concurrency=1 test/*.test.ts",
     "scan": "sh scripts/scan.sh",
     "licences": "node scripts/licences.mjs"

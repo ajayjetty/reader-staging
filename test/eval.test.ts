@@ -31,7 +31,7 @@ test("task 024: the eval reads the golden set and writes a scorecard; the commit
   assert.match(md, /This card proves that the eval runs, and nothing more/);
   // THE GATE: the committed card equals a fresh run. A change that moves a number shows up here and in the diff.
   const committed = readFileSync(join(ROOT, "eval", "scorecards", "stand-in.md"), "utf8");
-  if (loadGolden(GOLDEN).length === cases.length) assert.equal(md, committed, "the stand-in scorecard changed: run npm run eval, and say why in the commit");
+  assert.equal(md, committed, "the stand-in scorecard changed: run npm run eval, and say why in the commit");
 });
 
 test("task 024: a model that invents, misses and gets one wrong is scored as that, and a file read that should be refused is counted", async () => {
@@ -48,4 +48,43 @@ test("task 024: a model that invents, misses and gets one wrong is scored as tha
   assert.deepEqual([s.wrong, s.invented, s.rowsMissing, s.rowsExtra, card.cases[1].refusal], [1, 2, ["qh-0303", "qh-0304"], ["zz-1"], "expected"]);
   assert.ok(s.missed >= 3);
   assert.match(scorecardMarkdown(card), /wrong: qh-0201 unit_price/);
+});
+
+test("tasks 020 to 023: thirty made-up documents, ten per schema, each a layout of its own; every key is the one its spec gives and every stated value is on the page", async () => {
+  const { keyRows, selfCheck } = await import("../eval/make/engine");
+  const { SPECS } = await import("../eval/make/specs");
+  assert.equal(SPECS.length, 30);
+  assert.equal(new Set(SPECS.map((s) => s.id)).size, 30);
+  assert.equal(new Set(SPECS.map((s) => s.layout)).size, 30);
+  for (const schema of ["invoice_lines", "equipment_readings", "price_list"]) assert.equal(SPECS.filter((s) => s.schema === schema).length, 10, schema);
+  const cases = new Map(loadGolden(GOLDEN).map((c) => [c.id, c]));
+  let stated = 0, kept = 0, notStated = 0;
+  for (const spec of SPECS) {
+    const c = cases.get(spec.id);
+    assert.ok(c, `${spec.id} is not in eval/golden: run npm run golden`);
+    assert.deepEqual(c.key.rows, keyRows(spec), `${spec.id}: its case.json is not what its spec gives`);
+    assert.deepEqual(await selfCheck(spec, c.file), [], `${spec.id}: stated values that are not in the file`);
+    for (const row of c.key.rows) for (const v of Object.values(row)) { if (v === null) notStated++; else if (typeof v === "object") kept++; else stated++; }
+    // Every key field of every row is stated: a row with no key could not be paired.
+    for (const row of c.key.rows) for (const k of c.schema.key) assert.ok(row[k] !== null && typeof row[k] !== "object", `${spec.id}: a row has no ${k}`);
+  }
+  // The set holds all three kinds of answer, so a reader is tested on each.
+  assert.ok(stated > 800 && kept >= 6 && notStated > 200, `${stated} stated, ${kept} kept raw, ${notStated} not stated`);
+});
+
+test("task 020: a unit printed in pounds or weeks is keyed in the schema's unit, and a spec that leaves a value off the page fails its own check", async () => {
+  const { keyRows, makeCase } = await import("../eval/make/engine");
+  const { SPECS } = await import("../eval/make/specs");
+  const pounds = SPECS.find((s) => s.id === "pl-04")!;
+  const row = keyRows(pounds)[0];
+  assert.deepEqual([pounds.items[0].weight, row.weight, pounds.items[0].lead_time, row.lead_time], [1.1, 0.498952, 1, 7]);
+  const broken = { ...SPECS[0], id: "zz-99", layout: "broken", shared: [...(SPECS[0].shared ?? []), { label: "", field: "due_date", value: "2031-01-01", as: () => "" }] };
+  const dir = tmp();
+  const made = await makeCase(dir, { ...broken, format: "txt", shared: SPECS[0].shared, items: [{ ...SPECS[0].items[0], description: "x" }], columns: SPECS[0].columns.map((c) => (c.field === "description" ? { ...c, as: () => "something else" } : c)) });
+  assert.deepEqual(made.notFound, []);
+  const lost = await makeCase(dir, { ...SPECS[0], id: "zz-98", layout: "lost", format: "csv", opts: {}, columns: SPECS[0].columns.filter((c) => c.field !== "quantity") });
+  assert.deepEqual(lost.notFound, []);
+  // A value the key would hold but the page does not print: caught.
+  const { selfCheck } = await import("../eval/make/engine");
+  assert.ok((await selfCheck(SPECS[0], lost.file)).length > 0);
 });

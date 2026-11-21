@@ -28,10 +28,10 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 
 - [x] **018.** Define the score: per value, one of right, wrong, missed (stated in the file, not read), invented (read, not in the file), and kept-raw. Write it down in `docs/EVAL.md`. Proof: the document and a unit test of the scorer on hand-made cases.
 - [x] **019.** A golden-set format: a folder per document with a `case.json` naming the file, the schema and the answer key. Proof: loader with tests; the nine example files listed in it (their files stay in `examples/files`, where the demo reads them).
-- [ ] **020.** A generator library for made-up documents (`eval/make/`): tables, forms, letters, with knobs for noise. Proof: three generators with tests that the answer key matches what was drawn.
-- [ ] **021.** Ten made-up invoice layouts with keys, for `invoice_lines`. Proof: files and keys committed; the generator's own check passes.
-- [ ] **022.** Ten made-up inspection and test-sheet layouts with keys, for `equipment_readings`. Proof: as above.
-- [ ] **023.** Ten more price-list and stock layouts with keys, including two that are deliberately awful. Proof: as above.
+- [x] **020.** A generator library for made-up documents (`eval/make/`): tables, forms, letters, with knobs for noise. Proof: three generators with tests that the answer key matches what was drawn.
+- [x] **021.** Ten made-up invoice layouts with keys, for `invoice_lines`. Proof: files and keys committed; the generator's own check passes.
+- [x] **022.** Ten made-up inspection and test-sheet layouts with keys, for `equipment_readings`. Proof: as above.
+- [x] **023.** Ten more price-list and stock layouts with keys, including two that are deliberately awful. Proof: as above.
 - [x] **024.** `npm run eval`: read the golden set with the chosen model and write a scorecard (Markdown and JSON). Proof: runs with the stand-in on the layouts it knows; test of the report writer.
 - [ ] **025.** A recorded-model mode: save a live model's hand-backs to disk and replay them, so the eval can re-run with no key and no cost. Proof: test that a replay gives the same rows as the recording.
 - [ ] **026.** (Needs a key.) Record hand-backs for the whole golden set. Proof: recordings committed (they contain only made-up data); the first real scorecard committed.

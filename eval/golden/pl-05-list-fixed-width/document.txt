@@ -1,0 +1,10 @@
+Thistlecombe Trade Supply
+Price list 5, effective 2026-06-01
+
+SKU      Description             Pack   Price each (USD)   In stock
+FT-021   Push-fit tee 22 mm      10     $4.41              Yes
+FT-022   Isolating valve 15 mm   5      $5.88              No
+TL-302   Pipe wrench 250 mm      1      $20.90             Yes
+FS-112   Penny washer M10        200    $0.05              Yes
+TL-300   Ring spanner 13 mm      1      $6.72              Yes
+TL-301   Ring spanner 17 mm      1      $8.56              Yes

@@ -1,0 +1,56 @@
+{
+ "id": "inv-05",
+ "schema": "invoice_lines",
+ "file": "document.csv",
+ "layout": "invoice-semicolon",
+ "rows": [
+  {
+   "invoice_number": "INV-4135",
+   "line_number": 1,
+   "invoice_date": "2026-02-14",
+   "vendor": "Vantrell Tooling",
+   "description": "Delivery, pallet",
+   "quantity": 1,
+   "unit_price": 45,
+   "line_total": 45,
+   "tax_rate": null,
+   "due_date": "2026-03-14"
+  },
+  {
+   "invoice_number": "INV-4135",
+   "line_number": 2,
+   "invoice_date": "2026-02-14",
+   "vendor": "Vantrell Tooling",
+   "description": "Business cards, 500",
+   "quantity": 4,
+   "unit_price": 22,
+   "line_total": 88,
+   "tax_rate": null,
+   "due_date": "2026-03-14"
+  },
+  {
+   "invoice_number": "INV-4135",
+   "line_number": 3,
+   "invoice_date": "2026-02-14",
+   "vendor": "Vantrell Tooling",
+   "description": "A2 poster print",
+   "quantity": 40,
+   "unit_price": 3.1,
+   "line_total": 124,
+   "tax_rate": null,
+   "due_date": "2026-03-14"
+  },
+  {
+   "invoice_number": "INV-4135",
+   "line_number": 4,
+   "invoice_date": "2026-02-14",
+   "vendor": "Vantrell Tooling",
+   "description": "Site survey, half day",
+   "quantity": 1,
+   "unit_price": 380,
+   "line_total": 380,
+   "tax_rate": null,
+   "due_date": "2026-03-14"
+  }
+ ]
+}

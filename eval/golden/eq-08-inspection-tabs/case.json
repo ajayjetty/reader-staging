@@ -1,0 +1,74 @@
+{
+ "id": "eq-08",
+ "schema": "equipment_readings",
+ "file": "document.csv",
+ "layout": "inspection-tabs",
+ "rows": [
+  {
+   "equipment_id": "FAN-3",
+   "measure": "Vibration (mm/s)",
+   "read_on": "2026-10-19",
+   "reading": 2.8,
+   "limit_low": null,
+   "limit_high": null,
+   "passed": true,
+   "inspector_email": "inspector8@example.com",
+   "location": null
+  },
+  {
+   "equipment_id": "TK-12",
+   "measure": "Level (%)",
+   "read_on": "2026-10-19",
+   "reading": 64,
+   "limit_low": null,
+   "limit_high": null,
+   "passed": true,
+   "inspector_email": "inspector8@example.com",
+   "location": null
+  },
+  {
+   "equipment_id": "TK-12",
+   "measure": "Wall thickness (mm)",
+   "read_on": "2026-10-19",
+   "reading": 7.6,
+   "limit_low": null,
+   "limit_high": null,
+   "passed": true,
+   "inspector_email": "inspector8@example.com",
+   "location": null
+  },
+  {
+   "equipment_id": "CMP-1",
+   "measure": "Oil temperature (C)",
+   "read_on": "2026-10-19",
+   "reading": 88,
+   "limit_low": null,
+   "limit_high": null,
+   "passed": false,
+   "inspector_email": "inspector8@example.com",
+   "location": null
+  },
+  {
+   "equipment_id": "P-101",
+   "measure": "Discharge pressure (bar)",
+   "read_on": "2026-10-19",
+   "reading": 6.2,
+   "limit_low": null,
+   "limit_high": null,
+   "passed": true,
+   "inspector_email": "inspector8@example.com",
+   "location": null
+  },
+  {
+   "equipment_id": "P-101",
+   "measure": "Motor current (A)",
+   "read_on": "2026-10-19",
+   "reading": 41.5,
+   "limit_low": null,
+   "limit_high": null,
+   "passed": true,
+   "inspector_email": "inspector8@example.com",
+   "location": null
+  }
+ ]
+}

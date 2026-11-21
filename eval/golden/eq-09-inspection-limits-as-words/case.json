@@ -1,0 +1,78 @@
+{
+ "id": "eq-09",
+ "schema": "equipment_readings",
+ "file": "document.pdf",
+ "layout": "inspection-limits-as-words",
+ "rows": [
+  {
+   "equipment_id": "TK-12",
+   "measure": "Wall thickness (mm)",
+   "read_on": "2026-02-21",
+   "reading": 7.6,
+   "limit_low": 6,
+   "limit_high": {
+    "printed": "see data sheet"
+   },
+   "passed": true,
+   "inspector_email": "inspector9@example.com",
+   "location": null
+  },
+  {
+   "equipment_id": "CMP-1",
+   "measure": "Oil temperature (C)",
+   "read_on": "2026-02-21",
+   "reading": 88,
+   "limit_low": null,
+   "limit_high": 85,
+   "passed": false,
+   "inspector_email": "inspector9@example.com",
+   "location": null
+  },
+  {
+   "equipment_id": "P-101",
+   "measure": "Discharge pressure (bar)",
+   "read_on": "2026-02-21",
+   "reading": {
+    "printed": "gauge fogged"
+   },
+   "limit_low": 5.5,
+   "limit_high": 7.5,
+   "passed": null,
+   "inspector_email": "inspector9@example.com",
+   "location": null
+  },
+  {
+   "equipment_id": "P-101",
+   "measure": "Motor current (A)",
+   "read_on": "2026-02-21",
+   "reading": 41.5,
+   "limit_low": null,
+   "limit_high": 48,
+   "passed": true,
+   "inspector_email": "inspector9@example.com",
+   "location": null
+  },
+  {
+   "equipment_id": "P-102",
+   "measure": "Discharge pressure (bar)",
+   "read_on": "2026-02-21",
+   "reading": 4.9,
+   "limit_low": 5.5,
+   "limit_high": 7.5,
+   "passed": false,
+   "inspector_email": "inspector9@example.com",
+   "location": null
+  },
+  {
+   "equipment_id": "V-220",
+   "measure": "Seat leakage (ml/min)",
+   "read_on": "2026-02-21",
+   "reading": 0.4,
+   "limit_low": null,
+   "limit_high": 1,
+   "passed": true,
+   "inspector_email": "inspector9@example.com",
+   "location": null
+  }
+ ]
+}

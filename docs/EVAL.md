@@ -12,6 +12,8 @@ npm run eval
 
 Every document in the set is made up. No real company, person or figure is in it, and none may be added.
 
+Today the set holds 39 documents: the nine example files, and thirty made by `eval/make/` (`npm run golden`): ten invoices, ten inspection sheets and ten price lists, each in a layout of its own. The stand-in model can read only the nine. The thirty have not been read by any model yet; the first real scorecard waits for the first run with a key.
+
 An answer key says one of three things about each field:
 
 | In the key | Means |

@@ -1,0 +1,5 @@
+invoice_number,vendor,invoice_date,payment_due,#,Description,Qty,Unit price,Amount
+INV-4170,Vantrell Tooling,2026-03-19,2026-04-19,1,"Site survey, half day",1,380.00,380.00
+INV-4170,Vantrell Tooling,2026-03-19,2026-04-19,2,Calibration certificate,6,35.00,see contract
+INV-4170,Vantrell Tooling,2026-03-19,2026-04-19,3,"Cable ties, bag of 100",,per quote Q-88,36.00
+INV-4170,Vantrell Tooling,2026-03-19,2026-04-19,4,Safety signage kit,2,129.99,259.98

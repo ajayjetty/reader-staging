@@ -1,0 +1,56 @@
+{
+ "id": "inv-08",
+ "schema": "invoice_lines",
+ "file": "document.xlsx",
+ "layout": "invoice-no-headings",
+ "rows": [
+  {
+   "invoice_number": "INV-4156",
+   "line_number": 1,
+   "invoice_date": "2026-08-17",
+   "vendor": "Thistlecombe Labs",
+   "description": "Carbide end mill 8 mm",
+   "quantity": 12,
+   "unit_price": 14.5,
+   "line_total": 174,
+   "tax_rate": null,
+   "due_date": "2026-09-17"
+  },
+  {
+   "invoice_number": "INV-4156",
+   "line_number": 2,
+   "invoice_date": "2026-08-17",
+   "vendor": "Thistlecombe Labs",
+   "description": "Collet set ER25",
+   "quantity": 2,
+   "unit_price": 86,
+   "line_total": 172,
+   "tax_rate": null,
+   "due_date": "2026-09-17"
+  },
+  {
+   "invoice_number": "INV-4156",
+   "line_number": 3,
+   "invoice_date": "2026-08-17",
+   "vendor": "Thistlecombe Labs",
+   "description": "Coolant concentrate 20 L",
+   "quantity": 3,
+   "unit_price": 61.25,
+   "line_total": 183.75,
+   "tax_rate": null,
+   "due_date": "2026-09-17"
+  },
+  {
+   "invoice_number": "INV-4156",
+   "line_number": 4,
+   "invoice_date": "2026-08-17",
+   "vendor": "Thistlecombe Labs",
+   "description": "Delivery, pallet",
+   "quantity": 1,
+   "unit_price": 45,
+   "line_total": 45,
+   "tax_rate": null,
+   "due_date": "2026-09-17"
+  }
+ ]
+}

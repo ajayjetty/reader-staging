@@ -1,0 +1,60 @@
+{
+ "id": "inv-10",
+ "schema": "invoice_lines",
+ "file": "document.csv",
+ "layout": "invoice-words-for-amounts",
+ "rows": [
+  {
+   "invoice_number": "INV-4170",
+   "line_number": 1,
+   "invoice_date": "2026-03-19",
+   "vendor": "Vantrell Tooling",
+   "description": "Site survey, half day",
+   "quantity": 1,
+   "unit_price": 380,
+   "line_total": 380,
+   "tax_rate": null,
+   "due_date": "2026-04-19"
+  },
+  {
+   "invoice_number": "INV-4170",
+   "line_number": 2,
+   "invoice_date": "2026-03-19",
+   "vendor": "Vantrell Tooling",
+   "description": "Calibration certificate",
+   "quantity": 6,
+   "unit_price": 35,
+   "line_total": {
+    "printed": "see contract"
+   },
+   "tax_rate": null,
+   "due_date": "2026-04-19"
+  },
+  {
+   "invoice_number": "INV-4170",
+   "line_number": 3,
+   "invoice_date": "2026-03-19",
+   "vendor": "Vantrell Tooling",
+   "description": "Cable ties, bag of 100",
+   "quantity": null,
+   "unit_price": {
+    "printed": "per quote Q-88"
+   },
+   "line_total": 36,
+   "tax_rate": null,
+   "due_date": "2026-04-19"
+  },
+  {
+   "invoice_number": "INV-4170",
+   "line_number": 4,
+   "invoice_date": "2026-03-19",
+   "vendor": "Vantrell Tooling",
+   "description": "Safety signage kit",
+   "quantity": 2,
+   "unit_price": 129.99,
+   "line_total": 259.98,
+   "tax_rate": null,
+   "due_date": "2026-04-19"
+  }
+ ]
+}

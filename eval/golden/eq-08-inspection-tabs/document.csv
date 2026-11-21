@@ -1,0 +1,7 @@
+inspector	Date	Tag	Measure	Reading	Result
+inspector8@example.com	2026-10-19	FAN-3	Vibration (mm/s)	2.8	PASS
+inspector8@example.com	2026-10-19	TK-12	Level (%)	64	PASS
+inspector8@example.com	2026-10-19	TK-12	Wall thickness (mm)	7.6	PASS
+inspector8@example.com	2026-10-19	CMP-1	Oil temperature (C)	88	FAIL
+inspector8@example.com	2026-10-19	P-101	Discharge pressure (bar)	6.2	PASS
+inspector8@example.com	2026-10-19	P-101	Motor current (A)	41.5	PASS

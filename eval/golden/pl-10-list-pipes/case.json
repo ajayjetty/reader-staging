@@ -1,0 +1,68 @@
+{
+ "id": "pl-10",
+ "schema": "price_list",
+ "file": "document.csv",
+ "layout": "list-pipes",
+ "rows": [
+  {
+   "sku": "TL-301B",
+   "description": "Ring spanner 17 mm",
+   "category": "tool",
+   "pack_size": 1,
+   "unit_price": 8.97,
+   "weight": 0.3,
+   "lead_time": 7,
+   "in_stock": true
+  },
+  {
+   "sku": "FS-110B",
+   "description": "Coach screw M10 x 80",
+   "category": "fastener",
+   "pack_size": 50,
+   "unit_price": 0.48,
+   "weight": 2.1,
+   "lead_time": 7,
+   "in_stock": true
+  },
+  {
+   "sku": "FS-111B",
+   "description": "Coach screw M12 x 100",
+   "category": "fastener",
+   "pack_size": 25,
+   "unit_price": 0.78,
+   "weight": 2.6,
+   "lead_time": 7,
+   "in_stock": false
+  },
+  {
+   "sku": "FT-020B",
+   "description": "Push-fit elbow 22 mm",
+   "category": "fitting",
+   "pack_size": 10,
+   "unit_price": 3.36,
+   "weight": 0.5,
+   "lead_time": 7,
+   "in_stock": true
+  },
+  {
+   "sku": "FT-021B",
+   "description": "Push-fit tee 22 mm",
+   "category": "fitting",
+   "pack_size": 10,
+   "unit_price": 4.62,
+   "weight": 0.7,
+   "lead_time": 7,
+   "in_stock": true
+  },
+  {
+   "sku": "FT-022B",
+   "description": "Isolating valve 15 mm",
+   "category": "fitting",
+   "pack_size": 5,
+   "unit_price": 6.16,
+   "weight": 0.6,
+   "lead_time": 14,
+   "in_stock": false
+  }
+ ]
+}

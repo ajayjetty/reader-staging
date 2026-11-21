@@ -1,0 +1,7 @@
+inspector,equipment,Measure,Date,value,lo,hi,ok,Location
+inspector4@example.com,TK-12,Wall thickness (mm),2026-06-11,7.6,6,,true,Tank farm
+inspector4@example.com,CMP-1,Oil temperature (C),2026-06-11,88,,85,false,Compressor bay
+inspector4@example.com,P-101,Discharge pressure (bar),2026-06-11,6.2,5.5,7.5,true,Pump room A
+inspector4@example.com,P-101,Motor current (A),2026-06-11,41.5,,48,true,Pump room A
+inspector4@example.com,P-102,Discharge pressure (bar),2026-06-11,4.9,5.5,7.5,false,Pump room A
+inspector4@example.com,V-220,Seat leakage (ml/min),2026-06-11,0.4,,1,true,Line 2

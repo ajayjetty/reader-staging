@@ -1,0 +1,56 @@
+{
+ "id": "inv-03",
+ "schema": "invoice_lines",
+ "file": "document.pdf",
+ "layout": "invoice-blocks",
+ "rows": [
+  {
+   "invoice_number": "INV-4121",
+   "line_number": 1,
+   "invoice_date": "2026-07-12",
+   "vendor": "Thistlecombe Labs",
+   "description": "Safety signage kit",
+   "quantity": 2,
+   "unit_price": 129.99,
+   "line_total": 259.98,
+   "tax_rate": null,
+   "due_date": null
+  },
+  {
+   "invoice_number": "INV-4121",
+   "line_number": 2,
+   "invoice_date": "2026-07-12",
+   "vendor": "Thistlecombe Labs",
+   "description": "Lab consumables pack",
+   "quantity": 8,
+   "unit_price": 17.75,
+   "line_total": 142,
+   "tax_rate": null,
+   "due_date": null
+  },
+  {
+   "invoice_number": "INV-4121",
+   "line_number": 3,
+   "invoice_date": "2026-07-12",
+   "vendor": "Thistlecombe Labs",
+   "description": "Return freight",
+   "quantity": 1,
+   "unit_price": 60,
+   "line_total": 60,
+   "tax_rate": null,
+   "due_date": null
+  },
+  {
+   "invoice_number": "INV-4121",
+   "line_number": 4,
+   "invoice_date": "2026-07-12",
+   "vendor": "Thistlecombe Labs",
+   "description": "Carbide end mill 8 mm",
+   "quantity": 12,
+   "unit_price": 14.5,
+   "line_total": 174,
+   "tax_rate": null,
+   "due_date": null
+  }
+ ]
+}

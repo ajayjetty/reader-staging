@@ -26,7 +26,8 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `TASKS.md` 006, 007, 015: a spending cap per read; `reader doctor`; every model error said in one plain sentence.
 - `TASKS.md` 013, 014: a scorer (right, kept raw, wrong, missed, invented), answer keys for the nine example files written from the same data the files are drawn from, and `reader compare <run> <key.json>`. The stand-in scores full marks on all nine.
 - `TASKS.md` 018, 019, 024: `docs/EVAL.md` (how the score works), the golden set in `eval/golden/`, and `npm run eval`, which writes a scorecard to `eval/scorecards/`. The committed stand-in scorecard is checked against a fresh run by a test.
-- 43 tests pass.
+- `TASKS.md` 020 to 023: a generator that makes a document and its answer key from one description (`eval/make/`), and thirty made-up golden documents: ten invoices, ten inspection sheets, ten price lists, each a layout of its own (PDF tables, PDF cards, sheets, CSV, fixed-width text). Each passes its own check: every stated value is found in the text Reader extracts from the file. No model has read them yet.
+- 45 tests pass.
 
 ## Not proven
 
@@ -49,7 +50,9 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-Task 020: a generator library for made-up documents (`eval/make/`), then 021 to 023 (thirty golden documents with keys). Skipped because they need a live key, which is not on file for this project: 008 to 012, 016, 017 (written from live runs), and 026. When a key is put in `.env`, do 008 first.
+Task 025: a recorded-model mode (save a model's hand-backs to disk and replay them), built and tested with the stand-in so it is ready for the first live run. Then 027 (the gate, partly in place for the stand-in card), 028 (trap documents), 029 and 030 (measure the fingerprint and the page fallback over the golden set).
+
+Skipped because they need a live key, which is not on file for this project: 008 to 012, 016, 017, 026. When a key is put in `.env`: run `npm run reader -- doctor`, then task 008, then `npm run eval` for the first real scorecard over all 39 golden documents.
 
 ## Rules for whoever continues
 

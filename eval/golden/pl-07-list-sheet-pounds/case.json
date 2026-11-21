@@ -1,0 +1,68 @@
+{
+ "id": "pl-07",
+ "schema": "price_list",
+ "file": "document.xlsx",
+ "layout": "list-sheet-pounds",
+ "rows": [
+  {
+   "sku": "TL-302B",
+   "description": "Pipe wrench 250 mm",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 21.29,
+   "weight": 1.088622,
+   "lead_time": 4,
+   "in_stock": true
+  },
+  {
+   "sku": "FS-112B",
+   "description": "Penny washer M10",
+   "category": null,
+   "pack_size": 200,
+   "unit_price": 0.05,
+   "weight": 1.315418,
+   "lead_time": 6,
+   "in_stock": true
+  },
+  {
+   "sku": "TL-300B",
+   "description": "Ring spanner 13 mm",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 6.85,
+   "weight": 0.181437,
+   "lead_time": 4,
+   "in_stock": true
+  },
+  {
+   "sku": "TL-301B",
+   "description": "Ring spanner 17 mm",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 8.72,
+   "weight": 0.317515,
+   "lead_time": 4,
+   "in_stock": true
+  },
+  {
+   "sku": "FS-110B",
+   "description": "Coach screw M10 x 80",
+   "category": null,
+   "pack_size": 50,
+   "unit_price": 0.47,
+   "weight": 2.086525,
+   "lead_time": 6,
+   "in_stock": true
+  },
+  {
+   "sku": "FS-111B",
+   "description": "Coach screw M12 x 100",
+   "category": null,
+   "pack_size": 25,
+   "unit_price": 0.76,
+   "weight": 2.585477,
+   "lead_time": 6,
+   "in_stock": false
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "id": "pl-03",
+ "schema": "price_list",
+ "file": "document.csv",
+ "layout": "list-csv",
+ "rows": [
+  {
+   "sku": "FS-111",
+   "description": "Coach screw M12 x 100",
+   "category": "fastener",
+   "pack_size": 25,
+   "unit_price": 0.73,
+   "weight": null,
+   "lead_time": 6,
+   "in_stock": null
+  },
+  {
+   "sku": "FT-020",
+   "description": "Push-fit elbow 22 mm",
+   "category": "fitting",
+   "pack_size": 10,
+   "unit_price": 3.14,
+   "weight": null,
+   "lead_time": 10,
+   "in_stock": null
+  },
+  {
+   "sku": "FT-021",
+   "description": "Push-fit tee 22 mm",
+   "category": "fitting",
+   "pack_size": 10,
+   "unit_price": 4.33,
+   "weight": null,
+   "lead_time": 10,
+   "in_stock": null
+  },
+  {
+   "sku": "FT-022",
+   "description": "Isolating valve 15 mm",
+   "category": "fitting",
+   "pack_size": 5,
+   "unit_price": 5.77,
+   "weight": null,
+   "lead_time": 14,
+   "in_stock": null
+  },
+  {
+   "sku": "TL-302",
+   "description": "Pipe wrench 250 mm",
+   "category": "tool",
+   "pack_size": 1,
+   "unit_price": 20.5,
+   "weight": null,
+   "lead_time": 4,
+   "in_stock": null
+  },
+  {
+   "sku": "FS-112",
+   "description": "Penny washer M10",
+   "category": "fastener",
+   "pack_size": 200,
+   "unit_price": 0.05,
+   "weight": null,
+   "lead_time": 6,
+   "in_stock": null
+  }
+ ]
+}

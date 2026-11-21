@@ -1,0 +1,5 @@
+invoice_number;vendor;invoice_date;payment_due;pos;text;menge;preis;summe
+INV-4135;Vantrell Tooling;2026-02-14;2026-03-14;1;Delivery, pallet;1;45.00;45.00
+INV-4135;Vantrell Tooling;2026-02-14;2026-03-14;2;Business cards, 500;4;22.00;88.00
+INV-4135;Vantrell Tooling;2026-02-14;2026-03-14;3;A2 poster print;40;3.10;124.00
+INV-4135;Vantrell Tooling;2026-02-14;2026-03-14;4;Site survey, half day;1;380.00;380.00
