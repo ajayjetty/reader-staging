@@ -46,7 +46,8 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - Two different files that share a name are told apart: the second is kept as `name (2).ext`, flagged on the read, and every value from it says so.
 - A bug fixed on the way: a very small but valid file (under 20 characters) was refused as empty.
 - `TASKS.md` 052, 053, 055: a PDF's words are kept with their places; a value read from a PDF gets a box round its printed words, settled by its row's key; the web panel draws the page from its words with the value boxed. On the three example PDFs every stated value is boxed (86, 17, 64), and on the price list each box is checked to be in its own column and row.
-- 72 tests pass.
+- `TASKS.md` 063: a PDF locked by a password says so and says what to do; a cut-off PDF says it is damaged; a PDF that only limits printing is read.
+- 73 tests pass.
 
 ## Not proven
 
@@ -69,7 +70,7 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-38 of the 200 tasks are ticked. Next, in order, of those that need no key: 054 (a true picture of a PDF page, on the user's machine), 056 (columns, headers and footers kept apart), 057 (tables across pages), 058 (rotated pages), 063 (damaged and password-protected PDFs), 064 (form fields), 066 (Word files).
+39 of the 200 tasks are ticked. Next, in order, of those that need no key: 054 (a true picture of a PDF page, on the user's machine), 056 (columns, headers and footers kept apart), 057 (tables across pages), 058 (rotated pages), 064 (form fields), 066 (Word files).
 
 **Needs the owner's decision:** 035 and 036 (a reader for old `.xls` files: the one on the npm registry has two open high-severity advisories; see the task). 046 is partly done (memory is not bounded yet).
 

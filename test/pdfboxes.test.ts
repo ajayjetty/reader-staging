@@ -86,3 +86,19 @@ test("task 053: boxes on the survey (values inside sentences, a second page), an
   assert.equal(reader.box(schema, csv._reading_id as number, "unit_price"), null);
   reader.close();
 });
+
+test("task 063: a PDF locked by a password, and a PDF cut off part way, each say what is wrong in one sentence; one that only limits printing is read", async () => {
+  const PDFDocument = (await import("pdfkit")).default;
+  const { fileText } = await import("../src/text");
+  const make = (opts: object) => new Promise<Buffer>((ok) => { const d = new PDFDocument(opts); const parts: Buffer[] = []; d.on("data", (c: Buffer) => parts.push(c)); d.on("end", () => ok(Buffer.concat(parts))); d.text("A made-up price list. BW-1 Bolt $1.00, and enough words to be a page of text."); d.end(); });
+  await assert.rejects(fileText("locked.pdf", await make({ userPassword: "made-up" })), /"locked.pdf" is protected by a password, so it cannot be opened\. Open it yourself, save a copy with no password/);
+  await assert.rejects(fileText("cut.pdf", (await make({})).subarray(0, 400)), /"cut.pdf" could not be read: the PDF seems damaged/);
+  // A PDF with an owner's password only (it may be opened by anyone, and limits printing or copying) is read like any other.
+  assert.match((await fileText("limited.pdf", await make({ ownerPassword: "made-up", permissions: { printing: "highResolution" } }))).text, /A made-up price list/);
+  // Through a read: nothing stored, and the sentence reaches the user.
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const r = await reader.read({ file: { name: "locked.pdf", bytes: await make({ userPassword: "made-up" }) }, schema });
+  assert.deepEqual([r.status, reader.runs().length], ["failed", 0]);
+  assert.match(r.message, /locked.pdf was not read: "locked.pdf" is protected by a password/);
+  reader.close();
+});

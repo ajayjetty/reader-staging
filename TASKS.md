@@ -77,7 +77,7 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [ ] **060.** OCR values marked as such on every value, and scored separately in the eval. Proof: stored flag; scorecard section.
 - [ ] **061.** Ten made-up scanned documents (printed, rendered to images with noise and skew) with keys. Proof: in the golden set.
 - [ ] **062.** An optional layout front end: use Docling, when installed, to hand the model tables as structure. Proof: an adapter behind a flag; eval scores with and without, published.
-- [ ] **063.** Password-protected and damaged PDFs: one plain sentence each. Proof: tests.
+- [x] **063.** Password-protected and damaged PDFs: one plain sentence each. Proof: tests.
 - [ ] **064.** Forms: values in PDF form fields read from the field, cited to it. Proof: made-up fillable PDF.
 - [ ] **065.** Footnotes and units in headings ("all figures in thousands"): carried to the values as basis, never multiplied silently. Proof: made-up file; the raw unchanged and the basis says thousands.
 - [ ] **066.** Word files (`.docx`): text and tables read, tracked changes ignored and flagged. Proof: made-up file; reader's licence checked.

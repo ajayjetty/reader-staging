@@ -194,7 +194,9 @@ export async function fileText(fileName: string, buffer: Buffer): Promise<{ text
       await parser.destroy?.();
       const pages = Number.isInteger(result.total) && result.total > 0 ? result.total : null;
       return { text: clean((result.text || "").replace(/\n{3,}/g, "\n\n").trim()), pdfPages: pages };
-    } catch {
+    } catch (e) {
+      // A password is not damage: say what it is, and what to do.
+      if (/password/i.test(String((e as Error)?.name)) || /password/i.test(String((e as Error)?.message))) throw new Error(`"${fileName}" is protected by a password, so it cannot be opened. Open it yourself, save a copy with no password, and read that.`);
       throw new Error(hasPdfHeader ? `"${fileName}" could not be read: the PDF seems damaged. Export it again.` : `"${fileName}" has a .pdf name but is not a readable PDF.`);
     }
   }
