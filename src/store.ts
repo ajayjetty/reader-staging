@@ -13,7 +13,7 @@
  *   held                    a hand-back held for review (nothing of it is in rows_<schema> until it is released)
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { checkCell, keyOf, NOT_STATED, notStated, type Cell, type Row } from "./handback";
@@ -450,6 +450,45 @@ export class Store {
     // The row's key settles which occurrence, when the key is printed in the same file as the value.
     const box = boxOf(page, raw, row[`${key}__file`] === file ? (row[`${key}__raw`] as string | null) : null);
     return box ? { box, page } : null;
+  }
+
+  /**
+   * A DOCUMENT FORGOTTEN: the file's own bytes, its pages and words, every reading taken from it, its runs and anything held
+   * from it are deleted, and every row it fed is put together again from the files that are left (a row no other file states
+   * is gone). A person's corrections of those rows are kept: they are the person's, not the file's. One transaction: all of it
+   * or none. Returns what was deleted. This cannot be undone; the file would have to be read again.
+   */
+  forget(fileName: string): { file: string; readings: number; rowsGone: number; schemas: string[] } {
+    const doc = this.db.prepare("SELECT id, stored_as FROM documents WHERE name = ?").get(fileName) as { id: number; stored_as: string } | undefined;
+    if (!doc) throw new Error(`There is no file named "${fileName}" on file.`);
+    const touched = this.db.prepare("SELECT schema, row_key FROM readings WHERE doc_id = ?").all(doc.id) as Array<{ schema: string; row_key: string | null }>;
+    const names = Array.from(new Set(touched.map((t) => t.schema)));
+    // Each schema as it was last read against: needed to put its rows together again.
+    const schemas = names.map((n) => { const b = this.db.prepare("SELECT body FROM schemas_seen WHERE name = ? ORDER BY first_seen DESC LIMIT 1").get(n) as { body: string } | undefined; if (!b) throw new Error(`The schema "${n}" this file was read against is not on file, so its rows cannot be put together again. Read any file against that schema once, then forget this one.`); return JSON.parse(b.body) as Schema; });
+    const out = this.inOneTransaction(() => {
+      let rowsGone = 0;
+      const readings = Number(this.db.prepare("DELETE FROM readings WHERE doc_id = ?").run(doc.id).changes);
+      for (const schema of schemas) {
+        this.ensureTable(schema);
+        const t = q(this.tableOf(schema));
+        const before = Number((this.db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n);
+        this.db.prepare(`DELETE FROM ${t} WHERE _doc_id = ? AND _key IS NULL`).run(doc.id);
+        this.db.prepare("DELETE FROM conflicts WHERE schema = ? AND doc_id = ? AND kind = 'within_file'").run(schema.name, doc.id);
+        const project = this.projection(schema, -1, []);
+        for (const key of new Set(touched.filter((x) => x.schema === schema.name && x.row_key != null).map((x) => x.row_key as string))) project.key(key);
+        rowsGone += before - Number((this.db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n);
+      }
+      for (const table of ["pages", "page_runs", "held", "runs"]) this.db.prepare(`DELETE FROM ${table} WHERE doc_id = ?`).run(doc.id);
+      this.db.prepare("DELETE FROM documents WHERE id = ?").run(doc.id);
+      return { file: fileName, readings, rowsGone, schemas: names };
+    });
+    // The bytes go last, once the record of them is gone; if this fails the file is an orphan on disk, never a ghost in the data.
+    rmSync(join(this.dir, "files", doc.stored_as), { force: true });
+    return out;
+  }
+  /** Every file on file, oldest first, with when it was added. */
+  documents(): Array<{ name: string; addedAt: string; bytes: number }> {
+    return (this.db.prepare("SELECT name, added_at, bytes FROM documents ORDER BY id").all() as Array<{ name: string; added_at: string; bytes: number }>).map((d) => ({ name: d.name, addedAt: d.added_at, bytes: d.bytes }));
   }
 
   /** A file's own bytes, as they were given (kept under .reader/files). Null when no file of that name is on file. */

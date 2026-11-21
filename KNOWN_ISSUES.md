@@ -39,7 +39,7 @@ Written 2026-11-20, for version 0.1.0. Nothing here is hidden to make the tool l
 17. **Conversions round to six decimal places** (2.2 lb is stored as 0.997903 kg). The printed text is kept beside it.
 18. **Currency is not converted.** A price field lists the units it may be stored in (`usd_per_each`); a price in another currency is stored as none with its raw, and flagged. There is no exchange-rate table, on purpose.
 19. **Short documents are never held for review by share alone.** In a document of five pages or fewer, any number of failing pages up to ten is read one at a time. The source pipeline held a two-page document with one odd page; this one does not.
-20. **A failed read leaves the file on disk.** The original bytes and the page text of a file whose read failed stay in `.reader/`. No row of it is stored.
+20. **A failed read leaves the file on disk.** The original bytes and the page text of a file whose read failed stay in `.reader/`. No row of it is stored. `reader forget <file> --yes` removes it.
 21. **The demo empties its own folder.** `reader demo` deletes `.reader-demo` at its start, and only a folder of that name.
 22. **`node:sqlite` is marked experimental on Node 22.** Node prints a warning; the command quiets that one warning. If the API changes in a later Node, the store needs a small change.
 

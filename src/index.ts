@@ -31,6 +31,8 @@ export type Reader = {
   /** The series as CSV, wide (a column per field) or long (a line per field). */ seriesCsv: (schema: Schema, shape?: "wide" | "long", opts?: SeriesOptions) => string;
   /** Where the series has holes: reported, never filled. Say how often a file is expected and a date with no file is reported too. */ gaps: (schema: Schema, expect?: Expect) => Gaps;
   /** What changed between two dates (the last two when none are given). */ diff: (schema: Schema, from?: string, to?: string) => Diff;
+  /** A file forgotten: its bytes, its pages, every reading taken from it. Rows it fed are put together again from the files that are left. Cannot be undone. */ forget: Store["forget"];
+  /** Every file on file. */ documents: Store["documents"];
   /** Every reading of one row, newest first. */ history: (schema: Schema, rowKey: string) => Array<Record<string, unknown>>;
   export: (schema: Schema, format: "csv" | "json", opts?: { plain?: boolean }) => string;
   /** Every read so far, newest first: its status, flags and timings. */ runs: (limit?: number, id?: number) => Array<Record<string, unknown>>;
@@ -60,6 +62,8 @@ export async function openReader(opts: { dataDir?: string; model?: Model } = {})
     seriesCsv: (schema, shape, o) => seriesCsv(schema, seriesOf(store, schema, o), shape),
     gaps: (schema, expect) => gapsOf(store, schema, expect),
     diff: (schema, from, to) => diffOf(store, schema, from, to),
+    forget: (file) => store.forget(file),
+    documents: () => store.documents(),
     history: (schema, key) => store.history(schema, key),
     export: (schema, format, o) => (format === "csv" ? toCsv(schema, store.rows(schema), o?.plain) : toJson(schema, store.rows(schema))),
     runs: (limit, id) => store.runs(limit, id),

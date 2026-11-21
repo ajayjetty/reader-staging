@@ -190,3 +190,33 @@ test("task 080: what a person changed, as a report: one line each, with what it 
   assert.deepEqual(cells.map((c) => [c[2], c[3], c[4], c[5], c[6], c[8]]), [["Sam", "confirmed", "a-1", "weight", "2", "2"], ["'=Lee", "corrected", "a-2", "price", "", "4.5"], ["Sam", "chose between files", "a-1", "price", "1.3", "1"]]);
   assert.ok(cells[0][12].startsWith("20") && cells[1][7] === "ask" && cells[2][10] === "october.csv" && lines[3].includes('"a slip, said the supplier"'));
 });
+
+test("task 131: a file is forgotten with everything read from it; rows it fed are put together again from what is left; nothing of it stays on disk", async () => {
+  const { existsSync, readdirSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const dir = tmp();
+  const reader = await openReader({ dataDir: dir, model: standInModel() });
+  await read(reader, "october.csv", "2026-10-01", "A-1,1.00,2,Yes\nA-2,5.00,1,No\n");
+  await read(reader, "november.csv", "2026-11-01", "A-1,1.30,,Yes\nA-3,9.00,3,Yes\n");
+  reader.correct(PARTS, "A-2", "price", { value: 5.5, unit: "usd_per_each" }, { who: "Sam" });
+  assert.deepEqual([reader.documents().map((d) => d.name), readdirSync(join(dir, "files")).length, reader.conflicts(PARTS).length], [["october.csv", "november.csv"], 2, 2]);
+  // Forget November: A-3 was only in it and is gone; A-1 goes back to October's price; the disagreement between them is gone.
+  const gone = reader.forget("november.csv");
+  assert.deepEqual(gone, { file: "november.csv", readings: 2, rowsGone: 1, schemas: ["parts"] });
+  const rows = new Map(reader.rows(PARTS).map((r) => [r.sku, r]));
+  assert.deepEqual([Array.from(rows.keys()), rows.get("A-1")!.price, rows.get("A-1")!.price__file, rows.get("A-1")!.weight], [["A-1", "A-2"], 1, "october.csv", 2]);
+  // The person's correction of A-2 is the person's, and stays.
+  assert.deepEqual([rows.get("A-2")!.price, rows.get("A-2")!.price__by], [5.5, "corrected"]);
+  assert.deepEqual([reader.documents().map((d) => d.name), readdirSync(join(dir, "files")).length, reader.history(PARTS, "a-1").length, reader.series(PARTS).some((r) => r.date === "2026-11-01")], [["october.csv"], 1, 1, false]);
+  assert.equal(reader.conflicts(PARTS).filter((c) => c.other.file === "november.csv" || c.shown.file === "november.csv").length, 0);
+  for (const table of ["pages", "runs", "readings"]) assert.equal((reader.store.db.prepare(`SELECT COUNT(*) AS n FROM ${table} t JOIN documents d ON d.id = t.doc_id WHERE d.name = 'november.csv'`).get() as { n: number }).n, 0);
+  assert.equal((reader.store.db.prepare("SELECT COUNT(*) AS n FROM runs").get() as { n: number }).n, 1);
+  assert.throws(() => reader.forget("november.csv"), /There is no file named "november.csv" on file/);
+  // The same file read again afterwards is a new document, read afresh.
+  const again = await read(reader, "november.csv", "2026-11-01", "A-1,1.30,,Yes\nA-3,9.00,3,Yes\n");
+  assert.ok(again.status === "saved" && !again.message.includes("read before"));
+  // Forget the other one: the last file that states A-2 is gone, so its row is gone; the correction is still on the record.
+  reader.forget("october.csv");
+  assert.deepEqual([reader.rows(PARTS).map((r) => r.sku), reader.corrections(PARTS).length, existsSync(join(dir, "files"))], [["A-1", "A-3"], 1, true]);
+  reader.close();
+});

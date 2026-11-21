@@ -157,7 +157,7 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [ ] **128.** Find the slow parts with a profiler and fix the worst three. Proof: before and after numbers.
 - [ ] **129.** Duplicate and near-duplicate files: the same report exported twice. Proof: same-text detection with a test.
 - [ ] **130.** Structured logs and a metrics endpoint. Proof: tests.
-- [ ] **131.** Clean-up: delete a document and everything read from it; delete everything older than a date. Proof: tests that no row and no file is left.
+- [x] **131.** (Brought forward.) Clean-up: delete a document and everything read from it (`reader forget <file> --yes`); delete every file added before a date (`--older-than`). Rows it fed are put together again from the files that are left; a person's corrections are kept. Proof: tests that no row, no page, no run and no file of it is left.
 - [ ] **132.** Back up and restore the store. Proof: a restore test.
 - [ ] **133.** Run on Linux and Windows in a CI matrix. Proof: green runs; `KNOWN_ISSUES.md` item 4 closed.
 - [ ] **134.** A container image and a compose file. Proof: the demo runs in the container.

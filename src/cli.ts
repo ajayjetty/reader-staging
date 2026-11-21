@@ -37,6 +37,9 @@ const HELP = `reader: messy files into typed rows
   reader corrections --schema <s> [--format csv] [--out <file>]
                                                 everything a person corrected, confirmed or settled, the undone ones too
   reader undo <number> --schema <s>             take a correction back
+  reader files                                  every file on file
+  reader forget <file name> [--older-than <date>] --yes
+                                                delete a file and everything read from it (or every file added before a date); cannot be undone
   reader runs [--detail <run>]                  every read so far; one run's stages, times, model use and flags
   reader compare <run> <key.json> --schema <s>  score one read against an answer key: right, kept raw, wrong, missed, invented
   reader release <run> --schema <s>             save a read held for review, as it is
@@ -145,6 +148,17 @@ async function main(): Promise<void> {
   let reader: Reader | null = null;
   const need = () => { if (!flags.schema) throw new Error("Say which schema: --schema <name or path>. `reader schemas` lists the starters."); return loadSchema(flags.schema); };
   try {
+    if (cmd === "files" || cmd === "forget") {
+      reader = await openReader();
+      const all = reader.documents();
+      if (cmd === "files") { for (const d of all) console.log(`${d.addedAt.slice(0, 10)}  ${String(d.bytes).padStart(9)} bytes  ${d.name}`); if (!all.length) console.log("No file is on file."); return; }
+      const names = flags["older-than"] ? all.filter((d) => d.addedAt.slice(0, 10) < flags["older-than"]).map((d) => d.name) : rest;
+      if (!names.length) throw new Error(flags["older-than"] ? `No file was added before ${flags["older-than"]}.` : "Say which file: reader forget <file name> --yes. `reader files` lists them.");
+      // Deleting is for a person to mean: it is not done without --yes, and it says first what it would delete.
+      if (flags.yes !== "true") { console.log(`This would delete ${names.length} file${names.length === 1 ? "" : "s"} and everything read from ${names.length === 1 ? "it" : "them"}: ${names.join(", ")}.\nIt cannot be undone. Say it again with --yes.`); process.exitCode = 1; return; }
+      for (const n of names) { const f = reader.forget(n); console.log(`Forgot ${f.file}: ${f.readings} reading${f.readings === 1 ? "" : "s"} deleted; ${f.rowsGone} row${f.rowsGone === 1 ? "" : "s"} no other file states ${f.rowsGone === 1 ? "is" : "are"} gone.`); }
+      return;
+    }
     if (cmd === "runs") {
       reader = await openReader();
       if (flags.detail) {
