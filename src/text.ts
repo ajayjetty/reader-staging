@@ -59,7 +59,7 @@ export async function workbookRows(buffer: Buffer): Promise<Array<{ name: string
 }
 
 /**
- * A workbook as plain text. A blank row stays as an empty line, so line N under a sheet's heading is the sheet's row N and a
+ * A workbook as plain text, each sheet under its own heading and, when there are several, each a page of its own. A blank row stays as an empty line, so line N under a sheet's heading is the sheet's row N and a
  * row number the model reads off the text is the sheet's own.
  */
 export async function spreadsheetText(buffer: Buffer): Promise<string> {
@@ -74,6 +74,9 @@ export async function spreadsheetText(buffer: Buffer): Promise<string> {
     }
     if (rows.some((r) => r !== "")) out.push(`# Sheet: ${sheet.name}\n${rows.join("\n")}`);
   }
+  // ONE SHEET, ONE PAGE: with more than one sheet, each ends with a page line as a PDF's pages do, so a value from the second
+  // sheet says page 2, and the page knows its sheet's name (pages.ts).
+  if (out.length > 1) return out.map((s, i) => `${s.trimEnd()}\n\n-- ${i + 1} of ${out.length} --`).join("\n\n");
   return out.join("\n\n").trim();
 }
 

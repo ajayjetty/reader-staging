@@ -19,7 +19,7 @@ function sheetsOfWorkbook(text: string): Sheet[] {
   for (const line of text.split("\n")) {
     const head = /^# Sheet: (.*)$/.exec(line);
     if (head) { cur = { name: head[1].trim(), rows: [] }; out.push(cur); continue; }
-    if (!cur || !line.trim()) continue;
+    if (!cur || !line.trim() || /^-- \d+ of \d+ --$/.test(line.trim())) continue;
     cur.rows.push(splitRow(line, "\t"));
   }
   return out;

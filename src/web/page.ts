@@ -113,10 +113,10 @@ async function source(s, r, field) {
     pair("Stored value", g.value == null ? "none" : String(g.value) + (g.unit ? " " + g.unit : ""));
     if (g.basis) pair("Basis", g.basis);
     pair("Words as printed", g.raw === "Not stated" ? "Not stated in any file read" : g.raw);
-    if (g.file) pair("File", g.file); if (g.page) pair("Page", String(g.page));
+    if (g.file) pair("File", g.file); if (g.sheet) pair("Sheet", g.sheet); if (g.page) pair(g.sheet ? "Sheet number" : "Page", String(g.page));
     body.replaceChildren(dl);
     if (g.pageText) {
-      body.append(el("p", "Page " + g.page + " of " + g.file + ", as it was read:", "soft"));
+      body.append(el("p", (g.sheet ? "Sheet " + g.sheet : "Page " + g.page) + " of " + g.file + ", as it was read:", "soft"));
       const pre = el("pre"); pre.tabIndex = 0; const at = g.raw && g.raw !== "Not stated" ? g.pageText.indexOf(g.raw) : -1;
       if (at < 0) { pre.textContent = g.pageText; if (g.raw !== "Not stated") body.append(el("p", "These exact words are not on the page as one run of text; the value was read from this page.", "soft")); }
       else { const m = el("mark", g.raw); pre.append(g.pageText.slice(0, at), m, g.pageText.slice(at + g.raw.length)); setTimeout(() => m.scrollIntoView({ block: "center" }), 0); }

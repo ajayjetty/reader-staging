@@ -5,12 +5,13 @@ import { test } from "node:test";
 import { loadGolden, runEval, scorecardMarkdown } from "../src/eval";
 import { openReader, standInModel } from "../src/index";
 import { cellValue, dayOf, parseMap, readByMap } from "../src/mapread";
+import { pagesOf } from "../src/pages";
 import { loadSchema } from "../src/schema";
 import { score } from "../src/score";
 import { fakeModel, FILES, line, PARTS, tmp } from "./helpers";
 
 const ROOT = join(import.meta.dirname, "..");
-const one = (text: string) => [{ pageNo: 1, text }];
+const one = (text: string) => pagesOf(text);
 const field = (n: string) => PARTS.fields.find((f) => f.name === n)!;
 const map = (m: Record<string, unknown>) => parseMap({ schema: "parts", ...m }, PARTS);
 
@@ -150,4 +151,37 @@ test("task 047: CSV dialects. A byte-order mark, an older Windows encoding, UTF-
   assert.deepEqual(rows.map((r) => [r.sku.value, r.price.value]), [["A-1", 1.5], ["B-1", 0.2]]);
   const semi = readByMap(PARTS, map({ separator: "\t", columns: { sku: "code", price: "cost" } }), one("code\tcost\nA-1\t1,250.00"), "p.tsv").rows as Array<Record<string, { value: unknown }>>;
   assert.equal(semi[0].price.value, 1250);
+});
+
+test("task 037: each sheet of a workbook is a page of its own, and a value says which sheet it is from", async () => {
+  const ExcelJS = (await import("exceljs")).default;
+  const { fileText } = await import("../src/text");
+  const { summarizeSheets } = await import("../src/sheetSummary");
+  const wb = new ExcelJS.Workbook();
+  wb.addWorksheet("Cover").addRow(["Made-up parts, three sheets"]);
+  const east = wb.addWorksheet("East"); east.addRow(["Code", "Cost"]); east.addRow(["E-1", 1.5]); east.addRow(["E-2", 2.5]);
+  const west = wb.addWorksheet("West"); west.addRow(["Code", "Cost"]); west.addRow(["W-1", 9]);
+  wb.addWorksheet("Empty");
+  const bytes = Buffer.from(await wb.xlsx.writeBuffer());
+  const { text } = await fileText("three.xlsx", bytes);
+  const pages = pagesOf(text);
+  // The sheet with nothing in it is no page.
+  assert.deepEqual(pages.map((p) => [p.pageNo, p.label]), [[1, "Cover"], [2, "East"], [3, "West"]]);
+  // The count of every row by code is not thrown by the page lines.
+  assert.match(summarizeSheets("three.xlsx", text)!, /Sheet "East": 2 rows under its first row/);
+  assert.ok(!summarizeSheets("three.xlsx", text)!.includes(" of 3 --"));
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const m = (sheet: string) => ({ schema: "parts", sheet, columns: { sku: "Code", price: "Cost" } });
+  const westRead = await reader.read({ file: { name: "three.xlsx", bytes }, schema: PARTS, map: m("West") });
+  assert.deepEqual(westRead.rows.map((r) => [r.cells.sku.value, r.cells.sku.page, r.page]), [["W-1", 3, 3]]);
+  assert.deepEqual(reader.store.pageOf("three.xlsx", 3)!.label, "West");
+  assert.ok(reader.store.pageOf("three.xlsx", 3)!.text.includes("W-1") && !reader.store.pageOf("three.xlsx", 3)!.text.includes("E-1"));
+  const none = await reader.read({ file: { name: "three.xlsx", bytes }, schema: PARTS, map: m("North") });
+  assert.match(none.message, /no sheet named "North" \(it has Cover, East, West\)/);
+  reader.close();
+  // A workbook with one sheet is one page, as before.
+  assert.equal(pagesOf((await fileText("q.xlsx", readFileSync(join(FILES, "7-quote-merged-headers.xlsx")))).text).length, 1);
+  // The example stock export has a second sheet of notes: two pages, the rows on the first.
+  const stock = pagesOf((await fileText("s.xlsx", readFileSync(join(FILES, "2-stock-export-quorrin.xlsx")))).text);
+  assert.deepEqual(stock.map((p) => p.label), ["Stock", "Notes"]);
 });

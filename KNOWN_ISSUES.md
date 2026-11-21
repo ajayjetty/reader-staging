@@ -16,6 +16,7 @@ Written 2026-11-20, for version 0.1.0. Nothing here is hidden to make the tool l
 7. **A cache hit still calls the model.** The kept parser is run in the vendor's sandbox, never on your machine. That is the safe choice (see SECURITY.md) and it means the second file of a layout is cheaper, not free.
 8. **One model vendor.** Anthropic's API, Files API and code execution tool.
 9. **No OCR.** A PDF with no text layer is refused. A page with no text inside a PDF that otherwise has text is flagged and not read; if the document states a count of rows, the shortfall is flagged too (example files 5 and 6).
+9a. **A workbook's sheets are its pages.** A value from the second sheet says page 2; the sheet's name is kept with the page and shown in the web screen, but the exports give the number only.
 10. **Merged cells.** A merged cell gives its value once, in its first cell; the cells it covers read as empty. A category merged down several rows is therefore on its first row only in the text. The model also has the file itself in its sandbox, but this has not been tried live.
 10a. **File kinds.** PDF with a text layer, `.xlsx`, `.xlsm`, `.csv`, `.tsv`, `.txt`, `.md`, `.json`. No Word, no `.xls`, no images, no slides.
 11. **One reader, one machine.** Reads run one at a time. The store is one SQLite file. There are no accounts and no access control. The web screen answers on 127.0.0.1 only and has no sign-in.

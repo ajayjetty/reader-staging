@@ -125,8 +125,13 @@ function tableOf(text: string, map: ColumnMap, fileName: string): { lines: Array
 
 /** A file read by its map: the lines the hand-back carries, the flags for every line passed over, and why it could not be read at all. Pure. */
 export function readByMap(schema: Schema, map: ColumnMap, pages: Page[], fileName: string): { rows: unknown[]; notes: string[]; why?: string } {
-  if (pages.length > 1) return { rows: [], notes: [], why: "a column map reads a sheet, a CSV or a text table; this file has pages (a PDF's table cells cannot be told apart by code)" };
-  const { lines, why } = tableOf(pages[0].text, map, fileName);
+  // A workbook's sheets are its pages; the sheet the map names (the first, when it names none) is the page that is read.
+  const sheets = pages.filter((p) => p.label != null);
+  if (pages.length > 1 && sheets.length !== pages.length) return { rows: [], notes: [], why: "a column map reads a sheet, a CSV or a text table; this file has pages (a PDF's table cells cannot be told apart by code)" };
+  const sheet = map.sheet ? sheets.find((p) => p.label === map.sheet) : pages[0];
+  if (!sheet) return { rows: [], notes: [], why: `the workbook has no sheet named "${map.sheet}" (it has ${sheets.map((p) => p.label).join(", ")})` };
+  const pageNo = sheet.pageNo;
+  const { lines, why } = tableOf(sheet.text, map, fileName);
   if (why) return { rows: [], notes: [], why };
   const cols = Object.entries(map.columns).map(([field, c]) => ({ field, f: schema.fields.find((x) => x.name === field)!, col: (typeof c === "string" ? { heading: c } : c) as Col }));
   let start = (map.firstRow ?? 1) - 1, at: number[];
@@ -158,7 +163,7 @@ export function readByMap(schema: Schema, map: ColumnMap, pages: Page[], fileNam
     const sh = typeof s === "string" ? { label: s } : s;
     const hit = above.find((x) => norm(x).startsWith(`${norm(sh.label)}:`));
     if (!hit) { notes.push(`the map's "${sh.label}:" was not found above the table; ${field} is not stated`); continue; }
-    shared[field] = cellValue(schema.fields.find((x) => x.name === field)!, sh, hit.slice(hit.indexOf(":") + 1), 1);
+    shared[field] = cellValue(schema.fields.find((x) => x.name === field)!, sh, hit.slice(hit.indexOf(":") + 1), pageNo);
   }
   const keyAt = schema.key.map((k) => cols.findIndex((c) => c.field === k)).filter((i) => i >= 0);
   const rows: unknown[] = [];
@@ -168,14 +173,14 @@ export function readByMap(schema: Schema, map: ColumnMap, pages: Page[], fileNam
     // A section line the map lists: one cell filled, its words one of the map's. It names the field for the rows under it.
     const only = l.cells.filter(Boolean);
     const named = map.sections && only.length === 1 ? Object.entries(map.sections.values).find(([k]) => norm(k) === norm(only[0])) : undefined;
-    if (map.sections && named) { section = cellValue(schema.fields.find((x) => x.name === map.sections!.field)!, { values: map.sections.values } as Col, only[0], 1); continue; }
+    if (map.sections && named) { section = cellValue(schema.fields.find((x) => x.name === map.sections!.field)!, { values: map.sections.values } as Col, only[0], pageNo); continue; }
     const filled = at.filter((i) => (l.cells[i] ?? "") !== "").length;
     const keyed = keyAt.every((i) => (l.cells[at[i]] ?? "") !== "");
     // A row is a line that fills its key columns and at least one more mapped column. Anything else is named, never read.
     if (!keyed || filled < Math.min(2, cols.length)) { notes.push(`line ${l.line} is not a row (${!keyed ? "its key column is empty" : "only its key column is filled"}) and was passed over: "${l.cells.filter(Boolean).join(" | ").slice(0, 80)}"`); continue; }
-    const row: Record<string, unknown> = { page: 1, ...shared, ...(map.sections && section !== undefined ? { [map.sections.field]: section } : {}) };
-    cols.forEach((c, i) => { const v = cellValue(c.f, c.col, l.cells[at[i]] ?? "", 1); if (v !== undefined) row[c.field] = v; });
-    if (map.counted) row[map.counted] = { value: rows.length + 1, unit: null, basis: "counted", raw: `row ${rows.length + 1} of the table`, page: 1 };
+    const row: Record<string, unknown> = { page: pageNo, ...shared, ...(map.sections && section !== undefined ? { [map.sections.field]: section } : {}) };
+    cols.forEach((c, i) => { const v = cellValue(c.f, c.col, l.cells[at[i]] ?? "", pageNo); if (v !== undefined) row[c.field] = v; });
+    if (map.counted) row[map.counted] = { value: rows.length + 1, unit: null, basis: "counted", raw: `row ${rows.length + 1} of the table`, page: pageNo };
     rows.push(row);
   }
   return { rows, notes };
@@ -194,7 +199,7 @@ export function mapModel(map: ColumnMap): Model {
       const now = Math.floor(Date.now() / 1000);
       const files: SandboxFile[] = [
         { name: ROWS_FILE, text: got.rows.map((r) => JSON.stringify(r)).join("\n") },
-        { name: REPORT_FILE, text: JSON.stringify({ pages: 1, report_date: map.reportDate ?? null, flagged_pages: [], ...(got.rows.length ? {} : { no_rows: true }), notes: got.notes,
+        { name: REPORT_FILE, text: JSON.stringify({ pages: pages.length, report_date: map.reportDate ?? null, flagged_pages: [], ...(got.rows.length ? {} : { no_rows: true }), notes: got.notes,
           rounds: [{ round: 1, started_at: now, ended_at: now, unparsed_lines: 0, pages_with_zero_rows: [], extracted_rows: got.rows.length, failures: 0 }] }) },
         { name: PARSER_FILE, text: JSON.stringify(map, null, 1) },
       ];

@@ -64,7 +64,7 @@ function priceList(pages: Page[]) {
 /** LAYOUT 2: the messy stock sheet. The headings are on a later row; section rows give the category; counts and notes are not rows. */
 function stockSheet(pages: Page[]) {
   const rows: unknown[] = [], unparsed: string[] = [];
-  const text = pages[0].text.split("\n# Sheet: ")[0];
+  const text = pages[0].text;
   let section: string | null = null;
   for (const l of text.split("\n")) {
     const c = l.split("\t").map((x) => x.trim());

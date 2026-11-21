@@ -68,7 +68,7 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
           return { file: h.file, source: h.stated_source, kind: h.source_kind, day: h.observed_on, twice: !!h.dup, ...(c ?? { value: null, unit: null, basis: null, raw: "Not stated", page: null }) };
         });
         return json(res, 200, { field, value: row[field] ?? null, unit: row[`${field}__unit`] ?? null, basis: row[`${field}__basis`] ?? null, raw: row[`${field}__raw`] ?? "Not stated", page, file,
-          pageText: file && page ? reader.store.pageText(file, page) : null, readings });
+          pageText: file && page ? reader.store.pageText(file, page) : null, sheet: file && page ? reader.store.pageOf(file, page)?.label ?? null : null, readings });
       }
       if (req.method === "GET" && p === "/api/export") {
         const s = schemaOf(name), format = url.searchParams.get("format") === "json" ? "json" : "csv";
@@ -90,11 +90,11 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
           const bytes = await body(req, MAX_FILE_MB * 1024 * 1024);
           const { text } = await fileText(fileName, bytes);
           const pages = pagesOf(text);
-          if (pages.length > 1 || /\.pdf$/i.test(fileName)) return json(res, 200, { mappable: false, why: "A column map reads a sheet, a CSV or a text table. A PDF needs a model." });
+          if ((pages.length > 1 && !pages.every((pg) => pg.label != null)) || /\.pdf$/i.test(fileName)) return json(res, 200, { mappable: false, why: "A column map reads a sheet, a CSV or a text table. A PDF needs a model." });
           const fingerprint = fingerprintOf(pages);
           const saved = join(maps, `${fingerprint.slice(0, 24)}-${s.name}.json`);
-          const sheets = /^# Sheet: /m.test(text)
-            ? text.split(/^# Sheet: /m).filter(Boolean).map((x) => ({ name: x.split("\n")[0].trim(), separator: null as string | null, lines: x.split("\n").slice(1, 41).map((l) => l.split("\t").map((c) => c.trim())) }))
+          const sheets = pages[0].label != null
+            ? pages.map((pg) => ({ name: pg.label!, separator: null as string | null, lines: pg.text.split("\n").slice(1, 41).map((l) => l.split("\t").map((c) => c.trim())) }))
             : [(() => {
               // The separator that gives the most lines the same number of cells, of the ones a file is usually written with.
               const lines = text.split("\n").slice(0, 60);

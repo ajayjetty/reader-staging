@@ -44,7 +44,7 @@ export class Store {
     this.db.exec(`
       PRAGMA journal_mode = WAL;
       CREATE TABLE IF NOT EXISTS documents (id INTEGER PRIMARY KEY, name TEXT NOT NULL, sha256 TEXT NOT NULL UNIQUE, bytes INTEGER NOT NULL, pages INTEGER, stored_as TEXT NOT NULL, added_at TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS pages (doc_id INTEGER NOT NULL, page_no INTEGER NOT NULL, text TEXT NOT NULL, PRIMARY KEY (doc_id, page_no));
+      CREATE TABLE IF NOT EXISTS pages (doc_id INTEGER NOT NULL, page_no INTEGER NOT NULL, text TEXT NOT NULL, label TEXT, PRIMARY KEY (doc_id, page_no));
       CREATE TABLE IF NOT EXISTS parsers (id INTEGER PRIMARY KEY, fingerprint TEXT NOT NULL, schema_hash TEXT NOT NULL, program TEXT NOT NULL, uses INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL, last_used_at TEXT, fixed_at TEXT, UNIQUE (fingerprint, schema_hash));
       CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, doc_id INTEGER NOT NULL, schema TEXT NOT NULL, model TEXT NOT NULL, status TEXT NOT NULL, cache_hit INTEGER, rounds INTEGER, pages INTEGER,
@@ -58,6 +58,7 @@ export class Store {
     // A store made by an earlier version gets the columns added since.
     const have = new Set((this.db.prepare("PRAGMA table_info(runs)").all() as Array<{ name: string }>).map((c) => c.name));
     for (const [col, type] of [["usage", "TEXT"], ["est_cost_usd", "REAL"]]) if (!have.has(col)) this.db.exec(`ALTER TABLE runs ADD COLUMN ${col} ${type}`);
+    if (!(this.db.prepare("PRAGMA table_info(pages)").all() as Array<{ name: string }>).some((c) => c.name === "label")) this.db.exec("ALTER TABLE pages ADD COLUMN label TEXT");
   }
 
   close(): void { this.db.close(); }
@@ -83,8 +84,8 @@ export class Store {
   }
 
   storePages(docId: number, pages: Page[]): void {
-    const put = this.db.prepare("INSERT INTO pages (doc_id, page_no, text) VALUES (?, ?, ?) ON CONFLICT (doc_id, page_no) DO UPDATE SET text = excluded.text");
-    this.inOneTransaction(() => { for (const p of pages) put.run(docId, p.pageNo, p.text); });
+    const put = this.db.prepare("INSERT INTO pages (doc_id, page_no, text, label) VALUES (?, ?, ?, ?) ON CONFLICT (doc_id, page_no) DO UPDATE SET text = excluded.text, label = excluded.label");
+    this.inOneTransaction(() => { for (const p of pages) put.run(docId, p.pageNo, p.text, p.label ?? null); });
   }
 
   cachedParser(fingerprint: string, schema: Schema): { id: number; program: string } | null {
@@ -252,9 +253,10 @@ export class Store {
   }
 
   /** The text of one page of a file, as it was read (the newest file of that name). Null when it is not on file. */
-  pageText(fileName: string, pageNo: number): string | null {
-    const r = this.db.prepare("SELECT p.text FROM pages p JOIN documents d ON d.id = p.doc_id WHERE d.name = ? AND p.page_no = ? ORDER BY d.id DESC LIMIT 1").get(fileName, pageNo) as { text: string } | undefined;
-    return r?.text ?? null;
+  pageText(fileName: string, pageNo: number): string | null { return this.pageOf(fileName, pageNo)?.text ?? null; }
+  /** The same page with its sheet's name, when it is a sheet of a workbook. */
+  pageOf(fileName: string, pageNo: number): { text: string; label: string | null } | null {
+    return (this.db.prepare("SELECT p.text, p.label FROM pages p JOIN documents d ON d.id = p.doc_id WHERE d.name = ? AND p.page_no = ? ORDER BY d.id DESC LIMIT 1").get(fileName, pageNo) as { text: string; label: string | null } | undefined) ?? null;
   }
 
   hold(runId: number, docId: number, schema: Schema, payload: unknown): void {

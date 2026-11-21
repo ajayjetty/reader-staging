@@ -10,7 +10,7 @@
  */
 import { createHash } from "node:crypto";
 
-export type Page = { pageNo: number; text: string };
+export type Page = { pageNo: number; text: string; /** The sheet's name, when the page is a sheet of a workbook. */ label?: string };
 
 /**
  * A document's pages from its text: cut at pdf-parse's own page lines "-- k of M --", k = 1..M in order (our own extracted
@@ -34,9 +34,9 @@ export function pagesOf(text: string): Page[] {
     at.push(line);
   }
   const rest = at.join("\n").trim();
-  if (!out.length) return [{ pageNo: 1, text: text.trim() }];
-  if (rest) out.push({ pageNo: out.length + 1, text: rest });
-  return out;
+  const pages = !out.length ? [{ pageNo: 1, text: text.trim() }] : rest ? [...out, { pageNo: out.length + 1, text: rest }] : out;
+  // A page that is a sheet of a workbook (text.ts writes "# Sheet: name" as its first line) carries the sheet's name.
+  return pages.map((p) => { const m = /^# Sheet: (.*)$/m.exec(p.text.split("\n", 1)[0]); return m ? { ...p, label: m[1].trim() } : p; });
 }
 
 /** The pages as one text again, each ended with its page line (what the model's sandbox is given). Pure. */
