@@ -7,7 +7,7 @@ Reader measured against `QUALITY.md`, the OpenJetty standard, in three levels. T
 | | Pass | Partly | Fail | Not run | Does not apply |
 |---|---|---|---|---|---|
 | Level 1 (19 checks) | 12 | 4 | 0 | 0 | 3 |
-| Level 2 (43 checks) | 7 | 17 | 6 | 6 | 7 |
+| Level 2 (43 checks) | 8 | 19 | 3 | 6 | 7 |
 | Level 3 (18 checks) | not audited and none is claimed; two were looked at early and are listed below | | | | |
 
 ## Worst first
@@ -18,7 +18,7 @@ What a person deciding whether to adopt this should read before anything else.
 2. **L1, L2: the README's claims.** Was a fail when this audit began; now partly met. Every bullet has a row in `quality/CLAIMS.md`, kept by a check; five bullets are marked unproven and say so in the README. Mapping them found the README describing the layout fingerprint wrongly, now corrected.
 3. **G1 to G4, C7: there are no accounts.** Does not apply as written, and that is a limit, not a pass: Reader is one person's store on one machine, and the web screen listens on 127.0.0.1 with no sign-in. It must not be put on a network.
 4. **A8: `src/store.ts` is 1,373 lines.** Fail. It is the one file that writes SQL (a rule this audit enforces), and it has grown to hold the projection, corrections, backup and forget. It should be split into files behind the same boundary.
-5. **A1, K2, L6: missing documents.** Fail. No `ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md` or `CODE_OF_CONDUCT.md`.
+5. **A1, K2, L6: missing documents.** Were fails when this audit began; written since (`ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`). Still missing: a named maintainer and a contact address, which are the owner's.
 6. **K3: `forget` deletes for real.** Partly. See below.
 7. **B3: readings are stored as JSON.** Partly. See below.
 8. **J5: no health endpoint.** Fail.
@@ -52,7 +52,7 @@ What a person deciding whether to adopt this should read before anything else.
 
 | Check | Verdict | What was found |
 |---|---|---|
-| A1 One page to find your way | Fail | No `ARCHITECTURE.md` |
+| A1 One page to find your way | Pass | `ARCHITECTURE.md`, one page; `scripts/check-paths.mjs` fails in CI when a path it names is gone. Written after this audit began |
 | A3 No dead code | Not run | `knip` has not been run. The type checker's unused-local and unused-parameter flags are on, which does not find unused exports or files |
 | A7 Config from the environment | Partly | Settings: yes, one file. State on its own disk: yes by design, it is a local tool with a data folder. Logs: run logs are written as files in the data folder, not to standard output |
 | B2 Type escapes counted | Pass | 2, both in `src/store.ts`. This is the first count |
@@ -85,14 +85,14 @@ What a person deciding whether to adopt this should read before anything else.
 | I2 Licences compatible, list published | Partly | `npm run licences` passes but for `buffers@0.1.1`, which states no licence. No `THIRD_PARTY_NOTICES` |
 | J3 Cost and latency published | Partly | `docs/PERFORMANCE.md` has dated figures for reads with no model. None with a model |
 | J5 Health endpoint, stuck call times out | Fail | No health endpoint. A stuck stream is given up after a set time, but that path has no test |
-| K2 Upgrading documented | Fail | No `UPGRADING.md`. The upgrade itself is tested (K1) |
+| K2 Upgrading documented | Partly | `UPGRADING.md` says what is promised, what is tested and what to do. The upgrade test (K1) opens an old store; it does not walk the document's steps, and there is no release to upgrade from |
 | K5 Rollback | Does not apply | Nothing is deployed |
 | L1 Every README claim has a proof | Partly | `quality/CLAIMS.md` gives every bullet of the README its proof, and `scripts/check-claims.mjs` fails in CI when a bullet has no row or a named test is gone. Of 42 bullets, 26 rest on tests and 5 are marked unproven (what the real model does, and uses nobody has run). The running prose between bullets is not covered |
 | L2 README promises nothing unbuilt | Partly | Reworded in this audit: the parser step, the time a first read takes, what the vendor keeps, and the fingerprint (which the README had described wrongly). The README still describes the model flow, which is built and not run |
 | L3 Quick start from a clean machine | Partly | CI installs and tests from a clean clone. It does not run `sh setup.sh`, the documented quick start |
 | L4 Settings documented | Pass | A check in CI; it found three undocumented settings |
 | L5 Links work | Not run | |
-| L6 Standard files | Fail | `CODE_OF_CONDUCT.md` and a changelog are missing; `SECURITY.md` names no contact |
+| L6 Standard files | Partly | All five files are there now. No maintainer is named and no contact address is written, in `SECURITY.md` or in `CODE_OF_CONDUCT.md`: the owner's step before publishing |
 | M1 Accessibility | Not run | |
 
 ## Level 3, looked at early
@@ -109,7 +109,7 @@ In commit order, each with its test: readings deleted on a re-read are now kept 
 ## Order of work from here
 
 1. Done since the audit began: `quality/CLAIMS.md` and its check. Still open: the README's prose between bullets.
-2. `ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md` (A1, K2, L6).
+2. Done since the audit began: `ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`.
 3. Split `src/store.ts` behind the same boundary (A8).
 4. A health endpoint, and a test that a stuck call ends with a clear sentence (J5).
 5. Run `knip`, a link checker and an accessibility checker; record the results (A3, L5, M1).

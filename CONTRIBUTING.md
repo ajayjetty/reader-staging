@@ -22,7 +22,7 @@ npm test
 npm run scan
 ```
 
-The tests need no key and no network. They take a few seconds.
+The tests need no key and make no network call. `npm run ci` runs everything CI runs: the type check, the linter, the format check, the rule checks (`npm run rules`) and the tests. Read `ARCHITECTURE.md` first; it is one page.
 
 ## The rules the code keeps
 

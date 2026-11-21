@@ -75,10 +75,10 @@ See `KNOWN_ISSUES.md` for the full list.
 
 The code is held to `~/Desktop/Claude Projects/OpenJetty-plan/QUALITY.md`. Read `QUALITY-AUDIT.md` first: every check, its verdict, worst first. `quality/EVIDENCE.md` has the proof for each pass (command and output, or CI link). `quality/LIMITS.md` lists every limit in the code.
 
-- Level 1: 12 pass, 4 partly, 3 do not apply. Level 2: 7 pass, 16 partly, 7 fail, 6 not run, 7 do not apply. Not level 2.
-- CI: `.github/workflows/ci.yml` runs `npm run ci` on every push (type check, linter, format, four rule checks, tests, evidence). Green at `e4e748f`.
-- Four rule checks (`npm run rules`), each with a reviewed list a person must update when the code changes: `check-boundaries` (who may import what), `check-no-word-decisions` (`quality/word-decisions.json`), `check-reviewed` (every catch and delete, `quality/reviewed.json`), `check-settings` (`.env.example` against `src/settings.ts`).
-- Next quality work, in order: a claims map for the README and rewording what no run supports; `ARCHITECTURE.md`, `UPGRADING.md`, `CHANGELOG.md`, `CODE_OF_CONDUCT.md`; split `src/store.ts`; a health endpoint; run `knip`, a link checker and an accessibility checker.
+- Level 1: 12 pass, 4 partly, 3 do not apply. Level 2: 8 pass, 19 partly, 3 fail, 6 not run, 7 do not apply. Not level 2. The three fails: no recorded real-model run (C6, D2: needs a key), no health endpoint (J5).
+- CI: `.github/workflows/ci.yml` runs `npm run ci` on every push (type check, linter, format, six rule checks, tests, evidence).
+- Six rule checks (`npm run rules`). Four have a reviewed list a person must update when the code changes: `check-boundaries` (who may import what), `check-no-word-decisions` (`quality/word-decisions.json`), `check-reviewed` (every catch and delete, `quality/reviewed.json`), `check-claims` (every README bullet, `quality/CLAIMS.md`). Two compare files: `check-settings` (`.env.example` against `src/settings.ts`), `check-paths` (paths named in `ARCHITECTURE.md` and the like exist).
+- Next quality work, in order: split `src/store.ts` (1,373 lines) behind the same boundary; a health endpoint and a test that a stuck call ends with a clear sentence; run `knip`, a link checker and an accessibility checker and record the results; a request id on corrections; CI runs `setup.sh`; reduce the tests that only check the prompt's wording (`pure.test.ts`, "the instruction is built from the schema").
 - Tick a task only with its evidence (`EVIDENCE.md`, made by the ship script; a ticked task with none fails the ship).
 
 ## Plan
@@ -101,7 +101,7 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 Skipped because they need a live key, which is not on file for this project: 008 to 012, 016, 017, 026, 030. When a key is put in `.env`: run `npm run reader -- doctor`, then task 008, then `READER_MODE=record npm run eval` for the first real scorecard over all 51 golden documents.
 
-To ship a change: `sh scripts/ship.sh "message"`. It runs the type check, the linter, the format check, the four rule checks, the tests, the evidence check and the scan, and only then commits and pushes to the private repository.
+To ship a change: `sh scripts/ship.sh "message"`. It runs the type check, the linter, the format check, the six rule checks, the tests, the evidence check and the scan, and only then commits and pushes to the private repository.
 
 ## Rules for whoever continues
 

@@ -11,7 +11,7 @@ nice -n 10 npx tsc --noEmit || { echo "The type check failed. Nothing was commit
 nice -n 10 npx eslint . || { echo "The linter found something. Nothing was committed."; exit 1; }
 nice -n 10 npx prettier --check . > /dev/null || { nice -n 10 npx prettier --check . | tail -5; echo "Some files are not formatted (npm run format). Nothing was committed."; exit 1; }
 # The rules a reader of the code is promised: boundaries, no word decisions, settings that match their documentation.
-for check in check-boundaries check-no-word-decisions check-reviewed check-settings check-claims; do
+for check in check-boundaries check-no-word-decisions check-reviewed check-settings check-claims check-paths; do
   node scripts/$check.mjs > /dev/null || { node scripts/$check.mjs; echo "$check failed. Nothing was committed."; exit 1; }
 done
 out=$(nice -n 10 npm test 2>&1)

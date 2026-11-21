@@ -1,0 +1,41 @@
+# Changelog
+
+What changed, for a person who uses Reader. Newest first. Reader has had no release; everything below is on the way to the first one, version 0.1.0. The full record is the git history.
+
+## Not released yet
+
+### Changed in a way you may notice
+
+- Reading a file again keeps its earlier readings, marked as superseded, where before they were deleted. What you query is the same. See `UPGRADING.md`.
+- No second model is tried when the first one refuses or fails. Which model reads a file is your choice; a refusal is reported as a refusal.
+- `READER_EFFORT` set to a word that is not one of the five efforts is refused, where before it was passed to the vendor.
+- A comment longer than 2,000 characters is refused with its length, where before it was cut.
+- A text file that is not UTF-8 is still read as Windows-1252, and the read now says so.
+- `reader runs` prints each run's time and model use. `reader rows` names the fields it did not print.
+
+### Fixed
+
+- A model message cut off at its size limit was taken as a whole one. A page's answer cut between two lines would have passed as a page with fewer rows. It is now never used.
+- A unit, a basis or a source's name longer than a set length was cut without a word. They are kept whole.
+- A fillable PDF whose form fields could not be read was read as if it had none. The read now says so.
+- A copy of a file that could not be deleted at the vendor was not mentioned. It is now a note on the read.
+- A locked PDF was recognised by the word "password" in an error message; it is now recognised by the library's own error name.
+- Two different files with one name could not be told apart. The second is kept under a numbered name.
+- A very small file was refused as empty.
+
+### Added
+
+- Reading sheets, CSVs, text tables and tables in Word files by a column map, with no model and no key.
+- Workbooks as they are: several sheets, merged cells, formulas, hidden rows and sheets, shown number formats. A value from a sheet carries its cell.
+- For a PDF: where each value sits on its page, a picture of the page with the value boxed, form fields, turned pages, a clear sentence for a locked or damaged file.
+- Corrections by a person: correct, confirm, settle a disagreement by choosing a file, undo, notes, a report of what was changed.
+- Repeated reports as a series over time, with gaps reported and changes between two dates.
+- A watched folder. Forget a file and everything read from it. Back up and restore.
+- A dry run that shows what would be sent with no call; a cost estimate on every read; a spending cap; a doctor.
+- A golden set of 51 made-up documents, a scorer with five outcomes, scorecards that tests hold to.
+- A web screen on your own machine: drop files, see rows, click a value to see where it came from, correct it.
+- Checks that run on every push: boundaries, no word decisions, every catch and delete reviewed, settings documented, README claims proved. A CI workflow. An audit against the quality standard (`QUALITY-AUDIT.md`).
+
+### Not done, and you should know
+
+- The real model has never read a file through this code. See `KNOWN_ISSUES.md`, item 1.
