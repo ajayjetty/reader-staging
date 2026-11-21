@@ -34,6 +34,10 @@ export type ReadInput = { schema: Schema; file: string | { name: string; bytes: 
 
 /** What a page with this little text is taken as: no text layer (a scan). Counted, never read: there is no OCR here. */
 const NO_TEXT_BELOW = 20;
+/** A file with nothing to read: a PDF whose pages hold almost no text (a scan), or any other file that is empty. A short sheet or CSV is not a scan. */
+const nothingToRead = (text: string, pdfPages: number | null): boolean => (pdfPages ? text.trim().length < NO_TEXT_BELOW : !text.trim());
+/** The pages of a PDF with no text layer. Only a PDF has such pages: a short sheet is a short sheet. */
+const scannedPages = (pages: Array<{ pageNo: number; text: string }>, pdfPages: number | null): number[] => (pdfPages ? pages.filter((p) => p.text.trim().length < NO_TEXT_BELOW).map((p) => p.pageNo) : []);
 
 export async function readOne(store: Store, given: Model, input: ReadInput): Promise<ReadResult> {
   let model = given;
@@ -58,13 +62,13 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
     onStep("Reading the file's text");
     const tText = Date.now();
     const { text, pdfPages, notes: fileNotes } = await fileText(name, bytes);
-    if (text.trim().length < NO_TEXT_BELOW) return fail(pdfPages ? "it has no text layer (a scan), and this tool has no OCR of its own. Run it through an OCR tool first." : "it holds no text.");
+    if (nothingToRead(text, pdfPages)) return fail(pdfPages ? "it has no text layer (a scan), and this tool has no OCR of its own. Run it through an OCR tool first." : "it holds no text.");
     const doc = store.addDocument(name, bytes, pdfPages);
     docId = doc.id;
     const pages = pagesOf(text);
     store.storePages(doc.id, pages);
     runId = store.startRun(doc.id, input.schema, model.name);
-    const scanned = pages.filter((p) => p.text.trim().length < NO_TEXT_BELOW).map((p) => p.pageNo);
+    const scanned = scannedPages(pages, pdfPages);
     const fingerprint = fingerprintOf(pages), headingKey = headingKeyOf(pages);
     const textMs = Date.now() - tText;
     store.patchRun(runId, { pages: pages.length, fingerprint });
@@ -74,6 +78,7 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
       cache: input.map != null ? { get: () => null, keep: () => undefined } : { get: (f) => store.cachedParser(f, input.schema, headingKey), keep: (f, program, hit) => { store.keepParser(f, input.schema, program, hit, headingKey); } } });
     // What the file itself has to say (a hidden sheet, a merge down a column, a formula with no result) comes first.
     const flags = [...(fileNotes ?? []), ...got.flags];
+    if (doc.name !== name) flags.unshift(`another file named "${name}" is already on file with other contents; this one is kept as "${doc.name}", and its values say so`);
     if (scanned.length) flags.unshift(`page${scanned.length === 1 ? "" : "s"} ${scanned.join(", ")} had no text layer and ${scanned.length === 1 ? "was" : "were"} not read (there is no OCR here)`);
     const ms = { text: textMs, parser: got.ms.parser, fixRounds: got.ms.fixRounds, fallback: got.ms.fallback };
     const spent = { usage: got.usage, cost: costSaid(got.usage) };
@@ -128,10 +133,10 @@ export async function planRead(store: Store, model: Model, input: ReadInput): Pr
   const name = typeof input.file === "string" ? basename(input.file) : input.file.name;
   const bytes = typeof input.file === "string" ? readFileSync(input.file) : input.file.bytes;
   const { text, pdfPages } = await fileText(name, bytes);
-  if (text.trim().length < NO_TEXT_BELOW) throw new Error(pdfPages ? `${name} has no text layer (a scan), and this tool has no OCR of its own.` : `${name} holds no text.`);
+  if (nothingToRead(text, pdfPages)) throw new Error(pdfPages ? `${name} has no text layer (a scan), and this tool has no OCR of its own.` : `${name} holds no text.`);
   const pages = pagesOf(text), fingerprint = fingerprintOf(pages);
   const plan = planExtract({ schema: input.schema, fileName: name, bytes, pages, fingerprint, summary: summarizeSheets(name, text), cache: { get: (f) => store.cachedParser(f, input.schema, headingKeyOf(pages)) } });
-  return { file: name, pages: pages.length, noTextPages: pages.filter((p) => p.text.trim().length < NO_TEXT_BELOW).map((p) => p.pageNo), fingerprint, parserKept: !!plan.hit, model: model.name, instruction: plan.instruction,
+  return { file: name, pages: pages.length, noTextPages: scannedPages(pages, pdfPages), fingerprint, parserKept: !!plan.hit, model: model.name, instruction: plan.instruction,
     uploads: [{ name: plan.sandboxName, bytes: bytes.length }, ...plan.extra.map((f) => ({ name: f.name, bytes: Buffer.byteLength(f.text) }))] };
 }
 

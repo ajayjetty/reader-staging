@@ -110,7 +110,7 @@ test("task 027: the gate bites. A reader that gets one thing wrong, or invents o
   const broken = (spoil: (row: Record<string, { value: unknown; raw?: string } | undefined>, schema: string) => void) => ({
     name: "broken on purpose",
     sandbox: async (a: Parameters<ReturnType<typeof mapModel>["sandbox"]>[0]) => {
-      const c = cases.find((x) => x.key.file === a.file.name && x.schema.name === a.schema.name && a.file.bytes.equals(readFileSync(x.file)))!;
+      const c = cases.find((x) => x.schema.name === a.schema.name && a.file.bytes.equals(readFileSync(x.file)))!;
       const got = await mapModel(parse(c.map, c.schema)).sandbox(a);
       return { ...got, files: got.files.map((f) => (f.name !== ROWS_FILE ? f : { ...f, text: f.text.split("\n").filter(Boolean).map((l) => { const row = JSON.parse(l); spoil(row, a.schema.name); return JSON.stringify(row); }).join("\n") })) };
     },

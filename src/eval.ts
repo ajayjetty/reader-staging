@@ -38,7 +38,8 @@ export function loadGolden(root: string): GoldenCase[] {
 export async function runEval(reader: Reader, cases: GoldenCase[], onCase?: (r: CaseResult) => void, opts: { /** Read each case by its own column map, with no model. */ byMap?: boolean } = {}): Promise<Scorecard> {
   const results: CaseResult[] = [];
   for (const c of cases) {
-    const r = await reader.read({ file: c.file, schema: c.schema, sourceKind: c.source, ...(opts.byMap ? { map: c.map } : {}) });
+    // Each case is read under its own name (many golden files are called "document"), so no case is taken for a second file of another's name.
+    const r = await reader.read({ file: { name: `${c.id}-${basename(c.file)}`, bytes: readFileSync(c.file) }, schema: c.schema, sourceKind: c.source, ...(opts.byMap ? { map: c.map } : {}) });
     const saved = r.status === "saved" || r.status === "review";
     const rows = r.status === "saved" && r.runId != null ? reader.store.readingsOfRun(r.runId) : r.rows;
     const res: CaseResult = { id: c.id, layout: c.layout, schema: c.schema.name, file: basename(c.file), status: r.status, said: r.message, cacheHit: r.cacheHit, fallbackPages: r.fallbackPages, flags: r.flags.length,

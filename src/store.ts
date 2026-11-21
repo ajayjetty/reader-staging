@@ -58,6 +58,7 @@ export class Store {
     // A store made by an earlier version gets the columns added since.
     const have = new Set((this.db.prepare("PRAGMA table_info(runs)").all() as Array<{ name: string }>).map((c) => c.name));
     for (const [col, type] of [["usage", "TEXT"], ["est_cost_usd", "REAL"]]) if (!have.has(col)) this.db.exec(`ALTER TABLE runs ADD COLUMN ${col} ${type}`);
+    if (!(this.db.prepare("PRAGMA table_info(documents)").all() as Array<{ name: string }>).some((c) => c.name === "given_name")) this.db.exec("ALTER TABLE documents ADD COLUMN given_name TEXT");
     if (!(this.db.prepare("PRAGMA table_info(parsers)").all() as Array<{ name: string }>).some((c) => c.name === "heading_key")) this.db.exec("ALTER TABLE parsers ADD COLUMN heading_key TEXT");
     if (!(this.db.prepare("PRAGMA table_info(pages)").all() as Array<{ name: string }>).some((c) => c.name === "label")) this.db.exec("ALTER TABLE pages ADD COLUMN label TEXT");
   }
@@ -72,16 +73,22 @@ export class Store {
   }
 
   /** A file kept once, by the hash of its bytes: its original bytes on disk, its row. The same bytes again are the same document. */
-  addDocument(name: string, bytes: Buffer, pdfPages: number | null): { id: number; seenBefore: boolean } {
+  addDocument(given: string, bytes: Buffer, pdfPages: number | null): { id: number; seenBefore: boolean; /** The name it is kept under: its own, or its own with a number when another file already has that name. */ name: string } {
     const sha = createHash("sha256").update(bytes).digest("hex");
-    const had = this.db.prepare("SELECT id FROM documents WHERE sha256 = ?").get(sha) as { id: number } | undefined;
-    if (had) return { id: had.id, seenBefore: true };
-    const ext = extOf(name);
+    const had = this.db.prepare("SELECT id, name FROM documents WHERE sha256 = ?").get(sha) as { id: number; name: string } | undefined;
+    if (had) return { id: had.id, seenBefore: true, name: had.name };
+    // TWO DIFFERENT FILES WITH ONE NAME (this month's prices.xlsx and last month's): each value's source names its file, so the
+    // name must say which. The second is kept as "prices (2).xlsx", the third as "prices (3).xlsx". The file's own name is kept too.
+    const taken = this.db.prepare("SELECT 1 FROM documents WHERE name = ?");
+    const dot = given.lastIndexOf(".");
+    let name = given;
+    for (let n = 2; taken.get(name); n++) name = dot > 0 ? `${given.slice(0, dot)} (${n})${given.slice(dot)}` : `${given} (${n})`;
+    const ext = extOf(given);
     const storedAs = `${sha}${ext ? `.${ext}` : ""}`;
     const path = join(this.dir, "files", storedAs);
     if (!existsSync(path)) writeFileSync(path, bytes);
-    const r = this.db.prepare("INSERT INTO documents (name, sha256, bytes, pages, stored_as, added_at) VALUES (?, ?, ?, ?, ?, ?)").run(name, sha, bytes.length, pdfPages, storedAs, new Date().toISOString());
-    return { id: Number(r.lastInsertRowid), seenBefore: false };
+    const r = this.db.prepare("INSERT INTO documents (name, given_name, sha256, bytes, pages, stored_as, added_at) VALUES (?, ?, ?, ?, ?, ?, ?)").run(name, given, sha, bytes.length, pdfPages, storedAs, new Date().toISOString());
+    return { id: Number(r.lastInsertRowid), seenBefore: false, name };
   }
 
   storePages(docId: number, pages: Page[]): void {

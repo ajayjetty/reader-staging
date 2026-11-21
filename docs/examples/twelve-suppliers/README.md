@@ -68,4 +68,4 @@ The table is also written to `out/price_list.csv` and `out/price_list.json`.
 
 - A model. Nothing here is read by one. A supplier who sends a PDF would need the model, and that path has not been run yet.
 - A fair fight. The column maps were written by the same program that made the files. A map you write by hand for a real file may need a second try; the read tells you which headings it could not find.
-- Two files with the same name. The files here are given their suppliers' names. See `KNOWN_ISSUES.md` on files that share a name.
+- Two files with the same name. The files here are given their suppliers' names. Had two suppliers both sent `prices.xlsx`, the second would be kept as `prices (2).xlsx`, and its values would say so.

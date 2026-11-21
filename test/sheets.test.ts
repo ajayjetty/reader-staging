@@ -117,3 +117,35 @@ test("task 051: the worked example. Twelve suppliers' lists in twelve layouts be
   assert.equal(typeof by.get(String(quoted.cells.sku.value))!.unit_price, "number");
   assert.ok(conflicts.length > 20 && conflicts.every((c) => c.kind === "across_files"));
 });
+
+test("two different files with one name are told apart: the second is kept under a numbered name, and each value names its own file", async () => {
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const m = { schema: "parts", columns: { sku: "code", price: "cost" } };
+  const read = (text: string, name = "prices.csv") => reader.read({ file: { name, bytes: Buffer.from(text) }, schema: PARTS, map: { ...m, reportDate: text.includes("A-2") ? "2026-11-01" : "2026-10-01" } });
+  const october = await read("code,cost\nA-1,1.00\n");
+  const november = await read("code,cost\nA-1,1.20\nA-2,3.00\n");
+  assert.equal(october.flags.filter((f) => f.includes("already on file")).length, 0);
+  assert.ok(november.flags[0].includes('another file named "prices.csv" is already on file with other contents; this one is kept as "prices (2).csv"'), november.flags.join("\n"));
+  const rows = new Map(reader.rows(PARTS).map((r) => [r.sku, r]));
+  assert.deepEqual([rows.get("A-1")!.price, rows.get("A-1")!.price__file, rows.get("A-2")!.price__file], [1.2, "prices (2).csv", "prices (2).csv"]);
+  // Each name opens its own page.
+  assert.ok(reader.store.pageText("prices.csv", 1)!.includes("1.00") && reader.store.pageText("prices (2).csv", 1)!.includes("1.20"));
+  assert.deepEqual(reader.conflicts(PARTS).map((c) => [c.shown.file, c.other.file]), [["prices (2).csv", "prices.csv"]]);
+  // The same bytes again, under any name, are the same document: no third name is made.
+  const again = await read("code,cost\nA-1,1.20\nA-2,3.00\n", "renamed.csv");
+  assert.match(again.message, /read before/);
+  assert.equal((reader.store.db.prepare("SELECT COUNT(*) AS n FROM documents").get() as { n: number }).n, 2);
+  // A third file of that name.
+  await read("code,cost\nA-9,9.00\n");
+  assert.deepEqual((reader.store.db.prepare("SELECT name, given_name FROM documents ORDER BY id").all() as Array<{ name: string; given_name: string }>).map((d) => [d.name, d.given_name]), [["prices.csv", "prices.csv"], ["prices (2).csv", "prices.csv"], ["prices (3).csv", "prices.csv"]]);
+  reader.close();
+});
+
+test("a very small file is still a file: three cells of a CSV are read, and only an empty file holds no text", async () => {
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const tiny = await reader.read({ file: { name: "tiny.csv", bytes: Buffer.from("code,cost\nA,1\n") }, schema: PARTS, map: { schema: "parts", columns: { sku: "code", price: "cost" } } });
+  assert.deepEqual([tiny.status, tiny.rows.length], ["saved", 1]);
+  const empty = await reader.read({ file: { name: "empty.csv", bytes: Buffer.from(" \n ") }, schema: PARTS });
+  assert.match(empty.message, /holds no text/);
+  reader.close();
+});
