@@ -18,7 +18,7 @@ export const MIME: Record<string, string> = {
 
 /**
  * A WORKBOOK'S CELLS, SHEET BY SHEET: each row that holds a value, by its own row number, every cell from the first as text
- * (a blank one too, so each cell stays under its heading).
+ * (a blank one too, so each cell stays under its heading). A merged cell gives its value once, in its first cell.
  */
 export async function workbookRows(buffer: Buffer): Promise<Array<{ name: string; rows: Array<{ n: number; cells: string[] }> }>> {
   const ExcelJS = (await import("exceljs")).default;
@@ -32,7 +32,9 @@ export async function workbookRows(buffer: Buffer): Promise<Array<{ name: string
       const cells: string[] = [];
       const width = Math.max(row.cellCount ?? 0, row.actualCellCount ?? 0);
       for (let c = 1; c <= width; c++) {
-        const v = row.getCell(c)?.value as unknown;
+        const at = row.getCell(c);
+        // A merged cell prints its value once: in its first cell. The cells it covers are left empty, as on the sheet.
+        const v = (at?.isMerged && at.master !== at ? null : at?.value) as unknown;
         let text = "";
         if (v === null || v === undefined) text = "";
         else if (typeof v === "object") {
@@ -86,11 +88,13 @@ function looksLikePlainText(buffer: Buffer): boolean {
 export async function fileText(fileName: string, buffer: Buffer): Promise<{ text: string; pdfPages: number | null }> {
   const ext = extOf(fileName);
   const clean = (t: string) => t.replace(/\u0000/g, "");
+  // The first bytes say what a file is, whatever its name: an old Excel file (.xls) is a different file inside.
+  const oldOffice = buffer.subarray(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]));
+  if (oldOffice || ext === "xls") throw new Error(`"${fileName}" is an older Excel file (.xls), which is not read. Open it and save it as .xlsx or .csv.`);
   if (isSpreadsheet(fileName)) {
     try { return { text: clean(await spreadsheetText(buffer)), pdfPages: null }; }
     catch { throw new Error(`"${fileName}" could not be opened as a spreadsheet. Save it again as .xlsx and try again.`); }
   }
-  if (ext === "xls") throw new Error(`"${fileName}" is an older Excel file (.xls), which is not read. Save it as .xlsx or .csv.`);
   if (ext === "pdf") {
     // The name says .pdf; the first bytes say what it is. A text file wearing a .pdf name is taken as text.
     const hasPdfHeader = buffer.subarray(0, 1024).toString("latin1").includes("%PDF-");

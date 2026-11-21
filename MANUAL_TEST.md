@@ -51,7 +51,7 @@ Four parts. Part A needs no key and takes a few minutes. Part B needs your key a
    npm test
    ```
 
-   - [ ] 25 pass, 0 fail.
+   - [ ] 31 pass, 0 fail.
 
    ```bash
    npm run scan

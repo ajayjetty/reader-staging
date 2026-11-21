@@ -60,7 +60,7 @@ export async function readOne(store: Store, model: Model, input: ReadInput): Pro
     const textMs = Date.now() - tText;
     store.patchRun(runId, { pages: pages.length, fingerprint });
     // Extract, the loop inside it, then the fallback.
-    const got = await extract({ schema: input.schema, model, fileName: name, bytes, pages, fingerprint, summary: summarizeSheets(name, text), signal, onStep,
+    const got = await extract({ schema: input.schema, model, fileName: name, bytes, pages, fingerprint, summary: summarizeSheets(name, text), noText: scanned, signal, onStep,
       cache: { get: (f) => store.cachedParser(f, input.schema), keep: (f, program, hit) => { store.keepParser(f, input.schema, program, hit); } } });
     const flags = [...got.flags];
     if (scanned.length) flags.unshift(`page${scanned.length === 1 ? "" : "s"} ${scanned.join(", ")} had no text layer and ${scanned.length === 1 ? "was" : "were"} not read (there is no OCR here)`);

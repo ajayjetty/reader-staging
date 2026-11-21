@@ -11,7 +11,7 @@
 import type { Model, SandboxFile } from "../extract";
 import { NOT_STATED, PARSER_FILE, REPORT_FILE, ROWS_FILE } from "../handback";
 import type { Page } from "../pages";
-import { cellNumber } from "../rowCells";
+import { cellNumber, rowsOf } from "../rowCells";
 
 export const STANDIN_NAME = "stand-in (no model)";
 const ONLY = "The stand-in model only knows the example files in examples/files and the starter schema price_list. To read your own files, put your key in .env (ANTHROPIC_API_KEY) and run again.";
@@ -101,10 +101,34 @@ function survey(pages: Page[]) {
   return { rows, unparsed, zero, stated: NaN, date: /Compiled (\d{4}-\d{2}-\d{2})/.exec(pages[0].text)?.[1] ?? null };
 }
 
+/** LAYOUT 6: the quotation with headings two rows deep. The second heading row names the columns; a merged note at the foot is no row. */
+function quoteSheet(pages: Page[]) {
+  const rows: unknown[] = [];
+  const text = pages[0].text;
+  for (const l of text.split("\n")) {
+    const c = l.split("\t").map((x) => x.trim());
+    if (!/^[A-Z]{2}-\d+$/.test(c[0])) continue;
+    const n = (x: string | undefined) => cellNumber(x);
+    rows.push({ page: 1, sku: words(c[0], 1), description: words(c[1], 1), category: none(), pack_size: n(c[2]) != null ? { value: n(c[2]), raw: c[2], page: 1 } : none(),
+      weight: n(c[3]) != null ? { value: n(c[3]), unit: "kg", raw: c[3], page: 1 } : none(), unit_price: price(c[4], c[5] || null, 1),
+      lead_time: n(c[6]) != null ? { value: n(c[6]), unit: "weeks", raw: c[6], page: 1 } : none(), in_stock: none(), source: null, extras: {} });
+  }
+  return { rows, unparsed: [] as string[], zero: [] as number[], stated: Number(/Quoted items: (\d+)/.exec(text)?.[1] ?? NaN), date: /valid from (\d{4}-\d{2}-\d{2})/.exec(text)?.[1] ?? null };
+}
+
+/** LAYOUT 7: the plain CSV. Quoted cells are split by the one row splitter; an empty price is not stated. */
+function updateCsv(pages: Page[]) {
+  const [, ...lines] = rowsOf(pages[0].text);
+  const rows = lines.map((c) => ({ page: 1, sku: words(c[0], 1), description: words(c[1], 1), category: none(), pack_size: none(), unit_price: price(c[2], c[3] || null, 1), weight: none(), lead_time: none(), in_stock: none(), source: null, extras: {} }));
+  return { rows: rows as unknown[], unparsed: [] as string[], zero: [] as number[], stated: NaN, date: lines[0]?.[4] ?? null };
+}
+
 const LAYOUTS: Array<{ is: (first: string) => boolean; parse: (pages: Page[]) => ReturnType<typeof priceList> }> = [
   { is: (t) => t.includes("Wholesale Price List"), parse: priceList },
   { is: (t) => t.includes("Stock and net price export"), parse: stockSheet },
   { is: (t) => t.includes("Price Survey"), parse: survey },
+  { is: (t) => t.includes("quotation, valid from"), parse: quoteSheet },
+  { is: (t) => t.startsWith("sku,description,price_usd_each"), parse: updateCsv },
 ];
 
 export function standInModel(): Model {

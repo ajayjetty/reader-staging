@@ -1,9 +1,11 @@
 /**
  * THE EXAMPLE FILES, MADE BY CODE. Every company, item and figure here is invented for the demo; none is real data.
- * Three layouts: a PDF table (two files of the one template, a month apart), a messy spreadsheet, and a multi-source report with a conflict.
+ * Files 1 to 4 are the demo: a PDF table (two files of the one template, a month apart), a messy spreadsheet, and a multi-source
+ * report with a conflict. Files 5 to 9 are the hard cases: a scan, a half-scanned PDF, merged headings, a CSV that disagrees with
+ * the sheet, and an old Excel file.
  * Run: npm run examples
  */
-import { createWriteStream, mkdirSync } from "node:fs";
+import { createWriteStream, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ExcelJS from "exceljs";
@@ -125,14 +127,63 @@ export async function surveyPdf(path: string): Promise<void> {
   await done(doc, path);
 }
 
-export async function makeExamples(dir = OUT): Promise<string[]> {
-  mkdirSync(dir, { recursive: true });
-  const f = (n: string) => join(dir, n);
-  await priceListPdf(f("1-price-list-brindlewick.pdf"), "Brindlewick Supply", "2026-10-01", BRINDLEWICK);
-  await messySheet(f("2-stock-export-quorrin.xlsx"));
-  await surveyPdf(f("3-price-survey.pdf"));
-  await priceListPdf(f("4-price-list-brindlewick-november.pdf"), "Brindlewick Supply", "2026-11-01", BRINDLEWICK_NOV);
-  return ["1-price-list-brindlewick.pdf", "2-stock-export-quorrin.xlsx", "3-price-survey.pdf", "4-price-list-brindlewick-november.pdf"].map(f);
+/** LAYOUT 5: a scan. Pages that are pictures only, with no text layer: grey bars where the lines of a price list would be. */
+export async function scannedPdf(path: string, textFirstPage: boolean): Promise<void> {
+  const doc = new PDFDocument({ size: "LETTER", margin: 48 });
+  const picture = () => { doc.rect(48, 48, 300, 14).fill("#555"); for (let i = 0; i < 9; i++) doc.rect(48, 100 + i * 18, 60 + ((i * 37) % 90), 8).fill("#888").rect(170, 100 + i * 18, 200, 8).fill("#999").rect(420, 100 + i * 18, 50, 8).fill("#888"); };
+  if (textFirstPage) {
+    doc.fontSize(15).fillColor("#000").text("Brindlewick Supply: Wholesale Price List", 48, 48);
+    doc.fontSize(9).text("Effective 2026-09-01. Items listed: 4. Prices in US dollars.", 48, 70);
+    doc.fontSize(8).text("SKU Description Category Pack Price each (list) Pack weight Lead time In stock", 48, 100, { lineBreak: false });
+    doc.text("BW-5001 Eye bolt M8 Fastener 50 $0.55 1.2 kg 3 days Yes", 48, 116, { lineBreak: false });
+    doc.text("BW-5002 Eye bolt M10 Fastener 50 $0.78 1.9 kg 3 days Yes", 48, 132, { lineBreak: false });
+    doc.addPage();
+  }
+  picture();
+  await done(doc, path);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) makeExamples().then((p) => console.log(p.join("\n")));
+/** LAYOUT 6: a sheet whose headings are two rows deep, with merged cells over groups of columns, and a merged note across the foot. */
+export async function mergedSheet(path: string): Promise<void> {
+  const wb = new ExcelJS.Workbook();
+  const s = wb.addWorksheet("Quote");
+  s.addRow(["Pellham-Voss Fittings quotation, valid from 2026-10-20"]);
+  s.mergeCells("A1:G1");
+  s.addRow(["Item", "", "Pack", "", "Price", "", "Delivery"]);
+  s.mergeCells("A2:B2"); s.mergeCells("C2:D2"); s.mergeCells("E2:F2");
+  s.addRow(["Code", "Name", "Qty", "Weight (kg)", "Each (USD)", "Terms", "Weeks"]);
+  s.addRow(["PV-700", "Ball valve 15 mm", 5, 1.1, 6.4, "net", 2]);
+  s.addRow(["PV-701", "Ball valve 22 mm", 5, 1.6, 8.9, "net", 2]);
+  s.addRow(["PV-702", "Gate valve 28 mm", 2, 2.3, "on request", "net", 4]);
+  s.addRow(["PV-703", "Check valve 15 mm", 5, "", 5.15, "list", ""]);
+  s.addRow(["Quoted items: 4. Prices hold for 30 days."]);
+  s.mergeCells("A8:G8");
+  await wb.xlsx.writeFile(path);
+}
+
+/** LAYOUT 7: a plain CSV, of the same day and the same kind of source as the stock export, that disagrees with it. */
+export function priceUpdateCsv(): string {
+  return ["sku,description,price_usd_each,terms,as_of", "QH-0101,Self-tapping screw 4.2 x 19,0.024,net,2026-10-15", "QH-0201,Hose clamp 16 to 27 mm,0.34,net,2026-10-15", '"QH-0303","Rivet set, ""assorted""",3.75,net,2026-10-15', "QH-0304,Hex key set,,net,2026-10-15"].join("\n") + "\n";
+}
+
+/** NOT A LAYOUT: the first bytes of an old Excel file (.xls), enough to be known as one. It is not a workbook and holds no data. */
+export const legacyXlsBytes = (): Buffer => Buffer.concat([Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.alloc(504)]);
+
+/** Makes each example file that is not there yet (the files carry the time they were made, so one already made is left as it is). */
+export async function makeExamples(dir = OUT, force = false): Promise<string[]> {
+  mkdirSync(dir, { recursive: true });
+  const made: string[] = [];
+  const make = async (name: string, write: (path: string) => Promise<void> | void) => { const path = join(dir, name); if (force || !existsSync(path)) await write(path); made.push(path); };
+  await make("1-price-list-brindlewick.pdf", (p) => priceListPdf(p, "Brindlewick Supply", "2026-10-01", BRINDLEWICK));
+  await make("2-stock-export-quorrin.xlsx", messySheet);
+  await make("3-price-survey.pdf", surveyPdf);
+  await make("4-price-list-brindlewick-november.pdf", (p) => priceListPdf(p, "Brindlewick Supply", "2026-11-01", BRINDLEWICK_NOV));
+  await make("5-scanned-price-list.pdf", (p) => scannedPdf(p, false));
+  await make("6-half-scanned-price-list.pdf", (p) => scannedPdf(p, true));
+  await make("7-quote-merged-headers.xlsx", mergedSheet);
+  await make("8-price-update.csv", (p) => writeFileSync(p, priceUpdateCsv()));
+  await make("9-old-excel.xls", (p) => writeFileSync(p, legacyXlsBytes()));
+  return made;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) makeExamples(OUT, process.argv.includes("--force")).then((p) => console.log(p.join("\n")));

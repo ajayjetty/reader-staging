@@ -146,6 +146,7 @@ export function safeFileName(name: string): string {
 
 /** One document extracted, to its fallback. Throws ExtractionFailed only when the call handed back nothing to save. */
 export async function extract(a: { schema: Schema; model: Model; fileName: string; bytes: Buffer; pages: Page[]; fingerprint: string | null; cache: ParserCache; summary?: string | null;
+  /** Pages with no text layer: there is nothing on them to read one at a time. */ noText?: number[];
   signal: AbortSignal; onStep: (s: string) => void }): Promise<Extracted> {
   const hit = a.fingerprint ? a.cache.get(a.fingerprint) : null;
   const sandboxName = safeFileName(a.fileName), textName = `${sandboxName}.txt`, cachedName = `cached_${PARSER_FILE}`;
@@ -171,7 +172,7 @@ export async function extract(a: { schema: Schema; model: Model; fileName: strin
   const flaggedPages = Array.from(new Set([...back.report.flagged_pages, ...(best?.pages_with_zero_rows ?? [])])).filter((p) => p >= 1 && p <= a.pages.length).sort((x, y) => x - y);
   const needsReview = tooManyFlagged(flaggedPages.length, a.pages.length);
   if (needsReview) flags.push(`${flaggedPages.length} of ${a.pages.length} pages were flagged by the parser's check; none was read one at a time (more than ${FALLBACK_PAGES_MOST} pages or ${Math.round(FALLBACK_SHARE_MOST * 100)}% of the document): held for review, nothing saved`);
-  const fallbackPages = needsReview ? [] : flaggedPages;
+  const fallbackPages = needsReview ? [] : flaggedPages.filter((p) => !(a.noText ?? []).includes(p));
   let rows = back.rows;
   let fromFallback = rows.map(() => false);
   const tF = Date.now();

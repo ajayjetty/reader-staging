@@ -5,7 +5,7 @@ Written 2026-11-20, for version 0.1.0. Nothing here is hidden to make the tool l
 ## Not yet proven
 
 1. **The real-model path has never been run.** (Open, blocks any claim that Reader reads real files.) `src/model/anthropic.ts` is written against the vendor's SDK (version 1.12.0) and passes the type check. No key was used while building this repository, so no call was made. The first live read may fail on a detail the types do not show: the name of the sandbox's output folder, how files written by the sandbox come back, how a paused turn resumes. `MANUAL_TEST.md` part B is the test to run.
-2. **The stand-in model is not a reader.** It is code that knows the four example files and the `price_list` schema. It proves the pipeline around the model (pages, fingerprint, cache, check, fallback, save, trust order, conflicts, exports). It proves nothing about how well a model reads a file.
+2. **The stand-in model is not a reader.** It is code that knows the layouts of the example files and the `price_list` schema. It proves the pipeline around the model (pages, fingerprint, cache, check, fallback, save, trust order, conflicts, exports). It proves nothing about how well a model reads a file.
 3. **The two other starter schemas have never been read against.** `invoice_lines` and `equipment_readings` load and pass the schema check. No file has been read with them.
 4. **Run on one machine only.** macOS, Node 22.20. Not run on Linux or Windows. `setup.sh` is a POSIX shell script; on Windows use `npm install` and `npm run demo`.
 5. **No measurement of speed or cost.** The limits in the README are stated in words because there are no figures yet.
@@ -15,8 +15,9 @@ Written 2026-11-20, for version 0.1.0. Nothing here is hidden to make the tool l
 6. **Slow and costly on the first sight of a layout.** The model writes, runs and fixes a parser. The loop is capped at 3 fix rounds or 12 minutes.
 7. **A cache hit still calls the model.** The kept parser is run in the vendor's sandbox, never on your machine. That is the safe choice (see SECURITY.md) and it means the second file of a layout is cheaper, not free.
 8. **One model vendor.** Anthropic's API, Files API and code execution tool.
-9. **No OCR.** A PDF with no text layer is refused. A page with no text inside a PDF that otherwise has text is flagged and not read.
-10. **File kinds.** PDF with a text layer, `.xlsx`, `.xlsm`, `.csv`, `.tsv`, `.txt`, `.md`, `.json`. No Word, no `.xls`, no images, no slides.
+9. **No OCR.** A PDF with no text layer is refused. A page with no text inside a PDF that otherwise has text is flagged and not read; if the document states a count of rows, the shortfall is flagged too (example files 5 and 6).
+10. **Merged cells.** A merged cell gives its value once, in its first cell; the cells it covers read as empty. A category merged down several rows is therefore on its first row only in the text. The model also has the file itself in its sandbox, but this has not been tried live.
+10a. **File kinds.** PDF with a text layer, `.xlsx`, `.xlsm`, `.csv`, `.tsv`, `.txt`, `.md`, `.json`. No Word, no `.xls`, no images, no slides.
 11. **One reader, one machine.** Reads run one at a time. The store is one SQLite file. There are no accounts and no access control. The web screen answers on 127.0.0.1 only and has no sign-in.
 
 ## Weak spots

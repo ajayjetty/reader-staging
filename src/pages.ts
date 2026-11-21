@@ -71,17 +71,20 @@ const TOP_LINES = 6;
  */
 export function fingerprintOf(pages: Page[]): string {
   const n = pages.length;
-  if (n === 1) {
+  const topOf = (onePage: boolean): string => {
     const lines = pages[0].text.split("\n").filter((l) => l.trim());
     const cells = new Map<number, number>();
     for (const l of lines) { const c = l.split("\t").length; cells.set(c, (cells.get(c) ?? 0) + 1); }
     const usual = Array.from(cells).sort((x, y) => y[1] - x[1] || y[0] - x[0])[0]?.[0] ?? 0;
-    return createHash("sha256").update(JSON.stringify({ top: lines.slice(0, TOP_LINES).map(shapeOf), usual, onePage: true })).digest("hex");
-  }
+    return createHash("sha256").update(JSON.stringify({ top: lines.slice(0, TOP_LINES).map(shapeOf), usual, onePage })).digest("hex");
+  };
+  if (n === 1) return topOf(true);
   const pick = Array.from(new Set([0, 1, 2, Math.floor(n / 2), n - 1].filter((i) => i >= 0 && i < n)));
   const seen = new Map<string, number>();
   const digitsAside = (l: string) => l.trim().replace(/[0-9]+/g, "9");
   for (const i of pick) for (const l of Array.from(new Set(pages[i].text.split("\n").map(digitsAside).filter((x) => x.length > 1)))) seen.set(l, (seen.get(l) ?? 0) + 1);
   const shapes = Array.from(new Set(Array.from(seen).filter(([, c]) => c >= 2).map(([l]) => shapeOf(l)))).sort();
+  // No line is printed twice: nothing marks the template, so the first page's top lines stand in, as for one page.
+  if (!shapes.length) return topOf(false);
   return createHash("sha256").update(JSON.stringify({ shapes, onePage: false })).digest("hex");
 }

@@ -31,7 +31,9 @@ The four example files are different layouts of the same kind of thing, a suppli
 | `3-price-survey.pdf` | A survey that gathers two suppliers' quotes for the same items. They disagree. Page 2 is a quote written as a sentence. |
 | `4-price-list-brindlewick-november.pdf` | The first supplier's next list, on the same template. |
 
-All four are read against one schema, `price_list`, and land in one table:
+Five more files in the same folder are the hard cases, each with a test: a scan with no text layer (refused, with a sentence about OCR), a half-scanned PDF (the text pages are read, the scanned page is flagged), a sheet with merged headings two rows deep, a CSV of the same day that disagrees with the sheet, and an old `.xls` (refused, known by its first bytes).
+
+The four demo files are read against one schema, `price_list`, and land in one table:
 
 ```text
 sku      description                     category  pack_size  unit_price           weight       lead_time   in_stock
