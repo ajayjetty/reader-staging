@@ -88,3 +88,32 @@ test("task 020: a unit printed in pounds or weeks is keyed in the schema's unit,
   const { selfCheck } = await import("../eval/make/engine");
   assert.ok((await selfCheck(SPECS[0], lost.file)).length > 0);
 });
+
+test("task 025: a model's answers are recorded and played back with no call; a replay gives the same rows and the same scorecard", async () => {
+  const { recordingModel, replayModel } = await import("../src/model/recorded");
+  const dir = tmp();
+  const cases = loadGolden(GOLDEN).filter((c) => c.id.startsWith("ex-"));
+  const first = await openReader({ dataDir: tmp(), model: recordingModel(standInModel(), dir) });
+  const recorded = await runEval(first, cases);
+  first.close();
+  const second = await openReader({ dataDir: tmp(), model: replayModel(dir) });
+  const replayed = await runEval(second, cases);
+  assert.equal(second.model, "replay of recorded answers");
+  assert.deepEqual(replayed.totals, recorded.totals);
+  assert.deepEqual(replayed.cases.map((c) => [c.id, c.status, c.fallbackPages, c.score?.right]), recorded.cases.map((c) => [c.id, c.status, c.fallbackPages, c.score?.right]));
+  // The survey's second page was read alone: that answer is recorded and replayed too.
+  assert.deepEqual(replayed.cases.find((c) => c.id === "ex-03")!.fallbackPages, [2]);
+  // A file that was never recorded says so, and stores nothing.
+  const r = await second.read({ file: { name: "new.csv", bytes: Buffer.from("sku,price\nA-1,2.00\nA-2,3.00\n") }, schema: cases[0].schema });
+  assert.equal(r.status, "failed");
+  assert.match(r.message, /There is no recording for "new.csv" with the schema price_list/);
+  second.close();
+});
+
+test("tasks 029 and 049: the fingerprint is measured on thirty layouts and their twins, and the committed count is what a fresh count gives", async () => {
+  const { measure, report } = await import("../eval/make/fingerprint.mts");
+  const m = await measure();
+  assert.equal(m.pairs.filter((p) => p.match).length, 30);
+  assert.ok(m.collisions.length <= 1, m.collisions.join("; "));
+  assert.equal(report(m), readFileSync(join(ROOT, "eval", "scorecards", "fingerprint.md"), "utf8"), "the fingerprint's counts changed: run npm run measure:fingerprint, and say why in the commit");
+});

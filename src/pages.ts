@@ -56,35 +56,42 @@ export function shapeOf(line: string): string {
   return out.replace(/a( a)+/g, "a");
 }
 
-/** How many of a one-page document's first lines make its fingerprint. */
-const TOP_LINES = 6;
-
 /**
- * THE LAYOUT FINGERPRINT.
- * Two pages or more: the lines that are printed again on at least two of the sampled pages (the first three, the middle and
- * the last), digits aside, are the template's own lines (a title, the column headings, a footer); their shapes, as one sorted
- * set, are hashed. The rows of data are not part of it, so two reports printed from one template share it.
- * One page (a sheet, a one-page PDF): there is no second page to compare, so the shapes of its first lines and its usual
- * number of cells in a line are hashed.
- * It is loose on purpose: a parser kept for a layout is run through the same checks as a new one and fixed when they fail, so
- * a wrong match costs a round, never a wrong row. Pure.
+ * THE LAYOUT FINGERPRINT: a hash of the template's own words, which are told from the data by one plain rule.
+ *
+ *   - A line (in a sheet, a row of cells) with NO DIGIT in it is taken as the template's: a title, a row of headings, a section
+ *     name, a note. A row of data almost always carries a number, a code or a date.
+ *   - In a line that does carry digits, a short label before a colon is the template's ("Invoice number: 4107" gives
+ *     "invoice number").
+ *
+ * Those words, lower-cased, as one sorted set, are hashed with the usual number of cells in a line. Two files of one template
+ * with other data share it. The words are hashed, never read for what they mean.
+ *
+ * Long documents are sampled: the first three pages, the middle and the last.
+ *
+ * WHERE IT IS WEAK, said plainly: rows of data with no digit in them (a list of names) are taken for template lines, so two
+ * such files of one template will not match; and a template that prints the date in words in its title changes each month.
+ * A miss costs a full first read. A wrong match is safe: a kept parser is run through the same checks as a new one and fixed
+ * when it fails, so it costs a round, never a wrong row. Measured counts are in eval/scorecards/fingerprint.md. Pure.
  */
 export function fingerprintOf(pages: Page[]): string {
   const n = pages.length;
-  const topOf = (onePage: boolean): string => {
-    const lines = pages[0].text.split("\n").filter((l) => l.trim());
-    const cells = new Map<number, number>();
-    for (const l of lines) { const c = l.split("\t").length; cells.set(c, (cells.get(c) ?? 0) + 1); }
-    const usual = Array.from(cells).sort((x, y) => y[1] - x[1] || y[0] - x[0])[0]?.[0] ?? 0;
-    return createHash("sha256").update(JSON.stringify({ top: lines.slice(0, TOP_LINES).map(shapeOf), usual, onePage })).digest("hex");
-  };
-  if (n === 1) return topOf(true);
   const pick = Array.from(new Set([0, 1, 2, Math.floor(n / 2), n - 1].filter((i) => i >= 0 && i < n)));
-  const seen = new Map<string, number>();
-  const digitsAside = (l: string) => l.trim().replace(/[0-9]+/g, "9");
-  for (const i of pick) for (const l of Array.from(new Set(pages[i].text.split("\n").map(digitsAside).filter((x) => x.length > 1)))) seen.set(l, (seen.get(l) ?? 0) + 1);
-  const shapes = Array.from(new Set(Array.from(seen).filter(([, c]) => c >= 2).map(([l]) => shapeOf(l)))).sort();
-  // No line is printed twice: nothing marks the template, so the first page's top lines stand in, as for one page.
-  if (!shapes.length) return topOf(false);
-  return createHash("sha256").update(JSON.stringify({ shapes, onePage: false })).digest("hex");
+  const words = new Set<string>();
+  const cells = new Map<number, number>();
+  const tidy = (x: string) => x.trim().replace(/\s+/g, " ").toLowerCase();
+  const hasDigit = (x: string) => /[0-9]/.test(x);
+  for (const i of pick) for (const line of pages[i].text.split("\n")) {
+    if (!line.trim()) continue;
+    const count = line.split("\t").length;
+    cells.set(count, (cells.get(count) ?? 0) + 1);
+    if (!hasDigit(line)) { words.add(tidy(line.replace(/\t+/g, " | "))); continue; }
+    for (const part of line.split(/\t|\s\|\s/)) {
+      const at = part.indexOf(":");
+      const label = at > 0 ? tidy(part.slice(0, at)) : "";
+      if (label && !hasDigit(label) && label.split(" ").length <= 4) words.add(`${label}:`);
+    }
+  }
+  const usual = Array.from(cells).sort((x, y) => y[1] - x[1] || y[0] - x[0])[0]?.[0] ?? 0;
+  return createHash("sha256").update(JSON.stringify({ words: Array.from(words).sort(), usual })).digest("hex");
 }

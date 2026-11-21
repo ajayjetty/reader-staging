@@ -27,7 +27,9 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `TASKS.md` 013, 014: a scorer (right, kept raw, wrong, missed, invented), answer keys for the nine example files written from the same data the files are drawn from, and `reader compare <run> <key.json>`. The stand-in scores full marks on all nine.
 - `TASKS.md` 018, 019, 024: `docs/EVAL.md` (how the score works), the golden set in `eval/golden/`, and `npm run eval`, which writes a scorecard to `eval/scorecards/`. The committed stand-in scorecard is checked against a fresh run by a test.
 - `TASKS.md` 020 to 023: a generator that makes a document and its answer key from one description (`eval/make/`), and thirty made-up golden documents: ten invoices, ten inspection sheets, ten price lists, each a layout of its own (PDF tables, PDF cards, sheets, CSV, fixed-width text). Each passes its own check: every stated value is found in the text Reader extracts from the file. No model has read them yet.
-- 45 tests pass.
+- `TASKS.md` 025: a recorded-model mode (`READER_MODE=record` saves a model's answers, `READER_MODE=replay` plays them back with no key), proven with the stand-in.
+- `TASKS.md` 029 and 049: the layout fingerprint measured (`npm run measure:fingerprint`), found weak (8 of 30 pairs of one layout matched), rebuilt on the template's own words (30 of 30 on the same documents; not yet tested on layouts made after the change).
+- 47 tests pass.
 
 ## Not proven
 
@@ -50,7 +52,7 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-Task 025: a recorded-model mode (save a model's hand-backs to disk and replay them), built and tested with the stand-in so it is ready for the first live run. Then 027 (the gate, partly in place for the stand-in card), 028 (trap documents), 029 and 030 (measure the fingerprint and the page fallback over the golden set).
+Task 028: twelve trap documents with keys (a blank under a filled cell, a total that could be computed, a unit implied by a neighbour). Then 027 (the gate as a test that a broken check fails), and a fair test of the fingerprint on layouts made after its rule was fixed. 030 (measuring the page fallback) needs real reads.
 
 Skipped because they need a live key, which is not on file for this project: 008 to 012, 016, 017, 026. When a key is put in `.env`: run `npm run reader -- doctor`, then task 008, then `npm run eval` for the first real scorecard over all 39 golden documents.
 

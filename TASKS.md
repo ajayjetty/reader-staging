@@ -33,11 +33,11 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [x] **022.** Ten made-up inspection and test-sheet layouts with keys, for `equipment_readings`. Proof: as above.
 - [x] **023.** Ten more price-list and stock layouts with keys, including two that are deliberately awful. Proof: as above.
 - [x] **024.** `npm run eval`: read the golden set with the chosen model and write a scorecard (Markdown and JSON). Proof: runs with the stand-in on the layouts it knows; test of the report writer.
-- [ ] **025.** A recorded-model mode: save a live model's hand-backs to disk and replay them, so the eval can re-run with no key and no cost. Proof: test that a replay gives the same rows as the recording.
+- [x] **025.** A recorded-model mode: save a live model's hand-backs to disk and replay them, so the eval can re-run with no key and no cost. Proof: test that a replay gives the same rows as the recording.
 - [ ] **026.** (Needs a key.) Record hand-backs for the whole golden set. Proof: recordings committed (they contain only made-up data); the first real scorecard committed.
 - [ ] **027.** A regression gate: the eval on recordings runs in `npm test`; a drop in right values fails. Proof: a test that a deliberately broken check fails the gate.
 - [ ] **028.** Score "invented" hardest: a dedicated list of traps (a blank cell under a filled one, a total that could be computed, a unit implied by a neighbour). Proof: twelve trap documents with keys.
-- [ ] **029.** Measure the fingerprint: over the golden set, how often two files of one template match, and how often two different layouts collide. Proof: numbers in the scorecard; `KNOWN_ISSUES.md` item 12 updated with them.
+- [x] **029.** Measure the fingerprint: over the golden set, how often two files of one template match, and how often two different layouts collide. Proof: numbers in the scorecard; `KNOWN_ISSUES.md` item 12 updated with them.
 - [ ] **030.** Measure the page fallback: how often it is used and whether its rows score better or worse than the parser's. Proof: a section of the scorecard.
 - [ ] **031.** A scorecard page in the web screen, read from the last eval. Proof: browser check at desktop and phone width; test of the endpoint.
 - [ ] **032.** Blog draft: "How we score a document reader, and why 'invented' is the number that matters" in `docs/blog/`. Proof: the draft, every figure from a scorecard.
@@ -60,7 +60,7 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [ ] **046.** Very large sheets: a 200,000-row made-up CSV and workbook read in bounded memory. Proof: a test that records peak memory and time; the numbers in `docs/`.
 - [ ] **047.** CSV dialects: semicolon and tab separators, quoted newlines, a byte-order mark, Latin-1. Proof: one made-up file each.
 - [ ] **048.** Totals and subtotals: never rows; checked against the rows when the sheet prints them, and a mismatch flagged. Proof: test with a wrong total.
-- [ ] **049.** A sturdier fingerprint for one-page files: the heading row's shape wherever it sits, not the first six lines. Proof: collision and match rates before and after, from the January measure.
+- [x] **049.** A sturdier fingerprint for one-page files: the heading row's shape wherever it sits, not the first six lines. Proof: collision and match rates before and after, from the January measure.
 - [ ] **050.** Spreadsheet section of the eval at the month's target, or a written account of why not. Proof: scorecard.
 - [ ] **051.** Worked example in `docs/examples/`: "Twelve suppliers, twelve spreadsheets, one table", with made-up files. Proof: the example runs from a clean clone by its own instructions.
 

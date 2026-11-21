@@ -4,6 +4,9 @@
  */
 import type { Column, Format, Held, Item, Spec } from "./engine";
 
+/** 0 for the golden documents; 1 for their twins: the same layouts with other data, made to measure the layout fingerprint. */
+let SHIFT = 0;
+
 const money = (v: string | number | boolean) => `$${Number(v).toFixed(2)}`;
 const plain2 = (v: string | number | boolean) => Number(v).toFixed(2);
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -23,7 +26,7 @@ const LINES: Array<[string, number, number, number]> = [
 ];
 type Inv = { n: number; format: Format; layout: string; day: (v: string | number | boolean) => string; cols: Array<"line" | "desc" | "qty" | "price" | "total" | "tax">; heads?: Partial<Record<string, string>>; price?: Column["as"]; opts?: Spec["opts"]; twist?: (items: Item[]) => void; take?: number };
 const invoice = (a: Inv): Spec => {
-  const first = (a.n * 3) % LINES.length, take = a.take ?? 4;
+  const first = (a.n * 3 + SHIFT * 5) % LINES.length, take = (a.take ?? 4) + SHIFT;
   const items: Item[] = Array.from({ length: take }, (_, i) => { const [d, q, p, t] = LINES[(first + i) % LINES.length]; return { line_number: i + 1, description: d, quantity: q, unit_price: p, line_total: Math.round(q * p * 100) / 100, tax_rate: t }; });
   a.twist?.(items);
   const col: Record<string, Column> = {
@@ -32,11 +35,11 @@ const invoice = (a: Inv): Spec => {
   };
   const id = `inv-${String(a.n).padStart(2, "0")}`, day = `2026-${String(((a.n * 2) % 9) + 1).padStart(2, "0")}-${String(a.n + 9).padStart(2, "0")}`, due = `2026-${String(((a.n * 2) % 9) + 2).padStart(2, "0")}-${String(a.n + 9).padStart(2, "0")}`;
   return { id, schema: "invoice_lines", layout: a.layout, format: a.format, title: [`${VENDORS[a.n % VENDORS.length]}`, "Invoice"],
-    shared: [{ label: a.heads?.number ?? "Invoice number", field: "invoice_number", value: `INV-${4100 + a.n * 7}` }, { label: "Vendor", field: "vendor", value: VENDORS[a.n % VENDORS.length] },
+    shared: [{ label: a.heads?.number ?? "Invoice number", field: "invoice_number", value: `INV-${4100 + a.n * 7 + SHIFT * 313}` }, { label: "Vendor", field: "vendor", value: VENDORS[a.n % VENDORS.length] },
       { label: a.heads?.date ?? "Invoice date", field: "invoice_date", value: day, as: a.day }, ...(a.n % 3 === 0 ? [] : [{ label: "Payment due", field: "due_date", value: due as Held, as: a.day }])],
     columns: a.cols.map((c) => col[c]), items, counted: a.cols.includes("line") ? undefined : "line_number", opts: a.opts };
 };
-const INVOICES: Spec[] = [
+const INVOICES = (): Spec[] => [
   invoice({ n: 1, format: "pdf-table", layout: "invoice-classic", day: longDay, cols: ["qty", "desc", "price", "total"], opts: { foot: "Thank you for your order." } }),
   invoice({ n: 2, format: "pdf-table", layout: "invoice-numbered-tax", day: shortDay, cols: ["line", "desc", "qty", "price", "tax", "total"], heads: { line: "Line", total: "Line total", tax: "VAT" } }),
   invoice({ n: 3, format: "pdf-blocks", layout: "invoice-blocks", day: longDay, cols: ["desc", "qty", "price", "total"], heads: { desc: "Item", qty: "Quantity", price: "Each", total: "Total" } }),
@@ -58,7 +61,7 @@ const READINGS: Array<[string, string, number, number | null, number | null, boo
 ];
 type Eq = { n: number; format: Format; layout: string; day: Column["as"]; pass: Column["as"]; cols: string[]; heads?: Record<string, string>; opts?: Spec["opts"]; twist?: (items: Item[]) => void; take?: number; sharedDay?: boolean };
 const sheet = (a: Eq): Spec => {
-  const take = a.take ?? 6, first = (a.n * 2) % READINGS.length;
+  const take = (a.take ?? 6) + SHIFT, first = (a.n * 2 + SHIFT * 3) % READINGS.length;
   const day = `2026-${String((a.n % 9) + 2).padStart(2, "0")}-${String(a.n * 2 + 3).padStart(2, "0")}`;
   const items: Item[] = Array.from({ length: take }, (_, i) => { const [id, m, r, lo, hi, ok, loc] = READINGS[(first + i) % READINGS.length]; return { equipment_id: id, measure: m, read_on: day, reading: r, limit_low: lo, limit_high: hi, passed: ok, location: loc }; });
   a.twist?.(items);
@@ -71,7 +74,7 @@ const sheet = (a: Eq): Spec => {
     shared: [{ label: "Inspector", field: "inspector_email", value: inspector }, ...(a.sharedDay ? [{ label: "Inspected on", field: "read_on", value: day as Held, as: a.day }] : [])],
     columns: a.cols.filter((c) => !(a.sharedDay && c === "day")).map((c) => col[c]), items, opts: a.opts };
 };
-const SHEETS: Spec[] = [
+const SHEETS = (): Spec[] => [
   sheet({ n: 1, format: "pdf-table", layout: "inspection-table", day: String, pass: passFail, cols: ["id", "measure", "day", "reading", "low", "high", "passed"], opts: { blank: "-" } }),
   sheet({ n: 2, format: "xlsx", layout: "inspection-sheet-by-location", day: String, pass: tick, cols: ["id", "measure", "reading", "low", "high", "passed"], sharedDay: true, opts: { sections: [{ before: 0, text: "MORNING ROUND" }, { before: 3, text: "AFTERNOON ROUND" }] } }),
   sheet({ n: 3, format: "pdf-blocks", layout: "inspection-cards", day: longDay, pass: passFail, cols: ["id", "location", "measure", "reading", "low", "high", "passed", "day"], take: 5 }),
@@ -93,7 +96,7 @@ const GOODS: Array<[string, string, string, number, number, number, number, bool
 ];
 type Pl = { n: number; format: Format; layout: string; cols: string[]; heads?: Record<string, string>; opts?: Spec["opts"]; twist?: (items: Item[]) => void; take?: number; lbs?: boolean; weeks?: boolean; stock?: Column["as"]; price?: Column["as"]; cat?: Column["as"] };
 const list = (a: Pl): Spec => {
-  const take = a.take ?? 6, first = a.n % GOODS.length;
+  const take = (a.take ?? 6) + SHIFT, first = (a.n + SHIFT * 4) % GOODS.length;
   const items: Item[] = Array.from({ length: take }, (_, i) => {
     const [sku, d, c, pack, price, kg, days, stock] = GOODS[(first + i) % GOODS.length];
     return { sku: `${sku}${a.n > 5 ? "B" : ""}`, description: d, category: c, pack_size: pack, unit_price: Math.round(price * (100 + a.n) ) / 100, weight: a.lbs ? Math.round(kg * 22) / 10 : kg, lead_time: a.weeks ? Math.max(1, Math.round(days / 7)) : days, in_stock: stock };
@@ -106,7 +109,7 @@ const list = (a: Pl): Spec => {
   };
   return { id: `pl-${String(a.n).padStart(2, "0")}`, schema: "price_list", layout: a.layout, format: a.format, title: ["Thistlecombe Trade Supply", `Price list ${a.n}, effective 2026-${String((a.n % 9) + 1).padStart(2, "0")}-01`], columns: a.cols.map((c) => col[c]), items, opts: a.opts };
 };
-const LISTS: Spec[] = [
+const LISTS = (): Spec[] => [
   list({ n: 1, format: "pdf-table", layout: "list-table", cols: ["sku", "desc", "cat", "pack", "price", "weight", "lead", "stock"] }),
   list({ n: 2, format: "xlsx", layout: "list-sheet-sections", cols: ["sku", "desc", "pack", "price", "weight", "stock"], price: String, stock: tick, opts: { sections: [{ before: 0, text: "RANGE A" }, { before: 3, text: "RANGE B" }], noise: [{ after: 2, text: "Section count: 3" }, { after: 5, text: "Section count: 3" }] } }),
   list({ n: 3, format: "csv", layout: "list-csv", cols: ["sku", "desc", "cat", "pack", "price", "lead"], price: String, cat: String, heads: { sku: "item_code", desc: "item_name", pack: "per_pack", price: "usd_each" } }),
@@ -120,4 +123,9 @@ const LISTS: Spec[] = [
   list({ n: 10, format: "csv", layout: "list-pipes", cols: ["sku", "desc", "cat", "pack", "price", "weight", "lead", "stock"], weeks: true, price: String, opts: { sep: "|" } }),
 ];
 
-export const SPECS: Spec[] = [...INVOICES, ...SHEETS, ...LISTS];
+const all = (): Spec[] => [...INVOICES(), ...SHEETS(), ...LISTS()];
+export const SPECS: Spec[] = all();
+SHIFT = 1;
+/** The same thirty layouts with other items, other numbers and one more row each. Never part of the golden set. */
+export const TWINS: Spec[] = all().map((s) => ({ ...s, id: `${s.id}-twin` }));
+SHIFT = 0;

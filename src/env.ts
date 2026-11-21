@@ -19,13 +19,20 @@ export function loadEnv(path = resolve(".env")): void {
   }
 }
 
-/** Which model reads: READER_MODE=standin or anthropic; with none set, the real model when a key is there, else the stand-in. */
+/**
+ * Which model reads: READER_MODE=standin or anthropic; with none set, the real model when a key is there, else the stand-in.
+ * READER_MODE=record reads with the real model and saves its answers (READER_RECORDINGS, eval/recordings unless set);
+ * READER_MODE=replay plays those answers back with no key and no call.
+ */
 export async function pickModel(): Promise<Model> {
   loadEnv();
   const mode = (process.env.READER_MODE || "").toLowerCase();
-  if (mode && mode !== "standin" && mode !== "anthropic") throw new Error(`READER_MODE is "${mode}"; it is "standin" or "anthropic".`);
+  const recordings = resolve(process.env.READER_RECORDINGS || "eval/recordings");
+  if (mode === "replay") return (await import("./model/recorded")).replayModel(recordings);
+  if (mode && !["standin", "anthropic", "record"].includes(mode)) throw new Error(`READER_MODE is "${mode}"; it is "standin", "anthropic", "record" or "replay".`);
   const hasKey = !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
-  if (mode === "anthropic" && !hasKey) throw new Error("READER_MODE is anthropic but no key is set. Put ANTHROPIC_API_KEY in .env.");
+  if ((mode === "anthropic" || mode === "record") && !hasKey) throw new Error("READER_MODE is anthropic but no key is set. Put ANTHROPIC_API_KEY in .env.");
   if (mode === "standin" || (!mode && !hasKey)) return (await import("./model/standin")).standInModel();
-  return (await import("./model/anthropic")).anthropicModel();
+  const real = (await import("./model/anthropic")).anthropicModel();
+  return mode === "record" ? (await import("./model/recorded")).recordingModel(real, recordings) : real;
 }
