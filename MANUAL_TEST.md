@@ -44,6 +44,8 @@ Four parts. Part A needs no key and takes a few minutes. Part B needs your key a
    - [ ] Drop any other file of your own. It says, in one sentence, that the stand-in only knows the example files.
    - [ ] Tick "Read sheets and CSVs by a column map". Drop a spreadsheet or CSV of your own. A panel shows its first lines; pick the heading line, tie each field to a heading, and read. Your rows appear, with no key set.
    - [ ] Drop a second file of the same layout. The panel says a saved map is filled in.
+   - [ ] Under "To check", click the line about BW-2003's price ("Call for quote"). In the panel, type a price, your name and a reason, and save. The row now shows your price, marked "corrected by a person", and the line leaves the list.
+   - [ ] Click another price and press "I checked this value". The cell says "checked by a person".
    - [ ] "Download CSV" gives a file.
    - [ ] Stop it with Ctrl-C.
 

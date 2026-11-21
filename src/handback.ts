@@ -76,6 +76,19 @@ function typed(f: Field, v: unknown): { value: Cell["value"] } | { why: string }
  * printed in another unit of the same measure; the raw keeps what was printed, so a conversion is no flag). Not of its type, or in a unit that cannot be
  * converted: stored as none with its raw, and flagged. Pure.
  */
+/**
+ * A VALUE TYPED BY A PERSON (at the command, in the web screen), as its field's type: a number for a number field, true or
+ * false for yes or no, nothing for "none". Words that are not of the type are left as they are, so the check refuses them with
+ * its own reason instead of this guessing what was meant. Pure.
+ */
+export function valueFromText(f: Field, text: string): string | number | boolean | null {
+  const t = text.trim();
+  if (!t || t.toLowerCase() === "none") return null;
+  if (f.type === "number" || f.type === "integer") { const n = Number(t.replace(/,/g, "")); return Number.isFinite(n) ? n : t; }
+  if (f.type === "boolean") return /^(yes|true|y)$/i.test(t) ? true : /^(no|false|n)$/i.test(t) ? false : t;
+  return t;
+}
+
 /** A cell's address as a spreadsheet names it: one to three letters, then the row. Anything else is not kept. Pure. */
 export const cellAddress = (x: unknown): string | undefined => (typeof x === "string" && /^[A-Z]{1,3}[1-9][0-9]{0,6}$/.test(x.trim().toUpperCase()) ? x.trim().toUpperCase() : undefined);
 /** The column's letters for its place, counted from 1 (1 is A, 27 is AA), with the row. Pure. */

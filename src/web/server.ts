@@ -9,6 +9,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { join } from "node:path";
 import { openReader } from "../index";
 import { loadSchema, parseSchema, starterSchemas, type Schema } from "../schema";
+import { valueFromText } from "../handback";
 import { parseMap } from "../mapread";
 import { fingerprintOf, headingKeyOf, pagesOf } from "../pages";
 import { csvLines, splitRow } from "../rowCells";
@@ -56,6 +57,16 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
       const p = url.pathname, name = url.searchParams.get("schema");
       if (req.method === "GET" && p === "/") return send(res, 200, "text/html; charset=utf-8", PAGE);
       if (req.method === "GET" && p === "/api/schemas") return json(res, 200, { model: reader.model, standIn: reader.model.startsWith("stand-in"), schemas: schemas() });
+      // WHAT NEEDS A PERSON'S EYE: every value kept as words with no typed value, and the flags of each file's last read. (The
+      // disagreements are with the rows.) Each is something Reader could not settle by itself and did not guess at.
+      if (req.method === "GET" && p === "/api/review") {
+        const s = schemaOf(name);
+        const kept = reader.rows(s).flatMap((r) => s.fields.filter((f) => r[f.name] == null && r[`${f.name}__raw`] !== "Not stated").map((f) => ({ reading: r._reading_id, key: r._key, row: r[s.key[0]], field: f.name, raw: r[`${f.name}__raw`], file: r[`${f.name}__file`], page: r[`${f.name}__page`] })));
+        const seen = new Set<string>();
+        const flagged = reader.runs(200).filter((r) => r.schema === s.name && !seen.has(String(r.file)) && seen.add(String(r.file))).filter((r) => (r.flags as string[]).length || r.status !== "saved")
+          .map((r) => ({ run: r.id, file: r.file, status: r.status, said: r.failed_why ?? null, flags: r.flags }));
+        return json(res, 200, { kept, flagged, corrections: reader.corrections(s).filter((c) => !c.undoneAt) });
+      }
       if (req.method === "GET" && p === "/api/rows") { const s = schemaOf(name); return json(res, 200, { rows: reader.rows(s), conflicts: reader.conflicts(s) }); }
       // WHERE ONE VALUE CAME FROM: its printed words, its page's text, and what every other reading of that row said for the field.
       if (req.method === "GET" && p === "/api/source") {
@@ -69,6 +80,7 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
           return { file: h.file, source: h.stated_source, kind: h.source_kind, day: h.observed_on, twice: !!h.dup, ...(c ?? { value: null, unit: null, basis: null, raw: "Not stated", page: null }) };
         });
         return json(res, 200, { field, value: row[field] ?? null, unit: row[`${field}__unit`] ?? null, basis: row[`${field}__basis`] ?? null, raw: row[`${field}__raw`] ?? "Not stated", page, file, cell: row[`${field}__cell`] ?? null,
+          key: row._key ?? null, by: row[`${field}__by`] ?? null, isKey: s.key.includes(field), unitShown: row[`${field}__unit`] ?? null,
           pageText: file && page ? reader.store.pageText(file, page) : null, placed: reader.box(s, Number(row._reading_id), field), layout: file && page ? reader.store.runsOf(file, page) : null, sheet: file && page ? reader.store.pageOf(file, page)?.label ?? null : null, readings });
       }
       // A PICTURE OF A PDF'S PAGE, made here from the file as it was given.
@@ -88,6 +100,16 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
       if (req.method === "POST") {
         // A write must carry the page's own header, which another site's form cannot send.
         if (req.headers["x-reader"] !== "1") return json(res, 403, { error: "Not from this screen." });
+        // A PERSON'S OWN WORD ON A VALUE: correct it, confirm it, or take a correction back.
+        if (p === "/api/correct" || p === "/api/confirm" || p === "/api/undo") {
+          const b = JSON.parse((await body(req, 20_000)).toString("utf8")) as { schema?: string; key?: string; field?: string; value?: string; unit?: string; who?: string; why?: string; id?: number };
+          const s = schemaOf(b.schema ?? null);
+          if (p === "/api/undo") { reader.undo(s, Number(b.id)); return json(res, 200, { undone: Number(b.id) }); }
+          const f = s.fields.find((x) => x.name === b.field);
+          if (!f || !b.key) throw new Error("Say which row and which field.");
+          const by = { who: b.who, why: b.why };
+          return json(res, 200, { id: p === "/api/confirm" ? reader.confirm(s, b.key, f.name, by) : reader.correct(s, b.key, f.name, { value: valueFromText(f, String(b.value ?? "")), unit: b.unit || undefined }, by) });
+        }
         if (p === "/api/schema") {
           const s = parseSchema(JSON.parse((await body(req, 200_000)).toString("utf8")));
           if (starterSchemas().includes(s.name)) throw new Error(`"${s.name}" is a starter schema's name. Give yours another name.`);

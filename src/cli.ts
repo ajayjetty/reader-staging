@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "./env";
+import { valueFromText } from "./handback";
 import { openReader, type Reader } from "./index";
 import type { ReadResult } from "./read";
 import { runDetail, writeRunLog } from "./runlog";
@@ -195,9 +196,7 @@ async function main(): Promise<void> {
         if (cmd === "confirm") { console.log(`Confirmed (number ${reader.confirm(schema, flags.key, flags.field, by)}): ${flags.field} of ${flags.key} is marked as checked for as long as this value shows.`); break; }
         if (flags.value === undefined) throw new Error('Say the right value: --value <value> (or "--value none" when the file should state none).');
         const f = schema.fields.find((x) => x.name === flags.field);
-        // The value as its field's type: a number for a number, yes or no for a yes-or-no. Anything that does not fit is left as typed and refused by the check, with the reason.
-        const typed = flags.value.toLowerCase() === "none" ? null : f?.type === "number" || f?.type === "integer" ? (Number.isFinite(Number(flags.value)) ? Number(flags.value) : flags.value)
-          : f?.type === "boolean" ? (/^(yes|true)$/i.test(flags.value) ? true : /^(no|false)$/i.test(flags.value) ? false : flags.value) : flags.value;
+        const typed = f ? valueFromText(f, flags.value) : flags.value;
         const id = reader.correct(schema, flags.key, flags.field, { value: typed, unit: flags.unit, basis: flags.basis }, by);
         console.log(`Corrected (number ${id}): ${flags.field} of ${flags.key} now shows ${typed === null ? "no value" : typed}. Every file's own reading is kept. To take it back: reader undo ${id} --schema ${flags.schema}`);
         break;

@@ -21,6 +21,7 @@ button { cursor:pointer } button.main { background:var(--accent); color:var(--bg
 th { color:var(--soft); font-weight:600 } td small { display:block; color:var(--soft) } td.none { color:var(--soft); font-style:italic } td.kept { color:var(--warn) }
 ul { margin:6px 0; padding-left:20px } li { margin:3px 0 } .ok { color:var(--accent) } .bad { color:var(--bad) } textarea { width:100%; min-height:150px; font:13px/1.4 ui-monospace, monospace }
 details summary { cursor:pointer; color:var(--accent) }
+.tag { display:inline-block; font-size:11px; border:1px solid var(--line); border-radius:999px; padding:0 6px; margin-left:4px; color:var(--accent) } .fix { border-top:1px solid var(--line); margin-top:12px; padding-top:10px } .fix input[type=text] { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 8px; margin:2px 6px 6px 0 }
 td button.v { all:unset; cursor:pointer; display:block; width:100%; border-radius:4px } td button.v:hover { text-decoration:underline } td button.v:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 dialog { background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:0; width:min(680px, calc(100vw - 24px)); max-height:calc(100vh - 24px) } dialog::backdrop { background:rgba(0,0,0,.45) }
 .dhead { display:flex; justify-content:space-between; gap:12px; align-items:start; padding:14px 16px; border-bottom:1px solid var(--line) } .dbody { padding:12px 16px 16px; overflow:auto }
@@ -60,6 +61,8 @@ svg.pg { width:100%; height:auto; background:#fff; border:1px solid var(--line);
 <h2 id="count">Rows</h2>
 <p><button id="csv" type="button">Download CSV</button> <button id="json" type="button">Download JSON</button> <span class="soft">Click a value to see the words as printed and the page they are on.</span></p>
 <div class="card wrap"><table id="rows"><caption class="soft" style="text-align:left;padding:0 0 6px">The rows now showing for this schema</caption><thead></thead><tbody></tbody></table></div>
+<h2 id="reviewtitle">To check</h2>
+<div class="card"><p class="soft">What Reader could not settle by itself and did not guess at. Click one to see where it came from, and to correct or confirm it.</p><ul id="review"></ul></div>
 <h2>Where readings disagree</h2>
 <div class="card"><ul id="conflicts"></ul></div>
 <dialog id="src" aria-labelledby="srctitle"><div class="dhead"><h2 id="srctitle" style="margin:0"></h2><button id="srcclose" type="button">Close</button></div><div class="dbody" id="srcbody"></div></dialog>
@@ -99,11 +102,18 @@ async function show() {
       td.append(b);
       if (v == null && raw && raw !== "Not stated") td.append(el("small", "printed; no typed value"));
       if (basis) td.append(el("small", basis));
+      if (r[f.name + "__by"]) td.append(el("small", r[f.name + "__by"] === "corrected" ? "corrected by a person" : "checked by a person"));
       tr.append(td);
     }
     tr.append(el("td", (r._file || "") + (r._page ? " p." + r._page : "")));
     return tr;
   }));
+  const rev = await api("/api/review?schema=" + encodeURIComponent(s.name));
+  const items = [];
+  for (const k of rev.kept) { const li = el("li"); const b = el("button", k.row + ", " + k.field + ": the file prints \u201c" + k.raw + "\u201d, which is no " + k.field.replace(/_/g, " ") + " (" + k.file + (k.page ? " p." + k.page : "") + ")"); b.type = "button"; b.addEventListener("click", () => source(s, got.rows.find((x) => x._reading_id === k.reading), k.field)); li.append(b); items.push(li); }
+  for (const f of rev.flagged) { const li = el("li", f.file + (f.status !== "saved" ? " (" + f.status + (f.said ? ": " + f.said : "") + ")" : "") + ": " + f.flags.length + " flag" + (f.flags.length === 1 ? "" : "s")); if (f.flags.length) { const d = el("details"); d.append(el("summary", "Show")); const ul = el("ul"); for (const x of f.flags) ul.append(el("li", x)); d.append(ul); li.append(d); } items.push(li); }
+  $("reviewtitle").textContent = "To check (" + (rev.kept.length + rev.flagged.length) + ")";
+  $("review").replaceChildren(...(items.length ? items : [el("li", "Nothing waiting.", "soft")]));
   const said = (x) => String(x.value) + (x.unit ? " " + x.unit : "") + ' ("' + x.raw + '", ' + (x.source ? x.source + ", " : "") + x.file + (x.page ? " p." + x.page : "") + ")";
   $("conflicts").replaceChildren(...(got.conflicts.length ? got.conflicts.map((c) => el("li", c.rowKey + ", " + c.field + ": " + said(c.shown) + " shows, against " + said(c.other) + ". " + c.why + ".")) : [el("li", "None on record.", "soft")]));
 }
@@ -115,6 +125,7 @@ async function source(s, r, field) {
     pair("Stored value", g.value == null ? "none" : String(g.value) + (g.unit ? " " + g.unit : ""));
     if (g.basis) pair("Basis", g.basis);
     pair("Words as printed", g.raw === "Not stated" ? "Not stated in any file read" : g.raw);
+    if (g.by) pair("A person", g.by === "corrected" ? "corrected this value" : "checked this value");
     if (g.file) pair("File", g.file); if (g.sheet) pair("Sheet", g.sheet); if (g.cell) pair("Cell", (g.sheet ? g.sheet + "!" : "") + g.cell); if (g.page) pair(g.sheet ? "Sheet number" : "Page", String(g.page));
     body.replaceChildren(dl);
     // THE PAGE, DRAWN FROM ITS WORDS, WITH THE VALUE BOXED (a PDF only). Not a picture of the page: its text where it sits.
@@ -147,6 +158,24 @@ async function source(s, r, field) {
       body.append(el("p", "Every reading of this row, newest first:", "soft")); const ul = el("ul");
       for (const x of g.readings) ul.append(el("li", (x.value == null ? (x.raw === "Not stated" ? "not stated" : "none, printed \\"" + x.raw + "\\"") : String(x.value) + (x.unit ? " " + x.unit : "") + ", printed \\"" + x.raw + "\\"") + " (" + x.file + (x.page ? " p." + x.page : "") + (x.source ? ", " + x.source : "") + ", " + x.day + (x.twice ? ", second printing in that file" : "") + ")"));
       body.append(ul);
+    }
+    // YOUR OWN WORD ON IT: correct the value, or mark it as checked. Not for the field that says which row this is, nor for a row with no key.
+    if (g.key && !g.isKey) {
+      const fix = el("div", null, "fix"), status = el("span"); status.setAttribute("role", "status");
+      const input = (id, label, hint, value) => { const w = el("label", label + " "); const i = el("input"); i.type = "text"; i.id = id; i.placeholder = hint; i.value = value || ""; w.append(i); return w; };
+      let name = ""; try { name = localStorage.getItem("reader-name") || ""; } catch (e) {}
+      const act = async (path, more) => {
+        const who = $("fixwho").value.trim(); try { localStorage.setItem("reader-name", who); } catch (e) {}
+        try { await api(path, { method: "POST", headers: { "X-Reader": "1", "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ schema: s.name, key: g.key, field: field, who: who, why: $("fixwhy").value.trim() }, more)) }); $("src").close(); await show(); }
+        catch (e) { status.textContent = e.message; }
+      };
+      const save = el("button", "Save my correction", "main"); save.type = "button"; save.addEventListener("click", () => act("/api/correct", { value: $("fixvalue").value, unit: $("fixunit") ? $("fixunit").value.trim() : "" }));
+      const ok = el("button", "I checked this value"); ok.type = "button"; ok.addEventListener("click", () => act("/api/confirm", {}));
+      fix.append(el("p", "If you know better, say so. Your correction shows over every file from then on; every file's own reading is kept.", "soft"), input("fixvalue", "The right value", "none, for no value", ""));
+      const f = s.fields.find((x) => x.name === field); if (f && (f.unit || f.units)) fix.append(input("fixunit", "in", "unit", g.unitShown || f.unit || (f.units || [])[0] || ""));
+      fix.append(input("fixwhy", "Why", "optional", ""), input("fixwho", "Your name", "optional", name), el("br"), save, document.createTextNode(" "));
+      if (g.value != null && g.by !== "confirmed") fix.append(ok, document.createTextNode(" "));
+      fix.append(status); body.append(fix);
     }
   } catch (e) { body.replaceChildren(el("p", e.message, "bad")); }
 }

@@ -71,6 +71,25 @@ test("the web screen: this machine only, writes only from its own page, a file i
     assert.equal((await peekOf("a.pdf", readFileSync(join(FILES, "1-price-list-brindlewick.pdf")) as unknown as string)).mappable, false);
     const badMap = await fetch(`${at}/api/read?schema=price_list&name=mine.csv&map=${encodeURIComponent(JSON.stringify({ schema: "price_list", columns: { nope: "X" } }))}`, { method: "POST", headers: { "X-Reader": "1" }, body: "a,b" });
     assert.match(((await badMap.json()) as { error: string }).error, /names "nope", which is no field/);
+    // A PERSON'S OWN WORD, FROM THE SCREEN: correct, confirm, undo, and the list of what needs an eye.
+    const say = async (path: string, b: object, header = true) => { const r = await fetch(`${at}${path}`, { method: "POST", headers: header ? { "X-Reader": "1" } : {}, body: JSON.stringify(b) }); return { status: r.status, ...((await r.json()) as { id?: number; error?: string }) }; };
+    const review = async () => (await (await fetch(`${at}/api/review?schema=price_list`)).json()) as { kept: Array<{ row: string; field: string; raw: string }>; flagged: Array<{ file: string; flags: string[] }>; corrections: Array<{ id: number; kind: string }> };
+    const before = await review();
+    assert.ok(before.kept.some((k) => k.row === "BW-2003" && k.field === "unit_price" && k.raw === "Call for quote"));
+    assert.ok(before.flagged.some((f) => f.file === "1-price-list-brindlewick.pdf" && f.flags.some((x) => x.includes("shims"))));
+    assert.equal((await say("/api/correct", { schema: "price_list", key: "BW-2003", field: "unit_price", value: "9.5", unit: "usd_per_each" }, false)).status, 403);
+    const fixed = await say("/api/correct", { schema: "price_list", key: "BW-2003", field: "unit_price", value: "9.5", unit: "usd_per_each", who: "Sam", why: "quoted by phone" });
+    assert.equal(fixed.status, 200);
+    const after = ((await (await fetch(`${at}/api/rows?schema=price_list`)).json()) as { rows: Array<Record<string, unknown>> }).rows.find((r) => r.sku === "BW-2003")!;
+    assert.deepEqual([after.unit_price, after.unit_price__by, after.unit_price__file], [9.5, "corrected", "a person's correction"]);
+    // It is no longer a value kept as words, so it leaves the list.
+    assert.ok(!(await review()).kept.some((k) => k.row === "BW-2003" && k.field === "unit_price"));
+    assert.match((await say("/api/correct", { schema: "price_list", key: "BW-2003", field: "unit_price", value: "a lot" })).error ?? "", /That correction cannot be used: unit_price "a lot" is not a number/);
+    assert.match((await say("/api/correct", { schema: "price_list", key: "BW-2003", field: "sku", value: "X" })).error ?? "", /part of the row's key/);
+    assert.equal((await say("/api/confirm", { schema: "price_list", key: "BW-3001", field: "unit_price", who: "Sam" })).status, 200);
+    assert.deepEqual((await review()).corrections.map((c) => c.kind).sort(), ["confirm", "correct"]);
+    assert.equal((await say("/api/undo", { schema: "price_list", id: fixed.id })).status, 200);
+    assert.ok((await review()).kept.some((k) => k.row === "BW-2003" && k.field === "unit_price"));
     assert.equal((await fetch(`${at}/nothing`)).status, 404);
   } finally { await s.close(); }
 });
