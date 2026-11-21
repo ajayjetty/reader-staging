@@ -19,6 +19,12 @@ button { cursor:pointer } button.main { background:var(--accent); color:var(--bg
 th { color:var(--soft); font-weight:600 } td small { display:block; color:var(--soft) } td.none { color:var(--soft); font-style:italic } td.kept { color:var(--warn) }
 ul { margin:6px 0; padding-left:20px } li { margin:3px 0 } .ok { color:var(--accent) } .bad { color:var(--bad) } textarea { width:100%; min-height:150px; font:13px/1.4 ui-monospace, monospace }
 details summary { cursor:pointer; color:var(--accent) }
+td button.v { all:unset; cursor:pointer; display:block; width:100%; border-radius:4px } td button.v:hover { text-decoration:underline } td button.v:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+dialog { background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:0; width:min(680px, calc(100vw - 24px)); max-height:calc(100vh - 24px) } dialog::backdrop { background:rgba(0,0,0,.45) }
+.dhead { display:flex; justify-content:space-between; gap:12px; align-items:start; padding:14px 16px; border-bottom:1px solid var(--line) } .dbody { padding:12px 16px 16px; overflow:auto }
+dl { display:grid; grid-template-columns:max-content 1fr; gap:4px 14px; margin:0 0 10px } dt { color:var(--soft) } dd { margin:0; overflow-wrap:anywhere }
+pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; max-height:260px; font:12.5px/1.45 ui-monospace, monospace; white-space:pre; margin:6px 0 }
+mark { background:#ffd54a; color:#1d1c1a; border-radius:2px; padding:0 1px }
 </style></head><body><main>
 <h1>Reader</h1>
 <p class="soft">Messy files into typed rows. Each value keeps its unit, its basis, the words as printed, and the page and file it came from. A value the file does not state is stored as not stated, never guessed.</p>
@@ -39,10 +45,11 @@ details summary { cursor:pointer; color:var(--accent) }
 </div>
 <div id="log" aria-live="polite"></div>
 <h2 id="count">Rows</h2>
-<p><button id="csv" type="button">Download CSV</button> <button id="json" type="button">Download JSON</button> <span class="soft">Point at a value to see the words as printed, the page and the file.</span></p>
+<p><button id="csv" type="button">Download CSV</button> <button id="json" type="button">Download JSON</button> <span class="soft">Click a value to see the words as printed and the page they are on.</span></p>
 <div class="card wrap"><table id="rows"><caption class="soft" style="text-align:left;padding:0 0 6px">The rows now showing for this schema</caption><thead></thead><tbody></tbody></table></div>
 <h2>Where readings disagree</h2>
 <div class="card"><ul id="conflicts"></ul></div>
+<dialog id="src" aria-labelledby="srctitle"><div class="dhead"><h2 id="srctitle" style="margin:0"></h2><button id="srcclose" type="button">Close</button></div><div class="dbody" id="srcbody"></div></dialog>
 </main><script>
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = String(text); if (cls) e.className = cls; return e; };
@@ -71,10 +78,13 @@ async function show() {
     const tr = el("tr");
     for (const f of s.fields) {
       const v = r[f.name], raw = r[f.name + "__raw"], unit = r[f.name + "__unit"], basis = r[f.name + "__basis"];
-      const td = v == null ? (raw && raw !== "Not stated" ? el("td", raw, "kept") : el("td", "not stated", "none")) : el("td", String(v) + (unit ? " " + unit : ""));
+      const td = el("td", null, v == null ? (raw && raw !== "Not stated" ? "kept" : "none") : "");
+      const b = el("button", v == null ? (raw && raw !== "Not stated" ? raw : "not stated") : String(v) + (unit ? " " + unit : ""), "v"); b.type = "button";
+      b.setAttribute("aria-label", f.name + " of " + (r[s.key[0]] ?? "this row") + ": " + b.textContent + ". Show where it came from.");
+      b.addEventListener("click", () => source(s, r, f.name));
+      td.append(b);
       if (v == null && raw && raw !== "Not stated") td.append(el("small", "printed; no typed value"));
       if (basis) td.append(el("small", basis));
-      td.title = raw === "Not stated" ? "Not stated in any file read" : 'Printed as "' + raw + '"' + (r[f.name + "__page"] ? ", page " + r[f.name + "__page"] : "") + (r[f.name + "__file"] ? ", " + r[f.name + "__file"] : "");
       tr.append(td);
     }
     tr.append(el("td", (r._file || "") + (r._page ? " p." + r._page : "")));
@@ -83,6 +93,32 @@ async function show() {
   const said = (x) => String(x.value) + (x.unit ? " " + x.unit : "") + ' ("' + x.raw + '", ' + (x.source ? x.source + ", " : "") + x.file + (x.page ? " p." + x.page : "") + ")";
   $("conflicts").replaceChildren(...(got.conflicts.length ? got.conflicts.map((c) => el("li", c.rowKey + ", " + c.field + ": " + said(c.shown) + " shows, against " + said(c.other) + ". " + c.why + ".")) : [el("li", "None on record.", "soft")]));
 }
+async function source(s, r, field) {
+  const body = $("srcbody"); $("srctitle").textContent = field + " of " + (r[s.key[0]] ?? "this row"); body.replaceChildren(el("p", "Looking ...", "soft")); $("src").showModal();
+  try {
+    const g = await api("/api/source?schema=" + encodeURIComponent(s.name) + "&reading=" + encodeURIComponent(r._reading_id) + "&field=" + encodeURIComponent(field));
+    const dl = el("dl"); const pair = (k, v) => { dl.append(el("dt", k), el("dd", v)); };
+    pair("Stored value", g.value == null ? "none" : String(g.value) + (g.unit ? " " + g.unit : ""));
+    if (g.basis) pair("Basis", g.basis);
+    pair("Words as printed", g.raw === "Not stated" ? "Not stated in any file read" : g.raw);
+    if (g.file) pair("File", g.file); if (g.page) pair("Page", String(g.page));
+    body.replaceChildren(dl);
+    if (g.pageText) {
+      body.append(el("p", "Page " + g.page + " of " + g.file + ", as it was read:", "soft"));
+      const pre = el("pre"); pre.tabIndex = 0; const at = g.raw && g.raw !== "Not stated" ? g.pageText.indexOf(g.raw) : -1;
+      if (at < 0) { pre.textContent = g.pageText; if (g.raw !== "Not stated") body.append(el("p", "These exact words are not on the page as one run of text; the value was read from this page.", "soft")); }
+      else { const m = el("mark", g.raw); pre.append(g.pageText.slice(0, at), m, g.pageText.slice(at + g.raw.length)); setTimeout(() => m.scrollIntoView({ block: "center" }), 0); }
+      body.append(pre);
+    }
+    if (g.readings.length > 1) {
+      body.append(el("p", "Every reading of this row, newest first:", "soft")); const ul = el("ul");
+      for (const x of g.readings) ul.append(el("li", (x.value == null ? (x.raw === "Not stated" ? "not stated" : "none, printed \\"" + x.raw + "\\"") : String(x.value) + (x.unit ? " " + x.unit : "") + ", printed \\"" + x.raw + "\\"") + " (" + x.file + (x.page ? " p." + x.page : "") + (x.source ? ", " + x.source : "") + ", " + x.day + (x.twice ? ", second printing in that file" : "") + ")"));
+      body.append(ul);
+    }
+  } catch (e) { body.replaceChildren(el("p", e.message, "bad")); }
+}
+$("srcclose").addEventListener("click", () => $("src").close());
+$("src").addEventListener("click", (e) => { if (e.target === $("src")) $("src").close(); });
 async function send(files) {
   const s = current(); if (!s) return;
   for (const f of files) {

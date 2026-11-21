@@ -50,6 +50,20 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
       if (req.method === "GET" && p === "/") return send(res, 200, "text/html; charset=utf-8", PAGE);
       if (req.method === "GET" && p === "/api/schemas") return json(res, 200, { model: reader.model, standIn: reader.model.startsWith("stand-in"), schemas: schemas() });
       if (req.method === "GET" && p === "/api/rows") { const s = schemaOf(name); return json(res, 200, { rows: reader.rows(s), conflicts: reader.conflicts(s) }); }
+      // WHERE ONE VALUE CAME FROM: its printed words, its page's text, and what every other reading of that row said for the field.
+      if (req.method === "GET" && p === "/api/source") {
+        const s = schemaOf(name), field = url.searchParams.get("field") ?? "";
+        if (!s.fields.some((f) => f.name === field)) throw new Error(`"${field}" is no field of ${s.name}.`);
+        const row = reader.rows(s).find((r) => String(r._reading_id) === url.searchParams.get("reading"));
+        if (!row) throw new Error("That row is not in the table any more. Load the page again.");
+        const file = (row[`${field}__file`] as string | null) ?? null, page = (row[`${field}__page`] as number | null) ?? null;
+        const readings = row._key == null ? [] : reader.history(s, String(row._key)).map((h) => {
+          const c = (h.cells as Record<string, { value: unknown; unit: string | null; basis: string | null; raw: string; page: number | null }>)[field];
+          return { file: h.file, source: h.stated_source, kind: h.source_kind, day: h.observed_on, twice: !!h.dup, ...(c ?? { value: null, unit: null, basis: null, raw: "Not stated", page: null }) };
+        });
+        return json(res, 200, { field, value: row[field] ?? null, unit: row[`${field}__unit`] ?? null, basis: row[`${field}__basis`] ?? null, raw: row[`${field}__raw`] ?? "Not stated", page, file,
+          pageText: file && page ? reader.store.pageText(file, page) : null, readings });
+      }
       if (req.method === "GET" && p === "/api/export") {
         const s = schemaOf(name), format = url.searchParams.get("format") === "json" ? "json" : "csv";
         return send(res, 200, format === "json" ? "application/json; charset=utf-8" : "text/csv; charset=utf-8", reader.export(s, format), { "Content-Disposition": `attachment; filename="${s.name}.${format}"` });

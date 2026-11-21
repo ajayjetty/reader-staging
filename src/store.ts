@@ -241,6 +241,12 @@ export class Store {
       .all(schema.name, rowKey) as Array<Record<string, unknown>>).map((r) => ({ ...r, cells: JSON.parse(String(r.cells)), extras: JSON.parse(String(r.extras)) }));
   }
 
+  /** The text of one page of a file, as it was read (the newest file of that name). Null when it is not on file. */
+  pageText(fileName: string, pageNo: number): string | null {
+    const r = this.db.prepare("SELECT p.text FROM pages p JOIN documents d ON d.id = p.doc_id WHERE d.name = ? AND p.page_no = ? ORDER BY d.id DESC LIMIT 1").get(fileName, pageNo) as { text: string } | undefined;
+    return r?.text ?? null;
+  }
+
   hold(runId: number, docId: number, schema: Schema, payload: unknown): void {
     this.db.prepare("INSERT OR REPLACE INTO held (run_id, doc_id, schema, payload) VALUES (?, ?, ?, ?)").run(runId, docId, schema.name, JSON.stringify(payload));
   }

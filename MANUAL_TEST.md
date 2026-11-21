@@ -39,7 +39,7 @@ Four parts. Part A needs no key and takes a few minutes. Part B needs your key a
 
    Open `http://127.0.0.1:4380`.
    - [ ] A yellow note says the stand-in model is reading.
-   - [ ] The table shows 24 rows. Pointing at a price shows the words as printed, the page and the file.
+   - [ ] The table shows 24 rows. Clicking a price opens a panel with the words as printed, the file, the page, the page's text with those words marked, and the other readings of that row. It fits a phone-width window.
    - [ ] Drop `examples/files/3-price-survey.pdf` on the box. It says "Finished" and "read before".
    - [ ] Drop any other file of your own. It says, in one sentence, that the stand-in only knows the example files.
    - [ ] "Download CSV" gives a file.

@@ -12,7 +12,10 @@ test("the web screen: this machine only, writes only from its own page, a file i
   try {
     const page = await fetch(at);
     assert.equal(page.status, 200);
-    assert.match(await page.text(), /<title>Reader<\/title>/);
+    const html = await page.text();
+    assert.match(html, /<title>Reader<\/title>/);
+    // The page's own script is whole JavaScript (a slip in it leaves a blank screen and no other test would see it).
+    assert.doesNotThrow(() => new Function(`return async () => {${/<script>([\s\S]*)<\/script>/.exec(html)![1]}}`));
     assert.match(page.headers.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
     const schemas = await (await fetch(`${at}/api/schemas`)).json() as { standIn: boolean; schemas: Array<{ name: string }> };
     assert.equal(schemas.standIn, true);
@@ -34,6 +37,13 @@ test("the web screen: this machine only, writes only from its own page, a file i
     assert.match(((await (await post(JSON.stringify({ name: "price_list", row: "r", key: ["a"], fields: [{ name: "a", type: "text" }] }))).json()) as { error: string }).error, /starter schema's name/);
     assert.equal((await fetch(`${at}/api/rows?schema=mine`)).status, 200);
     assert.equal((await fetch(`${at}/api/rows?schema=nope`)).status, 400);
+    // Where one value came from: its words, its page's text, the other readings.
+    const row = rows.rows.find((r) => r.sku === "QH-0301") as unknown as { _reading_id: number };
+    const src = await (await fetch(`${at}/api/source?schema=price_list&reading=${row._reading_id}&field=unit_price`)).json() as { value: number; raw: string; page: number; file: string; pageText: string; readings: unknown[] };
+    assert.deepEqual([src.value, src.raw, src.page, src.file, src.readings.length], [1204.5, "$1,204.50", 1, "2-stock-export-quorrin.xlsx", 1]);
+    assert.ok(src.pageText.includes(src.raw));
+    assert.equal((await fetch(`${at}/api/source?schema=price_list&reading=${row._reading_id}&field=nope`)).status, 400);
+    assert.equal((await fetch(`${at}/api/source?schema=price_list&reading=0&field=sku`)).status, 400);
     assert.equal((await fetch(`${at}/nothing`)).status, 404);
   } finally { await s.close(); }
 });

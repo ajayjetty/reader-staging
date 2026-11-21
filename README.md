@@ -119,7 +119,7 @@ It reads PDF (with a text layer), `.xlsx`, `.xlsm`, `.csv`, `.tsv`, `.txt`, `.md
 
 **As a command.** `npm run reader -- help` lists everything: `read`, `rows`, `export`, `conflicts`, `history`, `runs`, `release`, `schemas`, `serve`, `demo`.
 
-**As a web screen.** `npm run serve`, then open `http://127.0.0.1:4380`. Pick a schema, drop files, point at a value to see the printed words, the page and the file. It answers on your own machine only.
+**As a web screen.** `npm run serve`, then open `http://127.0.0.1:4380`. Pick a schema, drop files, click a value to see the printed words marked on the text of their page, and every other reading of that row. It answers on your own machine only.
 
 **As a library.**
 
