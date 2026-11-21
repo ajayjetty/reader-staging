@@ -54,7 +54,8 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `TASKS.md` 069, 070, 072, 079: a person can correct a value (`reader correct`); the correction shows over every file from then on, is kept with who, when and why, never changes a reading, and can be undone. A person can confirm a value (`reader confirm`). Each field says whether it is corrected or confirmed (`<field>__by`).
 - `TASKS.md` 071 and 073: in the web screen, a "To check" list of what Reader could not settle (values kept as words, flags of each file's last read); click one to see its source and correct or confirm it there. Checked in a browser at desktop and phone width.
 - `TASKS.md` 074 and 080: a disagreement can be settled by choosing which file's value shows (`reader settle`, or a button beside each disagreement in the web screen); a report of everything a person changed (`reader corrections --format csv`).
-- 88 tests pass.
+- `TASKS.md` 086, 087, 090 to 093, 098, 101, 102: repeated reports as one table over time. `reader series` gives one row per key per date (wide or long), `reader gaps` says where it has holes and fills none, `reader diff` says what changed between two dates. A worked example reads a made-up year of monthly lists with no key (`npm run example:year`); `docs/ANALYSIS.md` says what the data set is and is not.
+- 92 tests pass.
 
 ## Not proven
 
@@ -77,7 +78,9 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-52 of the 200 tasks are ticked. Next, in order, of those that need no key: month 6's series export, which turns repeated reports into one typed table over time: 086 (one row per key per date), 087 (two readings of one key on one date), 089 (query the store with DuckDB), 090 (wide and long shapes), 091 and 092 (a made-up 12-month series, read end to end), 093 (missing months reported, never filled), 098 (what changed between two months). Left in month 5: 075 (review page by page instead of holding a whole file), 081 to 083 (comments, bulk accept, an accessibility pass). 057 needs a model to prove and is skipped; 076 to 078 need real reads.
+61 of the 200 tasks are ticked. Next, in order, of those that need no key: 094 (a schema that changed between months: detect and report), 100 (dates as periods, and the dates to expect), 099 (a change report in the web screen), then 075, 081 to 083 in month 5 (review page by page, comments, bulk accept, an accessibility pass), then month 8's queue and watch folder (120, 121).
+
+**Cannot be proven on this machine** (no data-frame library, no DuckDB, no Python packages; nothing was installed for them): 088 (Parquet), 089 (DuckDB), 095 to 097 (loaders, a validation schema, a worked panel analysis). 057 needs a model; 076 to 078 need real reads.
 
 **Needs the owner's decision:** 035 and 036 (a reader for old `.xls` files: the one on the npm registry has two open high-severity advisories; see the task). 046 and 056 are partly done (see each task).
 

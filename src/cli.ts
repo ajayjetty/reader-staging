@@ -20,6 +20,11 @@ const HELP = `reader: messy files into typed rows
          [--log <folder>]                       write a dated record of each read (no values, no text of the file)
   reader rows --schema <s>                      the rows now showing
   reader export --schema <s> --format csv|json  the rows out [--plain: values only] [--out <file>]
+  reader series --schema <s> [--shape wide|long] [--every-reading] [--format csv|json] [--out <file>]
+                                                repeated reports as one table over time: one row per key per date
+  reader gaps --schema <s>                      where that series has holes (reported, never filled)
+  reader diff --schema <s> [--from <date>] [--to <date>]
+                                                what changed between two dates (the last two unless said)
   reader conflicts --schema <s>                 where two readings of one row disagree, and which shows
   reader history --schema <s> --key <key>       every reading of one row
   reader correct --schema <s> --key <key> --field <f> --value <v> [--unit <u>] [--who <name>] [--why "<reason>"]
@@ -202,6 +207,31 @@ async function main(): Promise<void> {
         const typed = f ? valueFromText(f, flags.value) : flags.value;
         const id = reader.correct(schema, flags.key, flags.field, { value: typed, unit: flags.unit, basis: flags.basis }, by);
         console.log(`Corrected (number ${id}): ${flags.field} of ${flags.key} now shows ${typed === null ? "no value" : typed}. Every file's own reading is kept. To take it back: reader undo ${id} --schema ${flags.schema}`);
+        break;
+      }
+      case "series": {
+        const o = { sameDay: flags["every-reading"] === "true" ? ("all" as const) : ("one" as const) };
+        const out = flags.format === "json" ? JSON.stringify(reader.series(schema, o), null, 1) + "\n" : reader.seriesCsv(schema, flags.shape === "long" ? "long" : "wide", o);
+        if (flags.out) { writeFileSync(flags.out, out); console.log(`Wrote ${flags.out}`); } else process.stdout.write(out);
+        break;
+      }
+      case "gaps": {
+        const g = reader.gaps(schema);
+        console.log(`${g.dates.length} date${g.dates.length === 1 ? "" : "s"} on file: ${g.dates.join(", ") || "none"}.`);
+        for (const m of g.missing) console.log(`${m.key}: listed from ${m.first} to ${m.last}, but not on ${m.absent.join(", ")}`);
+        if (!g.missing.length) console.log("No row is missing between its first and last date.");
+        if (g.notInLatest.length) console.log(`Not in the latest file (gone, or left out; the files do not say which): ${g.notInLatest.join(", ")}`);
+        if (g.newInLatest.length) console.log(`New in the latest file: ${g.newInLatest.join(", ")}`);
+        console.log("Nothing is filled in: a missing month stays missing.");
+        break;
+      }
+      case "diff": {
+        const d = reader.diff(schema, flags.from, flags.to);
+        console.log(`From ${d.from} to ${d.to}: ${d.appeared.length} appeared, ${d.gone.length} no longer listed, ${d.changed.length} value${d.changed.length === 1 ? "" : "s"} changed, ${d.unchanged} row${d.unchanged === 1 ? "" : "s"} the same.`);
+        if (d.appeared.length) console.log(`Appeared: ${d.appeared.join(", ")}`);
+        if (d.gone.length) console.log(`No longer listed: ${d.gone.join(", ")}`);
+        const say = (v: unknown) => (v == null ? "not stated" : String(v));
+        for (const c of d.changed) console.log(`${c.key} ${c.field}: ${say(c.from)} to ${say(c.to)}${c.unit ? ` ${c.unit}` : ""}${c.by != null ? ` (${c.by > 0 ? "+" : ""}${c.by}${c.share != null ? `, ${c.share > 0 ? "+" : ""}${Math.round(c.share * 1000) / 10}%` : ""})` : ""}`);
         break;
       }
       case "settle": {

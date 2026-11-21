@@ -92,13 +92,13 @@ That is this case, on four made-up files.
 
 **In.** The same supplier's list, or the same inspection sheet, every month.
 
-**Out, today.** Every reading is kept with the date the document states (`readings` table). A row's history is one call.
+**Out, today.** `reader series` gives one typed row per item per date, wide or long, as CSV; `reader gaps` reports missing months and fills none; `reader diff` says what changed between two dates. Run it on a made-up year: `npm run example:year`.
 
-**Out, on the roadmap for May 2027.** One typed row per item per date, as Parquet, ready for pandas, Polars or DuckDB, with missing months reported and never filled. With that, questions such as "does lead time move with price, within an item, over the year" can be asked with a panel model. `docs/STATE-OF-THE-ART.md` section 5 names the libraries and what is and is not built.
+**Not built.** Parquet output, loaders for data-frame tools and a worked panel analysis. They could not be run on the machine this was built on, so they are not claimed. `docs/ANALYSIS.md` says what the data set can and cannot support.
 
 **A caution that goes with this use.** A data set made this way shows that two things moved together in the reports that were read. It does not show why.
 
-**Proven today:** two months of one list read into one table with the change recorded (example files 1 and 4). The series export and the analysis example: not built.
+**Proven today:** a made-up year of monthly lists read by column maps into a series of 69 rows, every one checked against what the supplier listed (`test/series.test.ts`). With a model on PDFs: not run.
 
 ---
 

@@ -209,6 +209,30 @@ That disagreement is then marked as settled by you. If a file read later states 
 
 A correction is checked like any other value (a price must be a number, in a unit the field takes) and refused with the reason when it does not fit. `reader corrections` lists them all (`--format csv` gives a report to sign off); `reader undo <number>` takes one back. In the table and the exports, each field says whether a person corrected or confirmed it (`<field>__by`). A confirmation holds for as long as the same value shows; if a newer file shows another, the mark comes off and that is recorded.
 
+## The same report every month
+
+Read the same kind of report again and again, and Reader keeps every reading. Three commands turn that into something you can analyse:
+
+```bash
+npm run reader -- series --schema price_list --out series.csv
+```
+
+One row per item per date, as the files stated it: typed, one unit per field. `--shape long` gives one line per field.
+
+```bash
+npm run reader -- gaps --schema price_list
+```
+
+Where the series has holes: an item listed in January and March and not in February. Holes are reported. They are never filled.
+
+```bash
+npm run reader -- diff --schema price_list
+```
+
+What changed between the last two dates (or any two): what appeared, what is no longer listed, which values moved and by how much.
+
+A worked example reads a made-up year of one supplier's monthly lists, layout change and missing month included: `npm run example:year` ([what it shows](docs/examples/a-year-of-reports/)). What the data set is, and what it cannot support, is in [docs/ANALYSIS.md](docs/ANALYSIS.md).
+
 ## Where the rows go
 
 - **A database table.** A local SQLite file at `.reader/reader.db`. Each schema gets a table `rows_<name>`: one row per key, a typed column per field, and beside each field `__unit`, `__basis`, `__raw`, `__page`, `__cell` (for a value from a sheet or a CSV) `__file`, and `__by` (set when a person corrected or confirmed it). Any SQLite tool can query it.

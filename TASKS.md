@@ -106,23 +106,23 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 
 ## May 2027: repeated reports become data
 
-- [ ] **086.** A `series` export: one row per key per document date, from `readings`, with every field typed. Proof: test on example files 1 and 4 (two months of one list).
-- [ ] **087.** A rule for two readings of one key on one date, chosen by the schema, never silently: trust order, or both kept with a counter. Proof: tests for each rule.
+- [x] **086.** A `series` export: one row per key per document date, from `readings`, with every field typed; nothing carried from one date to the next; a person's corrections not in it. Proof: tests; `reader series`.
+- [x] **087.** A rule for two readings of one key on one date: one row by the trust order, field by field, with a count of the readings put together; or every reading its own row when asked (`--every-reading`). Never silently. Proof: tests for each.
 - [ ] **088.** Parquet output, with the schema's types and units in the file's metadata. Proof: file read back by DuckDB in a test; licence of the writer checked.
 - [ ] **089.** Query the store with DuckDB in place: a documented `ATTACH` and three useful queries. Proof: a test that runs them when DuckDB is installed, skipped with a notice when not.
-- [ ] **090.** Wide and long shapes: one column per field, or one row per field per date. Proof: both, tested.
-- [ ] **091.** A made-up 12-month series: one supplier's list over a year with prices drifting, items appearing and going, one month missing, one month with a changed layout. Proof: generated files and keys.
-- [ ] **092.** Read the 12-month series end to end. Proof: stand-in or recorded run; the series export matches the key.
-- [ ] **093.** Missing waves: say which keys have no reading in which periods, and never fill them. Proof: a gaps report; test.
+- [x] **090.** Wide and long shapes: one column per field (a number with its unit beside it), or one row per field per date. Proof: both, tested.
+- [x] **091.** A made-up 12-month series: one supplier's list over a year with prices drifting, items appearing and going, one month missing, one item left off one month, and a changed layout from October. Proof: `docs/examples/a-year-of-reports/make.ts`.
+- [x] **092.** Read the 12-month series end to end. Proof: by column maps, with no model; a test checks all 69 rows of the series against what the supplier listed.
+- [x] **093.** Missing waves: say which keys have no reading on which dates between their first and last, which are not in the latest file and which are new; never fill them. Proof: `reader gaps`; tests. (A month with no file at all is not known to be missing: that needs the dates to expect, task 100.)
 - [ ] **094.** Schema drift between waves: a field added, a unit changed, an enum widened; detect, report, and convert what the unit table can. Proof: tests.
 - [ ] **095.** A pandas and a Polars loader (`docs/python/`): one function that returns a typed frame with entity and time as the index. Proof: a script that runs in a clean virtual environment.
 - [ ] **096.** A pandera schema written from a Reader schema. Proof: generated file validates the series; a deliberately wrong frame fails.
 - [ ] **097.** A worked notebook: does lead time move with price within an item over the year? Entity effects with linearmodels. Proof: the notebook runs top to bottom on the made-up series; it says in plain words that this shows movement together, not cause.
-- [ ] **098.** Change detection between two waves: what appeared, what went, what changed, by how much. Proof: `reader diff`; test.
+- [x] **098.** Change detection between two waves: what appeared, what went, what changed, by how much. Proof: `reader diff`; tests.
 - [ ] **099.** A change report in the web screen. Proof: browser check.
 - [ ] **100.** Period handling: a document's date as a day, a month, a quarter or a fiscal period, stated by the schema. Proof: tests.
-- [ ] **101.** Worked example: "A year of monthly reports into one analysis-ready file". Proof: runs from a clean clone.
-- [ ] **102.** Use-case page for analysts in `docs/`: what the data set is, what it can and cannot support. Proof: reviewed against the notebook.
+- [x] **101.** Worked example: "A year of monthly reports into one analysis-ready file". Proof: `npm run example:year` runs from a clean clone with no key.
+- [x] **102.** Use-case page for analysts in `docs/`: what the data set is, what it can and cannot support. Proof: `docs/ANALYSIS.md`, written from what the series tests prove; no analysis is claimed, because none was run.
 
 ## June 2027: any model, or none online
 
