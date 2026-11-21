@@ -92,6 +92,8 @@ export const ADDED_COLUMNS: ReadonlyArray<readonly [string, string, string]> = [
   ["pages", "label", "TEXT"],
   ["readings", "superseded_at", "TEXT"],
   ["corrections", "request", "TEXT"],
+  ["corrections", "undone_by", "TEXT"],
+  ["corrections", "undone_request", "TEXT"],
 ];
 
 export class Store {
@@ -425,8 +427,8 @@ export class Store {
     return corrections.comments(this, schema, rowKey, field);
   }
   /** In store/corrections.ts. */
-  undoCorrection(schema: Schema, id: number): void {
-    return corrections.undoCorrection(this, schema, id);
+  undoCorrection(schema: Schema, id: number, by: By = {}): void {
+    return corrections.undoCorrection(this, schema, id, by);
   }
   /** In store/corrections.ts. */
   corrections(schema: Schema): Array<{
@@ -444,6 +446,7 @@ export class Store {
     /** The request that asked for it; none where none was named. */
     request: string | null;
     undoneAt: string | null;
+    undoneBy: string | null;
   }> {
     return corrections.corrections(this, schema);
   }

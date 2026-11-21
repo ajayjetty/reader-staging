@@ -244,7 +244,7 @@ export async function serve(
           };
           const s = schemaOf(b.schema ?? null);
           if (p === "/api/undo") {
-            reader.undo(s, Number(b.id));
+            reader.undo(s, Number(b.id), { who: b.who, request });
             return json(res, 200, { undone: Number(b.id) });
           }
           if (p === "/api/comment")

@@ -48,7 +48,11 @@ export type Reader = {
   /** Every undisputed value of one file confirmed in one go; the rest are returned for a person to look at. */ confirmFile: Store["confirmFile"];
   /** A note left on a value. */ comment: Store["comment"];
   /** The notes left on values. */ comments: Store["comments"];
-  /** A correction or confirmation taken back. */ undo: (schema: Schema, id: number) => void;
+  /** A correction or confirmation taken back; who took it back is kept on it. */ undo: (
+    schema: Schema,
+    id: number,
+    by?: { who?: string; request?: string },
+  ) => void;
   /** Every correction and confirmation, newest first. */ corrections: Store["corrections"];
   /** Repeated reports as one table over time: one row per key per date, as the files stated it. */ series: (
     schema: Schema,
@@ -108,7 +112,7 @@ export async function openReader(opts: { dataDir?: string; model?: Model } = {})
     confirmFile: (schema, file, by) => store.confirmFile(schema, file, by),
     comment: (schema, key, field, said, who) => store.comment(schema, key, field, said, who),
     comments: (schema, key, field) => store.comments(schema, key, field),
-    undo: (schema, id) => store.undoCorrection(schema, id),
+    undo: (schema, id, by) => store.undoCorrection(schema, id, by),
     corrections: (schema) => store.corrections(schema),
     series: (schema, o) => seriesOf(store, schema, o),
     seriesCsv: (schema, shape, o) => seriesCsv(schema, seriesOf(store, schema, o), shape),

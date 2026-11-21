@@ -41,7 +41,7 @@ What a person deciding whether to adopt this should read before anything else.
 | F5 No double send | Does not apply | Nothing is sent to a person |
 | H2 Secrets from the environment | Pass | One tracked `.env` file, the example, with a name and no value |
 | I3 One lockfile | Pass | `package-lock.json`; CI installs with `npm ci` |
-| J1 Audit log of changes | **Partly** | A correction keeps the old value, the new value, who, why, when and (since this audit began) the id of the request that asked: one per call from the web screen, one per run of the command. A re-read keeps the earlier readings. Still missing: an undo records when, not who or which request; and who is whatever name the person typed, because there are no accounts to check it against |
+| J1 Audit log of changes | **Partly** | A correction keeps the old value, the new value, who, why, when and (since this audit began) the id of the request that asked: one per call from the web screen, one per run of the command. An undo records when, who and the request. A re-read keeps the earlier readings. What remains is not a gap in the log but in what it can vouch for: who is whatever name the person typed, because there are no accounts to check it against |
 | J2 Model calls recorded | Pass, unproven on a real call | Every run stores tokens, calls, time and an estimated cost; `reader runs` prints them. No real call has been made, so the figures have only been seen from tests |
 | J4 Limits written; nothing cut | Pass | `quality/LIMITS.md`; a 20,000 row read stored whole. Listing the limits found `reader rows` dropping fields past the eighth without a word (fixed) |
 | K1 Old rows readable | Pass | A store built from the first commit's tables opens, keeps its rows and takes new reads; in CI. No release exists yet to upgrade from |
@@ -113,5 +113,5 @@ In commit order, each with its test: readings deleted on a re-read are now kept 
 3. Done since the audit began: `src/store.ts` split behind the same boundary. Still open: the 240-line `projection` function.
 4. Done since the audit began: a health endpoint, and a test that a stuck call ends with a clear sentence.
 5. Run an accessibility checker and fetch the links to the web; record the results (M1, L5). `knip` and the check of links inside the repository are done and in CI.
-6. Done since the audit began: a request id on corrections; CI runs `setup.sh` from nothing. Still open: who undid a correction (J1).
+6. Done since the audit began: a request id on corrections; CI runs `setup.sh` from nothing. Also done: who took a correction back.
 7. Owner's steps, which no build lane can do: a key for this project and the first recorded real-model run (C6, D2, and every "unproven for a real model" above); the real-name sweep (H4); `gitleaks` before any publishing (H1).

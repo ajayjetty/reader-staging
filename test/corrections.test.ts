@@ -332,7 +332,7 @@ test("task 080: what a person changed, as a report: one line each, with what it 
   );
   reader.correct(PARTS, "A-2", "price", { value: 4.5, unit: "usd_per_each" }, { who: "=Lee" });
   reader.confirm(PARTS, "A-1", "weight", { who: "Sam" });
-  reader.undo(PARTS, reader.corrections(PARTS)[0].id);
+  reader.undo(PARTS, reader.corrections(PARTS)[0].id, { who: "Ana" });
   reader.close();
   const schemaFile = join(dir, "parts.json");
   (await import("node:fs")).writeFileSync(schemaFile, JSON.stringify(PARTS));
@@ -344,10 +344,12 @@ test("task 080: what a person changed, as a report: one line each, with what it 
   const lines = out.trim().split("\n");
   assert.equal(
     lines[0],
-    "number,when,who,what,row,field,was,was_printed_as,now,unit,chosen_from_file,why,undone_at,request",
+    "number,when,who,what,row,field,was,was_printed_as,now,unit,chosen_from_file,why,undone_at,undone_by,request",
   );
   // The request that asked for a change is its last column; a change made with none named has none, not a made-up one.
-  assert.ok(lines[3].endsWith(",made-up-request-7") && lines[2].endsWith(",") && lines[2].split(",").length === 14);
+  assert.ok(lines[3].endsWith(",made-up-request-7") && lines[2].endsWith(",") && lines[2].split(",").length === 15);
+  // Taking a correction back is a change too: the report says when and who.
+  assert.deepEqual([lines[1].split(",")[13], lines[2].split(",")[13]], ["Ana", ""]);
   assert.equal(lines.length, 4);
   const cells = lines.slice(1).map((l) => l.split(","));
   // Newest first: the confirmation (undone), the correction, the choice between files.

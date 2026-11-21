@@ -270,14 +270,17 @@ export function comments(
 }
 
 /** A correction or confirmation taken back. It stays on the record, marked as undone; the row goes back to what the files say. */
-export function undoCorrection(s: Store, schema: Schema, id: number): void {
+export function undoCorrection(s: Store, schema: Schema, id: number, by: By = {}): void {
   const c = s.db
     .prepare("SELECT row_key, undone_at FROM corrections WHERE id = ? AND schema = ?")
     .get(id, schema.name) as { row_key: string; undone_at: string | null } | undefined;
   if (!c) throw new Error(`There is no correction ${id} for ${schema.name}.`);
   if (c.undone_at) throw new Error(`Correction ${id} was already undone.`);
   s.inOneTransaction(() => {
-    s.db.prepare("UPDATE corrections SET undone_at = ? WHERE id = ?").run(new Date().toISOString(), id);
+    // Taking a correction back is itself a change by a person: when, who, and the request that asked are kept on it.
+    s.db
+      .prepare("UPDATE corrections SET undone_at = ?, undone_by = ?, undone_request = ? WHERE id = ?")
+      .run(new Date().toISOString(), (by.who ?? "").trim() || "a person", (by.request ?? "").trim() || null, id);
     projection(s, schema, -1, []).key(c.row_key);
   });
 }
@@ -301,6 +304,8 @@ export function corrections(
   /** The request that asked for it; none on a change made before requests were recorded, or by a caller that named none. */
   request: string | null;
   undoneAt: string | null;
+  /** Who took it back; none while it stands, and none on one taken back before this was recorded. */
+  undoneBy: string | null;
 }> {
   return (
     s.db.prepare("SELECT * FROM corrections WHERE schema = ? ORDER BY id DESC").all(schema.name) as Array<
@@ -322,6 +327,7 @@ export function corrections(
       at: String(r.at),
       request: (r.request as string | null) ?? null,
       undoneAt: (r.undone_at as string | null) ?? null,
+      undoneBy: (r.undone_by as string | null) ?? null,
     };
   });
 }

@@ -46,7 +46,8 @@ const HELP = `reader: messy files into typed rows
                                                 leave a note on a value for whoever looks next (reader comments lists them)
   reader corrections --schema <s> [--format csv] [--out <file>]
                                                 everything a person corrected, confirmed or settled, the undone ones too
-  reader undo <number> --schema <s>             take a correction back
+  reader undo <number> --schema <s> [--who <name>]
+                                                take a correction back
   reader files                                  every file on file
   reader forget <file name> [--older-than <date>] --yes
                                                 delete a file and everything read from it (or every file added before a date); cannot be undone
@@ -533,7 +534,7 @@ async function main(): Promise<void> {
           };
           const out =
             [
-              "number,when,who,what,row,field,was,was_printed_as,now,unit,chosen_from_file,why,undone_at,request",
+              "number,when,who,what,row,field,was,was_printed_as,now,unit,chosen_from_file,why,undone_at,undone_by,request",
               ...reader
                 .corrections(schema)
                 .map((c) =>
@@ -551,6 +552,7 @@ async function main(): Promise<void> {
                     c.file,
                     c.why,
                     c.undoneAt,
+                    c.undoneBy,
                     c.request,
                   ]
                     .map(cell)
@@ -570,7 +572,7 @@ async function main(): Promise<void> {
       case "undo": {
         const id = Number(rest[0]);
         if (!Number.isInteger(id)) throw new Error("Say which correction: reader undo <number> --schema <s>.");
-        reader.undo(schema, id);
+        reader.undo(schema, id, { who: flags.who, request: REQUEST });
         console.log(`Correction ${id} is undone; the row shows what the files say again.`);
         break;
       }
