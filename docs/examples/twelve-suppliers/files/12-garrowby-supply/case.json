@@ -1,0 +1,100 @@
+{
+ "id": "12",
+ "schema": "price_list",
+ "file": "document.xlsx",
+ "layout": "garrowby-supply",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "Item code",
+   "description": "Description",
+   "category": "Category",
+   "pack_size": "Pack",
+   "unit_price": {
+    "heading": "Price each (USD)",
+    "unit": "usd_per_each"
+   },
+   "in_stock": {
+    "heading": "In stock",
+    "yes": [
+     "Y"
+    ],
+    "no": [
+     "N"
+    ]
+   }
+  }
+ },
+ "rows": [
+  {
+   "sku": "IC-2002",
+   "description": "Brass tee 15 mm",
+   "category": "fitting",
+   "pack_size": 10,
+   "unit_price": 3.5,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "IC-2003",
+   "description": "Isolating valve 15 mm",
+   "category": "fitting",
+   "pack_size": 5,
+   "unit_price": 5.77,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-2004",
+   "description": "Push-fit elbow 22 mm",
+   "category": "fitting",
+   "pack_size": 10,
+   "unit_price": 3.14,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "IC-3001",
+   "description": "Torque wrench 40 to 200 Nm",
+   "category": "tool",
+   "pack_size": 1,
+   "unit_price": 65.92,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "IC-3002",
+   "description": "Pipe cutter 3 to 32 mm",
+   "category": "tool",
+   "pack_size": 1,
+   "unit_price": 19.31,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "IC-3003",
+   "description": "Ring spanner 13 mm",
+   "category": "tool",
+   "pack_size": 1,
+   "unit_price": 6.59,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": false
+  },
+  {
+   "sku": "IC-3004",
+   "description": "Thread gauge set, metric",
+   "category": "tool",
+   "pack_size": 1,
+   "unit_price": 12.88,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  }
+ ]
+}

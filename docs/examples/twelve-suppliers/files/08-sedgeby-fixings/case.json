@@ -1,0 +1,70 @@
+{
+ "id": "08",
+ "schema": "price_list",
+ "file": "document.csv",
+ "layout": "sedgeby-fixings",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "Item code",
+   "description": "Description",
+   "pack_size": "Pack",
+   "unit_price": {
+    "heading": "Price each (USD)",
+    "unit": "usd_per_each"
+   }
+  }
+ },
+ "rows": [
+  {
+   "sku": "IC-1001",
+   "description": "Hex bolt M8 x 40, zinc",
+   "category": null,
+   "pack_size": 100,
+   "unit_price": 0.28,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-1002",
+   "description": "Hex bolt M10 x 50, zinc",
+   "category": null,
+   "pack_size": 50,
+   "unit_price": 0.38,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-1003",
+   "description": "Flat washer M8",
+   "category": null,
+   "pack_size": 500,
+   "unit_price": 0.03,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-1004",
+   "description": "Lock nut M8, nylon insert",
+   "category": null,
+   "pack_size": 200,
+   "unit_price": 0.06,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-1005",
+   "description": "Coach screw M10 x 80",
+   "category": null,
+   "pack_size": 50,
+   "unit_price": null,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": null
+  }
+ ]
+}

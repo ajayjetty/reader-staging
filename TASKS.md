@@ -61,8 +61,8 @@ Ticked so far: see the boxes. `STATUS.md` names the next one.
 - [x] **047.** CSV dialects: semicolon and tab separators, quoted newlines, a byte-order mark, Latin-1. Proof: one made-up file each.
 - [x] **048.** Totals and subtotals: never rows; checked against the rows when the file prints them, and a mismatch flagged. With a column map the user names the count line and each total line (`stated`); the figures are compared with what was read, a difference is said with both figures, and no row is ever changed or filled from a total. Proof: tests with a right total, a wrong total, a missing label, and the example stock sheet's own count.
 - [x] **049.** A sturdier fingerprint for one-page files: the heading row's shape wherever it sits, not the first six lines. Proof: collision and match rates before and after, from the January measure.
-- [ ] **050.** Spreadsheet section of the eval at the month's target, or a written account of why not. Proof: scorecard.
-- [ ] **051.** Worked example in `docs/examples/`: "Twelve suppliers, twelve spreadsheets, one table", with made-up files. Proof: the example runs from a clean clone by its own instructions.
+- [x] **050.** Spreadsheet section of the eval at the month's target, or a written account of why not. Proof: scorecard.
+- [x] **051.** Worked example in `docs/examples/`: "Twelve suppliers, twelve spreadsheets, one table", with made-up files. Proof: the example runs from a clean clone by its own instructions.
 
 ## March 2027: PDFs done right
 

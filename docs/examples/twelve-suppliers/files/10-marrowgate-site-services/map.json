@@ -1,0 +1,22 @@
+{
+ "schema": "price_list",
+ "columns": {
+  "sku": "Item code",
+  "description": "Description",
+  "unit_price": {
+   "heading": "Price each (USD)",
+   "unit": "usd_per_each"
+  },
+  "lead_time": {
+   "heading": "Lead time",
+   "unitWords": {
+    "days": "days",
+    "day": "days",
+    "weeks": "weeks",
+    "week": "weeks"
+   }
+  }
+ },
+ "separator": "fixed",
+ "reportDate": "2026-10-20"
+}

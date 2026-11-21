@@ -1,0 +1,72 @@
+{
+ "id": "04",
+ "schema": "price_list",
+ "file": "document.txt",
+ "layout": "thistlecombe-trade-supply",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "Item code",
+   "description": "Description",
+   "pack_size": "Pack",
+   "unit_price": {
+    "heading": "Price each (USD)",
+    "unit": "usd_per_each"
+   },
+   "in_stock": "In stock"
+  },
+  "separator": "fixed"
+ },
+ "rows": [
+  {
+   "sku": "IC-2004",
+   "description": "Push-fit elbow 22 mm",
+   "category": null,
+   "pack_size": 10,
+   "unit_price": 3.11,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "IC-3001",
+   "description": "Torque wrench 40 to 200 Nm",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 65.28,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": false
+  },
+  {
+   "sku": "IC-3002",
+   "description": "Pipe cutter 3 to 32 mm",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 19.13,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "IC-3003",
+   "description": "Ring spanner 13 mm",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 6.53,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "IC-3004",
+   "description": "Thread gauge set, metric",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 12.75,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  }
+ ]
+}

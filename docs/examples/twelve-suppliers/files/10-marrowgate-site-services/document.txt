@@ -1,0 +1,9 @@
+Marrowgate Site Services
+Price list, effective 2026-10-20
+
+Item code   Description                  Price each (USD)   Lead time
+IC-2001     Brass elbow 15 mm            $3.02              7 days
+IC-2002     Brass tee 15 mm              $3.60              3 days
+IC-2003     Isolating valve 15 mm        $5.94              4 days
+IC-2004     Push-fit elbow 22 mm         $3.23              5 days
+IC-3001     Torque wrench 40 to 200 Nm   $67.84             6 days

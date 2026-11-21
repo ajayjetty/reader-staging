@@ -1,0 +1,28 @@
+{
+ "schema": "price_list",
+ "columns": {
+  "sku": "Item code",
+  "description": "Description",
+  "category": "Category",
+  "pack_size": "Pack",
+  "unit_price": {
+   "heading": "Price each (USD)",
+   "unit": "usd_per_each"
+  },
+  "weight": {
+   "heading": "Weight (kg)",
+   "unit": "kg"
+  },
+  "lead_time": {
+   "heading": "Lead time",
+   "unitWords": {
+    "days": "days",
+    "day": "days",
+    "weeks": "weeks",
+    "week": "weeks"
+   }
+  },
+  "in_stock": "In stock"
+ },
+ "reportDate": "2026-09-01"
+}

@@ -1,0 +1,18 @@
+{
+ "schema": "price_list",
+ "columns": {
+  "sku": "part_no",
+  "description": "part",
+  "pack_size": "per_box",
+  "unit_price": {
+   "heading": "trade_price",
+   "unit": "usd_per_each"
+  },
+  "weight": {
+   "heading": "Weight (kg)",
+   "unit": "kg"
+  }
+ },
+ "separator": ";",
+ "reportDate": "2026-10-08"
+}

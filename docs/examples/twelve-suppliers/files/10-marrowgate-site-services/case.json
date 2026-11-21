@@ -1,0 +1,79 @@
+{
+ "id": "10",
+ "schema": "price_list",
+ "file": "document.txt",
+ "layout": "marrowgate-site-services",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "Item code",
+   "description": "Description",
+   "unit_price": {
+    "heading": "Price each (USD)",
+    "unit": "usd_per_each"
+   },
+   "lead_time": {
+    "heading": "Lead time",
+    "unitWords": {
+     "days": "days",
+     "day": "days",
+     "weeks": "weeks",
+     "week": "weeks"
+    }
+   }
+  },
+  "separator": "fixed"
+ },
+ "rows": [
+  {
+   "sku": "IC-2001",
+   "description": "Brass elbow 15 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 3.02,
+   "weight": null,
+   "lead_time": 7,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-2002",
+   "description": "Brass tee 15 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 3.6,
+   "weight": null,
+   "lead_time": 3,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-2003",
+   "description": "Isolating valve 15 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 5.94,
+   "weight": null,
+   "lead_time": 4,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-2004",
+   "description": "Push-fit elbow 22 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 3.23,
+   "weight": null,
+   "lead_time": 5,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-3001",
+   "description": "Torque wrench 40 to 200 Nm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 67.84,
+   "weight": null,
+   "lead_time": 6,
+   "in_stock": null
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "schema": "price_list",
+ "columns": {
+  "sku": "Item code",
+  "description": "Description",
+  "category": "Family",
+  "unit_price": {
+   "heading": "Price each (USD)",
+   "unit": "usd_per_each"
+  },
+  "weight": {
+   "heading": "Weight (lb)",
+   "unit": "lbs"
+  },
+  "lead_time": {
+   "heading": "Lead time",
+   "unitWords": {
+    "days": "days",
+    "day": "days",
+    "weeks": "weeks",
+    "week": "weeks"
+   }
+  }
+ },
+ "reportDate": "2026-10-15"
+}

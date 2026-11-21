@@ -214,7 +214,7 @@ When two files read the same row, the row that shows is put together field by fi
 - Market reports and surveys that gather several sources, where you need to see who said what.
 - Any monthly report that arrives as the same PDF with new numbers.
 
-Each of these is worked through, with what is proven today and what is not, in [docs/USE-CASES.md](docs/USE-CASES.md).
+Each of these is worked through, with what is proven today and what is not, in [docs/USE-CASES.md](docs/USE-CASES.md). One of them runs end to end with no key: [twelve suppliers, twelve spreadsheets, one table](docs/examples/twelve-suppliers/) (`npm run example:suppliers`). Where spreadsheets stand in full: [docs/SPREADSHEETS.md](docs/SPREADSHEETS.md).
 
 ## Who it is for
 

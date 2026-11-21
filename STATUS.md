@@ -42,7 +42,8 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `TASKS.md` 046, partly: a large CSV measured (`docs/PERFORMANCE.md`: 20,000 rows in 1.0 s and 214 MB; 100,000 rows in 4.3 s and 486 MB). The save was 17 times slower before an index on the row key was added. Memory still grows with the file; the task stays open.
 - `TASKS.md` 048: a file's own count and totals are checked against the rows read (a column map's `stated`); a difference is said with both figures; a total line is never a row and never fills one.
 - The layout fingerprint tested on ten harder pairs made after its rule was fixed (`eval/make/fair.ts`): 4 of 10 matched. A second, looser key was added (the row of headings alone), used when the fingerprint misses: 8 of 10 are now found, with 1 more loose match among 1,173 pairs of different layouts. All of it is in `eval/scorecards/fingerprint.md`, misses included.
-- 65 tests pass.
+- `TASKS.md` 050 and 051: `docs/SPREADSHEETS.md` (what is proven for spreadsheets and what is not), and a worked example that runs with no key: `npm run example:suppliers` (twelve suppliers' lists in twelve layouts into one table).
+- 66 tests pass.
 
 ## Not proven
 
@@ -65,7 +66,7 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-33 of the 200 tasks are ticked. Next, in order, of those that need no key: 050 (the spreadsheet part of the eval, written up), 051 (worked example: twelve suppliers, twelve spreadsheets, one table), then month 4's PDF work that needs no model (052 word positions, 053 boxes for values, 056 and 057 PDF edge cases, 063 damaged and password-protected PDFs).
+35 of the 200 tasks are ticked. Next, in order, of those that need no key: month 4's PDF work that needs no model (052 word positions, 053 boxes for values, 056 and 057 PDF edge cases, 063 damaged and password-protected PDFs). Also worth doing soon: a value's source should name its file beyond doubt when two files share a name (`KNOWN_ISSUES.md` 16a).
 
 **Needs the owner's decision:** 035 and 036 (a reader for old `.xls` files: the one on the npm registry has two open high-severity advisories; see the task). 046 is partly done (memory is not bounded yet).
 

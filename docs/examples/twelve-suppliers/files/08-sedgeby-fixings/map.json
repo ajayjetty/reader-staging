@@ -1,0 +1,13 @@
+{
+ "schema": "price_list",
+ "columns": {
+  "sku": "Item code",
+  "description": "Description",
+  "pack_size": "Pack",
+  "unit_price": {
+   "heading": "Price each (USD)",
+   "unit": "usd_per_each"
+  }
+ },
+ "reportDate": "2026-10-15"
+}

@@ -1,0 +1,9 @@
+Thistlecombe Trade Supply
+Price list, effective 2026-10-01
+
+Item code   Description                  Pack   Price each (USD)   In stock
+IC-2004     Push-fit elbow 22 mm         10     $3.11              Yes
+IC-3001     Torque wrench 40 to 200 Nm   1      $65.28             No
+IC-3002     Pipe cutter 3 to 32 mm       1      $19.13             Yes
+IC-3003     Ring spanner 13 mm           1      $6.53              Yes
+IC-3004     Thread gauge set, metric     1      $12.75             Yes

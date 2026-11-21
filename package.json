@@ -19,6 +19,7 @@
     "eval": "node bin/reader.mjs eval",
     "golden": "tsx eval/make/run.mts",
     "measure:fingerprint": "tsx eval/make/fingerprint.mts",
+    "example:suppliers": "node --disable-warning=ExperimentalWarning --import tsx docs/examples/twelve-suppliers/run.mts",
     "test": "NODE_OPTIONS=--disable-warning=ExperimentalWarning tsx --test --test-concurrency=1 test/*.test.ts",
     "scan": "sh scripts/scan.sh",
     "licences": "node scripts/licences.mjs"

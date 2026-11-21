@@ -94,3 +94,26 @@ test("task 046, the part that is done: a row is found by its key through an inde
   assert.ok(Date.now() - t0 < 20_000, `${Date.now() - t0} ms`);
   reader.close();
 });
+
+test("task 051: the worked example. Twelve suppliers' lists in twelve layouts become one table, with no model", async () => {
+  const { run } = await import("../docs/examples/twelve-suppliers/run.mts");
+  const { reads, rows, conflicts, history } = await run(null);
+  assert.equal(reads.length, 12);
+  assert.ok(reads.every((r) => r.status === "saved" && r.usage.calls === 0), reads.filter((r) => r.status !== "saved").map((r) => r.message).join("\n"));
+  assert.deepEqual([rows.length, reads.reduce((n, r) => n + r.rows.length, 0)], [14, 64]);
+  assert.equal(new Set(reads.map((r) => r.file)).size, 12);
+  const by = new Map(rows.map((r) => [r.sku, r]));
+  // The newest list that states a price shows; a field it leaves out comes from an older list, and says which.
+  const bolt = by.get("IC-1001")!;
+  assert.deepEqual([bolt.unit_price, bolt.unit_price__file, bolt.unit_price__cell, bolt.weight, bolt.weight__file !== bolt.unit_price__file], [0.27, "pindlewood-fixings.csv", "C2", 1.9, true]);
+  // One item across the four suppliers that list it, newest first.
+  assert.deepEqual(history.map((h) => [h.observed_on, (h.cells as Record<string, { value: unknown }>).unit_price.value]), [["2026-10-28", 0.27], ["2026-10-15", 0.28], ["2026-10-01", 0.32], ["2026-09-01", 0.3]]);
+  // Pounds became kilograms, and the printed figure is kept.
+  const washer = by.get("IC-1003")!;
+  assert.deepEqual([washer.weight, washer.weight__unit, washer.weight__raw], [1.088622, "kg", "2.4"]);
+  // "Call for quote" is one supplier's reading with no price; the table shows another supplier's price, and the words are still on file.
+  const quoted = reads.find((r) => r.supplier === "Harrowfield Trade Counter")!.rows.find((r) => r.cells.unit_price.raw === "Call for quote")!;
+  assert.equal(quoted.cells.unit_price.value, null);
+  assert.equal(typeof by.get(String(quoted.cells.sku.value))!.unit_price, "number");
+  assert.ok(conflicts.length > 20 && conflicts.every((c) => c.kind === "across_files"));
+});

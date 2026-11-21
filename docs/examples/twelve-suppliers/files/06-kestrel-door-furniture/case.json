@@ -1,0 +1,75 @@
+{
+ "id": "06",
+ "schema": "price_list",
+ "file": "document.csv",
+ "layout": "kestrel-door-furniture",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "part_no",
+   "description": "part",
+   "pack_size": "per_box",
+   "unit_price": {
+    "heading": "trade_price",
+    "unit": "usd_per_each"
+   },
+   "weight": {
+    "heading": "Weight (kg)",
+    "unit": "kg"
+   }
+  },
+  "separator": ";"
+ },
+ "rows": [
+  {
+   "sku": "IC-3001",
+   "description": "Torque wrench 40 to 200 Nm",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 60.8,
+   "weight": 1.8,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-3002",
+   "description": "Pipe cutter 3 to 32 mm",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 17.81,
+   "weight": 0.5,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-3003",
+   "description": "Ring spanner 13 mm",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 6.08,
+   "weight": 0.2,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-3004",
+   "description": "Thread gauge set, metric",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 11.88,
+   "weight": 0.4,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-3005",
+   "description": "Deburring tool",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 6.84,
+   "weight": 0.2,
+   "lead_time": null,
+   "in_stock": null
+  }
+ ]
+}

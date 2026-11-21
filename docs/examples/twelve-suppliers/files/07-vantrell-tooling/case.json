@@ -1,0 +1,79 @@
+{
+ "id": "07",
+ "schema": "price_list",
+ "file": "document.xlsx",
+ "layout": "vantrell-tooling",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "Item code",
+   "description": "Description",
+   "unit_price": {
+    "heading": "List price",
+    "unit": "usd_per_each"
+   },
+   "lead_time": {
+    "heading": "Lead time",
+    "unitWords": {
+     "days": "days",
+     "day": "days",
+     "weeks": "weeks",
+     "week": "weeks"
+    }
+   },
+   "in_stock": "In stock"
+  }
+ },
+ "rows": [
+  {
+   "sku": "IC-3001",
+   "description": "Torque wrench 40 to 200 Nm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 70.4,
+   "weight": null,
+   "lead_time": 7,
+   "in_stock": true
+  },
+  {
+   "sku": "IC-3002",
+   "description": "Pipe cutter 3 to 32 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 20.63,
+   "weight": null,
+   "lead_time": 14,
+   "in_stock": true
+  },
+  {
+   "sku": "IC-3003",
+   "description": "Ring spanner 13 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 7.04,
+   "weight": null,
+   "lead_time": 21,
+   "in_stock": false
+  },
+  {
+   "sku": "IC-3004",
+   "description": "Thread gauge set, metric",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 13.75,
+   "weight": null,
+   "lead_time": 7,
+   "in_stock": true
+  },
+  {
+   "sku": "IC-3005",
+   "description": "Deburring tool",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 7.92,
+   "weight": null,
+   "lead_time": 14,
+   "in_stock": true
+  }
+ ]
+}

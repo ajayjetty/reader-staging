@@ -1,0 +1,79 @@
+{
+ "id": "03",
+ "schema": "price_list",
+ "file": "document.csv",
+ "layout": "pellham-voss-fittings",
+ "map": {
+  "schema": "price_list",
+  "columns": {
+   "sku": "code",
+   "description": "name",
+   "category": "Category",
+   "unit_price": {
+    "heading": "usd_each",
+    "unit": "usd_per_each"
+   },
+   "lead_time": {
+    "heading": "delivery",
+    "unitWords": {
+     "days": "days",
+     "day": "days",
+     "weeks": "weeks",
+     "week": "weeks"
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "sku": "IC-2001",
+   "description": "Brass elbow 15 mm",
+   "category": "fitting",
+   "pack_size": null,
+   "unit_price": 2.76,
+   "weight": null,
+   "lead_time": 21,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-2002",
+   "description": "Brass tee 15 mm",
+   "category": "fitting",
+   "pack_size": null,
+   "unit_price": 3.3,
+   "weight": null,
+   "lead_time": 7,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-2003",
+   "description": "Isolating valve 15 mm",
+   "category": "fitting",
+   "pack_size": null,
+   "unit_price": 5.43,
+   "weight": null,
+   "lead_time": 14,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-2004",
+   "description": "Push-fit elbow 22 mm",
+   "category": "fitting",
+   "pack_size": null,
+   "unit_price": 2.96,
+   "weight": null,
+   "lead_time": 21,
+   "in_stock": null
+  },
+  {
+   "sku": "IC-3001",
+   "description": "Torque wrench 40 to 200 Nm",
+   "category": "tool",
+   "pack_size": null,
+   "unit_price": 62.08,
+   "weight": null,
+   "lead_time": 7,
+   "in_stock": null
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "schema": "price_list",
+ "columns": {
+  "sku": "Item No.",
+  "description": "Item",
+  "pack_size": "Qty/Pack",
+  "unit_price": {
+   "heading": "Net $",
+   "unit": "usd_per_each"
+  },
+  "weight": {
+   "heading": "Weight (lb)",
+   "unit": "lbs"
+  },
+  "in_stock": {
+   "heading": "Avail?",
+   "yes": [
+    "Y"
+   ],
+   "no": [
+    "N"
+   ]
+  }
+ },
+ "reportDate": "2026-09-15"
+}

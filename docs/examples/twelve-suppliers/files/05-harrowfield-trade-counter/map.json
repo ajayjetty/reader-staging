@@ -1,0 +1,21 @@
+{
+ "schema": "price_list",
+ "columns": {
+  "description": "What",
+  "sku": "Our ref",
+  "unit_price": {
+   "heading": "Each",
+   "unit": "usd_per_each"
+  },
+  "in_stock": {
+   "heading": "In stock",
+   "yes": [
+    "Y"
+   ],
+   "no": [
+    "N"
+   ]
+  }
+ },
+ "reportDate": "2026-10-01"
+}

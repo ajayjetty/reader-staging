@@ -1,0 +1,14 @@
+{
+ "schema": "price_list",
+ "columns": {
+  "sku": "Item code",
+  "description": "Description",
+  "unit_price": {
+   "heading": "Price each (USD)",
+   "unit": "usd_per_each"
+  },
+  "in_stock": "in_stock"
+ },
+ "separator": "|",
+ "reportDate": "2026-10-28"
+}
