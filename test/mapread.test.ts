@@ -214,3 +214,33 @@ test("task 038: a value read from a sheet or a CSV carries its cell, through the
   const fixed = readByMap(PARTS, map({ separator: "fixed", columns: { sku: "Code", price: "Cost" } }), one("Code   Cost\nA-1    1.50"), "p.txt").rows as Array<Record<string, { cell?: string }>>;
   assert.equal(fixed[0].sku.cell, undefined);
 });
+
+test("task 048: a total is never a row; the file's own count and totals are checked against the rows, and a difference is said", async () => {
+  const sheet = (count: string, total: string) => `code,what,cost,qty\nA-1,Bolt,1.50,4\nA-2,Nut,2.25,10\nA-3,Pin,ask,2\nTotal items: ${count},,,\nTotal,,${total},16\n`;
+  const m = map({ columns: { sku: "code", price: "cost", qty: "qty" }, stated: { rows: "Total items", sums: { price: "Total", qty: "Total" } } });
+  // Right count, right totals: said as agreeing. The row with words for a price is counted as having no figure only when the total is off.
+  const good = readByMap(PARTS, m, one(sheet("3", "3.75")), "p.csv");
+  assert.deepEqual([good.rows.length, good.statedRows], [3, 3]);
+  assert.ok(good.notes.some((n) => n === 'the file\'s total of price ("Total": 3.75) agrees with the 3 rows read'));
+  assert.ok(good.notes.some((n) => n.startsWith('the file\'s total of qty ("Total": 16) agrees')));
+  // The total lines themselves were passed over and named, not read as rows.
+  assert.equal(good.notes.filter((n) => n.includes("is not a row")).length, 2);
+  // A total that does not agree: said loudly, with the two figures and how many rows gave none. No row is changed.
+  const off = readByMap(PARTS, m, one(sheet("4", "9.75")), "p.csv");
+  assert.equal(off.statedRows, 4);
+  assert.ok(off.notes.some((n) => n === 'THE TOTAL DOES NOT AGREE: the file states 9.75 for price ("Total") and the rows read add up to 3.75; 1 row has no figure for it. No row was changed'), off.notes.join("\n"));
+  assert.deepEqual((off.rows as Array<Record<string, { value: unknown }>>).map((r) => r.price.value), [1.5, 2.25, null]);
+  // A label the file does not have, and one with no figure: the check is said not to have been made.
+  const none = readByMap(PARTS, map({ columns: { sku: "code", price: "cost" }, stated: { rows: "Count of lines", sums: { price: "Total items" } } }), one("code,cost\nA-1,1\nTotal items: none,\n"), "p.csv");
+  assert.deepEqual(none.notes.filter((n) => n.includes("was not checked")).length, 2);
+  assert.throws(() => map({ columns: { sku: "code" }, stated: { sums: { nope: "Total" } } }), /names "nope"/);
+  // Through a whole read: the count the file states that differs from the rows read becomes the read's own flag.
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const r = await reader.read({ file: { name: "p.csv", bytes: Buffer.from(sheet("4", "9.75")) }, schema: PARTS, map: m });
+  assert.ok(r.flags.includes("the document states 4 rows and 3 were read"), r.flags.join("\n"));
+  // The example stock sheet states "Total items: 8", and eight are read: no such flag.
+  const stock = await reader.read({ file: join(FILES, "2-stock-export-quorrin.xlsx"), schema: loadSchema("price_list"), map: JSON.parse(readFileSync(join(ROOT, "examples", "maps", "2-stock-export-quorrin.map.json"), "utf8")) });
+  assert.deepEqual([stock.rows.length, stock.flags.filter((f) => f.includes("the document states")).length], [8, 0]);
+  assert.equal(reader.runs()[0].stated_rows, 8);
+  reader.close();
+});

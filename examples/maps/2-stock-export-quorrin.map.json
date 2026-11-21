@@ -41,5 +41,8 @@
    "FITTINGS": "fitting",
    "TOOLS": "tool"
   }
+ },
+ "stated": {
+  "rows": "Total items"
  }
 }
