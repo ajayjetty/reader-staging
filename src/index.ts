@@ -71,10 +71,8 @@ export type Reader = {
   /** A file forgotten: its bytes, its pages, every reading taken from it. Rows it fed are put together again from the files that are left. Cannot be undone. */ forget: Store["forget"];
   /** Every file on file. */ documents: Store["documents"];
   /** A whole copy of the store, its files and its maps, into a folder. */ backup: Store["backup"];
-  /** Every reading of one row, newest first. */ history: (
-    schema: Schema,
-    rowKey: string,
-  ) => Array<Record<string, unknown>>;
+  /** Every reading of one row, newest first. With `superseded`, the readings a later read of the same file replaced, too. */
+  history: (schema: Schema, rowKey: string, opts?: { superseded?: boolean }) => Array<Record<string, unknown>>;
   export: (schema: Schema, format: "csv" | "json", opts?: { plain?: boolean }) => string;
   /** Every read so far, newest first: its status, flags and timings. */ runs: (
     limit?: number,
@@ -119,7 +117,7 @@ export async function openReader(opts: { dataDir?: string; model?: Model } = {})
     forget: (file) => store.forget(file),
     documents: () => store.documents(),
     backup: (to) => store.backup(to),
-    history: (schema, key) => store.history(schema, key),
+    history: (schema, key, opts) => store.history(schema, key, opts),
     export: (schema, format, o) =>
       format === "csv" ? toCsv(schema, store.rows(schema), o?.plain) : toJson(schema, store.rows(schema)),
     runs: (limit, id) => store.runs(limit, id),

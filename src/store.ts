@@ -76,6 +76,17 @@ export type RunPatch = Partial<{
 }>;
 
 const q = (name: string) => `"${name}"`;
+/** Every column added to a table since version 0.1.0, in the order it came: [table, column, type]. Only ever added to. */
+export const ADDED_COLUMNS: ReadonlyArray<readonly [string, string, string]> = [
+  ["runs", "usage", "TEXT"],
+  ["runs", "est_cost_usd", "REAL"],
+  ["runs", "schema_hash", "TEXT"],
+  ["documents", "given_name", "TEXT"],
+  ["documents", "text_sha", "TEXT"],
+  ["parsers", "heading_key", "TEXT"],
+  ["pages", "label", "TEXT"],
+  ["readings", "superseded_at", "TEXT"],
+];
 /** The longest comment taken. A longer one is refused with its length, never cut. */
 export const COMMENT_MOST = 2000;
 /** What a value's source says when a person, not a file, gave it. */
@@ -101,7 +112,7 @@ export class Store {
       CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, doc_id INTEGER NOT NULL, schema TEXT NOT NULL, model TEXT NOT NULL, status TEXT NOT NULL, cache_hit INTEGER, rounds INTEGER, pages INTEGER,
         fingerprint TEXT, fallback_pages TEXT, flags TEXT, timings TEXT, rows_extracted INTEGER, rows_stored INTEGER, stated_rows INTEGER, failed_why TEXT, message TEXT, started_at TEXT NOT NULL, finished_at TEXT, usage TEXT, est_cost_usd REAL);
       CREATE TABLE IF NOT EXISTS readings (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, row_key TEXT, doc_id INTEGER NOT NULL, run_id INTEGER NOT NULL, page INTEGER, stated_source TEXT, source_kind TEXT,
-        observed_on TEXT NOT NULL, from_fallback INTEGER NOT NULL, dup INTEGER NOT NULL DEFAULT 0, cells TEXT NOT NULL, extras TEXT NOT NULL);
+        observed_on TEXT NOT NULL, from_fallback INTEGER NOT NULL, dup INTEGER NOT NULL DEFAULT 0, cells TEXT NOT NULL, extras TEXT NOT NULL, superseded_at TEXT);
       CREATE INDEX IF NOT EXISTS readings_key ON readings (schema, row_key);
       CREATE TABLE IF NOT EXISTS conflicts (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, kind TEXT NOT NULL, row_key TEXT NOT NULL, field TEXT NOT NULL, doc_id INTEGER NOT NULL, detail TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS page_runs (doc_id INTEGER NOT NULL, page_no INTEGER NOT NULL, width REAL NOT NULL, height REAL NOT NULL, runs TEXT NOT NULL, PRIMARY KEY (doc_id, page_no));
@@ -111,36 +122,15 @@ export class Store {
       CREATE TABLE IF NOT EXISTS comments (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, row_key TEXT NOT NULL, field TEXT NOT NULL, who TEXT NOT NULL, said TEXT NOT NULL, at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS held (run_id INTEGER PRIMARY KEY, doc_id INTEGER NOT NULL, schema TEXT NOT NULL, payload TEXT NOT NULL);
     `);
-    // A store made by an earlier version gets the columns added since.
-    const have = new Set(
-      (this.db.prepare("PRAGMA table_info(runs)").all() as Array<{ name: string }>).map((c) => c.name),
-    );
-    for (const [col, type] of [
-      ["usage", "TEXT"],
-      ["est_cost_usd", "REAL"],
-      ["schema_hash", "TEXT"],
-    ])
-      if (!have.has(col)) this.db.exec(`ALTER TABLE runs ADD COLUMN ${col} ${type}`);
-    if (
-      !(this.db.prepare("PRAGMA table_info(documents)").all() as Array<{ name: string }>).some(
-        (c) => c.name === "given_name",
-      )
-    )
-      this.db.exec("ALTER TABLE documents ADD COLUMN given_name TEXT");
-    if (
-      !(this.db.prepare("PRAGMA table_info(documents)").all() as Array<{ name: string }>).some(
-        (c) => c.name === "text_sha",
-      )
-    )
-      this.db.exec("ALTER TABLE documents ADD COLUMN text_sha TEXT");
-    if (
-      !(this.db.prepare("PRAGMA table_info(parsers)").all() as Array<{ name: string }>).some(
-        (c) => c.name === "heading_key",
-      )
-    )
-      this.db.exec("ALTER TABLE parsers ADD COLUMN heading_key TEXT");
-    if (!(this.db.prepare("PRAGMA table_info(pages)").all() as Array<{ name: string }>).some((c) => c.name === "label"))
-      this.db.exec("ALTER TABLE pages ADD COLUMN label TEXT");
+    // A STORE MADE BY AN EARLIER VERSION IS BROUGHT UP TO DATE BY ADDING, NEVER BY CHANGING OR DROPPING. Every column added
+    // since the first version is listed here, once, in the order it came. A column is added only when it is missing, so
+    // opening a store twice does nothing the second time, and rows written by an older version stay readable as they are.
+    for (const [table, column, type] of ADDED_COLUMNS) {
+      const has = (this.db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>).some(
+        (c) => c.name === column,
+      );
+      if (!has) this.db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+    }
   }
 
   close(): void {
@@ -418,11 +408,18 @@ export class Store {
       const affected = new Set<string>(
         (
           this.db
-            .prepare("SELECT DISTINCT row_key FROM readings WHERE schema = ? AND doc_id = ? AND row_key IS NOT NULL")
+            .prepare(
+              "SELECT DISTINCT row_key FROM readings WHERE schema = ? AND doc_id = ? AND row_key IS NOT NULL AND superseded_at IS NULL",
+            )
             .all(schema.name, docId) as Array<{ row_key: string }>
         ).map((r) => r.row_key),
       );
-      this.db.prepare("DELETE FROM readings WHERE schema = ? AND doc_id = ?").run(schema.name, docId);
+      // A FILE READ AGAIN DOES NOT WIPE WHAT IT GAVE BEFORE. Its earlier readings are marked as superseded, with when, and
+      // stay on file; only the readings not superseded count from here on. (Nothing a read stored is ever deleted by another
+      // read. The one thing that deletes readings is a person asking for a file to be forgotten.)
+      this.db
+        .prepare("UPDATE readings SET superseded_at = ? WHERE schema = ? AND doc_id = ? AND superseded_at IS NULL")
+        .run(new Date().toISOString(), schema.name, docId);
       this.db
         .prepare("DELETE FROM conflicts WHERE schema = ? AND doc_id = ? AND kind = 'within_file'")
         .run(schema.name, docId);
@@ -718,7 +715,9 @@ export class Store {
         }
       }
     };
-    const readingsOf = this.db.prepare("SELECT * FROM readings WHERE schema = ? AND row_key = ? AND dup = 0");
+    const readingsOf = this.db.prepare(
+      "SELECT * FROM readings WHERE schema = ? AND row_key = ? AND dup = 0 AND superseded_at IS NULL",
+    );
     const dropKey = this.db.prepare(`DELETE FROM ${t} WHERE _key = ?`);
     const dropConflicts = this.db.prepare(
       "DELETE FROM conflicts WHERE schema = ? AND row_key = ? AND kind = 'across_files'",
@@ -775,7 +774,7 @@ export class Store {
     if (!schema.fields.some((x) => x.name === field)) throw new Error(`"${field}" is no field of ${schema.name}.`);
     const readings = this.db
       .prepare(
-        "SELECT r.stated_source, r.cells, d.name AS file FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key = ? ORDER BY r.id",
+        "SELECT r.stated_source, r.cells, d.name AS file FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key = ? AND r.superseded_at IS NULL ORDER BY r.id",
       )
       .all(schema.name, key) as Array<{ stated_source: string | null; cells: string; file: string }>;
     if (!readings.length) throw new Error(`There is no row "${rowKey}" in ${this.tableOf(schema)}.`);
@@ -1106,14 +1105,18 @@ export class Store {
     });
   }
 
-  /** Every reading of one row, newest first: the history behind the row that shows. */
-  history(schema: Schema, rowKey: string): Array<Record<string, unknown>> {
+  /**
+   * Every reading of one row, newest first: the history behind the row that shows. With `superseded`, the readings a later
+   * read of the same file replaced are given too, each with when it was superseded: what a file said the first time it was
+   * read is never lost.
+   */
+  history(schema: Schema, rowKey: string, opts: { superseded?: boolean } = {}): Array<Record<string, unknown>> {
     return (
       this.db
         .prepare(
-          `SELECT r.id, d.name AS file, r.page, r.stated_source, r.source_kind, r.observed_on, r.dup, r.cells, r.extras FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key = ? ORDER BY r.observed_on DESC, r.id DESC`,
+          `SELECT r.id, d.name AS file, r.page, r.stated_source, r.source_kind, r.observed_on, r.dup, r.superseded_at, r.cells, r.extras FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key = ? AND (? = 1 OR r.superseded_at IS NULL) ORDER BY r.observed_on DESC, r.id DESC`,
         )
-        .all(schema.name, rowKey) as Array<Record<string, unknown>>
+        .all(schema.name, rowKey, opts.superseded ? 1 : 0) as Array<Record<string, unknown>>
     ).map((r) => ({ ...r, cells: JSON.parse(String(r.cells)), extras: JSON.parse(String(r.extras)) }));
   }
 

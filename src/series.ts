@@ -56,7 +56,7 @@ function readings(store: Store, schema: Schema): Reading[] {
   return (
     store.db
       .prepare(
-        "SELECT r.id, r.row_key, r.doc_id, d.name AS file, r.stated_source, r.source_kind, r.observed_on, r.dup, r.cells FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key IS NOT NULL ORDER BY r.row_key, r.observed_on, r.id",
+        "SELECT r.id, r.row_key, r.doc_id, d.name AS file, r.stated_source, r.source_kind, r.observed_on, r.dup, r.cells FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key IS NOT NULL AND r.superseded_at IS NULL ORDER BY r.row_key, r.observed_on, r.id",
       )
       .all(schema.name) as Array<Omit<Reading, "cells"> & { cells: string }>
   ).map((r) => ({ ...r, cells: JSON.parse(r.cells) as Record<string, Cell> }));

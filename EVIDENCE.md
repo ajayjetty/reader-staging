@@ -6,9 +6,9 @@ For every ticked task: the test that proves it, by file and title, or the other 
 Run them all with `npm test`. A proof that says "checked by hand" was looked at once by a person or an agent and
 cannot be re-run from this file; it is weaker than a test and is marked so that nobody takes it for one.
 
-**Last full check:** 2026-11-21, `npm test`: 101 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check and scan clean. It is the check of the commit that carries this file.
+**Last full check:** 2026-11-21, `npm test`: 103 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check and scan clean. It is the check of the commit that carries this file.
 
-69 of 200 tasks are ticked. 101 tests; 36 of them guard behaviour that no single task names.
+69 of 200 tasks are ticked. 103 tests; 38 of them guard behaviour that no single task names.
 
 What a tick does not mean: that a real model has read anything. No test here calls a model. See `KNOWN_ISSUES.md` item 1.
 
