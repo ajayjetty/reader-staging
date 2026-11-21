@@ -154,7 +154,7 @@
    "said": "Finished document.xlsx: 4 rows read, 4 kept; rows_invoice_lines now holds 4 rows.",
    "cacheHit": false,
    "fallbackPages": [],
-   "flags": 3,
+   "flags": 4,
    "score": {
     "right": 40,
     "keptRaw": 0,
@@ -226,7 +226,7 @@
    "said": "Finished document.xlsx: 4 rows read, 4 kept; rows_invoice_lines now holds 17 rows.",
    "cacheHit": false,
    "fallbackPages": [],
-   "flags": 1,
+   "flags": 2,
    "score": {
     "right": 40,
     "keptRaw": 0,

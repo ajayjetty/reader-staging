@@ -57,7 +57,7 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
     // The text of each page, stored.
     onStep("Reading the file's text");
     const tText = Date.now();
-    const { text, pdfPages } = await fileText(name, bytes);
+    const { text, pdfPages, notes: fileNotes } = await fileText(name, bytes);
     if (text.trim().length < NO_TEXT_BELOW) return fail(pdfPages ? "it has no text layer (a scan), and this tool has no OCR of its own. Run it through an OCR tool first." : "it holds no text.");
     const doc = store.addDocument(name, bytes, pdfPages);
     docId = doc.id;
@@ -72,7 +72,8 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
     const got = await extract({ schema: input.schema, model, fileName: name, bytes, pages, fingerprint, summary: summarizeSheets(name, text), noText: scanned, signal, onStep,
       // A column map is the user's own, given with each read: it is not kept as a layout's parser, and a kept parser is not for it.
       cache: input.map != null ? { get: () => null, keep: () => undefined } : { get: (f) => store.cachedParser(f, input.schema), keep: (f, program, hit) => { store.keepParser(f, input.schema, program, hit); } } });
-    const flags = [...got.flags];
+    // What the file itself has to say (a hidden sheet, a merge down a column, a formula with no result) comes first.
+    const flags = [...(fileNotes ?? []), ...got.flags];
     if (scanned.length) flags.unshift(`page${scanned.length === 1 ? "" : "s"} ${scanned.join(", ")} had no text layer and ${scanned.length === 1 ? "was" : "were"} not read (there is no OCR here)`);
     const ms = { text: textMs, parser: got.ms.parser, fixRounds: got.ms.fixRounds, fallback: got.ms.fallback };
     const spent = { usage: got.usage, cost: costSaid(got.usage) };

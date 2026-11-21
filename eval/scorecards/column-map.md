@@ -56,10 +56,10 @@ Model: column map (no model). 24 documents, every one made up. How the score wor
 | eq-07 | saved | no | none | 3 | nothing |
 | eq-08 | saved | no | none | 1 | nothing |
 | eq-10 | saved | no | none | 1 | nothing |
-| inv-04 | saved | no | none | 3 | nothing |
+| inv-04 | saved | no | none | 4 | nothing |
 | inv-05 | saved | no | none | 1 | nothing |
 | inv-06 | saved | no | none | 1 | nothing |
-| inv-08 | saved | no | none | 1 | nothing |
+| inv-08 | saved | no | none | 2 | nothing |
 | inv-10 | saved | no | none | 1 | nothing |
 | pl-02 | saved | no | none | 5 | nothing |
 | pl-03 | saved | no | none | 1 | nothing |

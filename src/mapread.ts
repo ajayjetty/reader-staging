@@ -41,6 +41,8 @@ const MAP = z.object({
   /** The file has no row of headings; columns are named by place, and the table starts at this line of the sheet (1 unless said). */ firstRow: z.number().int().positive().optional(),
   /** Section lines (a line with one cell filled, above a group of rows) give this field to the rows under them, by the words the map lists. */
   sections: z.object({ field: z.string().min(1), values: z.record(z.string(), z.string()) }).strict().optional(),
+  /** A pattern (a regular expression, written by the user) that a row's key cell must fit; a line whose key cell does not fit is passed over and named. For a sheet with notes or totals under its table. */
+  keyPattern: z.string().min(1).optional(),
   /** A field the file does not print, counted from 1 down the rows (a line number). */ counted: z.string().optional(),
   /** The day the file is as of, when the user knows it (YYYY-MM-DD). Never read from the file by this reader. */ reportDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 }).strict();
@@ -165,6 +167,8 @@ export function readByMap(schema: Schema, map: ColumnMap, pages: Page[], fileNam
     if (!hit) { notes.push(`the map's "${sh.label}:" was not found above the table; ${field} is not stated`); continue; }
     shared[field] = cellValue(schema.fields.find((x) => x.name === field)!, sh, hit.slice(hit.indexOf(":") + 1), pageNo);
   }
+  let keyFits: RegExp | null = null;
+  if (map.keyPattern) { try { keyFits = new RegExp(map.keyPattern); } catch { return { rows: [], notes: [], why: `the map's keyPattern "${map.keyPattern}" is not a pattern that can be used` }; } }
   const keyAt = schema.key.map((k) => cols.findIndex((c) => c.field === k)).filter((i) => i >= 0);
   // A text table's columns are not a sheet's: only a workbook and a separated file have cells to name.
   const addressed = map.separator !== "fixed" && map.separator !== "spaces";
@@ -180,6 +184,7 @@ export function readByMap(schema: Schema, map: ColumnMap, pages: Page[], fileNam
     const keyed = keyAt.every((i) => (l.cells[at[i]] ?? "") !== "");
     // A row is a line that fills its key columns and at least one more mapped column. Anything else is named, never read.
     if (!keyed || filled < Math.min(2, cols.length)) { notes.push(`line ${l.line} is not a row (${!keyed ? "its key column is empty" : "only its key column is filled"}) and was passed over: "${l.cells.filter(Boolean).join(" | ").slice(0, 80)}"`); continue; }
+    if (keyFits && !keyAt.every((i) => keyFits!.test(l.cells[at[i]] ?? ""))) { notes.push(`line ${l.line} is not a row (its key cell does not fit the map's pattern) and was passed over: "${l.cells.filter(Boolean).join(" | ").slice(0, 80)}"`); continue; }
     const row: Record<string, unknown> = { page: pageNo, ...shared, ...(map.sections && section !== undefined ? { [map.sections.field]: section } : {}) };
     // Each value with its cell: the column's place and the line, which in a workbook is the sheet's own row.
     cols.forEach((c, i) => { const v = cellValue(c.f, c.col, l.cells[at[i]] ?? "", pageNo); if (v !== undefined) row[c.field] = addressed ? { ...(v as object), cell: addressOf(at[i] + 1, l.line) } : v; });

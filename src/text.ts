@@ -16,55 +16,128 @@ export const MIME: Record<string, string> = {
   csv: "text/csv", tsv: "text/tab-separated-values", pdf: "application/pdf", txt: "text/plain", md: "text/markdown", json: "application/json", log: "text/plain",
 };
 
+/** A sheet's cells, and what a reader of them should be told about the sheet. */
+export type WorkbookRead = { sheets: Array<{ name: string; rows: Array<{ n: number; cells: string[] }> }>; notes: string[] };
+
+const letters = (column: number): string => { let out = ""; for (let n = column; n > 0; n = Math.floor((n - 1) / 26)) out = String.fromCharCode(65 + ((n - 1) % 26)) + out; return out; };
+/** Runs of whole numbers as words: 5, 6, 7, 9 is "5 to 7, 9". Pure. */
+const runs = (ns: number[], say: (n: number) => string = String): string => {
+  const out: string[] = [];
+  for (let i = 0; i < ns.length; i++) { let j = i; while (ns[j + 1] === ns[j] + 1) j++; out.push(j > i ? `${say(ns[i])} to ${say(ns[j])}` : say(ns[i])); i = j; }
+  return out.join(", ");
+};
+
+/**
+ * A NUMBER AS THE SHEET SHOWS IT, for the number formats that matter most in business files: a percent, a currency sign,
+ * thousands separators and fixed decimals. Any other format gives the plain number: a format this does not know is never
+ * guessed at. Pure.
+ */
+export function shownNumber(value: number, numFmt: string | undefined): string {
+  const fmt = (numFmt ?? "").split(";")[0].replace(/\[[^\]]*\]/g, "").replace(/"([^"]*)"/g, "$1").replace(/[_*]./g, "").trim();
+  if (!fmt || /^general$/i.test(fmt) || /[ymdhsYMDHS]/.test(fmt.replace(/[$€£]/g, "")) || /[eE?/]/.test(fmt)) return String(value);
+  const m = /^([$€£]?)\s*([#0,]*0)(?:\.(0+))?\s*(%?)$/.exec(fmt);
+  if (!m) return String(value);
+  const [, sign, whole, decimals = "", percent] = m;
+  const n = percent ? value * 100 : value;
+  const fixed = Math.abs(n).toFixed(decimals.length);
+  const [w, d] = fixed.split(".");
+  const grouped = whole.includes(",") ? w.replace(/\B(?=(\d{3})+(?!\d))/g, ",") : w;
+  return `${n < 0 ? "-" : ""}${sign}${grouped}${d ? `.${d}` : ""}${percent}`;
+}
+
 /**
  * A WORKBOOK'S CELLS, SHEET BY SHEET: each row that holds a value, by its own row number, every cell from the first as text
- * (a blank one too, so each cell stays under its heading). A merged cell gives its value once, in its first cell.
+ * (a blank one too, so each cell stays under its heading).
+ *
+ *   - A cell merged ACROSS columns gives its value once, in its first cell: a heading over a group stays one heading.
+ *   - A cell merged DOWN rows gives its value to every row it covers, because the sheet itself says those rows share it
+ *     (a category beside its items). Each such merge is named in the notes: it is the sheet's own statement, not a guess.
+ *   - A formula gives the result the sheet stored. One with no stored result reads as empty, and is named.
+ *   - A number is given as the sheet shows it when its format is a plain one (shownNumber); a date as YYYY-MM-DD.
+ *   - Hidden sheets, rows and columns are read like any other, and named: what is hidden is still in the file.
+ *   - A number kept in the sheet as text is read as it is, and counted in the notes.
  */
-export async function workbookRows(buffer: Buffer): Promise<Array<{ name: string; rows: Array<{ n: number; cells: string[] }> }>> {
+export async function workbookRead(buffer: Buffer): Promise<WorkbookRead> {
   const ExcelJS = (await import("exceljs")).default;
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(buffer as never);
-  const out: Array<{ name: string; rows: Array<{ n: number; cells: string[] }> }> = [];
+  const sheets: WorkbookRead["sheets"] = [], notes: string[] = [];
   wb.eachSheet((sheet) => {
     const rows: Array<{ n: number; cells: string[] }> = [];
+    const hiddenRows: number[] = [], noResult: string[] = [], formulas: string[] = [], asText: string[] = [];
+    const carried = new Map<string, number[]>();
+    if (sheet.state && sheet.state !== "visible") notes.push(`the sheet "${sheet.name}" is hidden in the workbook; it was read like any other`);
     let at = 0;
     sheet.eachRow({ includeEmpty: false }, (row) => {
       const cells: string[] = [];
       const width = Math.max(row.cellCount ?? 0, row.actualCellCount ?? 0);
       for (let c = 1; c <= width; c++) {
-        const at = row.getCell(c);
-        // A merged cell prints its value once: in its first cell. The cells it covers are left empty, as on the sheet.
-        const v = (at?.isMerged && at.master !== at ? null : at?.value) as unknown;
+        const cell = row.getCell(c);
+        const master = cell?.isMerged ? cell.master : cell;
+        const covered = !!cell?.isMerged && master !== cell;
+        // Merged down: the same column as its first cell, a later row. Merged across: the same row. A block is both; its first column carries down.
+        const down = covered && Number(master.col) === c && Number(master.row) < Number(row.number);
+        if (down) carried.set(master.address, [...(carried.get(master.address) ?? []), Number(row.number)]);
+        const source = covered ? (down ? master : null) : cell;
+        const v = source?.value as unknown;
         let text = "";
         if (v === null || v === undefined) text = "";
+        else if (v instanceof Date) text = v.toISOString().slice(0, 10);
+        else if (typeof v === "number") text = shownNumber(v, source!.numFmt);
         else if (typeof v === "object") {
-          // Formulas carry {result}, rich text carries {richText}, dates are Dates.
-          const o = v as { result?: unknown; richText?: Array<{ text: string }>; text?: unknown };
-          if (v instanceof Date) text = v.toISOString().slice(0, 10);
-          else if ("result" in o) text = o.result instanceof Date ? o.result.toISOString().slice(0, 10) : String(o.result ?? "");
-          else if (o.richText) text = o.richText.map((r) => r.text).join("");
+          const o = v as { result?: unknown; formula?: string; sharedFormula?: string; richText?: Array<{ text: string }>; text?: unknown; error?: unknown };
+          if ("formula" in o || "sharedFormula" in o) {
+            if (!covered) formulas.push(cell.address);
+            if (o.result === undefined || o.result === null) { if (!covered) noResult.push(cell.address); }
+            else if (o.result instanceof Date) text = o.result.toISOString().slice(0, 10);
+            else if (typeof o.result === "number") text = shownNumber(o.result, source!.numFmt);
+            else if (typeof o.result === "object") text = String((o.result as { error?: unknown }).error ?? "");
+            else text = String(o.result);
+          } else if (o.richText) text = o.richText.map((r) => r.text).join("");
           else if ("text" in o) text = String(o.text ?? "");
-        } else text = String(v);
+          else if ("error" in o) text = String(o.error ?? "");
+        } else {
+          text = String(v);
+          if (!covered && typeof v === "string" && /^-?\d[\d,]*(\.\d+)?$/.test(v.trim()) && source!.numFmt !== "@") asText.push(cell.address);
+        }
         cells.push(text.trim());
       }
       while (cells.length && cells[cells.length - 1] === "") cells.pop();
       if (!cells.some((c) => c !== "")) return;
       const n = Number(row.number) || at + 1;
+      if (row.hidden) hiddenRows.push(n);
       rows.push({ n, cells });
       at = n;
     });
-    out.push({ name: sheet.name, rows });
+    const widest = rows.reduce((w, r) => Math.max(w, r.cells.length), 0);
+    const hiddenCols: number[] = [];
+    for (let c = 1; c <= widest; c++) if (sheet.getColumn(c).hidden) hiddenCols.push(c);
+    const where = `the sheet "${sheet.name}"`;
+    if (hiddenRows.length) notes.push(`${where} has hidden rows that were read like any other: ${runs(hiddenRows)}`);
+    if (hiddenCols.length) notes.push(`${where} has hidden columns that were read like any other: ${runs(hiddenCols, letters)}`);
+    for (const [from, to] of carried) notes.push(`in ${where} the cell ${from} is merged down the rows ${runs(Array.from(new Set(to)))}; its value is given to each of them, as the sheet states`);
+    if (formulas.length) notes.push(`${where} has ${formulas.length} formula cell${formulas.length === 1 ? "" : "s"} (the first is ${formulas[0]}); the result the sheet stored was read, never worked out again`);
+    if (noResult.length) notes.push(`in ${where} ${noResult.length} formula cell${noResult.length === 1 ? " has" : "s have"} no stored result and read${noResult.length === 1 ? "s" : ""} as empty: ${noResult.slice(0, 12).join(", ")}${noResult.length > 12 ? ", and more" : ""}. Open the file in a spreadsheet program and save it again`);
+    if (asText.length) notes.push(`in ${where} ${asText.length} cell${asText.length === 1 ? " holds a number" : "s hold numbers"} kept as text (the first is ${asText[0]}); read as written`);
+    sheets.push({ name: sheet.name, rows });
   });
-  return out;
+  return { sheets, notes };
 }
+
+/** The cells alone (see workbookRead). */
+export async function workbookRows(buffer: Buffer): Promise<WorkbookRead["sheets"]> { return (await workbookRead(buffer)).sheets; }
 
 /**
  * A workbook as plain text, each sheet under its own heading and, when there are several, each a page of its own. A blank row stays as an empty line, so line N under a sheet's heading is the sheet's row N and a
  * row number the model reads off the text is the sheet's own.
  */
-export async function spreadsheetText(buffer: Buffer): Promise<string> {
+export async function spreadsheetText(buffer: Buffer): Promise<string> { return (await spreadsheetRead(buffer)).text; }
+
+/** The same, with what a reader should be told about the workbook (workbookRead's notes). */
+export async function spreadsheetRead(buffer: Buffer): Promise<{ text: string; notes: string[] }> {
   const out: string[] = [];
-  for (const sheet of await workbookRows(buffer)) {
+  const { sheets, notes } = await workbookRead(buffer);
+  for (const sheet of sheets) {
     const rows: string[] = [];
     let at = 0;
     for (const { n, cells } of sheet.rows) {
@@ -76,8 +149,8 @@ export async function spreadsheetText(buffer: Buffer): Promise<string> {
   }
   // ONE SHEET, ONE PAGE: with more than one sheet, each ends with a page line as a PDF's pages do, so a value from the second
   // sheet says page 2, and the page knows its sheet's name (pages.ts).
-  if (out.length > 1) return out.map((s, i) => `${s.trimEnd()}\n\n-- ${i + 1} of ${out.length} --`).join("\n\n");
-  return out.join("\n\n").trim();
+  if (out.length > 1) return { text: out.map((s, i) => `${s.trimEnd()}\n\n-- ${i + 1} of ${out.length} --`).join("\n\n"), notes };
+  return { text: out.join("\n\n").trim(), notes };
 }
 
 /**
@@ -100,14 +173,14 @@ function looksLikePlainText(buffer: Buffer): boolean {
 }
 
 /** The text of a file, and a PDF's own page count. Throws one plain sentence for a file that cannot be read. */
-export async function fileText(fileName: string, buffer: Buffer): Promise<{ text: string; pdfPages: number | null }> {
+export async function fileText(fileName: string, buffer: Buffer): Promise<{ text: string; pdfPages: number | null; /** What a reader should be told about the file itself (a hidden sheet, a merge, a formula with no result). */ notes?: string[] }> {
   const ext = extOf(fileName);
   const clean = (t: string) => t.replace(/\u0000/g, "");
   // The first bytes say what a file is, whatever its name: an old Excel file (.xls) is a different file inside.
   const oldOffice = buffer.subarray(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]));
   if (oldOffice || ext === "xls") throw new Error(`"${fileName}" is an older Excel file (.xls), which is not read. Open it and save it as .xlsx or .csv.`);
   if (isSpreadsheet(fileName)) {
-    try { return { text: clean(await spreadsheetText(buffer)), pdfPages: null }; }
+    try { const got = await spreadsheetRead(buffer); return { text: clean(got.text), pdfPages: null, notes: got.notes }; }
     catch { throw new Error(`"${fileName}" could not be opened as a spreadsheet. Save it again as .xlsx and try again.`); }
   }
   if (ext === "pdf") {

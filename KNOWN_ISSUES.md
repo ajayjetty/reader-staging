@@ -17,7 +17,8 @@ Written 2026-11-20, for version 0.1.0. Nothing here is hidden to make the tool l
 8. **One model vendor.** Anthropic's API, Files API and code execution tool.
 9. **No OCR.** A PDF with no text layer is refused. A page with no text inside a PDF that otherwise has text is flagged and not read; if the document states a count of rows, the shortfall is flagged too (example files 5 and 6).
 9a. **A workbook's sheets are its pages.** A value from the second sheet says page 2; the sheet's name is kept with the page and shown in the web screen, but the exports give the number only.
-10. **Merged cells.** A merged cell gives its value once, in its first cell; the cells it covers read as empty. A category merged down several rows is therefore on its first row only in the text. The model also has the file itself in its sandbox, but this has not been tried live.
+10. **Merged cells and formats in a workbook.** A cell merged down rows gives its value to each row it covers, and says so in a flag. A cell merged across columns gives its value once. A block merged both ways carries its first column down only. A number is given as the sheet shows it only for plain formats (currency sign, thousands separators, fixed decimals, percent); a custom format gives the plain number. A formula's own text is not kept. A formula with no stored result reads as empty and is flagged.
+10b. **A column map takes a footer line for a row** when the line fills the key column and one more mapped column (a label and a date under two headings, say). Give the map a `keyPattern` and such lines are passed over and named.
 10a. **File kinds.** PDF with a text layer, `.xlsx`, `.xlsm`, `.csv`, `.tsv`, `.txt`, `.md`, `.json`. No Word, no `.xls`, no images, no slides.
 11. **One reader, one machine.** Reads run one at a time. The store is one SQLite file. There are no accounts and no access control. The web screen answers on 127.0.0.1 only and has no sign-in.
 

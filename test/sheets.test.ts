@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import ExcelJS from "exceljs";
+import { openReader, standInModel } from "../src/index";
+import { pagesOf } from "../src/pages";
+import { fileText, shownNumber, workbookRead } from "../src/text";
+import { PARTS, tmp } from "./helpers";
+
+/** A made-up workbook with everything a real one hides in it. */
+async function awkward(): Promise<Buffer> {
+  const wb = new ExcelJS.Workbook();
+  const s = wb.addWorksheet("Parts");
+  s.addRow(["Made-up parts list"]);                                   // 1
+  s.mergeCells("A1:F1");
+  s.addRow(["Group", "Code", "Cost", "Qty", "Line total", "Margin"]); // 2
+  s.addRow(["Fixings", "A-1", 1.5, 4, { formula: "C3*D3", result: 6 }, 0.2]);       // 3
+  s.addRow(["", "A-2", 1204.5, "12", { formula: "C4*D4" }, 0.125]);                 // 4: quantity kept as text; a formula with no stored result
+  s.addRow(["", "A-3", 0.75, 2, { formula: "C5*D5", result: 1.5 }, 0.3]);           // 5
+  s.addRow(["Tools", "T-1", 64, 1, 64, 0.4]);                                        // 6
+  s.addRow(["Checked on", new Date(Date.UTC(2026, 9, 15))]);                         // 7
+  s.mergeCells("A3:A5");                                              // the group, merged down its three items
+  for (const r of [3, 4, 5, 6]) { s.getCell(`C${r}`).numFmt = "$#,##0.00"; s.getCell(`F${r}`).numFmt = "0.0%"; }
+  s.getRow(5).hidden = true;
+  s.getColumn(6).hidden = true;
+  const h = wb.addWorksheet("Old prices");
+  h.state = "hidden";
+  h.addRow(["Code", "Cost"]); h.addRow(["A-1", 1.4]);
+  return Buffer.from(await wb.xlsx.writeBuffer());
+}
+
+test("tasks 042 and 043: a number is given as the sheet shows it, for the plain formats; any other format gives the number", () => {
+  assert.deepEqual([shownNumber(1204.5, "$#,##0.00"), shownNumber(0.2, "0%"), shownNumber(0.125, "0.0%"), shownNumber(1234567, "#,##0"), shownNumber(-3.14159, "0.00"), shownNumber(5, "£0.00")],
+    ["$1,204.50", "20%", "12.5%", "1,234,567", "-3.14", "£5.00"]);
+  assert.deepEqual([shownNumber(1.5, undefined), shownNumber(1.5, "General"), shownNumber(1.5, "0.00E+00"), shownNumber(1.5, "# ?/?"), shownNumber(45000, "yyyy-mm-dd"), shownNumber(2, '"qty "0')], ["1.5", "1.5", "1.5", "1.5", "45000", "2"]);
+  assert.equal(shownNumber(7, '0.00" kg"'), "7");
+});
+
+test("tasks 039 to 043: merged down, merged across, formulas, hidden rows, columns and sheets, numbers kept as text, a date", async () => {
+  const { sheets, notes } = await workbookRead(await awkward());
+  const [parts, old] = sheets;
+  const row = (n: number) => parts.rows.find((r) => r.n === n)!.cells;
+  // Merged across: the title once. Merged down: the group on each of the three rows it covers.
+  assert.deepEqual(row(1), ["Made-up parts list"]);
+  assert.deepEqual([row(3)[0], row(4)[0], row(5)[0], row(6)[0]], ["Fixings", "Fixings", "Fixings", "Tools"]);
+  // As the sheet shows them: a currency, a percent. A formula's stored result; a formula with none reads as empty.
+  assert.deepEqual(row(3), ["Fixings", "A-1", "$1.50", "4", "6", "20.0%"]);
+  assert.deepEqual(row(4), ["Fixings", "A-2", "$1,204.50", "12", "", "12.5%"]);
+  assert.deepEqual(row(7), ["Checked on", "2026-10-15"]);
+  // The hidden sheet is read like any other.
+  assert.deepEqual(old.rows.map((r) => r.cells), [["Code", "Cost"], ["A-1", "1.4"]]);
+  const said = notes.join("\n");
+  for (const part of ['the cell A3 is merged down the rows 4 to 5; its value is given to each of them, as the sheet states', 'the sheet "Parts" has hidden rows that were read like any other: 5',
+    'hidden columns that were read like any other: F', 'the sheet "Old prices" is hidden in the workbook', 'has 3 formula cells (the first is E3); the result the sheet stored was read, never worked out again',
+    '1 formula cell has no stored result and reads as empty: E4', '1 cell holds a number kept as text (the first is D4)']) assert.ok(said.includes(part), `${part}\n--- in ---\n${said}`);
+  // The title merged across is not said to be carried anywhere.
+  assert.ok(!said.includes("A1 is merged down"));
+});
+
+test("tasks 039 to 041: what the workbook has to say about itself is on the read, and the merged-down group reaches every row", async () => {
+  const bytes = await awkward();
+  const { text, notes } = await fileText("awkward.xlsx", bytes);
+  assert.deepEqual(pagesOf(text).map((p) => p.label), ["Parts", "Old prices"]);
+  assert.equal(notes!.length, 7);
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const columns = { sku: "Code", price: "Cost", qty: "Qty", grade: { heading: "Group", values: { Fixings: "a", Tools: "b" } } };
+  // With nothing said about what a code looks like, the footer line (a label and a date, under Group and Code) is taken for a row. The read cannot know better.
+  const loose = await reader.read({ file: { name: "awkward.xlsx", bytes }, schema: PARTS, map: { schema: "parts", sheet: "Parts", columns } });
+  assert.deepEqual(loose.rows.map((x) => x.cells.sku.value), ["A-1", "A-2", "A-3", "T-1", "2026-10-15"]);
+  // The user says what a code looks like, and the line is passed over and named.
+  const r = await reader.read({ file: { name: "awkward.xlsx", bytes }, schema: PARTS, map: { schema: "parts", sheet: "Parts", keyPattern: "^[A-Z]-[0-9]+$", columns } });
+  assert.equal(r.status, "saved");
+  assert.deepEqual(r.rows.map((x) => [x.cells.sku.value, x.cells.price.value, x.cells.price.raw, x.cells.qty.value, x.cells.grade.value, x.cells.grade.cell]),
+    [["A-1", 1.5, "$1.50", 4, "a", "A3"], ["A-2", 1204.5, "$1,204.50", 12, "a", "A4"], ["A-3", 0.75, "$0.75", 2, "a", "A5"], ["T-1", 64, "$64.00", 1, "b", "A6"]]);
+  // The file's own notes come first among the flags; the line that is not a row is named after them.
+  assert.match(r.flags[0], /hidden rows|merged down|hidden columns|formula/);
+  assert.equal(r.flags.filter((f) => f.includes("merged down")).length, 1);
+  assert.ok(r.flags.some((f) => f.includes("line 7 is not a row (its key cell does not fit the map's pattern)")));
+  const bad = await reader.read({ file: { name: "awkward.xlsx", bytes }, schema: PARTS, map: { schema: "parts", sheet: "Parts", keyPattern: "([", columns } });
+  assert.match(bad.message, /keyPattern "\(\[" is not a pattern that can be used/);
+  reader.close();
+});
