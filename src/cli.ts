@@ -23,6 +23,8 @@ const HELP = `reader: messy files into typed rows
   reader runs [--detail <run>]                  every read so far; one run's stages, times, model use and flags
   reader compare <run> <key.json> --schema <s>  score one read against an answer key: right, kept raw, wrong, missed, invented
   reader release <run> --schema <s>             save a read held for review, as it is
+  reader eval [--golden eval/golden] [--out eval/scorecards] [--name <n>]
+                                                read the golden set from nothing and write a scorecard
   reader doctor                                 check the setup and the key before a first real read (reads no file, uses no tokens)
   reader schemas                                the starter schemas
   reader serve [--port 4380]                    the web screen, on this machine only
@@ -93,6 +95,22 @@ async function main(): Promise<void> {
   const { flags, rest } = args(more);
   if (!cmd || cmd === "help" || cmd === "--help" || cmd === "-h") { console.log(HELP); return; }
   if (cmd === "demo") return demo();
+  if (cmd === "eval") {
+    const { loadGolden, runEval, writeScorecard } = await import("./eval");
+    const { mkdtempSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const cases = loadGolden(resolve(flags.golden ?? "eval/golden"));
+    // A store of its own, empty, in a temporary folder: the eval never touches your data.
+    const reader = await openReader({ dataDir: mkdtempSync(join(tmpdir(), "reader-eval-")) });
+    console.log(`Reading ${cases.length} golden documents with ${reader.model}.`);
+    const card = await runEval(reader, cases, (r) => console.log(`  ${r.id}: ${r.refusal === "expected" ? "refused, as it should be" : r.status}${r.score ? `; right ${r.score.right + r.score.keptRaw}, wrong ${r.score.wrong}, missed ${r.score.missed}, invented ${r.score.invented}` : ""}`));
+    reader.close();
+    const t = card.totals;
+    console.log(`Right ${t.right}, kept raw ${t.keptRaw}, wrong ${t.wrong}, missed ${t.missed}, invented ${t.invented}. ${t.failed} failed that should not have.`);
+    console.log(`Wrote ${writeScorecard(resolve(flags.out ?? "eval/scorecards"), flags.name ?? (reader.model.startsWith("stand-in") ? "stand-in" : reader.model), card).join(" and ")}`);
+    if (t.wrong + t.missed + t.invented + t.failed + t.refusalsMissed) process.exitCode = 1;
+    return;
+  }
   if (cmd === "doctor") {
     const { doctor } = await import("./doctor");
     const checks = await doctor();

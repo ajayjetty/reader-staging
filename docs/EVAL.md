@@ -1,0 +1,78 @@
+# How Reader is scored
+
+A document reader should be judged by numbers anyone can re-run, on documents anyone can look at. This page says how Reader's numbers are made. Run it with:
+
+```bash
+npm run eval
+```
+
+## The golden set
+
+`eval/golden/` holds one folder per document. Each has a `case.json`: the schema to read against, the file, and the **answer key**, which is what a perfect read stores for every field of every row.
+
+Every document in the set is made up. No real company, person or figure is in it, and none may be added.
+
+An answer key says one of three things about each field:
+
+| In the key | Means |
+|---|---|
+| a value (`0.42`, `"fastener"`, `true`) | The file states this. Numbers are in the schema's unit, so "2.2 lb" in a kilogram field is `0.997903`. |
+| `null` | The file does not state it. The only right answer is "Not stated". |
+| `{ "printed": "Call for quote" }` | The file prints words where a typed value goes. The right answer is no value, with exactly those words kept. |
+
+## The five outcomes
+
+Every field of every row lands in exactly one:
+
+| Outcome | What happened | How bad |
+|---|---|---|
+| **Right** | The key's value was read, or the key says not stated and the read says not stated | |
+| **Kept raw** | Words were printed where no typed value fits, and the read kept them with no value | Right. Counted apart so it can be seen |
+| **Wrong** | The file states one value and the read stored another | Bad |
+| **Missed** | The file states a value and the read stored none | Bad, but visible: the row shows a gap |
+| **Invented** | The file does not state it and the read stored a value | The worst. A number nobody printed, sitting in a table looking like the others |
+
+A row in the key that was not read counts each of its stated values as missed. A row that was read and is not in the key counts each of its values as invented.
+
+Reader exists to keep **invented** at zero. A scorecard with any invented value is a failing scorecard, whatever else it says.
+
+## What "the same" means
+
+- Numbers: equal to six decimal places.
+- Words: equal without regard to capital letters or runs of spaces. This is strict. A model that tidies "Hex bolt M8 x 40, zinc" into "M8x40 zinc hex bolt" is marked wrong, because the schema asked for the description as printed.
+- Yes or no, days and list values: equal.
+- Rows are paired by the schema's key. When a file prints the same key twice, the first printing is paired with the first in the answer key, the second with the second.
+- Extras (facts no field holds) are not scored.
+
+## Files that should be refused
+
+Some files should not be read at all: a scan with no text, an old Excel file. Their case says `"refused": true`. Refusing them is the right result. Reading one anyway is counted, and everything stored from it is invented.
+
+## What the scorecard does not tell you
+
+- **A stand-in scorecard proves the eval runs, and nothing else.** The stand-in is code that knows the example files.
+- A score on made-up documents is a score on made-up documents. Real files are messier in ways nobody thought to make up. Test on your own, with your own answer keys: `reader compare <run> <key.json>`.
+- It does not measure time or cost. Those are on each run (`reader runs --detail <run>`).
+
+## Adding a document
+
+1. Make the document from made-up data. Prefer a generator in code, so the key cannot drift from the file.
+2. Make a folder under `eval/golden/` with the file and a `case.json`:
+
+   ```json
+   {
+     "id": "inv-03",
+     "schema": "invoice_lines",
+     "file": "invoice-03.pdf",
+     "layout": "invoice-two-column",
+     "rows": [ { "invoice_number": "INV-1042", "line_number": 1, "quantity": 12, "unit_price": 4.5, "due_date": null } ]
+   }
+   ```
+
+   `layout` is a name shared by documents printed from one template; the scorecard groups by it. A field left out of a row means "not stated".
+3. Read the key against the document yourself, field by field. A wrong key is worse than no key.
+4. Run `npm run eval`.
+
+## The rule for changes
+
+The scorecards in `eval/scorecards/` are committed. A change that lowers right, or raises wrong, missed or invented, on any committed scorecard does not merge without a written reason in the pull request.

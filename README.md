@@ -227,6 +227,12 @@ npm run check
 npm run scan
 ```
 
+```bash
+npm run eval
+```
+
+The last one reads the golden set and writes a scorecard: right, kept raw, wrong, missed, invented. How it is scored is in [docs/EVAL.md](docs/EVAL.md). The plan for the year is in [ROADMAP.md](ROADMAP.md) and [TASKS.md](TASKS.md); where things stand today is in [STATUS.md](STATUS.md).
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [MANUAL_TEST.md](MANUAL_TEST.md).
 
 ## Licence

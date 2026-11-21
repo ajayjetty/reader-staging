@@ -1,0 +1,8 @@
+{
+ "id": "ex-09",
+ "schema": "price_list",
+ "file": "../../../examples/files/9-old-excel.xls",
+ "layout": "old-excel",
+ "refused": true,
+ "rows": []
+}

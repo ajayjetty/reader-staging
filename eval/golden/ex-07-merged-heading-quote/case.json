@@ -1,0 +1,51 @@
+{
+ "id": "ex-07",
+ "schema": "price_list",
+ "file": "../../../examples/files/7-quote-merged-headers.xlsx",
+ "layout": "merged-heading-quote",
+ "source": "supplier_price_list",
+ "rows": [
+  {
+   "sku": "PV-700",
+   "description": "Ball valve 15 mm",
+   "category": null,
+   "pack_size": 5,
+   "unit_price": 6.4,
+   "weight": 1.1,
+   "lead_time": 14,
+   "in_stock": null
+  },
+  {
+   "sku": "PV-701",
+   "description": "Ball valve 22 mm",
+   "category": null,
+   "pack_size": 5,
+   "unit_price": 8.9,
+   "weight": 1.6,
+   "lead_time": 14,
+   "in_stock": null
+  },
+  {
+   "sku": "PV-702",
+   "description": "Gate valve 28 mm",
+   "category": null,
+   "pack_size": 2,
+   "unit_price": {
+    "printed": "on request"
+   },
+   "weight": 2.3,
+   "lead_time": 28,
+   "in_stock": null
+  },
+  {
+   "sku": "PV-703",
+   "description": "Check valve 15 mm",
+   "category": null,
+   "pack_size": 5,
+   "unit_price": 5.15,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": null
+  }
+ ]
+}

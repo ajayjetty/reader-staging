@@ -1,0 +1,8 @@
+{
+ "id": "ex-05",
+ "schema": "price_list",
+ "file": "../../../examples/files/5-scanned-price-list.pdf",
+ "layout": "scan",
+ "refused": true,
+ "rows": []
+}

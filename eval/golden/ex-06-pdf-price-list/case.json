@@ -1,0 +1,29 @@
+{
+ "id": "ex-06",
+ "schema": "price_list",
+ "file": "../../../examples/files/6-half-scanned-price-list.pdf",
+ "layout": "pdf-price-list",
+ "source": "supplier_price_list",
+ "rows": [
+  {
+   "sku": "BW-5001",
+   "description": "Eye bolt M8",
+   "category": "fastener",
+   "pack_size": 50,
+   "unit_price": 0.55,
+   "weight": 1.2,
+   "lead_time": 3,
+   "in_stock": true
+  },
+  {
+   "sku": "BW-5002",
+   "description": "Eye bolt M10",
+   "category": "fastener",
+   "pack_size": 50,
+   "unit_price": 0.78,
+   "weight": 1.9,
+   "lead_time": 3,
+   "in_stock": true
+  }
+ ]
+}

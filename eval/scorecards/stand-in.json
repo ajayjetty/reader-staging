@@ -1,0 +1,213 @@
+{
+ "model": "stand-in (no model)",
+ "cases": [
+  {
+   "id": "ex-01",
+   "layout": "pdf-price-list",
+   "schema": "price_list",
+   "file": "1-price-list-brindlewick.pdf",
+   "status": "saved",
+   "said": "Finished 1-price-list-brindlewick.pdf: 11 rows read, 11 kept; rows_price_list now holds 11 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 86,
+    "keptRaw": 2,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 11,
+    "rowsRead": 11,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null
+  },
+  {
+   "id": "ex-02",
+   "layout": "messy-stock-sheet",
+   "schema": "price_list",
+   "file": "2-stock-export-quorrin.xlsx",
+   "status": "saved",
+   "said": "Finished 2-stock-export-quorrin.xlsx: 8 rows read, 8 kept; rows_price_list now holds 18 rows. 5 values disagree with another reading (0 inside this file, 5 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 63,
+    "keptRaw": 1,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 8,
+    "rowsRead": 8,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null
+  },
+  {
+   "id": "ex-03",
+   "layout": "two-source-survey",
+   "schema": "price_list",
+   "file": "3-price-survey.pdf",
+   "status": "saved",
+   "said": "Finished 3-price-survey.pdf: 6 rows read, 4 kept; rows_price_list now holds 18 rows. 6 values disagree with another reading (2 inside this file, 4 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [
+    2
+   ],
+   "flags": 1,
+   "score": {
+    "right": 48,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null
+  },
+  {
+   "id": "ex-04",
+   "layout": "pdf-price-list",
+   "schema": "price_list",
+   "file": "4-price-list-brindlewick-november.pdf",
+   "status": "saved",
+   "said": "Finished 4-price-list-brindlewick-november.pdf: 8 rows read, 8 kept; rows_price_list now holds 24 rows. 2 values disagree with another reading (0 inside this file, 2 against other files); both are kept. The parser kept for this layout was used.",
+   "cacheHit": true,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 64,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 8,
+    "rowsRead": 8,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null
+  },
+  {
+   "id": "ex-05",
+   "layout": "scan",
+   "schema": "price_list",
+   "file": "5-scanned-price-list.pdf",
+   "status": "failed",
+   "said": "5-scanned-price-list.pdf was not read: it has no text layer (a scan), and this tool has no OCR of its own. Run it through an OCR tool first. Nothing of it was stored.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": null,
+   "refusal": "expected"
+  },
+  {
+   "id": "ex-06",
+   "layout": "pdf-price-list",
+   "schema": "price_list",
+   "file": "6-half-scanned-price-list.pdf",
+   "status": "saved",
+   "said": "Finished 6-half-scanned-price-list.pdf: 2 rows read, 2 kept; rows_price_list now holds 26 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 16,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 2,
+    "rowsRead": 2,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null
+  },
+  {
+   "id": "ex-07",
+   "layout": "merged-heading-quote",
+   "schema": "price_list",
+   "file": "7-quote-merged-headers.xlsx",
+   "status": "saved",
+   "said": "Finished 7-quote-merged-headers.xlsx: 4 rows read, 4 kept; rows_price_list now holds 30 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 31,
+    "keptRaw": 1,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null
+  },
+  {
+   "id": "ex-08",
+   "layout": "plain-csv",
+   "schema": "price_list",
+   "file": "8-price-update.csv",
+   "status": "saved",
+   "said": "Finished 8-price-update.csv: 4 rows read, 4 kept; rows_price_list now holds 32 rows. 1 value disagrees with another reading (0 inside this file, 1 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 32,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null
+  },
+  {
+   "id": "ex-09",
+   "layout": "old-excel",
+   "schema": "price_list",
+   "file": "9-old-excel.xls",
+   "status": "failed",
+   "said": "9-old-excel.xls was not read: \"9-old-excel.xls\" is an older Excel file (.xls), which is not read. Open it and save it as .xlsx or .csv. Nothing of it was stored.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": null,
+   "refusal": "expected"
+  }
+ ],
+ "totals": {
+  "cases": 9,
+  "read": 7,
+  "failed": 0,
+  "right": 340,
+  "keptRaw": 4,
+  "wrong": 0,
+  "missed": 0,
+  "invented": 0,
+  "refusalsExpected": 2,
+  "refusalsMissed": 0
+ }
+}

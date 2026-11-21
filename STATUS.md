@@ -25,7 +25,8 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `TASKS.md` 001 to 005: a dry run that shows what would be sent with no call; the model's reported token use on every run; a cost estimate from a dated, sourced price table (called an estimate everywhere); `reader runs --detail`; a dated run record with no file content (`--log`).
 - `TASKS.md` 006, 007, 015: a spending cap per read; `reader doctor`; every model error said in one plain sentence.
 - `TASKS.md` 013, 014: a scorer (right, kept raw, wrong, missed, invented), answer keys for the nine example files written from the same data the files are drawn from, and `reader compare <run> <key.json>`. The stand-in scores full marks on all nine.
-- 40 tests pass.
+- `TASKS.md` 018, 019, 024: `docs/EVAL.md` (how the score works), the golden set in `eval/golden/`, and `npm run eval`, which writes a scorecard to `eval/scorecards/`. The committed stand-in scorecard is checked against a fresh run by a test.
+- 43 tests pass.
 
 ## Not proven
 
@@ -48,7 +49,7 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-Month 1 has no task left that can be done without a key: 008 to 012 need a live key (none is on file for this project; another project's key must not be used), and 016 and 017 are written from those live runs. So the work moves to month 2, in order, skipping what needs a key: 018 (write `docs/EVAL.md`), 019 (golden-set folder format), 020 (generator library), then 021 to 024, 025 (recorded-model mode), 027 onward. When a key is put in `.env`, do 008 first.
+Task 020: a generator library for made-up documents (`eval/make/`), then 021 to 023 (thirty golden documents with keys). Skipped because they need a live key, which is not on file for this project: 008 to 012, 016, 017 (written from live runs), and 026. When a key is put in `.env`, do 008 first.
 
 ## Rules for whoever continues
 
