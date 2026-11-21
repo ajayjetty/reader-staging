@@ -6,6 +6,7 @@ import { loadEnv } from "./env";
 import { valueFromText } from "./handback";
 import { openReader, type Reader } from "./index";
 import { standInModel } from "./model/standin";
+import { costSaid, type Usage } from "./model/prices";
 import { DEFAULT_DATA, settings } from "./settings";
 import type { ReadResult } from "./read";
 import { runDetail, writeRunLog } from "./runlog";
@@ -80,12 +81,27 @@ const cell = (v: unknown, w: number) => {
   return (s.length > w ? `${s.slice(0, w - 1)}…` : s).padEnd(w);
 };
 
+/** One run's time and what the model said it used, for the list of runs: its size, its time and its estimated cost. */
+function runCost(r: Record<string, unknown>): string {
+  const ms = Number((r.timings as Record<string, unknown> | undefined)?.total);
+  const took = Number.isFinite(ms) ? `${(ms / 1000).toFixed(1)} s` : "time not recorded";
+  return `${took}; ${r.usage ? costSaid(r.usage as Usage) : "model use not recorded"}`;
+}
+
 function printRows(schema: Schema, rows: Array<Record<string, unknown>>): void {
   const shown = schema.fields.slice(0, 8);
   const w = (n: string) => Math.min(30, Math.max(n.length, ...rows.map((r) => valueSaid(r, n).length)));
   const widths = shown.map((f) => w(f.name));
   console.log(shown.map((f, i) => cell(f.name, widths[i])).join("  "));
   for (const r of rows) console.log(shown.map((f, i) => cell(valueSaid(r, f.name), widths[i])).join("  "));
+  // A terminal is narrow, so only the first fields are printed, and that is said: nothing is left out without a word.
+  if (schema.fields.length > shown.length)
+    console.log(
+      `(${schema.fields.length - shown.length} more field${schema.fields.length - shown.length === 1 ? "" : "s"} not shown here: ${schema.fields
+        .slice(shown.length)
+        .map((f) => f.name)
+        .join(", ")}. reader export --schema ${schema.name} --format csv gives every field.)`,
+    );
 }
 /** A value with its unit; a value not stated says what the file printed instead, in brackets. */
 function valueSaid(r: Record<string, unknown>, name: string): string {
@@ -284,7 +300,7 @@ async function main(): Promise<void> {
       }
       for (const r of reader.runs(Number(flags.limit) || 20))
         console.log(
-          `#${r.id} ${r.status} ${r.file} [${r.schema}] ${r.rows_stored ?? 0} stored${r.cache_hit ? ", kept parser" : ""}${(r.flags as string[]).length ? `, ${(r.flags as string[]).length} flags` : ""}${r.failed_why ? `: ${r.failed_why}` : ""}`,
+          `#${r.id} ${r.status} ${r.file} [${r.schema}] ${r.rows_stored ?? 0} stored${r.cache_hit ? ", kept parser" : ""}${(r.flags as string[]).length ? `, ${(r.flags as string[]).length} flags` : ""}${r.failed_why ? `: ${r.failed_why}` : ""}\n    ${runCost(r)}`,
         );
       return;
     }

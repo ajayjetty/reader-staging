@@ -355,6 +355,11 @@
       "text": "String(b?.type ?? \"\").endsWith(\"code_execution_tool_result\")",
       "kind": "membership",
       "why": "The type code of a block in the vendor's reply (a code the vendor's interface defines), to find the files the sandbox wrote. No prose of the reply is read."
+    },
+    {
+      "text": "ENDED_WHOLE.includes(stopReason)",
+      "kind": "membership",
+      "why": "Is the stop reason (a code the vendor's interface defines) one of the four that mean the message ended whole."
     }
   ],
   "src/model/standin.ts": [

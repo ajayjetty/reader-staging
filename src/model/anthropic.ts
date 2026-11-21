@@ -33,6 +33,27 @@ export function fileIdsWritten(content: unknown): string[] {
   return ids;
 }
 
+/** The most the model may write in one message: while it writes and fixes a parser, and when it reads one page. */
+export const PARSER_TOKENS_MOST = 64_000;
+export const PAGE_TOKENS_MOST = 32_000;
+const ENDED_WHOLE = ["end_turn", "stop_sequence", "tool_use", "pause_turn"];
+
+/**
+ * How a message of the model's ended, when it did not end whole: null when it did. A refusal is reported as a refusal, and
+ * no other model is tried in its place (which model reads a file is the user's choice). A message cut off at the size
+ * limit, or ended for a reason this code does not know, is never taken for a whole one. Pure.
+ */
+export function endedShort(stopReason: string | null, tokensMost: number): { said: string; refused: boolean } | null {
+  if (stopReason === null || ENDED_WHOLE.includes(stopReason)) return null;
+  if (stopReason === "refusal") return { said: "the model declined to read this file", refused: true };
+  if (stopReason === "max_tokens")
+    return {
+      said: `the model's message was cut off at the most it may write at once (${tokensMost.toLocaleString("en-US")} tokens)`,
+      refused: false,
+    };
+  return { said: `the model's message ended early (the vendor's reason: ${stopReason})`, refused: false };
+}
+
 export function anthropicModel(): Model {
   const client = new Anthropic({ maxRetries: maxRetries() });
   const download = async (id: string): Promise<SandboxFile> => {
@@ -55,10 +76,6 @@ export function anthropicModel(): Model {
     cacheReadTokens: m.usage?.cache_read_input_tokens ?? 0,
     cacheWriteTokens: m.usage?.cache_creation_input_tokens ?? 0,
   });
-  // A refusal is reported as a refusal. No other model is tried in its place: which model read a file is the user's choice.
-  const refused = (m: { stop_reason: string | null }) => {
-    if (m.stop_reason === "refusal") throw new Error("the model declined to read this file");
-  };
 
   return {
     name: modelId(),
@@ -122,7 +139,7 @@ export function anthropicModel(): Model {
             const stream = client.beta.messages.stream(
               {
                 model: modelId(),
-                max_tokens: 64_000,
+                max_tokens: PARSER_TOKENS_MOST,
                 output_config: { effort: effort() },
                 tools: [{ type: "code_execution_20260521", name: "code_execution" }],
                 messages,
@@ -170,8 +187,12 @@ export function anthropicModel(): Model {
             });
             const message = await stream.finalMessage();
             usage = addUsage(usage, used(message));
-            refused(message);
+            const short = endedShort(message.stop_reason, PARSER_TOKENS_MOST);
+            if (short?.refused) throw new Error(short.said);
             written.push(...fileIdsWritten(message.content));
+            // A message cut off part way may still have written its files in an earlier round. They go through the same
+            // check as any hand-back, and the read says the model was cut off.
+            if (short) notes.push(`${short.said}; the files it had written by then were checked as usual`);
             if (message.stop_reason !== "pause_turn") break;
             if (overCap(usage, capUsd()))
               throw new Error(
@@ -222,7 +243,7 @@ export function anthropicModel(): Model {
       const stream = client.beta.messages.stream(
         {
           model: modelId(),
-          max_tokens: 32_000,
+          max_tokens: PAGE_TOKENS_MOST,
           output_config: { effort: "low" },
           messages: [{ role: "user", content: instruction }],
         },
@@ -231,7 +252,10 @@ export function anthropicModel(): Model {
       const message = await stream.finalMessage().catch((e: unknown) => {
         throw new ModelError(explainModelError(e), e);
       });
-      refused(message);
+      // A page's answer is its rows as lines. One that was cut off could pass for a whole one with fewer rows, so it is
+      // not used at all: the page is reported as not read.
+      const short = endedShort(message.stop_reason, PAGE_TOKENS_MOST);
+      if (short) throw new Error(short.refused ? short.said : `${short.said}, so none of it was used`);
       return { text: message.content.map((b) => (b.type === "text" ? b.text : "")).join(""), usage: used(message) };
     },
   };
