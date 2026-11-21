@@ -1,0 +1,40 @@
+{
+ "id": "trap-03",
+ "schema": "price_list",
+ "file": "document.pdf",
+ "layout": "trap-unit-implied-by-neighbour",
+ "rows": [
+  {
+   "sku": "HF-10",
+   "description": "Sash clamp 600 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 14,
+   "weight": 1.8,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "HF-11",
+   "description": "Sash clamp 900 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 17.5,
+   "weight": 2.4,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "HF-12",
+   "description": "Sash clamp 1200 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 21,
+   "weight": {
+    "printed": "3"
+   },
+   "lead_time": null,
+   "in_stock": null
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "id": "trap-04",
+ "schema": "price_list",
+ "file": "document.csv",
+ "layout": "trap-price-range",
+ "rows": [
+  {
+   "sku": "HF-20",
+   "description": "Decking screw, tub",
+   "category": null,
+   "pack_size": null,
+   "unit_price": {
+    "printed": "18 to 22 dollars"
+   },
+   "weight": null,
+   "lead_time": 3,
+   "in_stock": null
+  },
+  {
+   "sku": "HF-21",
+   "description": "Joist hanger",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 1.95,
+   "weight": null,
+   "lead_time": 3,
+   "in_stock": null
+  },
+  {
+   "sku": "HF-22",
+   "description": "Post base",
+   "category": null,
+   "pack_size": null,
+   "unit_price": {
+    "printed": "from 9 dollars"
+   },
+   "weight": null,
+   "lead_time": 5,
+   "in_stock": null
+  }
+ ]
+}

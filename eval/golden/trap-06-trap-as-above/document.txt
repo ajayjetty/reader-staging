@@ -1,0 +1,7 @@
+Harrowfield Trade Counter
+Price list
+
+SKU     Description          Price each (USD)   Lead time
+HF-40   Hinge, butt 75 mm    $2.20              4 days
+HF-41   Hinge, butt 100 mm   as above           ditto
+HF-42   Hinge, tee 150 mm    $3.90              ditto

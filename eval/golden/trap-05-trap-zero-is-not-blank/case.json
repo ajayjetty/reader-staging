@@ -1,0 +1,38 @@
+{
+ "id": "trap-05",
+ "schema": "price_list",
+ "file": "document.xlsx",
+ "layout": "trap-zero-is-not-blank",
+ "rows": [
+  {
+   "sku": "HF-30",
+   "description": "Sample pack, fixings",
+   "category": null,
+   "pack_size": 1,
+   "unit_price": 0,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "HF-31",
+   "description": "Frame fixing 10 x 100",
+   "category": null,
+   "pack_size": 50,
+   "unit_price": null,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "HF-32",
+   "description": "Frame fixing 10 x 140",
+   "category": null,
+   "pack_size": 0,
+   "unit_price": 0.62,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": null
+  }
+ ]
+}

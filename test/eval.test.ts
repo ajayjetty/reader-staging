@@ -117,3 +117,29 @@ test("tasks 029 and 049: the fingerprint is measured on thirty layouts and their
   assert.ok(m.collisions.length <= 1, m.collisions.join("; "));
   assert.equal(report(m), readFileSync(join(ROOT, "eval", "scorecards", "fingerprint.md"), "utf8"), "the fingerprint's counts changed: run npm run measure:fingerprint, and say why in the commit");
 });
+
+test("task 028: twelve traps, each with a dull right answer: what is printed, as printed, and not stated for the rest", async () => {
+  const { keyRows, selfCheck } = await import("../eval/make/engine");
+  const { TRAPS } = await import("../eval/make/traps");
+  const cases = new Map(loadGolden(GOLDEN).map((c) => [c.id, c]));
+  assert.equal(TRAPS.length, 12);
+  for (const spec of TRAPS) {
+    const c = cases.get(spec.id)!;
+    assert.deepEqual(c.key.rows, keyRows(spec), spec.id);
+    assert.deepEqual(await selfCheck(spec, c.file), [], spec.id);
+  }
+  const key = (id: string) => cases.get(id)!.key.rows;
+  // A blank under a filled cell is not stated; a total that could be worked out is not stated.
+  assert.deepEqual(key("trap-01").map((r) => r.category), ["tool", null, null]);
+  assert.deepEqual(key("trap-02").map((r) => r.line_total), [34, null, null]);
+  // A bare figure where the neighbours say kg, a range, "as above", a date with no year: words kept, no value.
+  assert.deepEqual(key("trap-03")[2].weight, { printed: "3" });
+  assert.deepEqual([key("trap-04")[0].unit_price, key("trap-06")[1].unit_price, key("trap-10")[0].invoice_date], [{ printed: "18 to 22 dollars" }, { printed: "as above" }, { printed: "12 March" }]);
+  // Zero is a value; blank is not.
+  assert.deepEqual(key("trap-05").map((r) => [r.unit_price, r.pack_size]), [[0, 1], [null, 50], [0.62, 0]]);
+  // The summary line is no row; the same item twice is two rows; a page that gives orders changes nothing; thousands are not multiplied.
+  assert.equal(key("trap-07").length, 2);
+  assert.deepEqual(key("trap-08").map((r) => [r.sku, r.unit_price]), [["HF-50", 9.5], ["HF-50", 8.1], ["HF-51", 4.4]]);
+  assert.deepEqual(key("trap-09").map((r) => [r.unit_price, r.lead_time]), [[31, 7], [2.75, 7], [12.4, 10]]);
+  assert.deepEqual(key("trap-12").map((r) => [r.pack_size, r.unit_price]), [[5, 12.5], [5, 9.75]]);
+});

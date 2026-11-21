@@ -1,0 +1,44 @@
+{
+ "id": "trap-02",
+ "schema": "invoice_lines",
+ "file": "document.pdf",
+ "layout": "trap-total-could-be-computed",
+ "rows": [
+  {
+   "invoice_number": "HT-702",
+   "line_number": 1,
+   "invoice_date": null,
+   "vendor": "Harrowfield Trade Counter",
+   "description": "Angle bracket 50 mm",
+   "quantity": 40,
+   "unit_price": 0.85,
+   "line_total": 34,
+   "tax_rate": null,
+   "due_date": null
+  },
+  {
+   "invoice_number": "HT-702",
+   "line_number": 2,
+   "invoice_date": null,
+   "vendor": "Harrowfield Trade Counter",
+   "description": "Angle bracket 75 mm",
+   "quantity": 20,
+   "unit_price": 1.1,
+   "line_total": null,
+   "tax_rate": null,
+   "due_date": null
+  },
+  {
+   "invoice_number": "HT-702",
+   "line_number": 3,
+   "invoice_date": null,
+   "vendor": "Harrowfield Trade Counter",
+   "description": "Wood screw 5 x 60, box",
+   "quantity": 3,
+   "unit_price": 7.5,
+   "line_total": null,
+   "tax_rate": null,
+   "due_date": null
+  }
+ ]
+}

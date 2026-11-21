@@ -1,0 +1,28 @@
+{
+ "id": "trap-12",
+ "schema": "price_list",
+ "file": "document.xlsx",
+ "layout": "trap-figures-in-thousands",
+ "rows": [
+  {
+   "sku": "HF-80",
+   "description": "Roofing nail, galvanised",
+   "category": null,
+   "pack_size": 5,
+   "unit_price": 12.5,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "HF-81",
+   "description": "Clout nail 30 mm",
+   "category": null,
+   "pack_size": 5,
+   "unit_price": 9.75,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": null
+  }
+ ]
+}

@@ -12,7 +12,11 @@ npm run eval
 
 Every document in the set is made up. No real company, person or figure is in it, and none may be added.
 
-Today the set holds 39 documents: the nine example files, and thirty made by `eval/make/` (`npm run golden`): ten invoices, ten inspection sheets and ten price lists, each in a layout of its own. The stand-in model can read only the nine. The thirty have not been read by any model yet; the first real scorecard waits for the first run with a key.
+Today the set holds 51 documents: the nine example files, and forty-two made by `eval/make/` (`npm run golden`): ten invoices, ten inspection sheets and ten price lists, each in a layout of its own, and twelve traps. The stand-in model can read only the nine. The forty-two have not been read by any model yet; the first real scorecard waits for the first run with a key.
+
+## The traps
+
+Twelve small documents (`eval/make/traps.ts`), each built to tempt a reader into storing something the page does not state. A blank cell under a filled one. A total that could be worked out from quantity and price. A bare number where its neighbours say kilograms. A price given as a range. Zero beside blank. "As above". A summary line that looks like a row. The same item twice with two prices. A line on the page that gives the reader orders. A date with no year. "Limited" where yes or no goes. A heading that says figures are in thousands. In every one the right answer is the dull one: what is printed, as printed, and "not stated" for the rest.
 
 An answer key says one of three things about each field:
 

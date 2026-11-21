@@ -1,0 +1,38 @@
+{
+ "id": "trap-01",
+ "schema": "price_list",
+ "file": "document.xlsx",
+ "layout": "trap-blank-under-filled",
+ "rows": [
+  {
+   "sku": "HF-01",
+   "description": "Masonry bit 6 mm",
+   "category": "tool",
+   "pack_size": null,
+   "unit_price": 2.1,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "HF-02",
+   "description": "Masonry bit 8 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 2.6,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": null
+  },
+  {
+   "sku": "HF-03",
+   "description": "Masonry bit 10 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 3.3,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": null
+  }
+ ]
+}

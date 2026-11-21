@@ -1,0 +1,38 @@
+{
+ "id": "trap-08",
+ "schema": "price_list",
+ "file": "document.pdf",
+ "layout": "trap-same-item-twice",
+ "rows": [
+  {
+   "sku": "HF-50",
+   "description": "Padlock 40 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 9.5,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "HF-50",
+   "description": "Padlock 40 mm, contract",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 8.1,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "HF-51",
+   "description": "Hasp and staple",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 4.4,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": false
+  }
+ ]
+}

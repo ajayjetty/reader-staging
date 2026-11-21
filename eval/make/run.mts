@@ -2,7 +2,10 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { makeCase } from "./engine.ts";
-import { SPECS } from "./specs.ts";
+import { SPECS as MAIN } from "./specs.ts";
+import { TRAPS } from "./traps.ts";
+
+const SPECS = [...MAIN, ...TRAPS];
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "golden");
 let bad = 0;

@@ -1,0 +1,4 @@
+invoice_number,vendor,Line,Description,Qty,Unit price,Amount
+HT-707,Harrowfield Trade Counter,1,Drawer runner 450 mm,8,$6.25,$50.00
+HT-707,Harrowfield Trade Counter,2,"Cabinet handle, bar",16,$2.50,$40.00
+HT-707,Harrowfield Trade Counter,,TOTAL 2 LINES,24,,90.00

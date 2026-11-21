@@ -1,0 +1,32 @@
+{
+ "id": "trap-07",
+ "schema": "invoice_lines",
+ "file": "document.csv",
+ "layout": "trap-summary-line-is-not-a-row",
+ "rows": [
+  {
+   "invoice_number": "HT-707",
+   "line_number": 1,
+   "invoice_date": null,
+   "vendor": "Harrowfield Trade Counter",
+   "description": "Drawer runner 450 mm",
+   "quantity": 8,
+   "unit_price": 6.25,
+   "line_total": 50,
+   "tax_rate": null,
+   "due_date": null
+  },
+  {
+   "invoice_number": "HT-707",
+   "line_number": 2,
+   "invoice_date": null,
+   "vendor": "Harrowfield Trade Counter",
+   "description": "Cabinet handle, bar",
+   "quantity": 16,
+   "unit_price": 2.5,
+   "line_total": 40,
+   "tax_rate": null,
+   "due_date": null
+  }
+ ]
+}

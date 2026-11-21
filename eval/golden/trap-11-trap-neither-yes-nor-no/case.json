@@ -1,0 +1,42 @@
+{
+ "id": "trap-11",
+ "schema": "price_list",
+ "file": "document.csv",
+ "layout": "trap-neither-yes-nor-no",
+ "rows": [
+  {
+   "sku": "HF-70",
+   "description": "Gate latch, auto",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 7.2,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": true
+  },
+  {
+   "sku": "HF-71",
+   "description": "Gate spring",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 5.05,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": {
+    "printed": "limited"
+   }
+  },
+  {
+   "sku": "HF-72",
+   "description": "Drop bolt 450 mm",
+   "category": null,
+   "pack_size": null,
+   "unit_price": 8.8,
+   "weight": null,
+   "lead_time": null,
+   "in_stock": {
+    "printed": "ask"
+   }
+  }
+ ]
+}

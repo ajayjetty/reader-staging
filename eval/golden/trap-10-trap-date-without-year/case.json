@@ -1,0 +1,40 @@
+{
+ "id": "trap-10",
+ "schema": "invoice_lines",
+ "file": "document.pdf",
+ "layout": "trap-date-without-year",
+ "rows": [
+  {
+   "invoice_number": "HT-710",
+   "line_number": 1,
+   "invoice_date": {
+    "printed": "12 March"
+   },
+   "vendor": "Harrowfield Trade Counter",
+   "description": "Shelf bracket, pair",
+   "quantity": 6,
+   "unit_price": 5.5,
+   "line_total": 33,
+   "tax_rate": null,
+   "due_date": {
+    "printed": "30 days from invoice"
+   }
+  },
+  {
+   "invoice_number": "HT-710",
+   "line_number": 2,
+   "invoice_date": {
+    "printed": "12 March"
+   },
+   "vendor": "Harrowfield Trade Counter",
+   "description": "Shelf board 1200 mm",
+   "quantity": 3,
+   "unit_price": 11,
+   "line_total": 33,
+   "tax_rate": null,
+   "due_date": {
+    "printed": "30 days from invoice"
+   }
+  }
+ ]
+}

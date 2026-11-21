@@ -29,7 +29,8 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `TASKS.md` 020 to 023: a generator that makes a document and its answer key from one description (`eval/make/`), and thirty made-up golden documents: ten invoices, ten inspection sheets, ten price lists, each a layout of its own (PDF tables, PDF cards, sheets, CSV, fixed-width text). Each passes its own check: every stated value is found in the text Reader extracts from the file. No model has read them yet.
 - `TASKS.md` 025: a recorded-model mode (`READER_MODE=record` saves a model's answers, `READER_MODE=replay` plays them back with no key), proven with the stand-in.
 - `TASKS.md` 029 and 049: the layout fingerprint measured (`npm run measure:fingerprint`), found weak (8 of 30 pairs of one layout matched), rebuilt on the template's own words (30 of 30 on the same documents; not yet tested on layouts made after the change).
-- 47 tests pass.
+- `TASKS.md` 028: twelve trap documents with keys (`eval/make/traps.ts`). The golden set is now 51 made-up documents; 42 of them wait for a real model.
+- 48 tests pass.
 
 ## Not proven
 
@@ -52,7 +53,7 @@ Building down `TASKS.md` from task 001. Tasks marked "needs a key" wait until a 
 
 ## Next task
 
-Task 028: twelve trap documents with keys (a blank under a filled cell, a total that could be computed, a unit implied by a neighbour). Then 027 (the gate as a test that a broken check fails), and a fair test of the fingerprint on layouts made after its rule was fixed. 030 (measuring the page fallback) needs real reads.
+Task 044, brought forward because it makes Reader useful with no key: read a clean sheet or CSV by the user's own column map, in code, with no model call. It also lets the eval score the generated spreadsheets today. Then 027 (the gate as a test that a broken check fails) and a fair test of the fingerprint on layouts made after its rule was fixed. 030 (measuring the page fallback) needs real reads.
 
 Skipped because they need a live key, which is not on file for this project: 008 to 012, 016, 017, 026. When a key is put in `.env`: run `npm run reader -- doctor`, then task 008, then `npm run eval` for the first real scorecard over all 39 golden documents.
 
