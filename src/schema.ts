@@ -76,6 +76,6 @@ export function loadSchema(nameOrPath: string): Schema {
   const path = /^[a-z][a-z0-9_]*$/.test(nameOrPath) && existsSync(starter) ? starter : resolve(nameOrPath);
   if (!existsSync(path)) throw new Error(`No schema "${nameOrPath}". Starters: ${starterSchemas().join(", ")}. Or give the path of a JSON file.`);
   let json: unknown;
-  try { json = JSON.parse(readFileSync(path, "utf8")); } catch { throw new Error(`${path} is not whole JSON.`); }
+  try { json = JSON.parse(readFileSync(path, "utf8")); } catch (e) { throw new Error(`${path} is not whole JSON.`, { cause: e }); }
   return parseSchema(json);
 }

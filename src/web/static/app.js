@@ -1,72 +1,5 @@
-/** The one page of the web screen. Plain HTML, CSS and script; every value from a file is written as text, never as markup. */
-export const PAGE = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reader</title>
-<style>
-:root { --bg:#fbfaf7; --ink:#1d1c1a; --soft:#6b6861; --line:#dedad2; --card:#fff; --accent:#1f5f8b; --warn:#8a5a00; --warnbg:#fff6df; --bad:#9b2c2c; }
-@media (prefers-color-scheme: dark) { :root { --bg:#161614; --ink:#ecebe7; --soft:#a09d95; --line:#33312d; --card:#1f1e1b; --accent:#7db8e0; --warn:#e3b55a; --warnbg:#2c2513; --bad:#ef8a8a; } }
-* { box-sizing:border-box } body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui, sans-serif }
-main { max-width:1100px; margin:0 auto; padding:24px 16px 64px }
-h1 { font-size:22px; margin:0 0 2px } h2 { font-size:16px; margin:28px 0 8px } p { margin:6px 0 } .soft { color:var(--soft) }
-.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-top:12px }
-.row { display:flex; gap:12px; flex-wrap:wrap; align-items:end } label { display:block; font-size:13px; color:var(--soft) }
-select, button, textarea { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 10px }
-button { cursor:pointer } button.main { background:var(--accent); color:var(--bg); border-color:var(--accent) }
-:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
-#drop { border:2px dashed var(--line); border-radius:10px; padding:28px 16px; text-align:center; margin-top:12px } #drop.over { border-color:var(--accent) }
-#mapfields .f { display:flex; gap:8px; flex-wrap:wrap; align-items:end; padding:6px 0; border-bottom:1px solid var(--line) } #mapfields .f > b { min-width:130px } #mapfields input[type=text] { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 8px; width:120px }
-#mappreview td.head { background:var(--warnbg) }
-.note { background:var(--warnbg); color:var(--warn); border-radius:8px; padding:8px 12px; margin-top:12px }
-.wrap { overflow-x:auto } table { border-collapse:collapse; width:100%; font-size:13.5px } th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); white-space:nowrap; vertical-align:top }
-th { color:var(--soft); font-weight:600 } td small { display:block; color:var(--soft) } td.none { color:var(--soft); font-style:italic } td.kept { color:var(--warn) }
-ul { margin:6px 0; padding-left:20px } li { margin:3px 0 } .ok { color:var(--accent) } .bad { color:var(--bad) } textarea { width:100%; min-height:150px; font:13px/1.4 ui-monospace, monospace }
-details summary { cursor:pointer; color:var(--accent) }
-.tag { display:inline-block; font-size:11px; border:1px solid var(--line); border-radius:999px; padding:0 6px; margin-left:4px; color:var(--accent) } .fix { border-top:1px solid var(--line); margin-top:12px; padding-top:10px } .fix input[type=text] { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 8px; margin:2px 6px 6px 0 }
-td button.v { all:unset; cursor:pointer; display:block; width:100%; border-radius:4px } td button.v:hover { text-decoration:underline } td button.v:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
-dialog { background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:0; width:min(680px, calc(100vw - 24px)); max-height:calc(100vh - 24px) } dialog::backdrop { background:rgba(0,0,0,.45) }
-.dhead { display:flex; justify-content:space-between; gap:12px; align-items:start; padding:14px 16px; border-bottom:1px solid var(--line) } .dbody { padding:12px 16px 16px; overflow:auto }
-dl { display:grid; grid-template-columns:max-content 1fr; gap:4px 14px; margin:0 0 10px } dt { color:var(--soft) } dd { margin:0; overflow-wrap:anywhere }
-pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; max-height:260px; font:12.5px/1.45 ui-monospace, monospace; white-space:pre; margin:6px 0 }
-mark { background:#ffd54a; color:#1d1c1a; border-radius:2px; padding:0 1px }
-.pic { position:relative; margin:6px 0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff } .pic img { display:block; width:100%; height:auto } .pic .hit { position:absolute; background:rgba(255,213,74,.5); outline:1.5px solid #b8860b; border-radius:2px }
-svg.pg { width:100%; height:auto; background:#fff; border:1px solid var(--line); border-radius:8px; margin:6px 0 } svg.pg text { fill:#1d1c1a; font-family:Helvetica, Arial, sans-serif } svg.pg rect.hit { fill:#ffd54a; fill-opacity:.55; stroke:#b8860b; stroke-width:.8 }
-</style></head><body><main>
-<h1>Reader</h1>
-<p class="soft">Messy files into typed rows. Each value keeps its unit, its basis, the words as printed, and the page and file it came from. A value the file does not state is stored as not stated, never guessed.</p>
-<div id="standin" class="note" hidden>No key is set, so the stand-in model is reading. It only knows the example files in <code>examples/files</code>, with the schema <code>price_list</code>. To read your own sheets and CSVs with no key, tick the column map box below. To read PDFs, put your key in <code>.env</code> and start again.</div>
-<div class="card">
-  <div class="row">
-    <div><label for="schema">Rows you want (schema)</label><select id="schema"></select></div>
-    <div><label for="source">Kind of source (optional)</label><select id="source"></select></div>
-    <div><button id="pick" class="main" type="button">Choose files</button><input id="files" type="file" multiple hidden accept=".pdf,.xlsx,.xlsm,.docx,.csv,.tsv,.txt,.md,.json"></div>
-  </div>
-  <p><label style="display:inline;color:inherit"><input type="checkbox" id="bymap"> Read sheets and CSVs by a column map (no model, no key)</label></p>
-  <p id="about" class="soft"></p>
-  <div id="drop" tabindex="0" role="button" aria-label="Drop files here, or press Enter to choose files">Drop PDFs and spreadsheets here</div>
-  <details><summary>Use your own schema</summary>
-    <p class="soft">Paste a schema as JSON (see the files in <code>schemas/</code> for the shape), then save it.</p>
-    <textarea id="own" spellcheck="false" aria-label="Your schema, as JSON"></textarea>
-    <p><button id="save" type="button">Save schema</button> <span id="saved" role="status"></span></p>
-  </details>
-</div>
-<div id="mapper" class="card" hidden>
-  <h2 id="maptitle" style="margin-top:0">Column map</h2>
-  <p class="soft">No model is used. Say which heading is which field; code reads the file the same way every time. Leave a field as "not in this file" and it is stored as not stated.</p>
-  <div class="row" id="mapsheet"></div>
-  <div class="wrap"><table id="mappreview"><caption class="soft" style="text-align:left;padding:0 0 6px">The first lines of the file. Choose the line that holds the headings.</caption><tbody></tbody></table></div>
-  <div id="mapfields"></div>
-  <p><button id="mapread" class="main" type="button">Read with this map</button> <button id="mapcancel" type="button">Cancel</button> <span id="mapsaid" role="status"></span></p>
-</div>
-<div id="log" aria-live="polite"></div>
-<h2 id="count">Rows</h2>
-<p><button id="csv" type="button">Download CSV</button> <button id="json" type="button">Download JSON</button> <span class="soft">Click a value to see the words as printed and the page they are on.</span></p>
-<div class="card wrap"><table id="rows"><caption class="soft" style="text-align:left;padding:0 0 6px">The rows now showing for this schema</caption><thead></thead><tbody></tbody></table></div>
-<h2 id="reviewtitle">To check</h2>
-<div class="card"><p class="soft">What Reader could not settle by itself and did not guess at. Click one to see where it came from, and to correct or confirm it.</p><ul id="review"></ul></div>
-<h2>Where readings disagree</h2>
-<div class="card"><ul id="conflicts"></ul></div>
-<dialog id="src" aria-labelledby="srctitle"><div class="dhead"><h2 id="srctitle" style="margin:0"></h2><button id="srcclose" type="button">Close</button></div><div class="dbody" id="srcbody"></div></dialog>
-</main><script>
+// The web screen's own script. Every value that came from a file is written as text (textContent), never as markup.
+"use strict";
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = String(text); if (cls) e.className = cls; return e; };
 let schemas = [];
@@ -110,7 +43,7 @@ async function show() {
   }));
   const rev = await api("/api/review?schema=" + encodeURIComponent(s.name));
   const items = [];
-  for (const k of rev.kept) { const li = el("li"); const b = el("button", k.row + ", " + k.field + ": the file prints \u201c" + k.raw + "\u201d, which is no " + k.field.replace(/_/g, " ") + " (" + k.file + (k.page ? " p." + k.page : "") + ")"); b.type = "button"; b.addEventListener("click", () => source(s, got.rows.find((x) => x._reading_id === k.reading), k.field)); li.append(b); items.push(li); }
+  for (const k of rev.kept) { const li = el("li"); const b = el("button", k.row + ", " + k.field + ": the file prints “" + k.raw + "”, which is no " + k.field.replace(/_/g, " ") + " (" + k.file + (k.page ? " p." + k.page : "") + ")"); b.type = "button"; b.addEventListener("click", () => source(s, got.rows.find((x) => x._reading_id === k.reading), k.field)); li.append(b); items.push(li); }
   for (const f of rev.flagged) { const li = el("li", f.file + (f.status !== "saved" ? " (" + f.status + (f.said ? ": " + f.said : "") + ")" : "") + ": " + f.flags.length + " flag" + (f.flags.length === 1 ? "" : "s")); if (f.flags.length) { const d = el("details"); d.append(el("summary", "Show")); const ul = el("ul"); for (const x of f.flags) ul.append(el("li", x)); d.append(ul); li.append(d); } items.push(li); }
   $("reviewtitle").textContent = "To check (" + (rev.kept.length + rev.flagged.length) + ")";
   $("review").replaceChildren(...(items.length ? items : [el("li", "Nothing waiting.", "soft")]));
@@ -118,7 +51,7 @@ async function show() {
   // Each disagreement, with a way to settle it: choose which file's value shows. One a person has settled says who.
   const PERSON = "a person's correction";
   const settle = async (c, side) => {
-    let who = ""; try { who = localStorage.getItem("reader-name") || ""; } catch (e) {}
+    let who = ""; try { who = localStorage.getItem("reader-name") || ""; } catch { /* the browser may refuse storage; the remembered name is only a convenience */ }
     try { await api("/api/settle", { method: "POST", headers: { "X-Reader": "1", "Content-Type": "application/json" }, body: JSON.stringify({ schema: s.name, key: c.rowKey, field: c.field, file: side.file, source: side.source, who: who }) }); await show(); }
     catch (e) { const card = el("div", null, "card"); card.append(el("p", e.message, "bad")); $("log").prepend(card); }
   };
@@ -127,7 +60,7 @@ async function show() {
     if (c.settled) { li.append(el("span", "settled by " + c.settled.who, "tag")); return li; }
     for (const side of [c.shown, c.other]) {
       if (side.file === PERSON) continue;
-      const b = el("button", (side === c.shown ? "Keep " : "Use ") + String(side.value) + (side.source ? " (" + side.source + ")" : " (" + side.file + ")")); b.type = "button"; b.style.marginLeft = "6px";
+      const b = el("button", (side === c.shown ? "Keep " : "Use ") + String(side.value) + (side.source ? " (" + side.source + ")" : " (" + side.file + ")")); b.type = "button"; b.className = "gap";
       b.addEventListener("click", () => settle(c, side)); li.append(document.createTextNode(" "), b);
     }
     return li;
@@ -172,16 +105,16 @@ async function source(s, r, field) {
     }
     if (g.readings.length > 1) {
       body.append(el("p", "Every reading of this row, newest first:", "soft")); const ul = el("ul");
-      for (const x of g.readings) ul.append(el("li", (x.value == null ? (x.raw === "Not stated" ? "not stated" : "none, printed \\"" + x.raw + "\\"") : String(x.value) + (x.unit ? " " + x.unit : "") + ", printed \\"" + x.raw + "\\"") + " (" + x.file + (x.page ? " p." + x.page : "") + (x.source ? ", " + x.source : "") + ", " + x.day + (x.twice ? ", second printing in that file" : "") + ")"));
+      for (const x of g.readings) ul.append(el("li", (x.value == null ? (x.raw === "Not stated" ? "not stated" : "none, printed \"" + x.raw + "\"") : String(x.value) + (x.unit ? " " + x.unit : "") + ", printed \"" + x.raw + "\"") + " (" + x.file + (x.page ? " p." + x.page : "") + (x.source ? ", " + x.source : "") + ", " + x.day + (x.twice ? ", second printing in that file" : "") + ")"));
       body.append(ul);
     }
     // YOUR OWN WORD ON IT: correct the value, or mark it as checked. Not for the field that says which row this is, nor for a row with no key.
     if (g.key && !g.isKey) {
       const fix = el("div", null, "fix"), status = el("span"); status.setAttribute("role", "status");
       const input = (id, label, hint, value) => { const w = el("label", label + " "); const i = el("input"); i.type = "text"; i.id = id; i.placeholder = hint; i.value = value || ""; w.append(i); return w; };
-      let name = ""; try { name = localStorage.getItem("reader-name") || ""; } catch (e) {}
+      let name = ""; try { name = localStorage.getItem("reader-name") || ""; } catch { /* the browser may refuse storage; the remembered name is only a convenience */ }
       const act = async (path, more) => {
-        const who = $("fixwho").value.trim(); try { localStorage.setItem("reader-name", who); } catch (e) {}
+        const who = $("fixwho").value.trim(); try { localStorage.setItem("reader-name", who); } catch { /* the browser may refuse storage; the remembered name is only a convenience */ }
         try { await api(path, { method: "POST", headers: { "X-Reader": "1", "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ schema: s.name, key: g.key, field: field, who: who, why: $("fixwhy").value.trim() }, more)) }); $("src").close(); await show(); }
         catch (e) { status.textContent = e.message; }
       };
@@ -286,4 +219,3 @@ $("save").addEventListener("click", async () => {
 });
 for (const f of ["csv", "json"]) $(f).addEventListener("click", () => { const s = current(); if (s) location.href = "/api/export?schema=" + encodeURIComponent(s.name) + "&format=" + f; });
 load().catch((e) => { $("log").append(el("p", e.message, "bad")); });
-</script></body></html>`;

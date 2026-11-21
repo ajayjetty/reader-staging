@@ -177,13 +177,14 @@ function looksLikePlainText(buffer: Buffer): boolean {
 /** The text of a file, and a PDF's own page count. Throws one plain sentence for a file that cannot be read. */
 export async function fileText(fileName: string, buffer: Buffer): Promise<{ text: string; pdfPages: number | null; /** What a reader should be told about the file itself (a hidden sheet, a merge, a formula with no result). */ notes?: string[] }> {
   const ext = extOf(fileName);
-  const clean = (t: string) => t.replace(/\u0000/g, "");
+  // A NUL character is never text, and a database will not keep one.
+  const clean = (t: string) => t.replaceAll("\u0000", "");
   // The first bytes say what a file is, whatever its name: an old Excel file (.xls) is a different file inside.
   const oldOffice = buffer.subarray(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]));
   if ((oldOffice && ext !== "doc") || ext === "xls") throw new Error(`"${fileName}" is an older Excel file (.xls), which is not read. Open it and save it as .xlsx or .csv.`);
   if (isSpreadsheet(fileName)) {
     try { const got = await spreadsheetRead(buffer); return { text: clean(got.text), pdfPages: null, notes: got.notes }; }
-    catch { throw new Error(`"${fileName}" could not be opened as a spreadsheet. Save it again as .xlsx and try again.`); }
+    catch (e) { throw new Error(`"${fileName}" could not be opened as a spreadsheet. Save it again as .xlsx and try again.`, { cause: e }); }
   }
   if (ext === "pdf") {
     // The name says .pdf; the first bytes say what it is. A text file wearing a .pdf name is taken as text.
@@ -205,13 +206,13 @@ export async function fileText(fileName: string, buffer: Buffer): Promise<{ text
       return { text: textOfPages(withFields).trim(), pdfPages: pages, notes: [`this PDF is a form with ${fields.length} field${fields.length === 1 ? "" : "s"}${blank ? `, ${blank} of them left blank` : ""}; what was typed into them was read from the fields themselves`] };
     } catch (e) {
       // A password is not damage: say what it is, and what to do.
-      if (/password/i.test(String((e as Error)?.name)) || /password/i.test(String((e as Error)?.message))) throw new Error(`"${fileName}" is protected by a password, so it cannot be opened. Open it yourself, save a copy with no password, and read that.`);
-      throw new Error(hasPdfHeader ? `"${fileName}" could not be read: the PDF seems damaged. Export it again.` : `"${fileName}" has a .pdf name but is not a readable PDF.`);
+      if (/password/i.test(String((e as Error)?.name)) || /password/i.test(String((e as Error)?.message))) throw new Error(`"${fileName}" is protected by a password, so it cannot be opened. Open it yourself, save a copy with no password, and read that.`, { cause: e });
+      throw new Error(hasPdfHeader ? `"${fileName}" could not be read: the PDF seems damaged. Export it again.` : `"${fileName}" has a .pdf name but is not a readable PDF.`, { cause: e });
     }
   }
   if (ext === "docx") {
     try { const { docxText } = await import("./docx"); const got = await docxText(buffer); return { text: clean(got.text), pdfPages: null, notes: got.notes }; }
-    catch { throw new Error(`"${fileName}" could not be opened as a Word file. Save it again from Word as .docx, or as a PDF.`); }
+    catch (e) { throw new Error(`"${fileName}" could not be opened as a Word file. Save it again from Word as .docx, or as a PDF.`, { cause: e }); }
   }
   if (ext === "doc" || (oldOffice && ext !== "xls")) throw new Error(`"${fileName}" is an older Word file (.doc), which is not read. Save it as .docx or as a PDF.`);
   if (TEXT_KINDS.includes(ext)) return { text: clean(textOfBytes(buffer).trim()), pdfPages: null };

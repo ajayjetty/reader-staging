@@ -77,8 +77,11 @@ export function dayOf(cell: string, format: (typeof DATE_FORMATS)[number] = "YYY
   const t = cell.trim();
   let m: RegExpExecArray | null;
   if (format === "YYYY-MM-DD") return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : null;
-  if (format === "MM/DD/YYYY") return (m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t)) ? iso(+m[3], +m[1], +m[2]) : null;
-  if (format === "DD/MM/YYYY") return (m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t)) ? iso(+m[3], +m[2], +m[1]) : null;
+  if (format === "MM/DD/YYYY" || format === "DD/MM/YYYY") {
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t);
+    if (!m) return null;
+    return format === "MM/DD/YYYY" ? iso(+m[3], +m[1], +m[2]) : iso(+m[3], +m[2], +m[1]);
+  }
   if (format === "D MMMM YYYY") { m = /^(\d{1,2}) ([A-Za-z]+) (\d{4})$/.exec(t); const i = m ? MONTHS.indexOf(m[2].toLowerCase()) : -1; return m && i >= 0 ? iso(+m[3], i + 1, +m[1]) : null; }
   m = /^([A-Za-z]{3}) (\d{1,2}), (\d{4})$/.exec(t);
   const i = m ? MONTHS.findIndex((x) => x.startsWith(m![1].toLowerCase())) : -1;
@@ -114,7 +117,6 @@ export function cellValue(f: Field, c: Col | { unit?: string; dateFormat?: (type
   }
 }
 
-type Table = { rows: Array<{ line: number; cells: string[] }>; above: string[] };
 
 /** The lines of the page as rows of cells: a workbook's sheet by its tabs, anything else by the separator. Pure. */
 function tableOf(text: string, map: ColumnMap, fileName: string): { lines: Array<{ line: number; cells: string[]; raw: string }>; why?: string } {

@@ -99,14 +99,14 @@ export function anthropicModel(): Model {
             messages.push({ role: "assistant", content: message.content as Anthropic.Beta.BetaContentBlockParam[] });
           }
         } catch (e) {
-          if (spent) throw new Error(`the spending cap of $${capUsd()} for one read was reached while the model was still working; nothing was saved. Raise READER_MAX_USD_PER_READ or unset it`);
+          if (spent) throw new Error(`the spending cap of $${capUsd()} for one read was reached while the model was still working; nothing was saved. Raise READER_MAX_USD_PER_READ or unset it`, { cause: e });
           const hit = cap.hit;
           if (!hit) throw new ModelError(explainModelError(e), e);
           // The call was ended from our side before it reported its use: what is on file is short, and says so.
           usage = addUsage(usage, { calls: 1, complete: false });
           if (hit.by === "no-round") return { files: [], callMs: Date.now() - t0, capped: hit, usage };
           const files = await cap.handBack();
-          if (!files.length) throw new Error(`the loop's cap (${hit.by}) ended the parser call after ${hit.rounds} round${hit.rounds === 1 ? "" : "s"}, before it wrote any file`);
+          if (!files.length) throw new Error(`the loop's cap (${hit.by}) ended the parser call after ${hit.rounds} round${hit.rounds === 1 ? "" : "s"}, before it wrote any file`, { cause: e });
           return { files, callMs: Date.now() - t0, capped: hit, usage };
         }
         const files: SandboxFile[] = [];

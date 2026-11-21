@@ -1,0 +1,10 @@
+node_modules
+package-lock.json
+examples/files
+examples/keys
+eval/golden
+eval/scorecards
+docs/examples/*/files
+docs/examples/*/out
+out
+*.md

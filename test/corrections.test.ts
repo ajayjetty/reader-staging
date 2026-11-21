@@ -124,9 +124,9 @@ test("task 074: a disagreement is settled by choosing which file's value shows; 
   assert.deepEqual([row(reader).price, reader.conflicts(PARTS).map((c) => [c.field, c.shown.value, c.other.value, c.settled])], [1.3, [["price", 1.3, 1, undefined]]]);
   // A person says the older file is right.
   const id = reader.settle(PARTS, "A-1", "price", { file: "october.csv" }, { who: "Sam", why: "the November figure is a typing slip" });
-  let r = row(reader);
+  const r = row(reader);
   assert.deepEqual([r.price, r.price__file, r.price__raw, r.price__cell, r.price__by], [1, "october.csv", "1.00", "B2", "settled"]);
-  let [c] = reader.conflicts(PARTS);
+  const [c] = reader.conflicts(PARTS);
   assert.deepEqual([c.shown.value, c.shown.file, c.other.value, c.other.file, c.settled?.who, c.settled?.why], [1, "october.csv", 1.3, "november.csv", "Sam", "the November figure is a typing slip"]);
   // Read both files again: still settled, nothing doubled.
   await read(reader, "november.csv", "2026-11-01", "A-1,1.30,2,Yes\n");

@@ -5,10 +5,16 @@
   "description": "Messy files into typed rows: PDFs and spreadsheets read against a schema you define, each value with its unit, basis, raw words and page.",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=22.13" },
-  "bin": { "reader": "bin/reader.mjs" },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "reader": "bin/reader.mjs"
+  },
   "main": "src/index.ts",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "setup": "sh setup.sh",
     "reader": "node bin/reader.mjs",
@@ -16,6 +22,9 @@
     "serve": "node bin/reader.mjs serve",
     "examples": "tsx examples/make.ts && tsx examples/keys.ts",
     "check": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "eval": "node bin/reader.mjs eval",
     "golden": "tsx eval/make/run.mts",
     "measure:fingerprint": "tsx eval/make/fingerprint.mts",
@@ -32,12 +41,17 @@
     "pdf-parse": "2.4.5",
     "pdfjs-dist": "5.4.296",
     "tsx": "4.20.6",
-    "zod": "3.25.76"
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@types/node": "22.18.8",
-    "pdfkit": "0.17.2",
     "@types/pdfkit": "0.17.3",
-    "typescript": "5.9.3"
+    "eslint": "10.15.0",
+    "globals": "17.14.0",
+    "pdfkit": "0.17.2",
+    "prettier": "3.10.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.73.0"
   }
 }

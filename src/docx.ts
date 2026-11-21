@@ -43,7 +43,7 @@ function paragraphText(xml: string): string {
   let out = "";
   const part = /<w:t(?=[\s>])[^>]*>([\s\S]*?)<\/w:t>|<w:tab(?=[\s>/])[^>]*\/?>|<w:(?:br|cr)(?=[\s>/])[^>]*\/?>/g;
   for (let m = part.exec(kept); m; m = part.exec(kept)) out += m[0].startsWith("<w:t>") || m[0].startsWith("<w:t ") ? unescape(m[1]) : m[0].startsWith("<w:tab") ? " " : " ";
-  return out.replace(/[  ]+/g, " ").trim();
+  return out.replace(/[ \u00a0]+/g, " ").trim();
 }
 
 /** The body's paragraphs and tables as lines. A table inside a cell is flattened into that cell's words. Pure. */

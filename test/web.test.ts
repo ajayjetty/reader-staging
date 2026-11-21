@@ -14,9 +14,16 @@ test("the web screen: this machine only, writes only from its own page, a file i
     assert.equal(page.status, 200);
     const html = await page.text();
     assert.match(html, /<title>Reader<\/title>/);
-    // The page's own script is whole JavaScript (a slip in it leaves a blank screen and no other test would see it).
-    assert.doesNotThrow(() => new Function(`return async () => {${/<script>([\s\S]*)<\/script>/.exec(html)![1]}}`));
-    assert.match(page.headers.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
+    // The page carries no script or style of its own, and its policy allows none: only this origin's own files.
+    assert.ok(!/<script(?![^>]*\bsrc=)/.test(html) && !/<style|\sstyle="|\son[a-z]+="/.test(html));
+    const policy = page.headers.get("content-security-policy") ?? "";
+    assert.ok(policy.includes("default-src 'self'") && policy.includes("frame-ancestors 'none'") && !policy.includes("unsafe-inline"), policy);
+    const script = await fetch(`${at}/app.js`), styles = await fetch(`${at}/app.css`);
+    assert.deepEqual([script.status, script.headers.get("content-type"), styles.status, styles.headers.get("content-type")], [200, "text/javascript; charset=utf-8", 200, "text/css; charset=utf-8"]);
+    // The script is whole JavaScript (a slip in it leaves a blank screen), and never writes markup from a value.
+    const js = await script.text();
+    assert.doesNotThrow(() => new Function(`return async () => {${js}}`));
+    assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(js));
     const schemas = await (await fetch(`${at}/api/schemas`)).json() as { standIn: boolean; schemas: Array<{ name: string }> };
     assert.equal(schemas.standIn, true);
     assert.ok(schemas.schemas.some((x) => x.name === "price_list"));

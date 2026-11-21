@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reader</title>
+<link rel="stylesheet" href="/app.css"></head><body><main>
+<h1>Reader</h1>
+<p class="soft">Messy files into typed rows. Each value keeps its unit, its basis, the words as printed, and the page and file it came from. A value the file does not state is stored as not stated, never guessed.</p>
+<div id="standin" class="note" hidden>No key is set, so the stand-in model is reading. It only knows the example files in <code>examples/files</code>, with the schema <code>price_list</code>. To read your own sheets and CSVs with no key, tick the column map box below. To read PDFs, put your key in <code>.env</code> and start again.</div>
+<div class="card">
+  <div class="row">
+    <div><label for="schema">Rows you want (schema)</label><select id="schema"></select></div>
+    <div><label for="source">Kind of source (optional)</label><select id="source"></select></div>
+    <div><button id="pick" class="main" type="button">Choose files</button><input id="files" type="file" multiple hidden accept=".pdf,.xlsx,.xlsm,.docx,.csv,.tsv,.txt,.md,.json"></div>
+  </div>
+  <p><label class="inline"><input type="checkbox" id="bymap"> Read sheets and CSVs by a column map (no model, no key)</label></p>
+  <p id="about" class="soft"></p>
+  <div id="drop" tabindex="0" role="button" aria-label="Drop files here, or press Enter to choose files">Drop PDFs and spreadsheets here</div>
+  <details><summary>Use your own schema</summary>
+    <p class="soft">Paste a schema as JSON (see the files in <code>schemas/</code> for the shape), then save it.</p>
+    <textarea id="own" spellcheck="false" aria-label="Your schema, as JSON"></textarea>
+    <p><button id="save" type="button">Save schema</button> <span id="saved" role="status"></span></p>
+  </details>
+</div>
+<div id="mapper" class="card" hidden>
+  <h2 id="maptitle" class="flush">Column map</h2>
+  <p class="soft">No model is used. Say which heading is which field; code reads the file the same way every time. Leave a field as "not in this file" and it is stored as not stated.</p>
+  <div class="row" id="mapsheet"></div>
+  <div class="wrap"><table id="mappreview"><caption class="soft">The first lines of the file. Choose the line that holds the headings.</caption><tbody></tbody></table></div>
+  <div id="mapfields"></div>
+  <p><button id="mapread" class="main" type="button">Read with this map</button> <button id="mapcancel" type="button">Cancel</button> <span id="mapsaid" role="status"></span></p>
+</div>
+<div id="log" aria-live="polite"></div>
+<h2 id="count">Rows</h2>
+<p><button id="csv" type="button">Download CSV</button> <button id="json" type="button">Download JSON</button> <span class="soft">Click a value to see the words as printed and the page they are on.</span></p>
+<div class="card wrap"><table id="rows"><caption class="soft">The rows now showing for this schema</caption><thead></thead><tbody></tbody></table></div>
+<h2 id="reviewtitle">To check</h2>
+<div class="card"><p class="soft">What Reader could not settle by itself and did not guess at. Click one to see where it came from, and to correct or confirm it.</p><ul id="review"></ul></div>
+<h2>Where readings disagree</h2>
+<div class="card"><ul id="conflicts"></ul></div>
+<dialog id="src" aria-labelledby="srctitle"><div class="dhead"><h2 id="srctitle" class="flush nomargin"></h2><button id="srcclose" type="button">Close</button></div><div class="dbody" id="srcbody"></div></dialog>
+</main><script src="/app.js" defer></script></body></html>

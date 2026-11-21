@@ -4,9 +4,10 @@
  * model's own API when a key is set. It refuses a request that names another host, and a write that did not come from its
  * own page.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { openReader } from "../index";
 import { loadSchema, parseSchema, starterSchemas, type Schema } from "../schema";
 import { valueFromText } from "../handback";
@@ -15,7 +16,15 @@ import { fingerprintOf, pagesOf } from "../pages";
 import { csvLines, splitRow } from "../rowCells";
 import { fileText } from "../text";
 import { pagePicture } from "../pdfwords";
-import { PAGE } from "./page";
+
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+/** The screen's own files, by the path each is asked for at. */
+const STATIC: Record<string, { file: string; type: string }> = {
+  "/": { file: "index.html", type: "text/html; charset=utf-8" },
+  "/app.js": { file: "app.js", type: "text/javascript; charset=utf-8" },
+  "/app.css": { file: "app.css", type: "text/css; charset=utf-8" },
+};
 
 /** The largest file the screen takes. */
 export const MAX_FILE_MB = 50;
@@ -41,7 +50,7 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
     req.on("error", bad);
   });
   const send = (res: ServerResponse, status: number, type: string, text: string, more: Record<string, string> = {}) => {
-    res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'self'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'", ...more });
+    res.writeHead(status, { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'", ...more });
     res.end(text);
   };
   const json = (res: ServerResponse, status: number, v: unknown) => send(res, status, "application/json; charset=utf-8", JSON.stringify(v));
@@ -53,7 +62,10 @@ export async function serve(port: number, opts: { dataDir?: string; quiet?: bool
       if (host !== "127.0.0.1" && host !== "localhost") return json(res, 403, { error: "This screen answers on this machine only." });
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
       const p = url.pathname, name = url.searchParams.get("schema");
-      if (req.method === "GET" && p === "/") return send(res, 200, "text/html; charset=utf-8", PAGE);
+      // The screen itself: three files, read from disk as they are. No script or style is written into the page, so the page's
+      // own policy can forbid any that is.
+      const asset = STATIC[p];
+      if (req.method === "GET" && asset) return send(res, 200, asset.type, readFileSync(join(HERE, "static", asset.file), "utf8"));
       if (req.method === "GET" && p === "/api/schemas") return json(res, 200, { model: reader.model, standIn: reader.model.startsWith("stand-in"), schemas: schemas() });
       // WHAT NEEDS A PERSON'S EYE: every value kept as words with no typed value, and the flags of each file's last read. (The
       // disagreements are with the rows.) Each is something Reader could not settle by itself and did not guess at.
