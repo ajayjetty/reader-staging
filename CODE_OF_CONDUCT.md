@@ -24,7 +24,7 @@ A maintainer may edit or remove a comment, close a thread, or bar a person from 
 
 ## Reporting
 
-To report something, write to the maintainers privately. The address is not yet written in this repository, because it is not yet public; it will be added here and to `SECURITY.md` before it is published (`KNOWN_ISSUES.md` records this). A report is kept between you and the maintainers.
+To report something, write to the maintainer privately: Ajay, hello@openjetty.ai. A report is kept between you and the maintainer.
 
 ## Where this applies
 

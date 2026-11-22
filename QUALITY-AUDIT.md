@@ -2,12 +2,12 @@
 
 Reader measured against `QUALITY.md`, the OpenJetty standard, in three levels. The standard's summary says 84 checks; its table has 80 rows (19 at level 1, 43 at level 2, 18 at level 3). This audit goes by the rows. Audited 2026-11-21 at commit `e4e748f`. The proof for every "pass" and "partly" is in [`quality/EVIDENCE.md`](quality/EVIDENCE.md): the command and its output, or the test by name. A verdict with no proof there is not a pass.
 
-**The verdict in one paragraph (updated 2026-11-22).** Every level 1 check passes or does not apply. Reader does not hold level 2: 22 checks pass, 7 count as not applying, and the other 14 all wait on the owner or on a model key. The largest gap is unchanged: **no real model has ever read a file through this code.** Nobody should adopt Reader for PDFs on the strength of this repository until that run exists. Everything that needs neither the owner nor a key is closed.
+**The verdict in one paragraph (updated 2026-11-22).** Every level 1 check passes or does not apply. Reader does not hold level 2: 23 checks pass, 7 count as not applying, and the other 13 all wait on the owner or on a model key. The largest gap is unchanged: **no real model has ever read a file through this code.** Nobody should adopt Reader for PDFs on the strength of this repository until that run exists. Everything that needs neither the owner nor a key is closed.
 
 | | Pass | Partly | Fail | Not run | Does not apply |
 |---|---|---|---|---|---|
 | Level 1 (19 checks) | 16 | 0 | 0 | 0 | 3 |
-| Level 2 (43 checks) | 22 | 9 | 2 | 3 | 7 |
+| Level 2 (43 checks) | 23 | 8 | 2 | 3 | 7 |
 | Level 3 (18 checks) | not audited and none is claimed; two were looked at early and are listed below | | | | |
 
 ## Worst first: what still stands between Reader and level 2
@@ -17,7 +17,6 @@ Each waits on the owner or a key. The full list, with the steps, is "Owner list 
 1. **C6, D2: no recorded real-model run.** Also holds back D4, D7, E2, E3, E4, F1, F7 and J3, which each need that run.
 2. **H4, C5: the real-name sweep.** The owner's; no build lane may hold the list.
 3. **H1: `gitleaks`** over the code and history. Not installed here. The repo's own scan runs on every commit and is not a substitute.
-4. **L6: a named maintainer and a contact address.**
 
 Not a level 2 gap, but a limit to read: there are no accounts, so the web screen must stay on 127.0.0.1.
 
@@ -89,7 +88,7 @@ Not a level 2 gap, but a limit to read: there are no accounts, so the web screen
 | L3 Quick start from a clean machine | Pass | CI removes what it installed and runs `sh setup.sh`, the documented quick start, in the `node:22` image with no key, then checks that the demo wrote its store |
 | L4 Settings documented | Pass | A check in CI; it found three undocumented settings |
 | L5 Links work | Pass | Links inside the repository are checked in CI. All 25 public links were fetched on 2026-11-22 and answered 200 |
-| L6 Standard files | Partly | All five files are there now. No maintainer is named and no contact address is written, in `SECURITY.md` or in `CODE_OF_CONDUCT.md`: the owner's step before publishing |
+| L6 Standard files | Pass | All five files are there, and `SECURITY.md` and `CODE_OF_CONDUCT.md` name the maintainer and contact, as confirmed by the owner's session on 2026-11-22 |
 | M1 Accessibility | Pass | axe finds no WCAG A or AA failure on the screen with rows (in CI); a test holds every text colour at 4.5:1 or better in light and dark |
 
 ## Level 3, looked at early

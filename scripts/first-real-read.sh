@@ -1,0 +1,16 @@
+#!/bin/sh
+# THE FIRST REAL READ, on made-up example files only. It spends real money, so a person starts it, with their own key
+# already in the environment or in .env. Three reads, each capped: $0.70, $0.40, $0.40 ($1.50 in all, against a $2.00 limit).
+# Retries are off, so a failed call is not paid for twice. Answers are recorded in eval/recordings, so that what the run
+# finds can be fixed and checked again with no further call. It stops at the first read that fails.
+cd "$(dirname "$0")/.." || exit 1
+[ -n "$ANTHROPIC_API_KEY" ] || grep -q '^ANTHROPIC_API_KEY=.' .env 2>/dev/null || { echo "No key: set ANTHROPIC_API_KEY or put it in .env."; exit 2; }
+data=$(mktemp -d)
+mkdir -p docs/runs
+for step in "1-price-list-brindlewick.pdf 0.70" "4-price-list-brindlewick-november.pdf 0.40" "2-stock-export-quorrin.xlsx 0.40"; do
+  set -- $step
+  READER_MODE=record READER_RECORDINGS=eval/recordings READER_DATA="$data" READER_MODEL=claude-opus-5-5 \
+    READER_MAX_USD_PER_READ="$2" READER_MAX_RETRIES=0 READER_STUCK_MS=120000 READER_FIX_MINUTES_MOST=5 \
+    nice -n 10 node bin/reader.mjs read "examples/files/$1" --schema price_list --log docs/runs || { echo "Stopped at $1."; break; }
+done
+READER_MODE=replay READER_RECORDINGS=eval/recordings READER_DATA="$data" node bin/reader.mjs runs

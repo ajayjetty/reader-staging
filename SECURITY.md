@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-Please do not open a public issue for a security problem. Until this project has a public home with private reporting turned on, write to the maintainers of OpenJetty directly. Say what you found, how to see it, and what it could let someone do. You will get an answer, and credit if you want it.
+Please do not open a public issue for a security problem. Write to the maintainer: Ajay, hello@openjetty.ai. Say what you found, how to see it, and what it could let someone do. You will get an answer, and credit if you want it.
 
 ## What Reader does with your files and your key
 

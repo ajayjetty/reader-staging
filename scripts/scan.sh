@@ -12,7 +12,7 @@ check() { # name, pattern, and optionally a pattern of matches that are fine
 }
 check "API keys or tokens" 's[k]-ant-[A-Za-z0-9_-]{10,}|AK[I]A[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{20,}|xox[bap]-[A-Za-z0-9-]{10,}|BEGIN [A-Z ]*PRIVATE KE[Y]|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}'
 check "filled-in secrets" '(API_KEY|SECRET|TOKEN|PASSWORD)[A-Z_]*[[:space:]]*=[[:space:]]*[A-Za-z0-9/+_-]{12,}'
-check "email addresses outside example.com" '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.(com|net|org|io|cloud|co|ai)\b' '@example\.(com|org)|noreply@' 
+check "email addresses outside example.com" '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.(com|net|org|io|cloud|co|ai)\b' '@openjetty\.ai|@example\.(com|org)|noreply@' 
 check "phone numbers" '(\(?[0-9]{3}\)?[ .-])[0-9]{3}[ .-][0-9]{4}\b'
 check "street addresses" '\b[0-9]{2,5} [A-Z][a-z]+ (Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b'
 check "home folder paths" '/Users/[a-z]|/home/[a-z]+/'

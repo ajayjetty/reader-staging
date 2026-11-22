@@ -13,20 +13,19 @@ Reader moves version by version (`VERSIONS.md`): finish a version and pass its g
 | V3 | A person in the loop; repeated reports; any model; volume; controls | 069 to 152 (84) | 0 | 25 | 59 | not started |
 | V4 | Storage, schemas, 1.0 | 153 to 200 (48) | 0 | 0 | 48 | not started |
 
-**V1's gate is failed, and only the owner's list below stands in its way.** Level 1 holds (16 pass, 3 do not apply). Level 2: 22 pass, 7 do not apply, 14 wait on this list. The build lane has nothing left in V1 and does not start V2.
+**V1's gate is failed, and only the owner's list below stands in its way.** Level 1 holds (16 pass, 3 do not apply). Level 2: 23 pass, 7 do not apply, 13 wait on this list. The build lane has nothing left in V1 and does not start V2.
 
 ## Owner list for V1
 
 Only the owner can do these. Nothing here has been done or assumed.
 
-1. **Put a model key for this project in `.env`, and say yes to a paid run.** Then the build lane runs `npm run reader -- doctor`, tasks 008 to 011, and `READER_MODE=record npm run eval`, fixes what breaks, and writes tasks 016 and 017. This closes C6, D2, D4, D7, E2, E3, E4, F1, F7 and J3. The cost is not known until it runs; `READER_MAX_USD_PER_READ` caps each read.
+1. **Start the first real read, capped at $1.50 (limit for Reader: $2.00).** Approved in the owner's session on 2026-11-22, but this session's permission check blocked reading the key from `~/OpenJetty-local/local.env`, so **no paid call has been made: 0 tokens, $0.00.** To run it, with the key in your environment or in `.env`: `sh scripts/first-real-read.sh`. Three made-up files, capped at $0.70, $0.40 and $0.40, retries off, answers recorded so fixes need no further call. Estimated from the published price ($4 in, $20 out per million tokens for Opus 5.5): at worst about $1 for the first read, which is why it is capped. This leads to tasks 008 to 011, 016 and 017, and closes C6, D2, D4, D7, E2, E3, E4, F1, F7 and J3 only if the eval is then run too, which needs its own budget.
 2. **Task 012: read three of your own real files** on your machine and judge the results. No content of them enters the repository.
 3. **Walk part B of `MANUAL_TEST.md` by hand** once the key is in.
 4. **Run the real-name sweep:** `sh scripts/name-sweep.sh` with your own list (H4, C5). No build lane may hold it.
 5. **Run `gitleaks detect --no-banner`** over the repository and its history (H1). It is not installed here.
-6. **Name a maintainer and a contact address** for `SECURITY.md` and `CODE_OF_CONDUCT.md` (L6).
-7. **Settle the name.** "Reader" is a working name.
-8. **Say yes to publishing.** The repository stays private until then.
+6. **Settle the name.** "Reader" is a working name.
+7. **Say yes to publishing.** The repository stays private until then.
 
 ## Choices made without asking (2026-11-22), under the hard rules and `QUALITY.md`
 
@@ -110,7 +109,7 @@ See `KNOWN_ISSUES.md` for the full list.
 
 The code is held to `~/Desktop/Claude Projects/OpenJetty-plan/QUALITY.md`. Read `QUALITY-AUDIT.md` first: every check, its verdict, worst first. `quality/EVIDENCE.md` has the proof for each pass (command and output, or CI link). `quality/LIMITS.md` lists every limit in the code.
 
-- Level 1: 16 pass, 3 do not apply. Level 2: 22 pass, 7 do not apply, 14 wait on the owner's list. Not level 2.
+- Level 1: 16 pass, 3 do not apply. Level 2: 23 pass, 7 do not apply, 13 wait on the owner's list. Not level 2.
 - CI: `.github/workflows/ci.yml` runs `npm run ci` on every push (type check, linter, format, six rule checks, tests, evidence).
 - Six rule checks (`npm run rules`). Four have a reviewed list a person must update when the code changes: `check-boundaries` (who may import what), `check-no-word-decisions` (`quality/word-decisions.json`), `check-reviewed` (every catch and delete, `quality/reviewed.json`), `check-claims` (every README bullet, `quality/CLAIMS.md`). Two compare files: `check-settings` (`.env.example` against `src/settings.ts`), `check-paths` (paths named in `ARCHITECTURE.md` and the like exist).
 - Next quality work: none in V1 without the owner.

@@ -40,7 +40,7 @@ No version has passed, so there is no tag.
 
 1. Tasks 001 to 017 ticked, each with its proof (`EVIDENCE.md`).
 2. Every level 1 check passes, or does not apply for a written reason. **Met on 2026-11-22: 16 pass, 3 do not apply.**
-3. Every level 2 check passes, or does not apply for a written reason. Today 22 pass, 7 do not apply, and 14 do not pass. All 14 wait on the owner:
+3. Every level 2 check passes, or does not apply for a written reason. Today 23 pass, 7 do not apply, and 13 do not pass. All 13 wait on the owner:
 
    | Checks | What is missing | Who |
    |---|---|---|
@@ -48,7 +48,6 @@ No version has passed, so there is no tag.
    | D4, D7, E2, E3, E4, F1, F7, J3 | The same run over the trap, hidden-instruction and secret-asking cases, and the measured time and cost | the same run |
    | H4, C5 | The real-name sweep over code, history and docs | owner |
    | H1 | `gitleaks` over the repository and its history | owner |
-   | L6 | A named maintainer and a contact address | owner |
 
 4. CI green on the commit that is tagged.
 5. The owner's yes to publish. The name "Reader" is a working name and is his to settle. Publishing, and making the repository public, are his alone.
