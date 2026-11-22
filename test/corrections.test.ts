@@ -4,7 +4,10 @@ import { openReader, standInModel, type Reader } from "../src/index";
 import { CORRECTION_FILE } from "../src/store";
 import { PARTS, tmp } from "./helpers";
 
-const MAP = { schema: "parts", columns: { sku: "code", price: "cost", weight: "kilos", stocked: "stocked" } };
+const MAP = {
+  schema: "parts",
+  columns: { sku: "code", price: "cost", weight: "kilos", stocked: { heading: "stocked", yes: ["Yes"], no: ["No"] } },
+};
 const read = (reader: Reader, name: string, day: string, rows: string) =>
   reader.read({
     file: { name, bytes: Buffer.from(`code,cost,kilos,stocked\n${rows}`) },

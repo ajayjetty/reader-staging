@@ -35,6 +35,7 @@ const pct = (v: string | number | boolean) => `${v}%`;
 const cap = (v: string | number | boolean) => String(v)[0].toUpperCase() + String(v).slice(1);
 const passFail = (v: string | number | boolean) => (v ? "PASS" : "FAIL");
 const tick = (v: string | number | boolean) => (v ? "Y" : "N");
+const trueFalse = (v: string | number | boolean) => (v ? "true" : "false");
 
 // ---------------------------------------------------------------- invoices (schema: invoice_lines)
 const VENDORS = [
@@ -65,6 +66,7 @@ const DAY_MAP = new Map<unknown, Record<string, unknown>>([
 const YES_NO = new Map<unknown, Record<string, unknown>>([
   [passFail, { yes: ["PASS"], no: ["FAIL"] }],
   [tick, { yes: ["Y"], no: ["N"] }],
+  [trueFalse, { yes: ["true"], no: ["false"] }],
 ]);
 
 type Inv = {
@@ -339,7 +341,7 @@ const SHEETS = (): Spec[] => [
     format: "csv",
     layout: "inspection-csv",
     day: String,
-    pass: (v) => (v ? "true" : "false"),
+    pass: trueFalse,
     cols: ["id", "measure", "day", "reading", "low", "high", "passed", "location"],
     heads: { id: "equipment", reading: "value", low: "lo", high: "hi", passed: "ok" },
   }),

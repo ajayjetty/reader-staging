@@ -21,7 +21,15 @@
      "week": "weeks"
     }
    },
-   "in_stock": "In stock"
+   "in_stock": {
+    "heading": "In stock",
+    "yes": [
+     "Yes"
+    ],
+    "no": [
+     "No"
+    ]
+   }
   }
  },
  "rows": [

@@ -3,7 +3,10 @@ import { test } from "node:test";
 import { openReader, standInModel, type Reader } from "../src/index";
 import { PARTS, tmp } from "./helpers";
 
-const MAP = { schema: "parts", columns: { sku: "code", price: "cost", weight: "kilos", stocked: "stocked" } };
+const MAP = {
+  schema: "parts",
+  columns: { sku: "code", price: "cost", weight: "kilos", stocked: { heading: "stocked", yes: ["Yes"], no: ["No"] } },
+};
 const read = (reader: Reader, name: string, day: string, rows: string, kind: string | null = null) =>
   reader.read({
     file: { name, bytes: Buffer.from(`code,cost,kilos,stocked\n${rows}`) },

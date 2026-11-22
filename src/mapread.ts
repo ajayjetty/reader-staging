@@ -184,8 +184,8 @@ export function cellValue(
       return d ? of(d) : kept;
     }
     case "boolean": {
-      if ((col.yes ?? ["yes", "true"]).map(norm).includes(norm(raw))) return of(true);
-      if ((col.no ?? ["no", "false"]).map(norm).includes(norm(raw))) return of(false);
+      if ((col.yes ?? []).map(norm).includes(norm(raw))) return of(true);
+      if ((col.no ?? []).map(norm).includes(norm(raw))) return of(false);
       return kept;
     }
     case "enum": {
@@ -282,6 +282,14 @@ export function readByMap(
     f: schema.fields.find((x) => x.name === field)!,
     col: (typeof c === "string" ? { heading: c } : c) as Col,
   }));
+  // What a word means is the map-writer's to say. Code holds no list of its own of the words for yes and no.
+  const unsaid = cols.filter((c) => c.f.type === "boolean" && !(c.col.yes?.length && c.col.no?.length));
+  if (unsaid.length)
+    return {
+      rows: [],
+      notes: [],
+      why: `the map does not say which words mean yes and no for ${unsaid.map((c) => c.field).join(", ")}. Add them, for example "yes": ["Y"], "no": ["N"]`,
+    };
   let start = (map.firstRow ?? 1) - 1,
     at: number[];
   if (cols[0].col.column != null) at = cols.map((c) => c.col.column! - 1);

@@ -25,6 +25,6 @@ git add -A
 sh scripts/scan.sh > /dev/null || { sh scripts/scan.sh | grep -v "^ok"; echo "The scan found something. Nothing was committed."; exit 1; }
 git commit -q -m "$1
 
-Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>" || exit 1
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" || exit 1
 # The push goes to the private staging repository only.
 git push -q origin main && git log --oneline | head -1

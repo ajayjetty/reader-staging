@@ -230,7 +230,7 @@
     {
       "text": "/^(yes|true|y)$/i",
       "kind": "format",
-      "why": "A yes-or-no VALUE A PERSON TYPED into a correction (not a document's words): the written forms of true. Any other word is handed on unchanged and the check refuses it."
+      "why": "The input format of a correction typed by a person (never a document's or a model's words): the forms the command accepts for true. Any other word is handed on unchanged and the check refuses it."
     },
     {
       "text": "/^(no|false|n)$/i",
@@ -290,12 +290,12 @@
       "why": "A month's three-letter English short form in a date, as above."
     },
     {
-      "text": "(col.yes ?? [\"yes\", \"true\"]).map(norm).includes(norm(raw))",
+      "text": "(col.yes ?? []).map(norm).includes(norm(raw))",
       "kind": "users-words",
-      "why": "A yes-or-no column: the words that mean yes are the ones the user's map lists. With none listed, only the literal forms yes and true are taken; any other word is kept as raw words, never guessed. The default is written in the README's column map section."
+      "why": "A yes-or-no column: the words that mean yes are the ones the user's map lists. Code holds no list of its own, and a map that names none is refused."
     },
     {
-      "text": "(col.no ?? [\"no\", \"false\"]).map(norm).includes(norm(raw))",
+      "text": "(col.no ?? []).map(norm).includes(norm(raw))",
       "kind": "users-words",
       "why": "As above, for no."
     },

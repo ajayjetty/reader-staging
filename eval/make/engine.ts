@@ -259,7 +259,7 @@ export function mapOf(spec: Spec): Record<string, unknown> | null {
   cols.forEach((c, i) => {
     const more = {
       ...(c.printedUnit && !(c.map && "unitWords" in c.map) ? { unit: c.printedUnit } : {}),
-      ...(c.map ?? {}),
+      ...(c.map ?? (spec.items.some((it) => typeof it[c.field] === "boolean") ? { yes: ["Yes"], no: ["No"] } : {})),
     };
     columns[c.field] = o.noHeadings
       ? { column: i + 1, ...more }

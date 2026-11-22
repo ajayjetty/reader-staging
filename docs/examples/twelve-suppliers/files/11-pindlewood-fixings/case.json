@@ -12,7 +12,15 @@
     "heading": "Price each (USD)",
     "unit": "usd_per_each"
    },
-   "in_stock": "in_stock"
+   "in_stock": {
+    "heading": "in_stock",
+    "yes": [
+     "Yes"
+    ],
+    "no": [
+     "No"
+    ]
+   }
   },
   "separator": "|"
  },

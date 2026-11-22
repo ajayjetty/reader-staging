@@ -13,7 +13,15 @@
    "reading": "value",
    "limit_low": "lo",
    "limit_high": "hi",
-   "passed": "ok",
+   "passed": {
+    "heading": "ok",
+    "yes": [
+     "true"
+    ],
+    "no": [
+     "false"
+    ]
+   },
    "location": "Location"
   }
  },

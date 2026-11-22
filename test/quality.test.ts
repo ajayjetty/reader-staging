@@ -36,7 +36,7 @@ test("every stored value has a real type: a rows table is typed by its schema, a
         code: "code",
         price: { heading: "price", unit: "usd_per_each" },
         count: "count",
-        stocked: "stocked",
+        stocked: { heading: "stocked", yes: ["yes"], no: ["no"] },
         seen: "seen",
         grade: "grade",
       },

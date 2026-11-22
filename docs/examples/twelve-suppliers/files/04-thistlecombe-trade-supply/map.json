@@ -8,7 +8,15 @@
    "heading": "Price each (USD)",
    "unit": "usd_per_each"
   },
-  "in_stock": "In stock"
+  "in_stock": {
+   "heading": "In stock",
+   "yes": [
+    "Yes"
+   ],
+   "no": [
+    "No"
+   ]
+  }
  },
  "separator": "fixed",
  "reportDate": "2026-10-01"

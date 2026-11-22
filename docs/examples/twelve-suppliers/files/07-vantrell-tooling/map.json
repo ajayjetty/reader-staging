@@ -16,7 +16,15 @@
     "week": "weeks"
    }
   },
-  "in_stock": "In stock"
+  "in_stock": {
+   "heading": "In stock",
+   "yes": [
+    "Yes"
+   ],
+   "no": [
+    "No"
+   ]
+  }
  },
  "reportDate": "2026-10-12"
 }

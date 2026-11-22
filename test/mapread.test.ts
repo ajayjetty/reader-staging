@@ -59,12 +59,14 @@ test("task 044: a cell is typed by its field and the map, or kept as words with 
   );
   assert.deepEqual(
     [
-      v("stocked", {}, "Yes")!.value,
+      v("stocked", { yes: ["Yes"], no: ["No"] }, "Yes")!.value,
       v("stocked", { yes: ["Y"], no: ["N"] }, "N")!.value,
       v("stocked", { yes: ["Y"], no: ["N"] }, "Yes")!.value,
-      v("stocked", {}, "limited")!.value,
+      v("stocked", { yes: ["Yes"], no: ["No"] }, "limited")!.value,
+      // No words given: code has no list of its own, so even "Yes" is kept as words.
+      v("stocked", {}, "Yes")!.value,
     ],
-    [true, false, null, null],
+    [true, false, null, null, null],
   );
   assert.deepEqual(
     [

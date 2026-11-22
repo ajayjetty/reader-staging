@@ -231,7 +231,7 @@ function specOf(s: Supplier, i: number): Spec {
       head: s.heads.stock ?? "In stock",
       field: "in_stock",
       as: s.tick ? (v) => (v ? "Y" : "N") : undefined,
-      map: s.tick ? YN : undefined,
+      map: s.tick ? YN : { yes: ["Yes"], no: ["No"] },
     },
   };
   return {
