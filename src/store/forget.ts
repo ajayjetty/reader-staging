@@ -41,6 +41,9 @@ export function forget(
   });
   const out = s.inOneTransaction(() => {
     let rowsGone = 0;
+    s.db
+      .prepare("DELETE FROM reading_values WHERE reading_id IN (SELECT id FROM readings WHERE doc_id = ?)")
+      .run(doc.id);
     const readings = Number(s.db.prepare("DELETE FROM readings WHERE doc_id = ?").run(doc.id).changes);
     for (const schema of schemas) {
       s.ensureTable(schema);

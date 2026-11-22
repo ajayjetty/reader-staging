@@ -75,6 +75,7 @@ test("every stored value has a real type: a rows table is typed by its schema, a
     "page_runs",
     "pages",
     "parsers",
+    "reading_values",
     "readings",
     "runs",
     "schemas_seen",
@@ -141,4 +142,65 @@ test("a model message that did not end whole is never taken for a whole one", ()
   });
   // A reason this code has never heard of is not assumed to be fine.
   assert.match(endedShort("some_new_reason", 1)!.said, /ended early \(the vendor's reason: some_new_reason\)/);
+});
+
+test("no test can reach outside this machine: a connection to another host is refused before it is made", async () => {
+  const net = await import("node:net");
+  assert.throws(() => net.connect({ host: "example.invalid", port: 443 }), /Tests use no network/);
+});
+
+test("a reading's values are held typed in their own table, one column per type, and go when the file is forgotten", async () => {
+  const P = parseSchema({
+    name: "typed_parts",
+    row: "one part",
+    key: ["sku"],
+    fields: [
+      { name: "sku", type: "text" },
+      { name: "price", type: "number", units: ["usd_per_each"] },
+      { name: "stocked", type: "boolean" },
+    ],
+  });
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  await reader.read({
+    file: { name: "t.csv", bytes: Buffer.from("code,cost,have\nX-1,2.50,Y\nX-2,ask,N\n") },
+    schema: P,
+    map: {
+      schema: "typed_parts",
+      columns: {
+        sku: "code",
+        price: { heading: "cost", unit: "usd_per_each" },
+        stocked: { heading: "have", yes: ["Y"], no: ["N"] },
+      },
+    },
+  });
+  const held = reader.store.db
+    .prepare(
+      "SELECT field, typeof(value_text) t, typeof(value_number) n, value_number, value_boolean, unit, raw, cell FROM reading_values ORDER BY reading_id, field",
+    )
+    .all()
+    .map((r) => ({ ...r }));
+  assert.equal(held.length, 6);
+  assert.deepEqual(held[0], {
+    field: "price",
+    t: "null",
+    n: "real",
+    value_number: 2.5,
+    value_boolean: null,
+    unit: "usd_per_each",
+    raw: "2.50",
+    cell: "B2",
+  });
+  assert.equal(held[2].value_boolean, 1);
+  // "ask" is no price: no value in any column, its words kept.
+  assert.deepEqual([held[3].field, held[3].n, held[3].t, held[3].raw], ["price", "null", "null", "ask"]);
+  reader.forget("t.csv");
+  assert.equal((reader.store.db.prepare("SELECT COUNT(*) AS n FROM reading_values").get() as { n: number }).n, 0);
+  reader.close();
+});
+
+test("the log is one JSON object a line and holds only what it is given: no value, no text", async () => {
+  const { logLine } = await import("../src/log");
+  const o = JSON.parse(logLine("info", "request", { path: "/api/rows", status: 200, ms: 3 }));
+  assert.deepEqual([o.level, o.event, o.path, o.status, o.ms], ["info", "request", "/api/rows", 200, 3]);
+  assert.ok(!Number.isNaN(Date.parse(o.at)));
 });

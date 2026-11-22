@@ -8,7 +8,7 @@ import { keyOf, NOT_STATED, notStated, type Cell, type Row } from "../handback";
 import { type Field, type Schema } from "../schema";
 import { compareTrust, differingFields, whyShown, type Candidate } from "../trust";
 import type { Conflict, Saved, Store } from "../store";
-import { CORRECTION_FILE, q, today } from "./shared";
+import { CORRECTION_FILE, FILL_READING_VALUES, q, today } from "./shared";
 
 /**
  * ONE DOCUMENT'S ROWS SAVED, in one transaction. A file read again replaces its own earlier readings. The same row twice in
@@ -127,6 +127,7 @@ export function saveDocument(
           why: "the file prints this row twice with different values; the first printed shows; check which is right",
         });
     });
+    s.db.prepare(`${FILL_READING_VALUES} WHERE r.run_id = ? AND r.doc_id = ?`).run(a.runId, docId);
     // The row that shows, for every row this file touches, across all files (projection, below).
     const project = projection(s, schema, docId, conflicts);
     for (const key of affected) project.key(key);

@@ -11,6 +11,7 @@ import { FIX_ROUNDS_MOST, fixMinutesMost } from "../prompt";
 import { extOf, MIME } from "../text";
 import { addUsage, capUsd, estimateUsd, noUsage, overCap, type Usage } from "./prices";
 import { explainModelError, maxRetries, ModelError } from "./errors";
+import { log } from "../log";
 import { settings } from "../settings";
 
 /** The model, the effort, and how long a silent stream is taken as stuck. All may be set in .env. */
@@ -105,7 +106,7 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
         abort: (why) => ctl.abort(why),
         roundsMost: FIX_ROUNDS_MOST,
         minutesMs: fixMinutesMost() * 60_000,
-        log: (line) => console.error(`[reader] ${line}`),
+        log: (line) => log("warn", "parser_loop", { said: line }),
       });
       // THE STUCK-CONNECTION TIMEOUT: the call is ended only when the stream has said nothing for stuckMs.
       let quiet: ReturnType<typeof setTimeout> | undefined;
@@ -240,7 +241,7 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
           } catch (e) {
             const said = `a copy of the file sent to the model vendor (${id}) could not be deleted (${explainModelError(e).said}). It was uploaded with a request to expire a day after it was sent; if that matters, check it in the vendor's console`;
             notes.push(said);
-            console.error(`[reader] ${said}`);
+            log("warn", "vendor_copy_not_deleted", { file: id });
           }
         }
       }

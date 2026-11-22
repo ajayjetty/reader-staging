@@ -6,10 +6,12 @@
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
+import { z } from "zod";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openReader, type Reader } from "../index";
+import { log } from "../log";
 import { loadSchema, parseSchema, starterSchemas, type Schema } from "../schema";
 import { valueFromText } from "../handback";
 import { parseMap } from "../mapread";
@@ -28,6 +30,22 @@ const STATIC: Record<string, { file: string; type: string }> = {
 
 /** The largest file the screen takes. */
 const MAX_FILE_MB = 50;
+
+/** The body of a change made from the screen: what each part may be. Anything else is refused at the door. */
+const CHANGE = z
+  .object({
+    schema: z.string().optional(),
+    key: z.string().optional(),
+    field: z.string().optional(),
+    value: z.union([z.string(), z.number(), z.boolean()]).optional(),
+    unit: z.string().optional(),
+    who: z.string().optional(),
+    why: z.string().optional(),
+    id: z.number().int().positive().optional(),
+    file: z.string().optional(),
+    source: z.string().nullable().optional(),
+  })
+  .strict();
 
 export async function serve(
   port: number,
@@ -82,6 +100,17 @@ export async function serve(
     send(res, status, "application/json; charset=utf-8", JSON.stringify(v));
 
   const server = createServer(async (req, res) => {
+    const began = Date.now();
+    // One line per request: its route, status and time. The query string is left out, because it can hold a file's name.
+    if (!opts.quiet)
+      res.on("finish", () =>
+        log("info", "request", {
+          method: req.method ?? "",
+          path: (req.url ?? "").split("?")[0],
+          status: res.statusCode,
+          ms: Date.now() - began,
+        }),
+      );
     try {
       // Only this machine, by its own name: a page on another site cannot reach the screen through a borrowed host name.
       const host = (req.headers.host ?? "").split(":")[0];
@@ -208,7 +237,8 @@ export async function serve(
       }
       if (req.method === "GET" && p === "/api/export") {
         const s = schemaOf(name),
-          format = url.searchParams.get("format") === "json" ? "json" : "csv";
+          format = url.searchParams.get("format") ?? "csv";
+        if (format !== "csv" && format !== "json") throw new Error(`The format is csv or json, not "${format}".`);
         return send(
           res,
           200,
@@ -230,18 +260,12 @@ export async function serve(
         ) {
           // One id for this request: every change it makes carries it, so a change can be traced to the call that asked.
           const request = `web-${randomUUID()}`;
-          const b = JSON.parse((await body(req, 20_000)).toString("utf8")) as {
-            schema?: string;
-            key?: string;
-            field?: string;
-            value?: string;
-            unit?: string;
-            who?: string;
-            why?: string;
-            id?: number;
-            file?: string;
-            source?: string | null;
-          };
+          const shape = CHANGE.safeParse(JSON.parse((await body(req, 20_000)).toString("utf8")));
+          if (!shape.success)
+            throw new Error(
+              `That request is not in the right shape (${shape.error.issues[0].path.join(".") || "the body"}).`,
+            );
+          const b = shape.data;
           const s = schemaOf(b.schema ?? null);
           if (p === "/api/undo") {
             reader.undo(s, Number(b.id), { who: b.who, request });
@@ -360,10 +384,16 @@ export async function serve(
       }
       return json(res, 404, { error: "Nothing here." });
     } catch (e) {
-      if (!res.headersSent)
-        json(res, 400, {
-          error: e instanceof SyntaxError ? "That is not whole JSON." : ((e as Error)?.message ?? String(e)),
-        });
+      if (res.headersSent) return;
+      if (e instanceof SyntaxError) return json(res, 400, { error: "That is not whole JSON." });
+      // Reader's own refusals are plain errors written for the person. Anything else (a database error, a fault in the
+      // code) would show internals, so the person gets one sentence and the log gets what it was.
+      if (e instanceof Error && e.constructor === Error && !("code" in e)) return json(res, 400, { error: e.message });
+      log("error", "request_failed", { path: (req.url ?? "").split("?")[0], kind: (e as Error)?.name ?? "unknown" });
+      console.error(e);
+      json(res, 500, {
+        error: "Something went wrong inside Reader. Nothing was changed by this request; see its log.",
+      });
     }
   });
   await new Promise<void>((ok, bad) => {

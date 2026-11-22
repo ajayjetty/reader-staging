@@ -332,3 +332,63 @@ test("health: the screen says whether the store can be read, with a count and no
     await s.close();
   }
 });
+
+test("every route refuses a malformed request at the door, in a sentence, with nothing stored and nothing internal shown", async () => {
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const s = await serve(0, { reader, quiet: true });
+  const at = `http://127.0.0.1:${s.port}`;
+  const post = (path: string, body: string) => fetch(at + path, { method: "POST", headers: { "X-Reader": "1" }, body });
+  const cases: Array<[string, () => Promise<Response>, RegExp]> = [
+    ["rows", () => fetch(`${at}/api/rows?schema=nope`), /No schema "nope"/],
+    ["review", () => fetch(`${at}/api/review`), /No schema/],
+    ["source", () => fetch(`${at}/api/source?schema=price_list&field=nope&reading=1`), /no field/],
+    ["source, no row", () => fetch(`${at}/api/source?schema=price_list&field=sku&reading=x`), /not in the table/],
+    ["page", () => fetch(`${at}/api/page.png?file=../../etc/passwd&page=1`), /no such page/],
+    ["export", () => fetch(`${at}/api/export?schema=price_list&format=xml`), /csv or json/],
+    ...["correct", "confirm", "undo", "settle", "comment"].flatMap(
+      (r): Array<[string, () => Promise<Response>, RegExp]> => [
+        [`${r}, broken JSON`, () => post(`/api/${r}`, "{nope"), /not whole JSON/],
+        [`${r}, not an object`, () => post(`/api/${r}`, "[1]"), /right shape/],
+        [
+          `${r}, a field of the wrong kind`,
+          () => post(`/api/${r}`, '{"schema":"price_list","key":{"a":1}}'),
+          /right shape \(key\)/,
+        ],
+        [`${r}, an unknown part`, () => post(`/api/${r}`, '{"schema":"price_list","evil":1}'), /right shape/],
+      ],
+    ),
+    ["schema, broken JSON", () => post("/api/schema", "{nope"), /not whole JSON/],
+    ["schema, no shape", () => post("/api/schema", "{}"), /./],
+    [
+      "schema, SQL in a name",
+      () =>
+        post(
+          "/api/schema",
+          '{"name":"x\\";drop table runs;--","row":"r","key":["a"],"fields":[{"name":"a","type":"text"}]}',
+        ),
+      /./,
+    ],
+    ["peek", () => post("/api/peek?schema=nope&name=a.csv", "a"), /No schema/],
+    ["read, no schema", () => post("/api/read?schema=nope&name=a.csv", "a"), /No schema/],
+    ["read, broken map", () => post("/api/read?schema=price_list&name=a.csv&map=%7Bnope", "a"), /not whole JSON/],
+  ];
+  try {
+    for (const [name, ask, said] of cases) {
+      const r = await ask();
+      const body = (await r.json()) as { error?: string };
+      assert.equal(r.status, 400, `${name}: ${JSON.stringify(body)}`);
+      assert.match(body.error ?? "", said, name);
+      assert.doesNotMatch(body.error ?? "", /SQLITE|node_modules|\bat .*:\d+:\d+|sk-ant/, name);
+    }
+    assert.equal(reader.documents().length, 0);
+    assert.equal(reader.runs().length, 0);
+    // A fault inside (here, the store closed under a route) shows one sentence and nothing of what it was.
+    reader.close();
+    const r = await fetch(`${at}/api/rows?schema=price_list`);
+    const b = (await r.json()) as { error: string };
+    assert.equal(r.status, 500);
+    assert.match(b.error, /^Something went wrong inside Reader/);
+  } finally {
+    await s.close();
+  }
+});

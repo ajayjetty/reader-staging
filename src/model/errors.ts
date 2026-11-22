@@ -30,7 +30,7 @@ export function explainModelError(e: unknown): Explained {
     };
   if (e instanceof Anthropic.BadRequestError)
     return {
-      said: `the model vendor refused the request as badly formed (${String(e.message).slice(0, 200)}). This is a fault in Reader or a setting; trying again will not help`,
+      said: `the model vendor refused the request as badly formed. This is a fault in Reader or a setting; trying again will not help`,
       tryAgain: false,
     };
   if (e instanceof Anthropic.APIConnectionTimeoutError)
@@ -50,7 +50,7 @@ export function explainModelError(e: unknown): Explained {
     };
   if (e instanceof Anthropic.APIError)
     return {
-      said: `the model vendor answered with an error (${e.status ?? "no status"}: ${String(e.message).slice(0, 200)})`,
+      said: `the model vendor answered with an error (${e.status ?? "no status"})`,
       tryAgain: false,
     };
   return { said: (e as Error)?.message ?? String(e), tryAgain: false };

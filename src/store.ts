@@ -26,7 +26,7 @@ import { estimateUsd, type Usage } from "./model/prices";
 import * as corrections from "./store/corrections";
 import * as forget from "./store/forget";
 import * as save from "./store/save";
-import { q, sqlType, type By } from "./store/shared";
+import { FILL_READING_VALUES, q, sqlType, type By } from "./store/shared";
 
 export { CORRECTION_FILE } from "./store/shared";
 
@@ -115,6 +115,10 @@ export class Store {
       CREATE TABLE IF NOT EXISTS readings (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, row_key TEXT, doc_id INTEGER NOT NULL, run_id INTEGER NOT NULL, page INTEGER, stated_source TEXT, source_kind TEXT,
         observed_on TEXT NOT NULL, from_fallback INTEGER NOT NULL, dup INTEGER NOT NULL DEFAULT 0, cells TEXT NOT NULL, extras TEXT NOT NULL, superseded_at TEXT);
       CREATE INDEX IF NOT EXISTS readings_key ON readings (schema, row_key);
+      CREATE TABLE IF NOT EXISTS reading_values (reading_id INTEGER NOT NULL, field TEXT NOT NULL, value_text TEXT, value_number REAL,
+        value_boolean INTEGER CHECK (value_boolean IN (0, 1)), unit TEXT, basis TEXT, raw TEXT, page INTEGER, cell TEXT,
+        PRIMARY KEY (reading_id, field),
+        CHECK ((value_text IS NOT NULL) + (value_number IS NOT NULL) + (value_boolean IS NOT NULL) <= 1)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS conflicts (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, kind TEXT NOT NULL, row_key TEXT NOT NULL, field TEXT NOT NULL, doc_id INTEGER NOT NULL, detail TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS page_runs (doc_id INTEGER NOT NULL, page_no INTEGER NOT NULL, width REAL NOT NULL, height REAL NOT NULL, runs TEXT NOT NULL, PRIMARY KEY (doc_id, page_no));
       CREATE TABLE IF NOT EXISTS corrections (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, row_key TEXT NOT NULL, field TEXT NOT NULL, kind TEXT NOT NULL, cell TEXT NOT NULL, was TEXT NOT NULL,
@@ -132,6 +136,8 @@ export class Store {
       );
       if (!has) this.db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
     }
+    // Readings saved by an earlier version get their typed copy now. A reading that has one is left alone.
+    this.db.exec(`${FILL_READING_VALUES} WHERE NOT EXISTS (SELECT 1 FROM reading_values v WHERE v.reading_id = r.id)`);
   }
 
   close(): void {
