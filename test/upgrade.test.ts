@@ -151,7 +151,7 @@ test("a file read again does not wipe what it gave before: the earlier readings 
     ],
   );
   // A person asking for the file to be forgotten is the one thing that deletes readings, the superseded ones too.
-  reader.forget("list.csv");
+  reader.forget("list.csv", { erase: true });
   assert.equal((reader.store.db.prepare("SELECT COUNT(*) AS n FROM readings").get() as { n: number }).n, 0);
   reader.close();
 });

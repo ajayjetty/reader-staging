@@ -1,5 +1,5 @@
 // EVERY CLAIM IN THE README HAS A PROOF (QUALITY.md check L1).
-// Every bullet and numbered item of README.md (outside code blocks) must have a row in quality/CLAIMS.md that starts
+// Every bullet, numbered item and paragraph of README.md (outside code blocks and tables) must have a row in quality/CLAIMS.md that starts
 // with the same words. A row gives a kind and its proof:
 //   test      `test/x.test.ts: "words of the test's title"`  the file must hold a test whose title has those words
 //   file      a path that must exist (a scorecard, a worked example, a document)
@@ -33,8 +33,10 @@ readFileSync(join(ROOT, "README.md"), "utf8")
   .split("\n")
   .forEach((line, i) => {
     if (/^\s*```/.test(line)) fenced = !fenced;
-    const m = !fenced && /^\s*(?:-|\d+\.)\s+(.*)$/.exec(line);
-    if (m) bullets.push({ line: i + 1, text: plain(m[1]) });
+    if (fenced || /^\s*```/.test(line) || !line.trim() || /^#|^\s*\|/.test(line)) return;
+    // A bullet, a numbered item, or a paragraph of prose: each is a claim that needs a row.
+    const m = /^\s*(?:(?:-|\d+\.)\s+|>\s*)?(.*)$/.exec(line);
+    bullets.push({ line: i + 1, text: plain(m[1]) });
   });
 
 if (process.argv.includes("--list")) {
@@ -86,13 +88,20 @@ for (const r of rows) {
       );
   }
 }
+// The main flows and their outcome tests (QUALITY.md check C3): every test named there must be there.
+for (const m of readFileSync(join(ROOT, "quality", "FLOWS.md"), "utf8").matchAll(
+  /`(test\/[^`]+\.test\.ts)`: "([^"]+)"/g,
+)) {
+  const body = existsSync(join(ROOT, m[1])) ? readFileSync(join(ROOT, m[1]), "utf8").replace(/\\(.)/g, "$1") : "";
+  if (!body.includes(m[2])) problems.push(`quality/FLOWS.md names a test that is not in ${m[1]}: "${m[2]}"`);
+}
 if (problems.length) {
   console.error(problems.join("\n"));
   console.error(`\n${problems.length} problem(s) with the README's claims.`);
   process.exit(1);
 }
 console.log(
-  `Claims: ${bullets.length} bullets in README.md, each with a row in quality/CLAIMS.md. ${KINDS.filter(
+  `Claims: ${bullets.length} bullets and paragraphs in README.md, each with a row in quality/CLAIMS.md. ${KINDS.filter(
     (k) => counts[k],
   )
     .map((k) => `${counts[k]} ${k}`)

@@ -1,6 +1,6 @@
 # The README's claims and their proofs
 
-Every bullet and numbered item in `README.md` has a row here. `node scripts/check-claims.mjs` fails when a bullet has no row, when a row matches no bullet, or when a named test or file is not there. It runs in the ship gate and in CI.
+Every bullet, numbered item and paragraph of `README.md` has a row here. `node scripts/check-claims.mjs` fails when a bullet has no row, when a row matches no bullet, or when a named test or file is not there. It runs in the ship gate and in CI.
 
 What the kinds mean:
 
@@ -10,7 +10,7 @@ What the kinds mean:
 - **how-to**: the line tells you what to do or what a setting means; a test is named where it also claims behaviour.
 - **unproven**: the line is about what happens with the real model, or about a use nobody has run. No run in this repository shows it. A test may be named for the part around it that is tested; the claim itself stands unproven, and the README says so where the line appears.
 
-What this file does not do: it does not cover the README's running prose, only its bullets, and a named test proves what its assertions check, which a person should read before leaning on it.
+What this file does not do: a named test proves what its assertions check, which a person should read before leaning on it.
 
 | The bullet starts | Kind | Proof |
 |---|---|---|
@@ -56,3 +56,52 @@ What this file does not do: it does not cover the README's running prose, only i
 | Your key lives in .env, which git ignores. | file | `.gitignore` ; `src/env.ts` |
 | With a key set, each file you read, and its text, is uploaded to the model vendor | unproven | `src/model/anthropic.ts` |
 | With no key, nothing leaves your machine. | test | `test/mapread.test.ts`: "a read by map makes no model call, keeps no parser, and goes through the same check, save and conflicts as any read" ; `test/web.test.ts`: "the web screen: this machine only, writes only from its own page, a file in and rows out" |
+| messy files into typed rows. | how-to |  |
+| you say what rows you want. you drop in pdfs and | test | `test/pipeline.test.ts`: "the four example files, read with the stand-in model" |
+| a value the file does not state is stored as not | test | `test/pure.test.ts`: "a value: typed, bare, not stated, or kept as none with its raw" |
+| reader is an open-source tool from openjetty, un | file | `LICENSE` ; `src/index.ts` ; `src/cli.ts` ; `src/web/server.ts` |
+| status: first cut, version 0.1.0. sheets, csvs a | limit |  |
+| you need node 22.13 or newer. no key is needed f | file | `setup.sh` |
+| that installs, makes a .env file for your key (l | file | `setup.sh` ; `.github/workflows/ci.yml` |
+| the four example files are different layouts of | file | `examples/make.ts` |
+| five more files in the same folder are the hard | test | `test/hardcases.test.ts`: "a scan (a PDF with no text layer) is refused" ; `test/hardcases.test.ts`: "a half-scanned PDF" ; `test/hardcases.test.ts`: "merged headings" ; `test/hardcases.test.ts`: "an old Excel file" |
+| the four demo files are read against one schema, | test | `test/pipeline.test.ts`: "the four example files, read with the stand-in model" |
+| what happened on the way: | how-to |  |
+| ask for the record of disagreements: | how-to |  |
+| (one line of the output, wrapped here.) | how-to |  |
+| note that npm run reader uses the folder .reader | how-to |  |
+| to cap what one read may cost, set reader_max_us | test | `test/month1.test.ts`: "the spending cap stops further calls" ; `test/month1.test.ts`: "what the model said it used is on the run" |
+| it reads pdf (with a text layer), .xlsx, .xlsm, | test | `test/docx.test.ts`: "a Word file's words in order" ; `test/mapread.test.ts`: "CSV dialects" ; `test/pipeline.test.ts`: "the four example files, read with the stand-in model" |
+| for a sheet, a csv or a text table, you can skip | test | `test/mapread.test.ts`: "a read by map makes no model call" |
+| the map is your word and code guesses nothing: a | test | `test/mapread.test.ts`: "a cell is typed by its field and the map" ; `test/mapread.test.ts`: "the row of headings is found wherever it sits" |
+| a yes-or-no column is read by the words you list | test | `test/mapread.test.ts`: "a cell is typed by its field and the map" |
+| if a sheet has notes or totals under its table, | test | `test/mapread.test.ts`: "a total is never a row" ; `test/sheets.test.ts`: "merged down, merged across, formulas" |
+| scored on the 24 golden documents that are sheet | file | `eval/scorecards/column-map.md` |
+| point reader at a folder and it reads what lands | how-to |  |
+| each file that is read moves to inbox/done/; one | test | `test/watch.test.ts`: "files put in a folder are read and moved" |
+| as a command. npm run reader -- help lists every | how-to |  |
+| as a web screen. npm run serve, then open http:/ | test | `test/web.test.ts`: "the web screen: this machine only" ; `test/pdfboxes.test.ts`: "a value's box is settled by its row's key" |
+| as a library. | how-to |  |
+| reader is not on npm yet. from a checkout, impor | how-to |  |
+| read does not throw for a file it cannot read. t | test | `test/pipeline.test.ts`: "files that cannot be read say why in one sentence" |
+| you can correct a value. your correction shows o | test | `test/corrections.test.ts`: "a person's correction shows over every file" |
+| when two files disagree and one of them is right | test | `test/corrections.test.ts`: "a disagreement is settled by choosing which file's value shows" |
+| that disagreement is then marked as settled by y | test | `test/corrections.test.ts`: "a disagreement is settled by choosing which file's value shows" |
+| a correction is checked like any other value (a | test | `test/corrections.test.ts`: "a correction is checked like any value" ; `test/corrections.test.ts`: "a correction can be undone" ; `test/corrections.test.ts`: "a confirmed value says so" |
+| read the same kind of report again and again, an | test | `test/series.test.ts`: "the series is one row per key per date" |
+| one row per item per date, as the files stated i | test | `test/series.test.ts`: "the series as CSV, wide" |
+| where the series has holes: an item listed in ja | test | `test/series.test.ts`: "holes in the series are reported and never filled" |
+| what changed between the last two dates (or any | test | `test/series.test.ts`: "holes in the series are reported and never filled" |
+| a worked example reads a made-up year of one sup | test | `test/series.test.ts`: "a made-up year of monthly lists" ; `docs/ANALYSIS.md` |
+| also kept: every reading every file gave (readin | test | `test/upgrade.test.ts`: "a file read again does not wipe" ; `test/quality.test.ts`: "every stored value has a real type" |
+| when two files read the same row, the row that s | test | `test/pure.test.ts`: "trust: the newer day" |
+| what it is built for. only the first and the las | limit |  |
+| each of these is worked through, with what is pr | file | `docs/USE-CASES.md` ; `docs/SPREADSHEETS.md` |
+| for builders. a short list of direct dependencie | file | `package.json` ; `src/model/anthropic.ts` ; `src/model/standin.ts` |
+| for startups. a file-import step you do not have | unproven |  |
+| for enterprises. it runs on your own machine or | limit |  |
+| more in known_issues.md. | how-to |  |
+| see security.md. | how-to |  |
+| the last one reads the golden set and writes a s | test | `test/eval.test.ts`: "the eval reads the golden set and writes a scorecard" ; `docs/EVAL.md` |
+| see contributing.md and manual_test.md. | how-to |  |
+| mit. see license. | file | `LICENSE` |

@@ -26,7 +26,7 @@ Reader is a library with two callers of its own, a command and a web screen. It 
 
 ## Where the data is kept
 
-`src/store.ts` is the only file that opens the database, and the `Store` class in it is the only way to the data. Its longer parts live beside it and are reached only through that class: `src/store/save.ts` (saving a document and putting together the rows that show), `src/store/corrections.ts` (what a person changes), `src/store/forget.ts` (erasing a file). No other file runs SQL. Everything is under one data folder (`.reader` unless `READER_DATA` says otherwise):
+`src/store.ts` is the only file that opens the database, and the `Store` class in it is the only way to the data. Its longer parts live beside it and are reached only through that class: `src/store/save.ts` (saving a document and putting together the rows that show), `src/store/corrections.ts` (what a person changes), `src/store/forget.ts` (setting a file aside, bringing it back, erasing it). No other file runs SQL. Everything is under one data folder (`.reader` unless `READER_DATA` says otherwise):
 
 - `reader.db`, a SQLite file. `readings` is the record: every row every file gave, never changed, marked when a later read of the same file replaces it. `rows_<schema>` is what you query: one row per key, a typed column per field with its unit, basis, printed words and place beside it. It is rebuilt from the readings, so it can always be put together again. `corrections` holds what a person changed, with who, why and when. `conflicts`, `runs`, `pages`, `parsers` and the rest are listed in the test "every stored value has a real type" in `test/quality.test.ts`.
 - `files/`, the original files as they were given.

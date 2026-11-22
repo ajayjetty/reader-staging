@@ -94,6 +94,8 @@ export const ADDED_COLUMNS: ReadonlyArray<readonly [string, string, string]> = [
   ["corrections", "request", "TEXT"],
   ["corrections", "undone_by", "TEXT"],
   ["corrections", "undone_request", "TEXT"],
+  ["documents", "forgotten_at", "TEXT"],
+  ["readings", "forgotten_at", "TEXT"],
 ];
 
 export class Store {
@@ -115,6 +117,8 @@ export class Store {
       CREATE TABLE IF NOT EXISTS readings (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, row_key TEXT, doc_id INTEGER NOT NULL, run_id INTEGER NOT NULL, page INTEGER, stated_source TEXT, source_kind TEXT,
         observed_on TEXT NOT NULL, from_fallback INTEGER NOT NULL, dup INTEGER NOT NULL DEFAULT 0, cells TEXT NOT NULL, extras TEXT NOT NULL, superseded_at TEXT);
       CREATE INDEX IF NOT EXISTS readings_key ON readings (schema, row_key);
+      CREATE TABLE IF NOT EXISTS file_log (id INTEGER PRIMARY KEY, action TEXT NOT NULL CHECK (action IN ('forget', 'unforget', 'erase')),
+        doc_id INTEGER NOT NULL, readings INTEGER NOT NULL, who TEXT NOT NULL, request TEXT, at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS reading_values (reading_id INTEGER NOT NULL, field TEXT NOT NULL, value_text TEXT, value_number REAL,
         value_boolean INTEGER CHECK (value_boolean IN (0, 1)), unit TEXT, basis TEXT, raw TEXT, page INTEGER, cell TEXT,
         PRIMARY KEY (reading_id, field),
@@ -170,7 +174,11 @@ export class Store {
     const sha = createHash("sha256").update(bytes).digest("hex");
     const had = this.db.prepare("SELECT id, name FROM documents WHERE sha256 = ?").get(sha) as
       { id: number; name: string } | undefined;
-    if (had) return { id: had.id, seenBefore: true, name: had.name };
+    if (had) {
+      // The same bytes read again after being forgotten: the file is back, by a person's act. Its old readings stay marked.
+      this.db.prepare("UPDATE documents SET forgotten_at = NULL WHERE id = ?").run(had.id);
+      return { id: had.id, seenBefore: true, name: had.name };
+    }
     // TWO DIFFERENT FILES WITH ONE NAME (this month's prices.xlsx and last month's): each value's source names its file, so the
     // name must say which. The second is kept as "prices (2).xlsx", the third as "prices (3).xlsx". The file's own name is kept too.
     const taken = this.db.prepare("SELECT 1 FROM documents WHERE name = ?");
@@ -509,7 +517,11 @@ export class Store {
         why: f.why,
       });
     return (
-      this.db.prepare("SELECT detail FROM conflicts WHERE schema = ? ORDER BY row_key, id").all(schema.name) as Array<{
+      this.db
+        .prepare(
+          "SELECT detail FROM conflicts WHERE schema = ? AND doc_id NOT IN (SELECT id FROM documents WHERE forgotten_at IS NOT NULL) ORDER BY row_key, id",
+        )
+        .all(schema.name) as Array<{
         detail: string;
       }>
     ).map((r) => {
@@ -536,7 +548,7 @@ export class Store {
     return (
       this.db
         .prepare(
-          `SELECT r.id, d.name AS file, r.page, r.stated_source, r.source_kind, r.observed_on, r.dup, r.superseded_at, r.cells, r.extras FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key = ? AND (? = 1 OR r.superseded_at IS NULL) ORDER BY r.observed_on DESC, r.id DESC`,
+          `SELECT r.id, d.name AS file, r.page, r.stated_source, r.source_kind, r.observed_on, r.dup, r.superseded_at, r.cells, r.extras FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key = ? AND r.forgotten_at IS NULL AND (? = 1 OR r.superseded_at IS NULL) ORDER BY r.observed_on DESC, r.id DESC`,
         )
         .all(schema.name, rowKey, opts.superseded ? 1 : 0) as Array<Record<string, unknown>>
     ).map((r) => ({ ...r, cells: JSON.parse(String(r.cells)), extras: JSON.parse(String(r.extras)) }));
@@ -575,8 +587,20 @@ export class Store {
   }
 
   /** In store/forget.ts. */
-  forget(fileName: string): { file: string; readings: number; rowsGone: number; schemas: string[] } {
-    return forget.forget(this, fileName);
+  forget(
+    fileName: string,
+    opts: { erase?: boolean; who?: string; request?: string } = {},
+  ): { file: string; readings: number; rowsGone: number; schemas: string[]; erased: boolean } {
+    return opts.erase
+      ? { ...forget.erase(this, fileName, opts), erased: true }
+      : { ...forget.mark(this, fileName, opts), erased: false };
+  }
+  /** A file forgotten (not erased) brought back, with its readings, and the rows it fed put together again. */
+  unforget(
+    fileName: string,
+    by: { who?: string; request?: string } = {},
+  ): { file: string; readings: number; schemas: string[] } {
+    return forget.unforget(this, fileName, by);
   }
   /**
    * THE SAME REPORT, SAVED TWICE: two files whose bytes differ (exported again, saved by another program) and whose text is the
@@ -588,7 +612,7 @@ export class Store {
     this.db.prepare("UPDATE documents SET text_sha = ? WHERE id = ?").run(sha, docId);
     return (
       this.db
-        .prepare("SELECT name FROM documents WHERE text_sha = ? AND id <> ? ORDER BY id")
+        .prepare("SELECT name FROM documents WHERE text_sha = ? AND id <> ? AND forgotten_at IS NULL ORDER BY id")
         .all(sha, docId) as Array<{ name: string }>
     ).map((d) => d.name);
   }
@@ -636,7 +660,9 @@ export class Store {
   /** Every file on file, oldest first, with when it was added. */
   documents(): Array<{ name: string; addedAt: string; bytes: number }> {
     return (
-      this.db.prepare("SELECT name, added_at, bytes FROM documents ORDER BY id").all() as Array<{
+      this.db
+        .prepare("SELECT name, added_at, bytes FROM documents WHERE forgotten_at IS NULL ORDER BY id")
+        .all() as Array<{
         name: string;
         added_at: string;
         bytes: number;
@@ -667,7 +693,7 @@ export class Store {
     return (
       this.db
         .prepare(
-          "SELECT r.id, r.row_key, r.doc_id, d.name AS file, r.stated_source, r.source_kind, r.observed_on, r.dup, r.cells FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key IS NOT NULL AND r.superseded_at IS NULL ORDER BY r.row_key, r.observed_on, r.id",
+          "SELECT r.id, r.row_key, r.doc_id, d.name AS file, r.stated_source, r.source_kind, r.observed_on, r.dup, r.cells FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key IS NOT NULL AND r.superseded_at IS NULL AND r.forgotten_at IS NULL ORDER BY r.row_key, r.observed_on, r.id",
         )
         .all(schema.name) as Array<{
         id: number;

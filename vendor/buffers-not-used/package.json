@@ -1,0 +1,7 @@
+{
+  "name": "buffers",
+  "version": "0.1.1",
+  "description": "A stand-in for buffers@0.1.1, which states no licence. Reader never runs it.",
+  "license": "MIT",
+  "main": "index.js"
+}

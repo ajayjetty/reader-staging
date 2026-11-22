@@ -362,7 +362,7 @@ export function projection(s: Store, schema: Schema, docId: number, conflicts: C
     }
   };
   const readingsOf = s.db.prepare(
-    "SELECT * FROM readings WHERE schema = ? AND row_key = ? AND dup = 0 AND superseded_at IS NULL",
+    "SELECT * FROM readings WHERE schema = ? AND row_key = ? AND dup = 0 AND superseded_at IS NULL AND forgotten_at IS NULL",
   );
   const dropKey = s.db.prepare(`DELETE FROM ${t} WHERE _key = ?`);
   const dropConflicts = s.db.prepare(

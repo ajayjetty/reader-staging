@@ -19,5 +19,6 @@
   "ignoreExportsUsedInFile": {
     "type": true,
     "interface": true
-  }
+  },
+  "ignoreDependencies": ["buffers"]
 }

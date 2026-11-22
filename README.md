@@ -278,11 +278,11 @@ Each of these is worked through, with what is proven today and what is not, in [
 
 ## Who it is for
 
-**For builders.** One small dependency list, TypeScript run as it is, no build step, no hosted service. The model is behind two functions in one file ([`src/model/anthropic.ts`](src/model/anthropic.ts)); the stand-in ([`src/model/standin.ts`](src/model/standin.ts)) shows what a replacement must do. The tests run with no key.
+**For builders.** A short list of direct dependencies (about 210 packages once installed), TypeScript run as it is, no build step, no hosted service. The model is behind two functions in one file ([`src/model/anthropic.ts`](src/model/anthropic.ts)); the stand-in ([`src/model/standin.ts`](src/model/standin.ts)) shows what a replacement must do. The tests run with no key.
 
 **For startups.** A file-import step you do not have to design: your users' files become your rows, and when a customer asks "where did this number come from" you have the printed words, the page and the file. You bring your own model key and pay the model vendor directly.
 
-**For enterprises.** It runs on your own machine or server and keeps its data on local disk. Read the limits first: there are no user accounts, no access control and no audit of who read what; the files you read are sent to the model vendor; it has been run on one laptop, not at volume. It is a building block to put behind your own controls, not a finished system.
+**For enterprises.** It runs on your own machine or server and keeps its data on local disk. Read the limits first: there are no user accounts, no access control and no audit of who read what; the files you read are sent to the model vendor; it has been run on one laptop and in CI, on made-up files, not at volume. It is a building block to put behind your own controls, not a finished system.
 
 ## Honest limits
 

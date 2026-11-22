@@ -1,8 +1,8 @@
 // The licence of every package Reader installs to run (not the ones only used to build the examples or to type-check).
 // Prints one line per licence with its packages, and fails when one is not on the list of licences that sit well with MIT.
-import { execSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const OK = new Set([
   "MIT",
@@ -19,9 +19,14 @@ const OK = new Set([
   "Zlib",
   "MIT/X11",
 ]);
-const dirs = execSync("npm ls --omit=dev --all --parseable", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
-  .split("\n")
-  .filter((d) => d.includes("node_modules"));
+// What is installed to run, from the lock file (not `npm ls`, which calls a package replaced by an override invalid).
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const lock = JSON.parse(readFileSync(join(ROOT, "package-lock.json"), "utf8"));
+const dirs = Object.entries(lock.packages)
+  // A platform's optional binary differs from machine to machine, so it is left out of the published list.
+  .filter(([p, e]) => p.startsWith("node_modules/") && !e.dev && !e.optional)
+  .map(([p]) => join(ROOT, p))
+  .filter((d) => existsSync(join(d, "package.json")));
 const by = new Map();
 for (const d of dirs) {
   const p = join(d, "package.json");
@@ -34,7 +39,7 @@ for (const d of dirs) {
   by.set(lic, [...(by.get(lic) ?? []), `${j.name}@${j.version}`]);
 }
 // Packages whose own metadata states no licence, looked at by hand. Each is listed in KNOWN_ISSUES.md with what was found.
-const BY_HAND = new Set(["buffers@0.1.1"]);
+const BY_HAND = new Set();
 let bad = 0;
 const fits = (lic) =>
   lic
@@ -54,4 +59,25 @@ for (const [lic, names] of [...by].sort((a, b) => b[1].length - a[1].length)) {
   );
 }
 console.log(`${dirs.length} packages installed to run.`);
+// THE PUBLISHED LIST (QUALITY.md check I2). `--write` makes it; without, a list that no longer matches what is installed fails.
+const notices = [
+  "# Third-party notices",
+  "",
+  "Every package Reader installs to run, with the licence it states. Made by `node scripts/licences.mjs --write`.",
+  "`buffers` here is Reader's own stand-in (`vendor/buffers-not-used`); the original states no licence and is not installed.",
+  "",
+  "| Package | Licence |",
+  "|---|---|",
+  ...[...by]
+    .flatMap(([lic, names]) => names.map((n) => [n, lic]))
+    .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+    .map(([n, lic]) => `| ${n} | ${lic} |`),
+  "",
+].join("\n");
+const file = join(ROOT, "THIRD_PARTY_NOTICES.md");
+if (process.argv.includes("--write")) writeFileSync(file, notices);
+else if (!existsSync(file) || readFileSync(file, "utf8") !== notices) {
+  console.error("THIRD_PARTY_NOTICES.md does not match what is installed. Run node scripts/licences.mjs --write.");
+  bad++;
+}
 process.exit(bad ? 1 : 0);

@@ -385,8 +385,8 @@ test("task 131: a file is forgotten with everything read from it; rows it fed ar
     [["october.csv", "november.csv"], 2, 2],
   );
   // Forget November: A-3 was only in it and is gone; A-1 goes back to October's price; the disagreement between them is gone.
-  const gone = reader.forget("november.csv");
-  assert.deepEqual(gone, { file: "november.csv", readings: 2, rowsGone: 1, schemas: ["parts"] });
+  const gone = reader.forget("november.csv", { erase: true });
+  assert.deepEqual(gone, { file: "november.csv", readings: 2, rowsGone: 1, schemas: ["parts"], erased: true });
   const rows = new Map(reader.rows(PARTS).map((r) => [r.sku, r]));
   assert.deepEqual(
     [Array.from(rows.keys()), rows.get("A-1")!.price, rows.get("A-1")!.price__file, rows.get("A-1")!.weight],
@@ -419,12 +419,12 @@ test("task 131: a file is forgotten with everything read from it; rows it fed ar
       0,
     );
   assert.equal((reader.store.db.prepare("SELECT COUNT(*) AS n FROM runs").get() as { n: number }).n, 1);
-  assert.throws(() => reader.forget("november.csv"), /There is no file named "november.csv" on file/);
+  assert.throws(() => reader.forget("november.csv", { erase: true }), /There is no file named "november.csv" on file/);
   // The same file read again afterwards is a new document, read afresh.
   const again = await read(reader, "november.csv", "2026-11-01", "A-1,1.30,,Yes\nA-3,9.00,3,Yes\n");
   assert.ok(again.status === "saved" && !again.message.includes("read before"));
   // Forget the other one: the last file that states A-2 is gone, so its row is gone; the correction is still on the record.
-  reader.forget("october.csv");
+  reader.forget("october.csv", { erase: true });
   assert.deepEqual(
     [reader.rows(PARTS).map((r) => r.sku), reader.corrections(PARTS).length, existsSync(join(dir, "files"))],
     [["A-1", "A-3"], 1, true],
@@ -456,7 +456,7 @@ test("task 129: the same report saved twice (other bytes, the same text) is said
       .length,
     0,
   );
-  reader.forget("prices-copy.csv");
+  reader.forget("prices-copy.csv", { erase: true });
   assert.equal(reader.history(PARTS, "a-1").length, 2);
   reader.close();
 });
@@ -480,7 +480,7 @@ test("task 132: a backup is a whole copy, restored into an empty folder; it neve
   );
   assert.throws(() => reader.backup(copy), /already holds a backup/);
   // After the backup, the live store goes on changing.
-  reader.forget("november.csv");
+  reader.forget("november.csv", { erase: true });
   const before = { rows: reader.rows(PARTS).length, docs: reader.documents().length };
   reader.close();
   // Restored somewhere new: everything as it was at the moment of the backup.

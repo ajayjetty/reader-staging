@@ -186,3 +186,23 @@ $ npx knip --no-progress; echo $?
 ### L3. The quick start from a clean machine
 
 The CI step "The documented quick start, from nothing" removes `node_modules`, `.env` and the demo's folder, runs `sh setup.sh`, and checks that `.env` and `.reader-demo/reader.db` are there. See the CI run of the commit that added it.
+
+## Closed on 2026-11-22 (each runs in `npm run ci` unless it says otherwise)
+
+| Check | Proof |
+|---|---|
+| B3 | `test/quality.test.ts`: "a reading's values are held typed in their own table" |
+| K3 | `test/quality.test.ts`: "forgetting is a mark and can be undone"; `node scripts/check-reviewed.mjs` |
+| J1 | The same test (the `file_log` record), and `test/corrections.test.ts`, tasks 069, 070, 079, 080 |
+| M4 | `test/web.test.ts`: "contrast and phone width". Browser at 375 x 812 with 99 cells on screen, 2026-11-22: `scrollWidth` 375, no element past the edge outside a scrolling box (by hand, once) |
+| M1 | `test/web.test.ts`: "accessibility": axe, WCAG 2 A and AA, no violation. Contrast by the test above |
+| B4, B6 | `test/web.test.ts`: "every route refuses a malformed request at the door" |
+| E5 | `test/quality.test.ts`: "a hostile model's output is only data" |
+| C1 | `test/no-network.mjs`; `test/quality.test.ts`: "no test can reach outside this machine" |
+| C3 | `quality/FLOWS.md`, checked by `node scripts/check-claims.mjs` |
+| D1 | `eval/README.md` |
+| I2 | `node scripts/licences.mjs`; `THIRD_PARTY_NOTICES.md` |
+| A7, J5 | `src/log.ts`; `test/quality.test.ts`: "the log is one JSON object a line" |
+| K2 | `test/quality.test.ts`: "the documented upgrade" |
+| L1, L2 | `node scripts/check-claims.mjs`: 91 bullets and paragraphs, each with a row |
+| L5 | `node scripts/check-paths.mjs` for links inside. The 25 public links fetched with `curl -L` on 2026-11-22: all 200 (by hand, once) |

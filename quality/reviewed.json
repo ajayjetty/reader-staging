@@ -225,6 +225,11 @@
     ],
     "src/store/forget.ts": [
       {
+        "text": "`DELETE FROM ${t} WHERE _doc_id = ? AND _key IS NULL`",
+        "kind": "erase",
+        "why": "Part of forget: the user asked by name for this file to be erased (see the entry for readings)."
+      },
+      {
         "text": "\"DELETE FROM reading_values WHERE reading_id IN (SELECT id FROM readings WHERE doc_id = ?)\"",
         "kind": "erase",
         "why": "Part of forget: the typed copy of the readings of the file the user asked to erase."
@@ -232,12 +237,7 @@
       {
         "text": "\"DELETE FROM readings WHERE doc_id = ?\"",
         "kind": "erase",
-        "why": "forget: the one place a user's readings are deleted. The user asks for it by the file's name; it is the erase that privacy needs and it erases every copy. It is not undone; restore from a backup."
-      },
-      {
-        "text": "`DELETE FROM ${t} WHERE _doc_id = ? AND _key IS NULL`",
-        "kind": "erase",
-        "why": "Part of forget: the user asked by name for this file to be erased (see the entry for readings)."
+        "why": "erase: the one place a user's readings are deleted, on an explicit --erase by the file's name. Plain forget is an undoable mark. It is the erase that privacy needs and it removes every copy."
       },
       {
         "text": "\"DELETE FROM conflicts WHERE schema = ? AND doc_id = ? AND kind = 'within_file'\"",

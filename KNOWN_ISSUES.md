@@ -45,13 +45,13 @@ Written 2026-11-20, for version 0.1.0. Nothing here is hidden to make the tool l
 
 ## Measured against the quality standard
 
-27a. **Reader holds level 1 of the OpenJetty quality standard with four checks only partly met, and does not hold level 2.** `QUALITY-AUDIT.md` gives the verdict on every check, worst first; `quality/EVIDENCE.md` gives the proof for each pass. The four partly met at level 1: the readings are stored as JSON in a text column, though the rows built from them are typed (B3); every change by a person is logged with who, why, when and the request that asked, but "who" is a name the person typed, with no account behind it (J1); `reader forget` erases for real and is undone only from a backup (K3); the phone width of the web screen was checked by hand, once (M4).
+27a. **Reader holds level 1 of the OpenJetty quality standard and does not hold level 2.** `QUALITY-AUDIT.md` has every verdict; what stands in the way is the owner's list in `STATUS.md`. At level 1, "who" on a change is a name the person typed, with no account behind it, until V3.
 27b. **Two moderate advisories in what is installed.** `uuid`, which comes in through `exceljs`. The advisory is about a function of `uuid` that `exceljs` does not call (it uses version 4 ids only). `npm audit` shows no high or critical advisory, and CI fails if one appears. The fix `npm` offers is a breaking change of `exceljs`.
 27c. **The store is the largest part of the code.** `src/store.ts` was 1,373 lines; saving, corrections and forgetting now live in `src/store/`, and it is 733. The function that puts the showing rows together (`projection` in `src/store/save.ts`) is one function of about 240 lines, which is longer than a function should be.
 
 ## Licences of what it installs
 
-23. **One package states no licence.** `buffers@0.1.1` comes in through `exceljs` (MIT) by way of `unzipper` and `binary`. Its own `package.json` has no licence field. `npm run licences` lists it as a note. The owner should look at it before publishing; the fix, if one is wanted, is to read spreadsheets with another library.
+23. **One package is replaced.** `buffers@0.1.1` (through `exceljs`, `unzipper` and `binary`) states no licence, so `vendor/buffers-not-used` stands in for it. It throws if called. Reader opens workbooks with `xlsx.load`, which does not reach it; exceljs's streaming reader would.
 24. **`jszip` is offered under MIT or GPL-3.0-or-later.** It is used under MIT.
 
 ## Before publishing (the owner's steps)

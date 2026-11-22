@@ -4,10 +4,13 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { openReader, standInModel } from "../src/index";
+import { cpSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { openReader, restoreBackup, standInModel } from "../src/index";
 import { endedShort, PAGE_TOKENS_MOST } from "../src/model/anthropic";
 import { parseSchema } from "../src/schema";
-import { tmp } from "./helpers";
+import { fakeModel, tmp } from "./helpers";
 
 const columns = (reader: Awaited<ReturnType<typeof openReader>>, table: string) =>
   reader.store.db.prepare(`PRAGMA table_info("${table}")`).all() as Array<{ name: string; type: string }>;
@@ -71,6 +74,7 @@ test("every stored value has a real type: a rows table is typed by its schema, a
     "conflicts",
     "corrections",
     "documents",
+    "file_log",
     "held",
     "page_runs",
     "pages",
@@ -193,7 +197,7 @@ test("a reading's values are held typed in their own table, one column per type,
   assert.equal(held[2].value_boolean, 1);
   // "ask" is no price: no value in any column, its words kept.
   assert.deepEqual([held[3].field, held[3].n, held[3].t, held[3].raw], ["price", "null", "null", "ask"]);
-  reader.forget("t.csv");
+  reader.forget("t.csv", { erase: true });
   assert.equal((reader.store.db.prepare("SELECT COUNT(*) AS n FROM reading_values").get() as { n: number }).n, 0);
   reader.close();
 });
@@ -203,4 +207,164 @@ test("the log is one JSON object a line and holds only what it is given: no valu
   const o = JSON.parse(logLine("info", "request", { path: "/api/rows", status: 200, ms: 3 }));
   assert.deepEqual([o.level, o.event, o.path, o.status, o.ms], ["info", "request", "/api/rows", 200, 3]);
   assert.ok(!Number.isNaN(Date.parse(o.at)));
+});
+
+test("a hostile model's output is only data: SQL, markup, a formula and an odd key are stored as words and go out harmless", async () => {
+  const P = parseSchema({
+    name: "hostile",
+    row: "one",
+    key: ["sku"],
+    fields: [
+      { name: "sku", type: "text" },
+      { name: "note", type: "text" },
+      { name: "price", type: "number" },
+    ],
+  });
+  const sql = `x'); DROP TABLE readings; --`;
+  const markup = `<img src=x onerror=alert(1)>`;
+  const formula = `=HYPERLINK("http://example.invalid","click")`;
+  const cell = (v: unknown) => ({ value: v, unit: null, basis: null, raw: String(v), page: 1 });
+  const rows =
+    [
+      { page: 1, sku: cell(sql), note: cell(markup), price: cell(1) },
+      {
+        page: 1,
+        sku: cell("B-2"),
+        note: cell(formula),
+        price: cell("1; DROP TABLE runs"),
+        extras: { 'x"; DROP TABLE documents; --': "extra" },
+      },
+      {
+        page: 1,
+        sku: cell("C-3"),
+        note: { value: { nested: true }, raw: "odd", page: 999 },
+        price: { value: "Infinity", raw: "inf", page: 1 },
+      },
+    ]
+      .map((r) => JSON.stringify(r))
+      .join("\n") + "\nthis line is not JSON at all";
+  const reader = await openReader({ dataDir: tmp(), model: fakeModel({ rows }) });
+  const r = await reader.read({ file: { name: "h.txt", bytes: Buffer.from("made-up text") }, schema: P });
+  assert.equal(r.status, "saved");
+  // The database: every table still there, the hostile words stored as they came.
+  const got = reader.rows(P);
+  assert.deepEqual(got.map((x) => x.sku).sort(), [sql, "B-2", "C-3"].sort());
+  assert.equal(got.find((x) => x.sku === sql)!.note, markup);
+  assert.equal(reader.documents().length, 1);
+  // A value of the wrong type is no value, with a flag.
+  assert.equal(got.find((x) => x.sku === "B-2")!.price, null);
+  assert.equal(got.find((x) => x.sku === "C-3")!.note, null);
+  assert.equal(got.find((x) => x.sku === "C-3")!.price, null);
+  assert.ok(r.flags.some((f) => f.includes("not a number")));
+  assert.ok(r.flags.some((f) => /not whole JSON/.test(f)));
+  // The CSV: a spreadsheet opening it does not run the formula.
+  const csv = reader.export(P, "csv");
+  assert.ok(csv.includes(`"'=HYPERLINK(`) || csv.includes(`'=HYPERLINK`), "the formula is defused");
+  // The page: no value is ever written as markup.
+  const js = readFileSync(join(import.meta.dirname, "..", "src", "web", "static", "app.js"), "utf8");
+  assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(/);
+  reader.close();
+});
+
+test("the documented upgrade: a backup of an old store, the new code opens it, and restoring the backup gives the old store back", async () => {
+  const dir = tmp(),
+    saved = join(tmp(), "backup"),
+    back = join(tmp(), "restored");
+  const old = new DatabaseSync(join(dir, "reader.db"));
+  old.exec(readFileSync(join(import.meta.dirname, "fixtures", "store-0.1.0.sql"), "utf8"));
+  old.close();
+  // Step 2 of UPGRADING.md, as the old version's command would do it: a whole copy.
+  cpSync(dir, saved, { recursive: true });
+  const P = parseSchema({
+    name: "parts",
+    row: "one part",
+    key: ["sku"],
+    fields: [
+      { name: "sku", type: "text" },
+      { name: "price", type: "number", units: ["usd_per_each"] },
+    ],
+  });
+  const up = await openReader({ dataDir: dir, model: standInModel() });
+  assert.deepEqual(
+    up.rows(P).map((x) => x.sku),
+    ["OLD-1"],
+  );
+  // The old reading has its typed copy now.
+  assert.equal(
+    (up.store.db.prepare("SELECT value_number AS n FROM reading_values WHERE field = 'price'").get() as { n: number })
+      .n,
+    4,
+  );
+  up.correct(P, "OLD-1", "price", { value: 9, unit: "usd_per_each" }, { who: "Sam" });
+  up.close();
+  // Going back: the backup into an empty folder holds what was there before the upgrade.
+  restoreBackup(saved, back);
+  const again = await openReader({ dataDir: back, model: standInModel() });
+  assert.deepEqual(
+    again.rows(P).map((x) => [x.sku, x.price]),
+    [["OLD-1", 4]],
+  );
+  again.close();
+});
+
+test("forgetting is a mark and can be undone: the rows come back whole; only an explicit erase deletes", async () => {
+  const P = parseSchema({
+    name: "marks",
+    row: "one",
+    key: ["sku"],
+    fields: [
+      { name: "sku", type: "text" },
+      { name: "price", type: "number", units: ["usd_per_each"] },
+    ],
+  });
+  const map = (reportDate: string) => ({
+    schema: "marks",
+    reportDate,
+    columns: { sku: "code", price: { heading: "cost", unit: "usd_per_each" } },
+  });
+  const dir = tmp();
+  const reader = await openReader({ dataDir: dir, model: standInModel() });
+  await reader.read({
+    file: { name: "oct.csv", bytes: Buffer.from("code,cost\nA-1,1\n") },
+    schema: P,
+    map: map("2026-10-01"),
+  });
+  await reader.read({
+    file: { name: "nov.csv", bytes: Buffer.from("code,cost\nA-1,2\nA-2,3\n") },
+    schema: P,
+    map: map("2026-11-01"),
+  });
+  const shown = () => reader.rows(P).map((r) => [r.sku, r.price, r.price__file]);
+  const before = shown();
+  const conflictsBefore = reader.conflicts(P).length;
+  assert.equal(conflictsBefore, 1);
+  const f = reader.forget("nov.csv");
+  assert.deepEqual([f.erased, f.readings, f.rowsGone], [false, 2, 1]);
+  assert.deepEqual(shown(), [["A-1", 1, "oct.csv"]]);
+  assert.deepEqual(
+    [reader.documents().map((d) => d.name), reader.conflicts(P).length, reader.series(P).length],
+    [["oct.csv"], 0, 1],
+  );
+  // Marked: every reading and the original bytes are still there.
+  assert.equal((reader.store.db.prepare("SELECT COUNT(*) AS n FROM readings").get() as { n: number }).n, 3);
+  assert.ok(reader.store.originalOf("nov.csv"));
+  reader.unforget("nov.csv");
+  assert.deepEqual(shown(), before);
+  assert.deepEqual(
+    [reader.documents().length, reader.conflicts(P).length, reader.series(P).length],
+    [2, conflictsBefore, 3],
+  );
+  assert.throws(() => reader.unforget("nov.csv"), /not a forgotten file/);
+  // An erase is for good, and says so if asked to come back.
+  reader.forget("nov.csv", { erase: true });
+  assert.equal((reader.store.db.prepare("SELECT COUNT(*) AS n FROM readings").get() as { n: number }).n, 1);
+  assert.throws(() => reader.unforget("nov.csv"), /not a forgotten file/);
+  // Each act is on record, by number; an erased file's name is nowhere in that record.
+  const acts = reader.store.db.prepare("SELECT * FROM file_log ORDER BY id").all() as Array<Record<string, unknown>>;
+  assert.deepEqual(
+    acts.map((a) => a.action),
+    ["forget", "unforget", "erase"],
+  );
+  assert.ok(!JSON.stringify(acts).includes("nov.csv"));
+  reader.close();
 });

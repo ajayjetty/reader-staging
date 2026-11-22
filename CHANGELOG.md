@@ -6,6 +6,10 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Changed in a way you may notice
 
+- `reader forget` now sets a file aside, and `reader unforget` brings it back. **Its data stays on disk until you use `--erase --yes`.**
+- A column map must name the words for yes and no; a map that does not is refused.
+- An export format that is not csv or json is refused.
+
 - Reading a file again keeps its earlier readings, marked as superseded, where before they were deleted. What you query is the same. See `UPGRADING.md`.
 - No second model is tried when the first one refuses or fails. Which model reads a file is your choice; a refusal is reported as a refusal.
 - `READER_EFFORT` set to a word that is not one of the five efforts is refused, where before it was passed to the vendor.

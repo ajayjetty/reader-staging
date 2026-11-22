@@ -49,8 +49,9 @@ const HELP = `reader: messy files into typed rows
   reader undo <number> --schema <s> [--who <name>]
                                                 take a correction back
   reader files                                  every file on file
-  reader forget <file name> [--older-than <date>] --yes
-                                                delete a file and everything read from it (or every file added before a date); cannot be undone
+  reader unforget <file name>                   bring a forgotten file back, with its readings
+  reader forget <file name> [--older-than <date>] [--erase] --yes
+                                                set a file and its readings aside, undoably; --erase deletes them for good (or every file added before a date); cannot be undone
   reader backup <folder>                        a whole copy of the data (the database, the original files, the saved maps) into a folder
   reader restore <backup folder>                put a backup back, into a data folder that holds no store yet
   reader runs [--detail <run>]                  every read so far; one run's stages, times, model use and flags
@@ -261,6 +262,13 @@ async function main(): Promise<void> {
       console.log(`Restored into ${r.folder}.`);
       return;
     }
+    if (cmd === "unforget") {
+      if (!rest[0]) throw new Error("Say which file: reader unforget <file name>.");
+      reader = await openReader();
+      const b = reader.unforget(rest[0], { who: flags.who, request: REQUEST });
+      console.log(`Brought back ${b.file}: ${b.readings} reading${b.readings === 1 ? "" : "s"} count again.`);
+      return;
+    }
     if (cmd === "files" || cmd === "forget") {
       reader = await openReader();
       const all = reader.documents();
@@ -281,15 +289,15 @@ async function main(): Promise<void> {
       // Deleting is for a person to mean: it is not done without --yes, and it says first what it would delete.
       if (flags.yes !== "true") {
         console.log(
-          `This would delete ${names.length} file${names.length === 1 ? "" : "s"} and everything read from ${names.length === 1 ? "it" : "them"}: ${names.join(", ")}.\nIt cannot be undone. Say it again with --yes.`,
+          `This would ${flags.erase === "true" ? "delete for good" : "set aside (reader unforget brings it back)"} ${names.length} file${names.length === 1 ? "" : "s"} and everything read from ${names.length === 1 ? "it" : "them"}: ${names.join(", ")}.\nIt cannot be undone. Say it again with --yes.`,
         );
         process.exitCode = 1;
         return;
       }
       for (const n of names) {
-        const f = reader.forget(n);
+        const f = reader.forget(n, { erase: flags.erase === "true", who: flags.who, request: REQUEST });
         console.log(
-          `Forgot ${f.file}: ${f.readings} reading${f.readings === 1 ? "" : "s"} deleted; ${f.rowsGone} row${f.rowsGone === 1 ? "" : "s"} no other file states ${f.rowsGone === 1 ? "is" : "are"} gone.`,
+          `${f.erased ? "Erased" : "Forgot"} ${f.file}: ${f.readings} reading${f.readings === 1 ? "" : "s"} ${f.erased ? "deleted" : "set aside"}; ${f.rowsGone} row${f.rowsGone === 1 ? "" : "s"} no other file states ${f.rowsGone === 1 ? "is" : "are"} gone.`,
         );
       }
       return;

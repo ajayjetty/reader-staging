@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { openReader, standInModel } from "../src/index";
+import { loadSchema } from "../src/schema";
 import { serve } from "../src/web/server";
 import { FILES, PARTS, tmp } from "./helpers";
 
@@ -391,4 +392,85 @@ test("every route refuses a malformed request at the door, in a sentence, with n
   } finally {
     await s.close();
   }
+});
+
+/** The screen as a browser builds it, with its own script, against the running server. */
+async function screen(at: string) {
+  const { JSDOM } = await import("jsdom");
+  const html = await (await fetch(at)).text();
+  const dom = new JSDOM(html, { url: `${at}/`, runScripts: "outside-only", pretendToBeVisual: true });
+  const w = dom.window as unknown as Window & { fetch: typeof fetch; eval: (s: string) => unknown };
+  w.fetch = (u, o) => fetch(new URL(String(u), `${at}/`), o);
+  w.eval(await (await fetch(`${at}/app.js`)).text());
+  await new Promise((ok) => setTimeout(ok, 300));
+  return dom;
+}
+
+test("accessibility: the screen, with rows on it, has no failure of WCAG A or AA that axe can find (contrast is checked below)", async () => {
+  const dir = tmp();
+  const reader = await openReader({ dataDir: dir, model: standInModel() });
+  const schema = loadSchema("price_list");
+  await reader.read({ file: join(FILES, "1-price-list-brindlewick.pdf"), schema });
+  const s = await serve(0, { reader, quiet: true });
+  try {
+    const dom = await screen(`http://127.0.0.1:${s.port}`);
+    assert.ok(dom.window.document.querySelectorAll("table td").length > 0, "the rows are on the screen");
+    const { source } = (await import("axe-core")).default;
+    const w = dom.window as unknown as {
+      eval: (x: string) => unknown;
+      axe: {
+        run: (
+          c: unknown,
+          o: unknown,
+        ) => Promise<{ violations: Array<{ id: string; impact: string; nodes: unknown[] }> }>;
+      };
+      document: unknown;
+    };
+    w.eval(source);
+    const got = await w.axe.run(w.document, {
+      runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+      rules: { "color-contrast": { enabled: false } },
+    });
+    assert.deepEqual(
+      Array.from(got.violations, (v) => `${v.impact} ${v.id} (${v.nodes.length})`),
+      [],
+    );
+    dom.window.close();
+  } finally {
+    await s.close();
+    reader.close();
+  }
+});
+
+test("contrast and phone width: every text colour meets AA on its background in light and dark; nothing is wider than a phone", () => {
+  const css = readFileSync(join(import.meta.dirname, "..", "src", "web", "static", "app.css"), "utf8");
+  const tokens = (block: string) =>
+    Object.fromEntries([...block.matchAll(/--(\w+):\s*(#[0-9a-f]{3,6})/g)].map((m) => [m[1], m[2]]));
+  const dark = css.indexOf("@media (prefers-color-scheme: dark)");
+  const lum = (hex: string) => {
+    const full = hex.length === 4 ? hex.replace(/[0-9a-f]/g, "$&$&") : hex;
+    const [r, g, b] = [1, 3, 5]
+      .map((i) => parseInt(full.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  for (const t of [tokens(css.slice(0, dark)), tokens(css.slice(dark, css.indexOf("}", css.indexOf("--bad", dark))))])
+    for (const [fg, bg] of [
+      ["ink", "bg"],
+      ["ink", "card"],
+      ["soft", "bg"],
+      ["soft", "card"],
+      ["accent", "bg"],
+      ["accent", "card"],
+      ["bad", "bg"],
+      ["bad", "card"],
+      ["warn", "warnbg"],
+    ])
+      assert.ok(ratio(t[fg], t[bg]) >= 4.5, `${fg} on ${bg}: ${ratio(t[fg], t[bg]).toFixed(2)}`);
+  // At a 375 pixel phone less its 16 pixel gutters, no element has a fixed width wider than the page; a table scrolls in its box.
+  const html = readFileSync(join(import.meta.dirname, "..", "src", "web", "static", "index.html"), "utf8");
+  assert.match(html, /name="viewport" content="width=device-width, initial-scale=1"/);
+  for (const m of css.matchAll(/(?:^|[\s;{])(?:min-)?width:\s*(\d+)px/g)) assert.ok(Number(m[1]) <= 343, m[0]);
+  assert.match(css, /overflow-x:\s*auto/);
 });

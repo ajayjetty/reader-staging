@@ -13,9 +13,9 @@ Reader moves version by version. Each version solves the user's problem further 
 
 `node scripts/versions.mjs` prints progress by version from `TASKS.md` and fails if a tick outside the current version has no "Early" mark. `STATUS.md` shows its output at the top.
 
-## Where things stand (2026-11-21)
+## Where things stand (2026-11-22)
 
-**V1 is the current version. Its gate is failed.** 10 of its 17 tasks are done. The other 7 all wait for one thing: a model key on file for this project, which is the owner's to give. 59 ticks sit in V2 and V3, built early; they do not count.
+**V1 is the current version. Its gate is failed.** 10 of its 17 tasks are done. The other 7 wait for a model key on file for this project, which is the owner's to give. Every quality check that needs neither the owner nor a key is closed. 59 ticks sit in V2 and V3, built early; they do not count.
 
 No version has passed, so there is no tag.
 
@@ -39,31 +39,21 @@ No version has passed, so there is no tag.
 **Exit gate: QUALITY.md level 2, public release.** All of these, each a yes:
 
 1. Tasks 001 to 017 ticked, each with its proof (`EVIDENCE.md`).
-2. Every level 1 check passes, or does not apply for a written reason. Today 4 are only partly met:
-
-   | Check | What is missing | Who |
-   |---|---|---|
-   | B3 typed stored values | The readings hold their cells as JSON in a text column | build lane |
-   | J1 audit log | "Who" is a typed name with no account behind it. Accounts are V3 work, so this needs the owner's ruling: accept for V1 with the limit published, or not | owner |
-   | K3 nothing deletes | `reader forget` erases for good. Same: the owner's ruling, since an erase that cannot be undone is what privacy asks for | owner |
-   | M4 web and phone | Checked by hand once; needs a check that can be run again | build lane |
-
-3. Every level 2 check passes, or does not apply for a written reason. Today 10 pass, 7 do not apply, and 26 do not pass:
+2. Every level 1 check passes, or does not apply for a written reason. **Met on 2026-11-22: 16 pass, 3 do not apply.**
+3. Every level 2 check passes, or does not apply for a written reason. Today 22 pass, 7 do not apply, and 14 do not pass. All 14 wait on the owner:
 
    | Checks | What is missing | Who |
    |---|---|---|
-   | C6, D2 | A recorded real-model run of the eval set, with its pass rate and cost | a key |
-   | D4, E4, F1, F7, D7, J3 | The trap cases, the hidden-instruction case, the "ask for the secret" case, and the cost and time figures, each run against the real model | a key |
-   | H4 | The real-name sweep over code, history and docs | owner |
-   | H1 | `gitleaks` over the repository and its history (not installed on this machine) | owner, or the build lane once the tool is there |
-   | L6 | A named maintainer and a contact address in `SECURITY.md` and `CODE_OF_CONDUCT.md` | owner |
-   | C5 | Fixtures are made up by construction; the sweep (H4) is what proves it | owner |
-   | A7, B4, B6, C1, C3, D1, E5, I2, J5, K2, L1, L2, L5, M1 | Each is partly met; `QUALITY-AUDIT.md` says exactly what is missing for each (a malformed-input test per route, structured logs, a notices file, the README's prose mapped to proofs, links to the web fetched, an accessibility check, and so on) | build lane |
+   | C6, D2 | A recorded real-model run of the eval set, with its pass rate and cost | owner: a key and a yes to the paid run |
+   | D4, D7, E2, E3, E4, F1, F7, J3 | The same run over the trap, hidden-instruction and secret-asking cases, and the measured time and cost | the same run |
+   | H4, C5 | The real-name sweep over code, history and docs | owner |
+   | H1 | `gitleaks` over the repository and its history | owner |
+   | L6 | A named maintainer and a contact address | owner |
 
 4. CI green on the commit that is tagged.
 5. The owner's yes to publish. The name "Reader" is a working name and is his to settle. Publishing, and making the repository public, are his alone.
 
-**What the build lane does now, in order:** the "build lane" rows of the two tables above, worst first. Nothing else. When they are done and the key has not come, the build lane stops and says so; it does not start V2.
+**What the build lane does now:** nothing in V1 is left that it can do alone. It does not start V2. When the owner's items arrive it runs tasks 008 to 011, fixes what breaks, and writes 016 and 017.
 
 ---
 

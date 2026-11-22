@@ -72,7 +72,8 @@ export type Reader = {
     from?: string,
     to?: string,
   ) => Diff;
-  /** A file forgotten: its bytes, its pages, every reading taken from it. Rows it fed are put together again from the files that are left. Cannot be undone. */ forget: Store["forget"];
+  /** A file forgotten: marked, its readings no longer count, and `unforget` brings it back. With `{ erase: true }`: its bytes, pages and readings are deleted for good. */ forget: Store["forget"];
+  /** A forgotten file brought back. */ unforget: Store["unforget"];
   /** Every file on file. */ documents: Store["documents"];
   /** A whole copy of the store, its files and its maps, into a folder. */ backup: Store["backup"];
   /** Every reading of one row, newest first. With `superseded`, the readings a later read of the same file replaced, too. */
@@ -118,7 +119,8 @@ export async function openReader(opts: { dataDir?: string; model?: Model } = {})
     seriesCsv: (schema, shape, o) => seriesCsv(schema, seriesOf(store, schema, o), shape),
     gaps: (schema, expect) => gapsOf(store, schema, expect),
     diff: (schema, from, to) => diffOf(store, schema, from, to),
-    forget: (file) => store.forget(file),
+    forget: (file, opts) => store.forget(file, opts),
+    unforget: (file, by) => store.unforget(file, by),
     documents: () => store.documents(),
     backup: (to) => store.backup(to),
     history: (schema, key, opts) => store.history(schema, key, opts),

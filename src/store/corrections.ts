@@ -50,7 +50,7 @@ export function settle(
   if (!schema.fields.some((x) => x.name === field)) throw new Error(`"${field}" is no field of ${schema.name}.`);
   const readings = s.db
     .prepare(
-      "SELECT r.stated_source, r.cells, d.name AS file FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key = ? AND r.superseded_at IS NULL ORDER BY r.id",
+      "SELECT r.stated_source, r.cells, d.name AS file FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key = ? AND r.superseded_at IS NULL AND r.forgotten_at IS NULL ORDER BY r.id",
     )
     .all(schema.name, key) as Array<{ stated_source: string | null; cells: string; file: string }>;
   if (!readings.length) throw new Error(`There is no row "${rowKey}" in ${s.tableOf(schema)}.`);
