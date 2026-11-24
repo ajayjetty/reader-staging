@@ -317,6 +317,8 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
 
 export type ReadPlan = {
   file: string;
+  /** The vendor's count of the instruction and the text beside the file; null when not asked for. */ inputTokens:
+    number | null;
   pages: number;
   noTextPages: number[];
   fingerprint: string;
@@ -330,7 +332,12 @@ export type ReadPlan = {
 };
 
 /** WHAT A READ WOULD SEND, WITH NO CALL MADE AND NOTHING STORED: for looking before spending. */
-export async function planRead(store: Store, model: Model, input: ReadInput): Promise<ReadPlan> {
+export async function planRead(
+  store: Store,
+  model: Model,
+  input: ReadInput,
+  opts: { count?: boolean } = {},
+): Promise<ReadPlan> {
   const name = typeof input.file === "string" ? basename(input.file) : input.file.name;
   const bytes = typeof input.file === "string" ? readFileSync(input.file) : input.file.bytes;
   const { text, pdfPages } = await fileText(name, bytes);
@@ -349,8 +356,14 @@ export async function planRead(store: Store, model: Model, input: ReadInput): Pr
     summary: summarizeSheets(name, text),
     cache: { get: (f) => store.cachedParser(f, input.schema, headingKeyOf(pages)) },
   });
+  if (opts.count && !model.count) throw new Error("Counting a request's tokens needs the real model: set a key.");
+  const inputTokens =
+    opts.count && model.count
+      ? await model.count({ instruction: plan.instruction, texts: plan.extra.map((f) => f.text) })
+      : null;
   return {
     file: name,
+    inputTokens,
     pages: pages.length,
     noTextPages: scannedPages(pages, pdfPages),
     fingerprint,

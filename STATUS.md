@@ -19,7 +19,7 @@ Reader moves version by version (`VERSIONS.md`): finish a version and pass its g
 
 Only the owner can do these. Nothing here has been done or assumed.
 
-1. **Re-run read 3 (ready).** With no two-minute command limit, and the key in the environment or `.env`: `sh scripts/first-real-read.sh 3`. It reads only `2-stock-export-quorrin.xlsx`, capped at $0.40, so reads 1 and 2 are not paid for again. Task 011 and the full eval follow; the eval needs its own budget, and it is what closes D2, D4, D7, E2, E3, E4, F1, F7 and J3.
+1. **Approve any further paid read.** Reader's $2.00 test share is treated as used, so no paid call runs without the owner's yes. Free first step, with the key in the environment: `npm run reader -- read examples/files/2-stock-export-quorrin.xlsx --schema price_list --dry-run --count` measures the request with the vendor's counting call. Then `sh scripts/first-real-read.sh 3`, whose cap stays at $0.40. Task 011 and the full eval follow; the eval needs its own budget, and it is what closes D2, D4, D7, E2, E3, E4, F1, F7 and J3.
 2. **Task 012: read three of your own real files** on your machine and judge the results. No content of them enters the repository.
 3. **Walk part B of `MANUAL_TEST.md` by hand** once the key is in.
 4. **Run the real-name sweep:** `sh scripts/name-sweep.sh` with your own list (H4, C5). No build lane may hold it.
@@ -37,16 +37,25 @@ The README is the starting point: what it is, who it is for, a real screenshot, 
 |---|---|---|---|---|
 | 1 | `1-price-list-brindlewick.pdf` | saved, 11 of 11 rows | 43,738 / 6,798 | $0.3109 |
 | 2 | `4-price-list-brindlewick-november.pdf` | saved, 8 of 8 rows, kept parser, price change 0.18 to 0.19 flagged | 48,251 / 2,952 | $0.2520 |
-| 3 | `2-stock-export-quorrin.xlsx` | stopped part way; nothing stored | **not recorded** | **unknown** |
-| | **Known total** | | 91,989 / 9,750 | **$0.5629, plus read 3's unknown part** |
+| 3, first two tries | `2-stock-export-quorrin.xlsx` | stopped part way; nothing stored | **not recorded** | **unknown** |
+| 3, third try | `2-stock-export-quorrin.xlsx` | cap reported at the end of the call, answer discarded; 202.1 s | 76,399 / 8,670 | $0.4790 |
+| | **Known total** | | 168,388 / 18,420 | **$1.0419, plus the two unrecorded tries** |
 
-**Why read 3 ended with no word.** The first explanation here, a two-minute kill, was **wrong**: a re-run with no such limit failed at the same step, with "the process had nothing left to wait for". Node's event loop emptied while the model call was still pending, and the only timer watching that call was `unref`'d, so it could not hold the process open.
+**Why read 3 cost so much.** The request itself is small: an 8,486 character instruction, a 7,995 byte workbook and 892 bytes of its text. The size comes from the vendor's sandbox loop, which re-reads the whole conversation at every step (up to 10 steps before a pause), and Reader sent no cache mark, so every step paid full input price (`cache_read` was 0 on every recorded run). The model's printed output was re-read at every later step too. How many steps read 3 took was not recorded.
 
-- **Reproduced for free:** a test with a pretend vendor whose stream starts and never settles ended the process with exit 1, no reason and no usage.
-- **Fixed:** the watch on every model call now holds the process open. A call that goes silent is given up at `READER_STUCK_MS` and the run ends failed, with the usage reported so far, the stage, the number of stream events and the last event.
-- **Not known:** what made the real call stop holding the process open for this workbook. Free attempts with the real command against a local fake vendor (plain and TLS, gzip, large streams, sandbox files, the spending cap, the workbook itself) all finished normally. The next real run either succeeds or names the stage where it stopped.
+**Fixed, with no paid call and with no file content hidden:**
 
-**Read 3 is ready to re-run:** `sh scripts/first-real-read.sh 3`, capped at $0.40. Its reads before this one made no recorded usage, so check the vendor's usage page for the true total.
+- The request now asks the vendor to cache the loop's re-reads.
+- The instruction tells the model to print counts and failing lines only, while its parser still reads the whole document.
+- **The cap looks ahead.** It ends the call before a sandbox step that would pass it, and limits the model's output to what the cap can pay for. Tested over a pretend vendor: a loop that would have cost $1.80 under a $0.10 cap stopped inside $0.10.
+- **A finished answer is no longer thrown away.** The vendor reports a call's use as it ends. The third try most likely crossed the cap at that report, so Reader discarded an answer already paid for. Now it keeps the answer and says the cap was passed.
+- Cache writes are priced at the listed write price.
+
+**What the cap cannot promise.** Hidden thinking is not visible in the stream, so the look-ahead can still run low. The limit on output is the backstop.
+
+**Token count before a call: not measured yet.** The vendor's counting call needs the key, which this session does not read. `--dry-run --count` is built and tested against a pretend vendor. What is measured without a key: 8,486 characters of instruction and 892 bytes of text.
+
+**Expected cost of one more read of this workbook: up to about $0.48, the last measured cost, and the $0.40 cap may end it first.** Caching and shorter output should lower it, but by how much is not measured, so no lower figure is given. If the cap ends it, nothing is saved and the spend is about $0.40.
 
 ## Choices made without asking (2026-11-22), under the hard rules and `QUALITY.md`
 

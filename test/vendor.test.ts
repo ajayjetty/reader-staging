@@ -299,3 +299,47 @@ reader.close();
     /at the stage "waiting for the model", after 1 stream event, the last message_start/,
   );
 });
+
+test("a sandbox loop that would pass the cap is ended before the step that passes it, and what it used stays inside the cap", async () => {
+  const sent: Sent[] = [];
+  const answer = { steps: 12, resultChars: 9_000, inputTokens: 4_000, finalInput: 300_000, finalOutput: 30_000 };
+  let usage: { inputTokens: number; outputTokens: number; complete: boolean } | undefined;
+  await withEnv({ READER_MAX_USD_PER_READ: "0.10", READER_MAX_RETRIES: "0" }, () =>
+    assert.rejects(sandbox(model(sent, [answer])), (e: Error & { usage?: typeof usage }) => {
+      assert.match(e.message, /the next step would have passed the spending cap of \$0\.1 for one read/);
+      usage = e.usage;
+      return true;
+    }),
+  );
+  const usd = (usage!.inputTokens * 4 + usage!.outputTokens * 20) / 1_000_000;
+  assert.ok(usage!.complete === false && usd > 0 && usd <= 0.1, `about $${usd}`);
+  // The request asks the vendor to cache the loop's re-reads, and limits output to what the cap can pay for.
+  const call = sent.find((s) => s.path === "/v1/messages")!.body!;
+  assert.deepEqual(call.cache_control, { type: "ephemeral" });
+  assert.ok((call.max_tokens as number) <= 5_000, String(call.max_tokens));
+});
+
+test("an answer already finished is kept when its final report passes the cap, and the overrun is said", async () => {
+  const answer = { steps: 1, resultChars: 10, inputTokens: 1_000, finalInput: 76_399, finalOutput: 8_670 };
+  const got = await withEnv({ READER_MAX_USD_PER_READ: "0.40" }, () => sandbox(model([], [answer])));
+  assert.deepEqual([got.usage!.inputTokens, got.usage!.outputTokens, got.usage!.complete], [76_399, 8_670, true]);
+  assert.match(got.notes![0], /cost about \$0\.479, past the spending cap of \$0\.4.*finished answer was kept/);
+});
+
+test("a request's tokens are measured by the vendor's counting call before any read, with nothing generated", async () => {
+  const sent: Sent[] = [];
+  const reader = await openReader({ dataDir: tmp(), model: model(sent, []) });
+  const p = await reader.plan(
+    { file: join(ROOT, "examples/files/2-stock-export-quorrin.xlsx"), schema: loadSchema("price_list") },
+    { count: true },
+  );
+  assert.equal(p.inputTokens, 2345);
+  assert.deepEqual(
+    sent.map((s) => s.path),
+    ["/v1/messages/count_tokens"],
+  );
+  const blocks = (sent[0].body!.messages as Array<{ content: Array<{ text: string }> }>)[0].content;
+  assert.equal(blocks.length, 2);
+  assert.match(blocks[1].text, /QH-0104/);
+  reader.close();
+});

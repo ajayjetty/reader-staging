@@ -19,6 +19,9 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Fixed
 
+- A read's spending cap fired only when the vendor reported the call's use at its end, which threw away a finished answer and could overshoot. It now looks ahead and ends the call before the step that would pass the cap, and a finished answer is kept.
+- The sandbox loop paid full price to re-read the conversation at each step. The request now asks for caching.
+
 - A model call left pending with nothing holding the process open ended the process with no reason. The call is now watched until it answers or is given up, with its stage and usage on the run.
 
 - A read whose process was stopped stayed marked running forever, with no error. It now ends marked failed with why, and a failed read keeps the usage reported so far.
@@ -34,6 +37,8 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 - A very small file was refused as empty.
 
 ### Added
+
+- `reader read --dry-run --count` measures a request's tokens with the vendor's free counting call (needs a key).
 
 - Documentation for someone starting from the README: a screenshot, configuration, an architecture diagram, a roadmap, a first-change guide, and issue and pull request templates.
 

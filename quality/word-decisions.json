@@ -360,6 +360,11 @@
       "text": "ENDED_WHOLE.includes(stopReason)",
       "kind": "membership",
       "why": "Is the stop reason (a code the vendor's interface defines) one of the four that mean the message ended whole."
+    },
+    {
+      "text": "String((e.content_block as { type?: string })?.type).endsWith(\"_tool_result\")",
+      "kind": "membership",
+      "why": "The type code of a block in the vendor's reply (a code the vendor's interface defines), to find the files the sandbox wrote. No prose of the reply is read."
     }
   ],
   "src/model/standin.ts": [

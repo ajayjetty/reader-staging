@@ -9,7 +9,7 @@ import Anthropic, { toFile } from "@anthropic-ai/sdk";
 import { roundsCap, type Model, type SandboxFile } from "../extract";
 import { FIX_ROUNDS_MOST, fixMinutesMost } from "../prompt";
 import { extOf, MIME } from "../text";
-import { addUsage, capUsd, estimateUsd, noUsage, overCap, type Usage } from "./prices";
+import { addUsage, affordableOutput, capUsd, estimateUsd, noUsage, overCap, projectedUsd, type Usage } from "./prices";
 import { explainModelError, maxRetries, ModelError } from "./errors";
 import { log } from "../log";
 import { settings } from "../settings";
@@ -157,6 +157,12 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
         // What the call in progress has reported so far, so that a call that fails is not recorded as having cost nothing.
         let liveIn = 0,
           liveOut = 0;
+        // What the stream has shown of this call, for looking ahead to what it will cost.
+        let firstInput = 0,
+          writtenChars = 0,
+          resultChars = 0,
+          steps = 0,
+          billedInput = 0;
         stage = "waiting for the model";
         alive();
         try {
@@ -166,7 +172,15 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
             const stream = client.beta.messages.stream(
               {
                 model: modelId(),
-                max_tokens: PARSER_TOKENS_MOST,
+                max_tokens: affordableOutput(
+                  modelId(),
+                  capUsd(),
+                  estimateUsd(usage) ?? 0,
+                  Math.ceil(instruction.length / 3),
+                  PARSER_TOKENS_MOST,
+                ),
+                // The sandbox loop re-reads the whole conversation at every step; this lets each step read it from the cache.
+                cache_control: { type: "ephemeral" },
                 output_config: { effort: effort() },
                 tools: [{ type: "code_execution_20260521", name: "code_execution" }],
                 messages,
@@ -178,16 +192,31 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
               alive();
             });
             stream.on("streamEvent", (event: unknown) => {
+              // Once the cap has ended the call, what is still in the pipe is not counted as spent by this read's look-ahead.
+              if (spent) return;
               alive();
               events++;
               const e = event as {
                 type?: string;
                 content_block?: unknown;
                 usage?: { input_tokens?: number | null; output_tokens?: number | null };
-                message?: { usage?: { input_tokens?: number | null; output_tokens?: number | null } };
+                message?: {
+                  usage?: {
+                    input_tokens?: number | null;
+                    output_tokens?: number | null;
+                    cache_read_input_tokens?: number | null;
+                    cache_creation_input_tokens?: number | null;
+                  };
+                };
+                delta?: { stop_reason?: string | null; text?: string; partial_json?: string; type?: string };
               };
               lastEvent = e.type ?? "unnamed";
               if (e.type === "message_start") {
+                const u = e.message?.usage;
+                firstInput =
+                  (u?.input_tokens ?? 0) + (u?.cache_read_input_tokens ?? 0) + (u?.cache_creation_input_tokens ?? 0);
+                billedInput = 0;
+                writtenChars = resultChars = steps = 0;
                 liveIn = e.message?.usage?.input_tokens ?? 0;
                 liveOut = e.message?.usage?.output_tokens ?? 0;
               }
@@ -195,21 +224,35 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
                 liveIn = e.usage?.input_tokens ?? liveIn;
                 liveOut = e.usage?.output_tokens ?? liveOut;
               }
-              // THE SPENDING CAP, WATCHED AS THE CALL RUNS: the stream reports its tokens so far; at the cap the call is ended.
+              if (e.type === "content_block_delta")
+                writtenChars += (e.delta?.text?.length ?? 0) + (e.delta?.partial_json?.length ?? 0);
               if (
-                e.type === "message_delta" &&
-                e.usage &&
-                overCap(
-                  addUsage(usage, {
-                    calls: 0,
-                    inputTokens: e.usage.input_tokens ?? 0,
-                    outputTokens: e.usage.output_tokens ?? 0,
-                  }),
-                  capUsd(),
-                )
+                e.type === "content_block_start" &&
+                String((e.content_block as { type?: string })?.type).endsWith("_tool_result")
               ) {
+                billedInput += firstInput + (writtenChars + resultChars) / 3;
+                resultChars += JSON.stringify(e.content_block).length;
+                steps++;
+              }
+              // THE SPENDING CAP, LOOKING AHEAD: the call is ended before a step that would take it past the cap. A delta that
+              // carries a stop reason is the end of a call already finished and paid for: its answer is kept, never thrown away.
+              const limit = capUsd();
+              const ahead =
+                limit == null
+                  ? null
+                  : projectedUsd({
+                      model: modelId(),
+                      spentUsd: estimateUsd(usage) ?? 0,
+                      firstInput,
+                      writtenChars,
+                      resultChars,
+                      steps,
+                      billedInput,
+                    });
+              const finished = e.type === "message_delta" && e.delta?.stop_reason != null;
+              if (!finished && limit != null && ahead != null && ahead >= limit && !spent) {
                 spent = true;
-                ctl.abort(new Error(`the spending cap of $${capUsd()} for one read was reached`));
+                ctl.abort(new Error(`the spending cap of $${limit} for one read would be passed by the next step`));
               }
               if (e.type !== "content_block_start") return;
               const ids = fileIdsWritten([e.content_block]);
@@ -232,7 +275,13 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
             // A message cut off part way may still have written its files in an earlier round. They go through the same
             // check as any hand-back, and the read says the model was cut off.
             if (short) notes.push(`${short.said}; the files it had written by then were checked as usual`);
-            if (message.stop_reason !== "pause_turn") break;
+            if (message.stop_reason !== "pause_turn") {
+              if (overCap(usage, capUsd()))
+                notes.push(
+                  `this read cost about $${estimateUsd(usage)}, past the spending cap of $${capUsd()}: the vendor reports a call's use only as it ends. The finished answer was kept`,
+                );
+              break;
+            }
             if (overCap(usage, capUsd()))
               throw new Error(
                 `the spending cap of $${capUsd()} for one read was reached (about $${estimateUsd(usage)}) while the model was still working; nothing was saved`,
@@ -241,11 +290,17 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
           }
         } catch (e) {
           // The call was ended before it reported its use: what is on file is what the stream had said, marked as short.
-          usage = addUsage(usage, { calls: 1, inputTokens: liveIn, outputTokens: liveOut, complete: false });
+          usage = addUsage(usage, {
+            calls: 1,
+            // The stream's own figure, or the look-ahead's count of the steps it saw, whichever is larger.
+            inputTokens: Math.max(liveIn, Math.ceil(billedInput || firstInput)),
+            outputTokens: Math.max(liveOut, Math.ceil(writtenChars / 3)),
+            complete: false,
+          });
           if (spent)
             throw new ModelError(
               {
-                said: `the spending cap of $${capUsd()} for one read was reached while the model was still working; nothing was saved. Raise READER_MAX_USD_PER_READ or unset it`,
+                said: `the next step would have passed the spending cap of $${capUsd()} for one read, so the call was ended; nothing was saved. Raise READER_MAX_USD_PER_READ or unset it`,
                 tryAgain: false,
               },
               e,
@@ -297,6 +352,21 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
         }
         if (quiet) clearTimeout(quiet);
       }
+    },
+
+    /** The request's size in tokens, measured by the vendor's free counting endpoint. Nothing is generated. */
+    async count({ instruction, texts }) {
+      const r = await client.beta.messages.countTokens({
+        model: modelId(),
+        tools: [{ type: "code_execution_20260521", name: "code_execution" }],
+        messages: [
+          {
+            role: "user",
+            content: [{ type: "text", text: instruction }, ...texts.map((text) => ({ type: "text" as const, text }))],
+          },
+        ],
+      });
+      return r.input_tokens;
     },
 
     async page({ instruction, signal }) {

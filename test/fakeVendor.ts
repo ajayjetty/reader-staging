@@ -14,7 +14,9 @@ export type Answer =
   /** The stream starts, says what the call took in, and then the connection is lost. */
   | { dropAfterStart: number }
   /** The stream starts and then neither ends nor answers to being aborted, with nothing holding the process open. */
-  | { neverEnds: number };
+  | { neverEnds: number }
+  /** A sandbox loop: `steps` code runs, each with a result of `resultChars`. It ends unless the caller stops it first. */
+  | { steps: number; resultChars: number; inputTokens: number; finalInput: number; finalOutput: number };
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -78,6 +80,7 @@ export function fakeVendor(sent: Sent[], answers: Answer[], opts: { deleteFails?
       return opts.deleteFails
         ? json({ type: "error", error: { type: "api_error", message: "made-up failure of the files service" } }, 500)
         : json({ id: path.split("/").pop(), type: "file_deleted" });
+    if (method === "POST" && path === "/v1/messages/count_tokens") return json({ input_tokens: 2345 });
     if (method === "POST" && path === "/v1/messages") {
       const answer = answers.shift();
       if (!answer) throw new Error("the test gave the pretend vendor no answer for this call");
@@ -91,6 +94,65 @@ export function fakeVendor(sent: Sent[], answers: Answer[], opts: { deleteFails?
           }),
           { status: 200, headers: { "content-type": "text/event-stream", "request-id": "made-up" } },
         );
+      }
+      if ("steps" in answer) {
+        const say = (type: string, data: Record<string, unknown>) =>
+          `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
+        const out = [
+          say("message_start", {
+            message: {
+              id: "msg_made_up",
+              type: "message",
+              role: "assistant",
+              model: "made-up-model",
+              content: [],
+              stop_reason: null,
+              stop_sequence: null,
+              usage: { input_tokens: answer.inputTokens, output_tokens: 1 },
+            },
+          }),
+        ];
+        let at = 0;
+        for (let k = 0; k < answer.steps; k++) {
+          out.push(say("content_block_start", { index: at, content_block: { type: "text", text: "" } }));
+          out.push(say("content_block_delta", { index: at, delta: { type: "text_delta", text: "x".repeat(300) } }));
+          out.push(say("content_block_stop", { index: at++ }));
+          out.push(
+            say("content_block_start", {
+              index: at,
+              content_block: { type: "server_tool_use", id: `srv${k}`, name: "code_execution", input: {} },
+            }),
+          );
+          out.push(say("content_block_stop", { index: at++ }));
+          out.push(
+            say("content_block_start", {
+              index: at,
+              content_block: {
+                type: "bash_code_execution_tool_result",
+                tool_use_id: `srv${k}`,
+                content: {
+                  type: "bash_code_execution_result",
+                  stdout: "y".repeat(answer.resultChars),
+                  stderr: "",
+                  return_code: 0,
+                  content: [],
+                },
+              },
+            }),
+          );
+          out.push(say("content_block_stop", { index: at++ }));
+        }
+        out.push(
+          say("message_delta", {
+            delta: { stop_reason: "end_turn", stop_sequence: null },
+            usage: { input_tokens: answer.finalInput, output_tokens: answer.finalOutput },
+          }),
+        );
+        out.push(say("message_stop", {}));
+        return new Response(out.join(""), {
+          status: 200,
+          headers: { "content-type": "text/event-stream", "request-id": "made-up" },
+        });
       }
       if ("neverEnds" in answer) {
         const start = events({ text: "", stop: "end_turn", inputTokens: answer.neverEnds }).split("\n\n")[0];

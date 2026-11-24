@@ -32,6 +32,7 @@ export type Reader = {
   ) => Promise<ReadResult>;
   /** What a read would send to the model, with no call made and nothing stored. */ plan: (
     input: ReadInput,
+    opts?: { count?: boolean },
   ) => Promise<ReadPlan>;
   /** The schema's table: one row per key, the reading that shows. */ rows: (
     schema: Schema,
@@ -103,7 +104,7 @@ export async function openReader(opts: { dataDir?: string; model?: Model } = {})
       last = next.catch(() => undefined);
       return next;
     },
-    plan: (input) => planRead(store, model, input),
+    plan: (input, opts) => planRead(store, model, input, opts),
     rows: (schema) => store.rows(schema),
     conflicts: (schema) => store.conflicts(schema),
     box: (schema, readingId, field) => store.boxFor(schema, readingId, field),

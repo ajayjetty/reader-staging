@@ -69,7 +69,7 @@
         "why": "Rethrown as a ModelError with a plain sentence."
       },
       {
-        "text": "usage = addUsage(usage, { calls: 1, inputTokens: liveIn, outputTokens: liveOut, complete: false });",
+        "text": "usage = addUsage(usage, { calls: 1, // The stream's own figure, or the look-ahead's count of the steps it saw,",
         "kind": "rethrows",
         "why": "Rethrown as a ModelError with a plain sentence."
       },

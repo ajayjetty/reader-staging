@@ -22,6 +22,7 @@ const HELP = `reader: messy files into typed rows
          [--source <kind>]                      what kind of source the files are (one of the schema's "sources")
          [--map <map.json>]                     read a sheet, CSV or text table by your own column map: no model, no key, no cost
          [--dry-run] [--show-instruction]       show what would be sent to the model; no call is made, nothing is stored
+         [--dry-run --count]                    also measure its tokens with the vendor's free counting call (needs a key)
          [--log <folder>]                       write a dated record of each read (no values, no text of the file)
   reader watch <folder> --schema <s> [--map <map.json>] [--source <kind>] [--once]
                                                 read files as they arrive in a folder; read ones go to done/, others to failed/ with why
@@ -327,7 +328,10 @@ async function main(): Promise<void> {
         if (!rest.length) throw new Error("Say which files to read.");
         if (flags["dry-run"]) {
           for (const f of rest) {
-            const p = await reader.plan({ file: f, schema, sourceKind: flags.source ?? null });
+            const p = await reader.plan(
+              { file: f, schema, sourceKind: flags.source ?? null },
+              { count: flags.count === "true" },
+            );
             console.log(
               `${p.file}: ${p.pages} page${p.pages === 1 ? "" : "s"}${p.noTextPages.length ? ` (no text on ${p.noTextPages.join(", ")})` : ""}; layout ${p.fingerprint.slice(0, 12)}; ${p.parserKept ? "a parser is kept for this layout and would be sent to run first" : "no parser is kept for this layout, so one would be written"}.`,
             );
@@ -335,6 +339,10 @@ async function main(): Promise<void> {
               `  Model: ${p.model}. The instruction is ${p.instruction.length.toLocaleString("en-US")} characters. Sent to the model's sandbox:`,
             );
             for (const u of p.uploads) console.log(`    ${u.name} (${u.bytes.toLocaleString("en-US")} bytes)`);
+            if (p.inputTokens != null)
+              console.log(
+                `  Measured by the vendor's free count: ${p.inputTokens.toLocaleString("en-US")} tokens for the instruction and the file's text, for the first step. Each later sandbox step reads the conversation again.`,
+              );
             if (flags["show-instruction"]) console.log(`\n${p.instruction}\n`);
           }
           console.log("Dry run: no call was made and nothing was stored.");

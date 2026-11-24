@@ -73,7 +73,15 @@ export type PageCall = (a: {
   text: string;
   signal: AbortSignal;
 }) => Promise<string | { text: string; usage?: Partial<Usage> }>;
-export type Model = { name: string; sandbox: SandboxCall; page: PageCall };
+export type Model = {
+  name: string;
+  sandbox: SandboxCall;
+  page: PageCall;
+  /** The vendor's own count of a request's tokens, where it has one. */ count?: (a: {
+    instruction: string;
+    texts: string[];
+  }) => Promise<number>;
+};
 
 /** The files the cap keeps: the three the loop writes after every round. */
 const ROUND_FILES = [ROWS_FILE, REPORT_FILE, PARSER_FILE];
