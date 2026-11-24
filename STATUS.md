@@ -27,6 +27,10 @@ Only the owner can do these. Nothing here has been done or assumed.
 6. **Settle the name.** "Reader" is a working name.
 7. **Say yes to publishing.** The repository stays private until then.
 
+## Documentation
+
+The README is the starting point: what it is, who it is for, a real screenshot, a quickstart re-run from a clean clone (`sh setup.sh`, then 125 tests passing), configuration, architecture, use cases, limits and roadmap. `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md` and issue and pull request templates are in place. Nothing is published.
+
 ## Real-model spend so far (limit for Reader: $2.00)
 
 | Read | File (made-up) | Result | Tokens in / out | Estimated cost |

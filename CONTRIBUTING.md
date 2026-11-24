@@ -24,6 +24,14 @@ npm run scan
 
 The tests need no key and make no network call. `npm run ci` runs everything CI runs: the type check, the linter, the format check, the rule checks (`npm run rules`) and the tests. Read `ARCHITECTURE.md` first; it is one page.
 
+## Your first change
+
+1. Read `ARCHITECTURE.md` (one page) and the current version in `VERSIONS.md`. Work outside the current version waits, unless it fixes a bug.
+2. Open an issue first for anything larger than a small fix. Never attach a real file.
+3. Make the change with a test that fails without it. A test checks what is stored, exported or shown, not which function was called.
+4. Run `npm run ci`. If a rule check names a new catch, delete or text match, read it and add it to `quality/reviewed.json` or `quality/word-decisions.json` with a reason. If it names a new README line, add its proof to `quality/CLAIMS.md`.
+5. Add a line to `CHANGELOG.md`, then open a pull request; its template is the checklist.
+
 ## The rules the code keeps
 
 1. **Never guess.** A value the file does not state is `null` with raw "Not stated". A value of the wrong type is `null` with the printed words kept, and a flag. No default, no carry-over, no arithmetic to fill a gap.
@@ -45,10 +53,11 @@ The tests need no key and make no network call. `npm run ci` runs everything CI 
 | `src/extract.ts` | The loop: cache, one sandbox call, the cap, the page fallback |
 | `src/handback.ts` | The check of what the model hands back |
 | `src/units.ts` | The unit table and conversions |
-| `src/store.ts`, `src/trust.ts` | The local store, the save, which reading shows |
+| `src/store.ts`, `src/store/`, `src/trust.ts` | The local store, the save, corrections, forgetting, which reading shows |
 | `src/read.ts` | One file through all of it |
 | `src/model/` | The real model and the stand-in |
 | `src/cli.ts`, `src/web/`, `src/index.ts` | The command, the web screen, the library entry |
+| `src/settings.ts`, `src/log.ts`, `src/stopGuard.ts` | Every setting, the log, a run never left unfinished |
 
 ## Adding a file kind, a unit, a starter schema
 

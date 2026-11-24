@@ -10,15 +10,39 @@ Reader is an open-source tool from OpenJetty, under the MIT licence. Use it as a
 
 > Status: first cut, version 0.1.0. Sheets, CSVs and text tables can be read today with no key, by a column map you write (in a file or in the web screen). PDFs need the model. The real model has read only two made-up PDFs through this code (11 of 11 and 8 of 8 rows); its accuracy is not measured yet. Read [KNOWN_ISSUES.md](KNOWN_ISSUES.md) before you depend on it.
 
+![The web screen showing one stored price, its unit, basis, printed words, file and page, with the value boxed on a picture of the page](docs/images/where-a-value-came-from.jpg)
+
+_Click any value to see where it came from. Made-up data, from the demo, read by the stand-in model._
+
+**Contents:** [Quickstart](#try-it-in-one-command) · [Your own files](#read-your-own-files) · [No model](#read-with-no-model-at-all-a-column-map) · [Ways to use it](#three-ways-to-use-it) · [Configuration](#configuration) · [How it works](#how-it-works) · [Use cases](#use-cases) · [Limits](#honest-limits) · [Your data](#your-data-and-your-key) · [Roadmap](#roadmap) · [Contributing](#develop)
+
+## Who it is for
+
+**For builders.** A short list of direct dependencies (about 210 packages once installed), TypeScript run as it is, no build step, no hosted service. The model is behind two functions in one file ([`src/model/anthropic.ts`](src/model/anthropic.ts)); the stand-in ([`src/model/standin.ts`](src/model/standin.ts)) shows what a replacement must do. The tests run with no key.
+
+**For startups.** A file-import step you do not have to design: your users' files become your rows, and when a customer asks "where did this number come from" you have the printed words, the page and the file. You bring your own model key and pay the model vendor directly.
+
+**For enterprises.** It runs on your own machine or server and keeps its data on local disk. Read the limits first: there are no user accounts, no access control and no audit of who read what; the files you read are sent to the model vendor; it has been run on one laptop and in CI, on made-up files, not at volume. It is a building block to put behind your own controls, not a finished system.
+
 ## Try it in one command
 
-You need Node 22.13 or newer. No key is needed for the demo.
+You need Node 22.13 or newer and git. No key is needed for the demo.
+
+```bash
+git clone <this repository> reader
+```
+
+```bash
+cd reader
+```
 
 ```bash
 sh setup.sh
 ```
 
 That installs, makes a `.env` file for your key (left empty), and reads four example files with the stand-in model. Every company, item and figure in the example files is made up.
+
+Checked from a clean clone on macOS with Node 22.20 on 2026-11-23, and on Linux (`node:22`) by CI on every push.
 
 ## What you will see
 
@@ -252,7 +276,37 @@ A worked example reads a made-up year of one supplier's monthly lists, layout ch
 
 Also kept: every reading every file gave (`readings`), every disagreement (`conflicts`), every read with its flags and timings (`runs`), the text of every page (`pages`), the parser for each layout (`parsers`), and the original files (`.reader/files`). Nothing leaves your disk except what is sent to the model when a key is set.
 
+## Configuration
+
+Every setting is an environment variable, or a line in `.env`. All are optional; with no key, Reader uses the stand-in model. `.env.example` lists them, and a check keeps that list equal to what the code reads.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | none | Your key. With one set, the real model reads |
+| `ANTHROPIC_AUTH_TOKEN` | none | A bearer token, in place of a key |
+| `READER_MODE` | by whether a key is set | `standin`, `anthropic`, `record` (real model, answers saved) or `replay` (saved answers, no key) |
+| `READER_MODEL` | `claude-opus-5-5` | The vendor's model id |
+| `READER_EFFORT` | `high` | `low`, `medium`, `high`, `xhigh` or `max` |
+| `READER_DATA` | `.reader` | Where the database and the original files are kept |
+| `READER_RECORDINGS` | `eval/recordings` | Where recorded answers are kept |
+| `READER_MAX_USD_PER_READ` | no cap | Stops a read when its estimated cost reaches this |
+| `READER_MAX_RETRIES` | `2` | Tries again on a timeout, a rate limit or an overload |
+| `READER_STUCK_MS` | `600000` | How long the model's stream may say nothing |
+| `READER_FIX_MINUTES_MOST` | `12` | Minutes the model may spend fixing its parser |
+
 ## How it works
+
+```mermaid
+flowchart LR
+  F[PDF, sheet, CSV, Word, text] --> T[Text and pages]
+  T --> M{Column map?}
+  M -- yes --> C[Check against your schema]
+  M -- no --> P[Model writes or reuses a parser in its sandbox]
+  P --> C
+  C --> S[(Readings in SQLite)]
+  S --> R[Rows by trust order]
+  R --> O[Table, CSV, JSON, web screen]
+```
 
 1. **Text.** The file's text is taken page by page. No word is cut.
 2. **Layout fingerprint.** A hash of the template's own words (the lines and labels that hold no figure) and of the table's shape, not of the data. Two reports from one template are meant to share it. The rule is simple and it misses. Measured on made-up layouts: 30 of 30 twin pairs in a first set; in a harder set, 4 of 10 by the fingerprint alone and 8 of 10 with the heading row as a second key ([scorecard](eval/scorecards/fingerprint.md)). Both sets were used to shape the rule, so neither is a fair test of it any more.
@@ -263,6 +317,8 @@ Also kept: every reading every file gave (`readings`), every disagreement (`conf
 7. **Cache.** The parser is kept under the layout fingerprint and the schema. The next file of that layout starts from the kept parser.
 
 When two files read the same row, the row that shows is put together field by field: the newer file wins; on the same day the more trusted kind of source wins; a field the winner does not state is taken from the next file that states it. Each field says which file it came from. Every disagreement is recorded.
+
+The map of the code is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Use cases
 
@@ -275,14 +331,6 @@ What it is built for. Only the first and the last have been run end to end, on m
 - Any monthly report that arrives in the same layout with new numbers.
 
 Each of these is worked through, with what is proven today and what is not, in [docs/USE-CASES.md](docs/USE-CASES.md). One of them runs end to end with no key: [twelve suppliers, twelve spreadsheets, one table](docs/examples/twelve-suppliers/) (`npm run example:suppliers`). Where spreadsheets stand in full: [docs/SPREADSHEETS.md](docs/SPREADSHEETS.md).
-
-## Who it is for
-
-**For builders.** A short list of direct dependencies (about 210 packages once installed), TypeScript run as it is, no build step, no hosted service. The model is behind two functions in one file ([`src/model/anthropic.ts`](src/model/anthropic.ts)); the stand-in ([`src/model/standin.ts`](src/model/standin.ts)) shows what a replacement must do. The tests run with no key.
-
-**For startups.** A file-import step you do not have to design: your users' files become your rows, and when a customer asks "where did this number come from" you have the printed words, the page and the file. You bring your own model key and pay the model vendor directly.
-
-**For enterprises.** It runs on your own machine or server and keeps its data on local disk. Read the limits first: there are no user accounts, no access control and no audit of who read what; the files you read are sent to the model vendor; it has been run on one laptop and in CI, on made-up files, not at volume. It is a building block to put behind your own controls, not a finished system.
 
 ## Honest limits
 
@@ -305,6 +353,17 @@ More in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 See [SECURITY.md](SECURITY.md).
 
+## Roadmap
+
+Reader moves one version at a time, and a version passes only through a written gate ([VERSIONS.md](VERSIONS.md)). The months and all 200 tasks are in [ROADMAP.md](ROADMAP.md) and [TASKS.md](TASKS.md); these are targets, not promises.
+
+| Version | Target | What it solves | Status |
+|---|---|---|---|
+| V1 | December 2026 | A first real read, honest and safe | In progress; its gate has not passed |
+| V2 | January to March 2027 | Measured accuracy on spreadsheets and PDFs | Not started |
+| V3 | April to August 2027 | A person in the loop, repeated reports, any model, volume, controls | Not started |
+| V4 | September to November 2027 | Where files live, schemas, 1.0 | Not started |
+
 ## Develop
 
 ```bash
@@ -323,10 +382,10 @@ npm run scan
 npm run eval
 ```
 
-The last one reads the golden set and writes a scorecard: right, kept raw, wrong, missed, invented. How it is scored is in [docs/EVAL.md](docs/EVAL.md). The plan for the year is in [ROADMAP.md](ROADMAP.md) and [TASKS.md](TASKS.md); where things stand today is in [STATUS.md](STATUS.md).
+The last one reads the golden set and writes a scorecard: right, kept raw, wrong, missed, invented. How it is scored is in [docs/EVAL.md](docs/EVAL.md). Where things stand today is in [STATUS.md](STATUS.md).
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [MANUAL_TEST.md](MANUAL_TEST.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), [CHANGELOG.md](CHANGELOG.md) and [MANUAL_TEST.md](MANUAL_TEST.md).
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). What Reader installs, and each licence: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

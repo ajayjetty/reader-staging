@@ -33,6 +33,8 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Added
 
+- Documentation for someone starting from the README: a screenshot, configuration, an architecture diagram, a roadmap, a first-change guide, and issue and pull request templates.
+
 - Reading sheets, CSVs, text tables and tables in Word files by a column map, with no model and no key.
 - Workbooks as they are: several sheets, merged cells, formulas, hidden rows and sheets, shown number formats. A value from a sheet carries its cell.
 - For a PDF: where each value sits on its page, a picture of the page with the value boxed, form fields, turned pages, a clear sentence for a locked or damaged file.

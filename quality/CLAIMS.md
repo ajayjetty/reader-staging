@@ -61,7 +61,7 @@ What this file does not do: a named test proves what its assertions check, which
 | a value the file does not state is stored as not | test | `test/pure.test.ts`: "a value: typed, bare, not stated, or kept as none with its raw" |
 | reader is an open-source tool from openjetty, un | file | `LICENSE` ; `src/index.ts` ; `src/cli.ts` ; `src/web/server.ts` |
 | status: first cut, version 0.1.0. sheets, csvs a | limit |  |
-| you need node 22.13 or newer. no key is needed f | file | `setup.sh` |
+| you need node 22.13 or newer and git. no key is ne | file | `setup.sh` |
 | that installs, makes a .env file for your key (l | file | `setup.sh` ; `.github/workflows/ci.yml` |
 | the four example files are different layouts of | file | `examples/make.ts` |
 | five more files in the same folder are the hard | test | `test/hardcases.test.ts`: "a scan (a PDF with no text layer) is refused" ; `test/hardcases.test.ts`: "a half-scanned PDF" ; `test/hardcases.test.ts`: "merged headings" ; `test/hardcases.test.ts`: "an old Excel file" |
@@ -103,5 +103,12 @@ What this file does not do: a named test proves what its assertions check, which
 | more in known_issues.md. | how-to |  |
 | see security.md. | how-to |  |
 | the last one reads the golden set and writes a s | test | `test/eval.test.ts`: "the eval reads the golden set and writes a scorecard" ; `docs/EVAL.md` |
-| see contributing.md and manual_test.md. | how-to |  |
+| see contributing.md, code_of_conduct.md, changelog | how-to |  |
 | mit. see license. | file | `LICENSE` |
+| !the web screen showing one stored price | file | `docs/images/where-a-value-came-from.jpg` |
+| _click any value to see where it came from | test | `test/pdfboxes.test.ts`: "a value's box is settled by its row's key" ; `test/web.test.ts`: "the web screen: this machine only" |
+| contents: quickstart | file | `README.md` |
+| checked from a clean clone on macos | file | `setup.sh` ; `.github/workflows/ci.yml` |
+| every setting is an environment variable | file | `.env.example` ; `src/settings.ts` ; `scripts/check-settings.mjs` |
+| the map of the code is in architecture.md | file | `ARCHITECTURE.md` |
+| reader moves one version at a time | file | `VERSIONS.md` ; `scripts/versions.mjs` |

@@ -4,6 +4,10 @@
 
 Please do not open a public issue for a security problem. Write to the maintainer: Ajay, hello@openjetty.ai. Say what you found, how to see it, and what it could let someone do. You will get an answer, and credit if you want it.
 
+## Supported versions
+
+Reader has had no release. Fixes go to the `main` branch.
+
 ## What Reader does with your files and your key
 
 - **Your key** is read from `.env` (or the environment) and passed to the model vendor's SDK. Reader does not write it, log it or send it anywhere else. `.env` is in `.gitignore`.

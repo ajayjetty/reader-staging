@@ -1,0 +1,54 @@
+name: Bug report
+description: Reader did something wrong, or read a value wrongly.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach a real file or paste real data.** Describe the layout, or build a made-up file that breaks the same way. For a security problem, do not open an issue: see SECURITY.md.
+  - type: textarea
+    id: did
+    attributes:
+      label: What you ran
+      description: The exact command or the steps on the web screen.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: What happened
+      description: The output, with any flags. For a wrong value, the words as printed, the stored value and the page. Check that it holds no key.
+    validations:
+      required: true
+  - type: dropdown
+    id: reader
+    attributes:
+      label: What read the file
+      options:
+        - A column map (no model)
+        - The real model
+        - The stand-in model
+        - Not a read
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Reader commit, Node version, operating system
+      placeholder: "abc1234, Node 22.20, macOS"
+    validations:
+      required: true
+  - type: checkboxes
+    id: clean
+    attributes:
+      label: Before sending
+      options:
+        - label: This issue holds no real data, no key and no private file.
+          required: true

@@ -1,0 +1,33 @@
+name: Feature request
+description: Something Reader should do for a problem you have.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, with what kind of file? Start from the problem, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What you do today
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would solve it
+  - type: input
+    id: roadmap
+    attributes:
+      label: Task in TASKS.md, if there is one
+      placeholder: "for example 120"
+  - type: checkboxes
+    id: clean
+    attributes:
+      label: Before sending
+      options:
+        - label: This issue holds no real data, no key and no private file.
+          required: true
