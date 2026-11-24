@@ -141,7 +141,7 @@ test("the parser call: a stream that says nothing is given up at the set time, w
     assert.rejects(sandbox(model(sent, ["silent"])), (e: Error) => {
       assert.match(
         e.message,
-        /the model's connection said nothing for 0 s and the call was given up as stuck \(READER_STUCK_MS/,
+        /the model's connection said nothing for 0 s and the call was given up as stuck, at the stage .*\(READER_STUCK_MS/,
       );
       return true;
     }),
@@ -262,4 +262,40 @@ test("tasks 008, 009 and 010: the real model's recorded answers for two made-up 
   const moved = second.conflicts.find((c) => c.rowKey === "bw-1001" && c.field === "unit_price");
   assert.deepEqual([moved?.shown.value, moved?.other.value], [0.19, 0.18]);
   reader.close();
+});
+
+test("a model call left pending with nothing holding the process open ends failed, with its reason, stage and usage", async () => {
+  const dir = tmp();
+  const script = `
+import { readFileSync } from "node:fs";
+import { openReader } from ${JSON.stringify(join(ROOT, "src/index.ts"))};
+import { anthropicModel } from ${JSON.stringify(join(ROOT, "src/model/anthropic.ts"))};
+import { guardRuns } from ${JSON.stringify(join(ROOT, "src/stopGuard.ts"))};
+import { loadSchema } from ${JSON.stringify(join(ROOT, "src/schema.ts"))};
+import { fakeVendor } from ${JSON.stringify(join(ROOT, "test/fakeVendor.ts"))};
+process.env.READER_STUCK_MS = "300";
+const reader = await openReader({ dataDir: ${JSON.stringify(dir)}, model: anthropicModel({ fetch: fakeVendor([], [{ neverEnds: 7777 }]), apiKey: "made-up-not-a-key" }) });
+let done = false;
+guardRuns(() => reader.store, () => done);
+const r = await reader.read({ file: ${JSON.stringify(join(ROOT, "examples/files/2-stock-export-quorrin.xlsx"))}, schema: loadSchema("price_list") });
+done = true;
+console.log(JSON.stringify({ status: r.status, in: r.usage.inputTokens }));
+reader.close();
+`;
+  const c = spawn(
+    process.execPath,
+    ["--disable-warning=ExperimentalWarning", "--import", "tsx", "--input-type=module", "-e", script],
+    { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] },
+  );
+  let out = "";
+  c.stdout.on("data", (b: Buffer) => (out += b));
+  assert.equal(await new Promise((ok) => c.once("exit", ok)), 0);
+  assert.deepEqual(JSON.parse(out.trim().split("\n").pop()!), { status: "failed", in: 7777 });
+  const r = lastRun(dir);
+  assert.equal(r.status, "failed");
+  assert.match(r.failed_why ?? "", /said nothing for 0 s and the call was given up as stuck/);
+  assert.match(
+    r.failed_why ?? "",
+    /at the stage "waiting for the model", after 1 stream event, the last message_start/,
+  );
 });

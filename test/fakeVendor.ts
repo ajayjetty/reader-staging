@@ -12,7 +12,9 @@ export type Answer =
   /** The stream opens and then says nothing, until the caller gives up. */
   | "silent"
   /** The stream starts, says what the call took in, and then the connection is lost. */
-  | { dropAfterStart: number };
+  | { dropAfterStart: number }
+  /** The stream starts and then neither ends nor answers to being aborted, with nothing holding the process open. */
+  | { neverEnds: number };
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -85,6 +87,17 @@ export function fakeVendor(sent: Sent[], answers: Answer[], opts: { deleteFails?
           new ReadableStream({
             start(c) {
               signal?.addEventListener("abort", () => c.error(signal.reason ?? new Error("aborted")), { once: true });
+            },
+          }),
+          { status: 200, headers: { "content-type": "text/event-stream", "request-id": "made-up" } },
+        );
+      }
+      if ("neverEnds" in answer) {
+        const start = events({ text: "", stop: "end_turn", inputTokens: answer.neverEnds }).split("\n\n")[0];
+        return new Response(
+          new ReadableStream({
+            start(c) {
+              c.enqueue(new TextEncoder().encode(`${start}\n\n`));
             },
           }),
           { status: 200, headers: { "content-type": "text/event-stream", "request-id": "made-up" } },

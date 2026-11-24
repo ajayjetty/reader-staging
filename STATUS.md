@@ -40,7 +40,13 @@ The README is the starting point: what it is, who it is for, a real screenshot, 
 | 3 | `2-stock-export-quorrin.xlsx` | stopped part way; nothing stored | **not recorded** | **unknown** |
 | | **Known total** | | 91,989 / 9,750 | **$0.5629, plus read 3's unknown part** |
 
-**Why read 3 ended with no word.** Most likely the command was killed by a two-minute limit: read 1 began at 00:59:12 and read 3 at about 01:01:02, ten seconds before two minutes were up. This fits every symptom but was not observed directly. Whatever stopped it, the code could not say so: nothing marked a run failed when its process ended, and failed reads dropped their usage. Fixed and tested with no paid call: a stopped process marks its run failed and exits failing; a killed one is marked at the next open; every failed read keeps its reason and the usage reported so far. If read 3 was killed, its uploaded copy was not deleted and expires a day after upload.
+**Why read 3 ended with no word.** The first explanation here, a two-minute kill, was **wrong**: a re-run with no such limit failed at the same step, with "the process had nothing left to wait for". Node's event loop emptied while the model call was still pending, and the only timer watching that call was `unref`'d, so it could not hold the process open.
+
+- **Reproduced for free:** a test with a pretend vendor whose stream starts and never settles ended the process with exit 1, no reason and no usage.
+- **Fixed:** the watch on every model call now holds the process open. A call that goes silent is given up at `READER_STUCK_MS` and the run ends failed, with the usage reported so far, the stage, the number of stream events and the last event.
+- **Not known:** what made the real call stop holding the process open for this workbook. Free attempts with the real command against a local fake vendor (plain and TLS, gzip, large streams, sandbox files, the spending cap, the workbook itself) all finished normally. The next real run either succeeds or names the stage where it stopped.
+
+**Read 3 is ready to re-run:** `sh scripts/first-real-read.sh 3`, capped at $0.40. Its reads before this one made no recorded usage, so check the vendor's usage page for the true total.
 
 ## Choices made without asking (2026-11-22), under the hard rules and `QUALITY.md`
 

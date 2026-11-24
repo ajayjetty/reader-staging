@@ -109,30 +109,46 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
         log: (line) => log("warn", "parser_loop", { said: line }),
       });
       // THE STUCK-CONNECTION TIMEOUT: the call is ended only when the stream has said nothing for stuckMs.
+      // This timer is deliberately not unref'd. While a call is pending it keeps the process alive, so a call left with
+      // nothing else holding Node open cannot end the process in silence: it is given up here, with where it stood.
       let quiet: ReturnType<typeof setTimeout> | undefined;
       // Set when the timer below gives the call up, so that the failure says that, and not only that the read stopped.
       let stuck: string | null = null;
+      let stage = "uploading the file",
+        events = 0,
+        lastEvent = "none";
+      let giveUp: (e: Error) => void = () => undefined;
+      const gaveUp = new Promise<never>((_, no) => {
+        giveUp = no;
+      });
+      gaveUp.catch(() => undefined);
+      /** The answer of a call, or the stuck timer's failure, whichever comes first: an abort alone may never settle it. */
+      const watched = <T>(p: Promise<T>) => Promise.race([p, gaveUp]);
       const alive = () => {
         if (quiet) clearTimeout(quiet);
         quiet = setTimeout(() => {
-          stuck = `the model's connection said nothing for ${Math.round(stuckMs() / 1000)} s and the call was given up as stuck (READER_STUCK_MS sets how long to wait)`;
-          ctl.abort(new Error(stuck));
+          stuck = `the model's connection said nothing for ${Math.round(stuckMs() / 1000)} s and the call was given up as stuck, at the stage "${stage}", after ${events} stream event${events === 1 ? "" : "s"}, the last ${lastEvent} (READER_STUCK_MS sets how long to wait)`;
+          const why = new Error(stuck);
+          ctl.abort(why);
+          giveUp(why);
         }, stuckMs());
-        quiet.unref?.();
       };
+      alive();
       const t0 = Date.now();
       try {
         const content: Anthropic.Beta.BetaContentBlockParam[] = [
           { type: "text", text: instruction },
           {
             type: "container_upload",
-            file_id: await put(file.bytes, file.sandboxName, MIME[extOf(file.name)] ?? "application/octet-stream"),
+            file_id: await watched(
+              put(file.bytes, file.sandboxName, MIME[extOf(file.name)] ?? "application/octet-stream"),
+            ),
           },
         ];
         for (const f of extra)
           content.push({
             type: "container_upload",
-            file_id: await put(Buffer.from(f.text, "utf8"), f.name, "text/plain"),
+            file_id: await watched(put(Buffer.from(f.text, "utf8"), f.name, "text/plain")),
           });
         const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content }];
         const written: string[] = [];
@@ -141,6 +157,7 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
         // What the call in progress has reported so far, so that a call that fails is not recorded as having cost nothing.
         let liveIn = 0,
           liveOut = 0;
+        stage = "waiting for the model";
         alive();
         try {
           // A long turn in the sandbox may pause; it is resumed with what it has said so far, a few times at most.
@@ -162,12 +179,14 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
             });
             stream.on("streamEvent", (event: unknown) => {
               alive();
+              events++;
               const e = event as {
                 type?: string;
                 content_block?: unknown;
                 usage?: { input_tokens?: number | null; output_tokens?: number | null };
                 message?: { usage?: { input_tokens?: number | null; output_tokens?: number | null } };
               };
+              lastEvent = e.type ?? "unnamed";
               if (e.type === "message_start") {
                 liveIn = e.message?.usage?.input_tokens ?? 0;
                 liveOut = e.message?.usage?.output_tokens ?? 0;
@@ -204,7 +223,7 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
               sinceRun = "";
               cap.onResult(ids);
             });
-            const message = await stream.finalMessage();
+            const message = await watched(stream.finalMessage());
             usage = addUsage(usage, used(message));
             liveIn = liveOut = 0;
             const short = endedShort(message.stop_reason, PARSER_TOKENS_MOST);
@@ -249,22 +268,34 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
           return { files, callMs: Date.now() - t0, capped: hit, usage, notes };
         }
         const files: SandboxFile[] = [];
-        for (const id of written) files.push(await download(id));
+        stage = "fetching the files it wrote";
+        alive();
+        for (const id of written) {
+          files.push(await watched(download(id)));
+          alive();
+        }
         return { files, callMs: Date.now() - t0, usage, notes };
       } finally {
-        if (quiet) clearTimeout(quiet);
         cap.stop();
         // The copies we sent are deleted now. A delete that fails is SAID (on the read, and on the error stream if the read itself
         // failed): the copy is then left to the expiry asked for at upload, a day after it was sent.
         for (const id of uploaded) {
           try {
-            await client.beta.files.delete(id);
+            // Its own short limit: this runs after a stuck call too, when the watch above has already fired.
+            let limit: ReturnType<typeof setTimeout> | undefined;
+            await Promise.race([
+              client.beta.files.delete(id),
+              new Promise((_, no) => {
+                limit = setTimeout(() => no(new Error("the delete did not answer in 20 s")), 20_000);
+              }),
+            ]).finally(() => clearTimeout(limit));
           } catch (e) {
             const said = `a copy of the file sent to the model vendor (${id}) could not be deleted (${explainModelError(e).said}). It was uploaded with a request to expire a day after it was sent; if that matters, check it in the vendor's console`;
             notes.push(said);
             log("warn", "vendor_copy_not_deleted", { file: id });
           }
         }
+        if (quiet) clearTimeout(quiet);
       }
     },
 
@@ -278,9 +309,29 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
         },
         { signal },
       );
-      const message = await stream.finalMessage().catch((e: unknown) => {
-        throw new ModelError(explainModelError(e), e);
+      // The same watch as the parser call: silence ends the call, and a pending call cannot end the process.
+      let quiet: ReturnType<typeof setTimeout> | undefined;
+      const silent = new Promise<never>((_, no) => {
+        const arm = () => {
+          if (quiet) clearTimeout(quiet);
+          quiet = setTimeout(() => {
+            stream.abort();
+            no(
+              new Error(
+                `the model's connection said nothing for ${Math.round(stuckMs() / 1000)} s while reading a page`,
+              ),
+            );
+          }, stuckMs());
+        };
+        arm();
+        stream.on("streamEvent", arm);
       });
+      silent.catch(() => undefined);
+      const message = await Promise.race([stream.finalMessage(), silent])
+        .catch((e: unknown) => {
+          throw new ModelError(explainModelError(e), e);
+        })
+        .finally(() => clearTimeout(quiet));
       // A page's answer is its rows as lines. One that was cut off could pass for a whole one with fewer rows, so it is
       // not used at all: the page is reported as not read.
       const short = endedShort(message.stop_reason, PAGE_TOKENS_MOST);

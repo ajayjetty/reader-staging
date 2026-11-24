@@ -19,6 +19,8 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Fixed
 
+- A model call left pending with nothing holding the process open ended the process with no reason. The call is now watched until it answers or is given up, with its stage and usage on the run.
+
 - A read whose process was stopped stayed marked running forever, with no error. It now ends marked failed with why, and a failed read keeps the usage reported so far.
 
 - A model call that hung was given up with only "the read was stopped". It now says the connection said nothing for the set time, and names the setting.

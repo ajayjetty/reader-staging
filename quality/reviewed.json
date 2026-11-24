@@ -64,6 +64,11 @@
     ],
     "src/model/anthropic.ts": [
       {
+        "text": "() => undefined",
+        "kind": "rethrows",
+        "why": "Rethrown as a ModelError with a plain sentence."
+      },
+      {
         "text": "usage = addUsage(usage, { calls: 1, inputTokens: liveIn, outputTokens: liveOut, complete: false });",
         "kind": "rethrows",
         "why": "Rethrown as a ModelError with a plain sentence."
