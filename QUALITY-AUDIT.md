@@ -2,12 +2,12 @@
 
 Reader measured against `QUALITY.md`, the OpenJetty standard, in three levels. The standard's summary says 84 checks; its table has 80 rows (19 at level 1, 43 at level 2, 18 at level 3). This audit goes by the rows. Audited 2026-11-21 at commit `e4e748f`. The proof for every "pass" and "partly" is in [`quality/EVIDENCE.md`](quality/EVIDENCE.md): the command and its output, or the test by name. A verdict with no proof there is not a pass.
 
-**The verdict in one paragraph (updated 2026-11-22).** Every level 1 check passes or does not apply. Reader does not hold level 2: 23 checks pass, 7 count as not applying, and the other 13 all wait on the owner or on a model key. The largest gap is unchanged: **no real model has ever read a file through this code.** Nobody should adopt Reader for PDFs on the strength of this repository until that run exists. Everything that needs neither the owner nor a key is closed.
+**The verdict in one paragraph (updated 2026-11-22).** Every level 1 check passes or does not apply. Reader does not hold level 2: 23 checks pass, 7 count as not applying, and the other 13 all wait on the owner or on a model key. The largest gap is unchanged: **a real model has read only two made-up PDFs through this code, and accuracy is unmeasured.** Nobody should adopt Reader for real PDFs on the strength of this repository yet. Everything that needs neither the owner nor a key is closed.
 
 | | Pass | Partly | Fail | Not run | Does not apply |
 |---|---|---|---|---|---|
 | Level 1 (19 checks) | 16 | 0 | 0 | 0 | 3 |
-| Level 2 (43 checks) | 23 | 8 | 2 | 3 | 7 |
+| Level 2 (43 checks) | 23 | 9 | 1 | 3 | 7 |
 | Level 3 (18 checks) | not audited and none is claimed; two were looked at early and are listed below | | | | |
 
 ## Worst first: what still stands between Reader and level 2
@@ -58,7 +58,7 @@ Not a level 2 gap, but a limit to read: there are no accounts, so the web screen
 | C3 Outcome tests per flow | Pass | `quality/FLOWS.md` names each flow's test and the outcome it asserts, kept by a check |
 | C4 Tests can fail | Pass (three breaks) | Three deliberate breaks, each failed a test. No mutation score |
 | C5 Made-up fixtures | Partly | Every fixture was written as made-up data. The real-name sweep is the owner's and has not been run |
-| C6 Stand-in is not the only proof | **Fail** | It is the only proof of the model flow. Five tests (`test/vendor.test.ts`) now drive the vendor's real client over a pretend network: what is sent and in what order, a whole answer, a refusal, a cut-off answer, a failed delete, a hung call. That exercises this code, not the model, and no pretend answer contains a file written by a sandbox |
+| C6 Stand-in is not the only proof | Partly | The model flow now has recorded real runs on two made-up PDFs (`eval/recordings`, replayed in `test/vendor.test.ts`). Not yet on a workbook, and not over the eval set |
 | C7 Two-account isolation | Does not apply | No accounts. A limit; see "Worst first" |
 | D1 "Working" written down | Pass | `eval/README.md` lists each task's success criteria. The percentage target is set before V2's first scored run |
 | D2 Eval set graded on the end state | **Fail for the model** | 51 made-up documents with known right values, graded on stored values. Run only with the stand-in and with column maps. No real-model run, so no pass rate and no cost |

@@ -10,7 +10,9 @@ export type Answer =
   /** The model's message: its text, how it ended, and what it says it used. */
   | { text: string; stop: string; inputTokens?: number; outputTokens?: number }
   /** The stream opens and then says nothing, until the caller gives up. */
-  | "silent";
+  | "silent"
+  /** The stream starts, says what the call took in, and then the connection is lost. */
+  | { dropAfterStart: number };
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -83,6 +85,18 @@ export function fakeVendor(sent: Sent[], answers: Answer[], opts: { deleteFails?
           new ReadableStream({
             start(c) {
               signal?.addEventListener("abort", () => c.error(signal.reason ?? new Error("aborted")), { once: true });
+            },
+          }),
+          { status: 200, headers: { "content-type": "text/event-stream", "request-id": "made-up" } },
+        );
+      }
+      if ("dropAfterStart" in answer) {
+        const start = events({ text: "", stop: "end_turn", inputTokens: answer.dropAfterStart }).split("\n\n")[0];
+        return new Response(
+          new ReadableStream({
+            start(c) {
+              c.enqueue(new TextEncoder().encode(`${start}\n\n`));
+              setTimeout(() => c.error(new Error("the connection was lost")), 10);
             },
           }),
           { status: 200, headers: { "content-type": "text/event-stream", "request-id": "made-up" } },

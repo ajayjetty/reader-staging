@@ -6,9 +6,9 @@ For every ticked task: the test that proves it, by file and title, or the other 
 Run them all with `npm test`. A proof that says "checked by hand" was looked at once by a person or an agent and
 cannot be re-run from this file; it is weaker than a test and is marked so that nobody takes it for one.
 
-**Last full check:** 2026-11-22, `npm test`: 121 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check, boundary, word-decision, catch-and-delete, settings and README-claims checks and scan clean. It is the check of the commit that carries this file.
+**Last full check:** 2026-11-24, `npm test`: 125 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check, boundary, word-decision, catch-and-delete, settings and README-claims checks and scan clean. It is the check of the commit that carries this file.
 
-69 of 200 tasks are ticked. 121 tests; 56 of them guard behaviour that no single task names.
+72 of 200 tasks are ticked. 125 tests; 59 of them guard behaviour that no single task names.
 
 What a tick does not mean: that a real model has read anything. No test here calls a model. See `KNOWN_ISSUES.md` item 1.
 
@@ -53,6 +53,24 @@ A spending guard: `READER_MAX_USD_PER_READ` ends a call when the stream's runnin
 A connection check: `reader doctor` says whether a key is set, whether the vendor answers and knows the model, and whether its files service answers, without reading any file or using tokens. Whether the key may run code...
 
 - `test/month1.test.ts`: "task 007: the doctor says what it checked, what failed, and what it cannot know without a read"
+
+### 008
+
+(Needs a key.) Read example file 1 with the real model. Proof: run log committed; `KNOWN_ISSUES.md` item 1 rewritten with exactly what happened.
+
+- `test/vendor.test.ts`: "tasks 008, 009 and 010: the real model's recorded answers for two made-up price lists replay to the right rows, with no call"
+
+### 009
+
+(Needs a key.) Fix whatever task 8 breaks in `src/model/anthropic.ts` (output folder, file ids, paused turns). Proof: a second run log that ends "saved".
+
+- `test/vendor.test.ts`: "tasks 008, 009 and 010: the real model's recorded answers for two made-up price lists replay to the right rows, with no call"
+
+### 010
+
+(Needs a key.) Read example file 4 and confirm the kept parser is used. Proof: run log shows the cache hit and both times side by side.
+
+- `test/vendor.test.ts`: "tasks 008, 009 and 010: the real model's recorded answers for two made-up price lists replay to the right rows, with no call"
 
 ### 013
 

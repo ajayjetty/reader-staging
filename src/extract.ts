@@ -289,7 +289,7 @@ export async function extract(a: {
     extra,
   });
   let usage = got.usage ? addUsage(noUsage(a.model.name), got.usage) : noUsage(a.model.name);
-  if (got.capped?.by === "no-round") throw new NoRoundInTime(fixMinutesMost());
+  if (got.capped?.by === "no-round") throw Object.assign(new NoRoundInTime(fixMinutesMost()), { usage });
   const textOf = (n: string) => fileNamed(got.files, n)?.text ?? null;
   const back = checkHandBack(a.schema, { rows: textOf(ROWS_FILE), report: textOf(REPORT_FILE) });
   const flags = [...back.flags, ...(got.notes ?? [])];
@@ -298,8 +298,11 @@ export async function extract(a: {
       `the parser call was ended by the loop's cap (${got.capped.by === "rounds" ? `1 + ${FIX_ROUNDS_MOST} rounds` : `${fixMinutesMost()} minutes after round 1`}) after ${got.capped.rounds} round${got.capped.rounds === 1 ? "" : "s"}; the newest files it wrote are the hand-back`,
     );
   if (textOf(ROWS_FILE) == null && !back.report.no_rows)
-    throw new ExtractionFailed(
-      `the extraction call handed back no ${ROWS_FILE}${got.files.length ? ` (it left ${got.files.map((f) => f.name).join(", ")})` : ""}`,
+    throw Object.assign(
+      new ExtractionFailed(
+        `the extraction call handed back no ${ROWS_FILE}${got.files.length ? ` (it left ${got.files.map((f) => f.name).join(", ")})` : ""}`,
+      ),
+      { usage },
     );
   const program = textOf(PARSER_FILE);
   if (program == null) flags.push(`${PARSER_FILE} was not handed back; no parser is kept for this layout`);

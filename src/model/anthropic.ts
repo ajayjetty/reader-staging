@@ -138,6 +138,9 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
         const written: string[] = [];
         let usage = noUsage(modelId());
         let spent = false;
+        // What the call in progress has reported so far, so that a call that fails is not recorded as having cost nothing.
+        let liveIn = 0,
+          liveOut = 0;
         alive();
         try {
           // A long turn in the sandbox may pause; it is resumed with what it has said so far, a few times at most.
@@ -163,7 +166,16 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
                 type?: string;
                 content_block?: unknown;
                 usage?: { input_tokens?: number | null; output_tokens?: number | null };
+                message?: { usage?: { input_tokens?: number | null; output_tokens?: number | null } };
               };
+              if (e.type === "message_start") {
+                liveIn = e.message?.usage?.input_tokens ?? 0;
+                liveOut = e.message?.usage?.output_tokens ?? 0;
+              }
+              if (e.type === "message_delta") {
+                liveIn = e.usage?.input_tokens ?? liveIn;
+                liveOut = e.usage?.output_tokens ?? liveOut;
+              }
               // THE SPENDING CAP, WATCHED AS THE CALL RUNS: the stream reports its tokens so far; at the cap the call is ended.
               if (
                 e.type === "message_delta" &&
@@ -194,6 +206,7 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
             });
             const message = await stream.finalMessage();
             usage = addUsage(usage, used(message));
+            liveIn = liveOut = 0;
             const short = endedShort(message.stop_reason, PARSER_TOKENS_MOST);
             if (short?.refused) throw new Error(short.said);
             written.push(...fileIdsWritten(message.content));
@@ -208,22 +221,30 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
             messages.push({ role: "assistant", content: message.content as Anthropic.Beta.BetaContentBlockParam[] });
           }
         } catch (e) {
+          // The call was ended before it reported its use: what is on file is what the stream had said, marked as short.
+          usage = addUsage(usage, { calls: 1, inputTokens: liveIn, outputTokens: liveOut, complete: false });
           if (spent)
-            throw new Error(
-              `the spending cap of $${capUsd()} for one read was reached while the model was still working; nothing was saved. Raise READER_MAX_USD_PER_READ or unset it`,
-              { cause: e },
+            throw new ModelError(
+              {
+                said: `the spending cap of $${capUsd()} for one read was reached while the model was still working; nothing was saved. Raise READER_MAX_USD_PER_READ or unset it`,
+                tryAgain: false,
+              },
+              e,
+              usage,
             );
-          if (stuck) throw new ModelError({ said: stuck, tryAgain: true }, e);
+          if (stuck) throw new ModelError({ said: stuck, tryAgain: true }, e, usage);
           const hit = cap.hit;
-          if (!hit) throw new ModelError(explainModelError(e), e);
-          // The call was ended from our side before it reported its use: what is on file is short, and says so.
-          usage = addUsage(usage, { calls: 1, complete: false });
+          if (!hit) throw new ModelError(explainModelError(e), e, usage);
           if (hit.by === "no-round") return { files: [], callMs: Date.now() - t0, capped: hit, usage, notes };
           const files = await cap.handBack();
           if (!files.length)
-            throw new Error(
-              `the loop's cap (${hit.by}) ended the parser call after ${hit.rounds} round${hit.rounds === 1 ? "" : "s"}, before it wrote any file`,
-              { cause: e },
+            throw new ModelError(
+              {
+                said: `the loop's cap (${hit.by}) ended the parser call after ${hit.rounds} round${hit.rounds === 1 ? "" : "s"}, before it wrote any file`,
+                tryAgain: false,
+              },
+              e,
+              usage,
             );
           return { files, callMs: Date.now() - t0, capped: hit, usage, notes };
         }

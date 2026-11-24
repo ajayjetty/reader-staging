@@ -3,10 +3,18 @@
  * sends to the vendor and what it does with each kind of answer. They do not show that the real model reads a file.
  */
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
+import { openReader, standInModel } from "../src/index";
 import { anthropicModel, PAGE_TOKENS_MOST } from "../src/model/anthropic";
+import { replayModel } from "../src/model/recorded";
+import { loadSchema } from "../src/schema";
 import { fakeVendor, type Answer, type Sent } from "./fakeVendor";
-import { PARTS } from "./helpers";
+import { PARTS, tmp } from "./helpers";
+
+const ROOT = join(import.meta.dirname, "..");
 
 /** Settings for the length of one test, put back after it. */
 async function withEnv<T>(set: Record<string, string>, run: () => Promise<T>): Promise<T> {
@@ -144,4 +152,114 @@ test("the parser call: a stream that says nothing is given up at the set time, w
     sent.map((s) => s.method),
     ["POST", "POST", "POST", "DELETE", "DELETE"],
   );
+});
+
+test("a read whose connection is lost ends marked failed, with its reason and what it had used", async () => {
+  const reader = await openReader({
+    dataDir: tmp(),
+    model: model([], [{ dropAfterStart: 12_345 }]),
+  });
+  const r = await withEnv({ READER_MAX_RETRIES: "0" }, () =>
+    reader.read({ file: { name: "list.csv", bytes: Buffer.from("code,cost\nA-1,1\n") }, schema: PARTS }),
+  );
+  assert.equal(r.status, "failed");
+  assert.match(r.message, /was not read: .*Nothing of it was stored/);
+  assert.deepEqual([r.usage.calls, r.usage.inputTokens, r.usage.complete], [1, 12_345, false]);
+  const [run] = reader.runs();
+  assert.equal(run.status, "failed");
+  assert.ok(run.failed_why && run.finished_at);
+  assert.deepEqual([(run.usage as { inputTokens: number }).inputTokens, reader.rows(PARTS).length], [12_345, 0]);
+  reader.close();
+});
+
+/** A process that starts a read whose model never answers. */
+const stuckRead = (dir: string, keepAlive: boolean) => `
+import { openReader } from ${JSON.stringify(join(ROOT, "src/index.ts"))};
+import { guardRuns } from ${JSON.stringify(join(ROOT, "src/stopGuard.ts"))};
+import { PARTS } from ${JSON.stringify(join(ROOT, "test/helpers.ts"))};
+const reader = await openReader({ dataDir: ${JSON.stringify(dir)}, model: {
+  name: "never answers",
+  sandbox: () => { console.log("reading"); return new Promise(() => {}); },
+  page: () => new Promise(() => {}),
+}});
+guardRuns(() => reader.store, () => false);
+${keepAlive ? "setInterval(() => {}, 1000);" : ""}
+reader.read({ file: { name: "a.csv", bytes: Buffer.from("code,cost\\nA-1,1\\n") }, schema: PARTS });
+`;
+function start(dir: string, keepAlive: boolean) {
+  return spawn(
+    process.execPath,
+    [
+      "--disable-warning=ExperimentalWarning",
+      "--import",
+      "tsx",
+      "--input-type=module",
+      "-e",
+      stuckRead(dir, keepAlive),
+    ],
+    {
+      cwd: ROOT,
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+}
+const lastRun = (dir: string) => {
+  const db = new DatabaseSync(join(dir, "reader.db"), { readOnly: true });
+  const r = db.prepare("SELECT status, failed_why, finished_at FROM runs ORDER BY id DESC LIMIT 1").get() as {
+    status: string;
+    failed_why: string | null;
+    finished_at: string | null;
+  };
+  db.close();
+  return r;
+};
+const ended = (c: ReturnType<typeof start>) => new Promise<number | null>((ok) => c.once("exit", (code) => ok(code)));
+const reading = (c: ReturnType<typeof start>) =>
+  new Promise<void>((ok) => c.stdout.on("data", (b: Buffer) => b.includes("reading") && ok()));
+
+test("a process told to stop mid-read marks the run failed and exits failing; so does one left with nothing to wait for", async () => {
+  const dir = tmp();
+  const c = start(dir, true);
+  const code = ended(c);
+  await reading(c);
+  c.kill("SIGTERM");
+  assert.equal(await code, 143);
+  const r = lastRun(dir);
+  assert.equal(r.status, "failed");
+  assert.match(r.failed_why ?? "", /told to stop \(SIGTERM\)/);
+  assert.ok(r.finished_at);
+  const dir2 = tmp();
+  const quiet = start(dir2, false);
+  assert.equal(await ended(quiet), 1);
+  assert.match(lastRun(dir2).failed_why ?? "", /nothing left to wait for/);
+});
+
+test("a process killed outright: the next open of the store marks its run failed and says the usage was not recorded", async () => {
+  const dir = tmp();
+  const c = start(dir, true);
+  const code = ended(c);
+  await reading(c);
+  c.kill("SIGKILL");
+  await code;
+  assert.equal(lastRun(dir).status, "running");
+  const reader = await openReader({ dataDir: dir, model: standInModel() });
+  const [run] = reader.runs();
+  assert.equal(run.status, "failed");
+  assert.match(String(run.failed_why), /ended before it finished; what the model used in this run was not recorded/);
+  reader.close();
+});
+
+test("tasks 008, 009 and 010: the real model's recorded answers for two made-up price lists replay to the right rows, with no call", async () => {
+  const files = join(ROOT, "examples", "files");
+  const reader = await openReader({ dataDir: tmp(), model: replayModel(join(ROOT, "eval", "recordings")) });
+  const schema = loadSchema("price_list");
+  const first = await reader.read({ file: join(files, "1-price-list-brindlewick.pdf"), schema });
+  const second = await reader.read({ file: join(files, "4-price-list-brindlewick-november.pdf"), schema });
+  assert.deepEqual([first.status, first.stored, second.status, second.stored], ["saved", 11, "saved", 8]);
+  assert.deepEqual([first.usage.inputTokens, first.usage.outputTokens], [43_738, 6_798]);
+  assert.deepEqual([second.usage.inputTokens, second.usage.outputTokens], [48_251, 2_952]);
+  assert.ok(second.cacheHit, "the second file of the layout used the kept parser");
+  const moved = second.conflicts.find((c) => c.rowKey === "bw-1001" && c.field === "unit_price");
+  assert.deepEqual([moved?.shown.value, moved?.other.value], [0.19, 0.18]);
+  reader.close();
 });

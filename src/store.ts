@@ -94,6 +94,7 @@ export const ADDED_COLUMNS: ReadonlyArray<readonly [string, string, string]> = [
   ["corrections", "request", "TEXT"],
   ["corrections", "undone_by", "TEXT"],
   ["corrections", "undone_request", "TEXT"],
+  ["runs", "pid", "INTEGER"],
   ["documents", "forgotten_at", "TEXT"],
   ["readings", "forgotten_at", "TEXT"],
 ];
@@ -140,6 +141,7 @@ export class Store {
       );
       if (!has) this.db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
     }
+    this.closeDeadRuns();
     // Readings saved by an earlier version get their typed copy now. A reading that has one is left alone.
     this.db.exec(`${FILL_READING_VALUES} WHERE NOT EXISTS (SELECT 1 FROM reading_values v WHERE v.reading_id = r.id)`);
   }
@@ -263,9 +265,9 @@ export class Store {
     return Number(
       this.db
         .prepare(
-          "INSERT INTO runs (doc_id, schema, schema_hash, model, status, started_at) VALUES (?, ?, ?, ?, 'running', ?)",
+          "INSERT INTO runs (doc_id, schema, schema_hash, model, status, started_at, pid) VALUES (?, ?, ?, ?, 'running', ?, ?)",
         )
-        .run(docId, schema.name, hash, model, now).lastInsertRowid,
+        .run(docId, schema.name, hash, model, now, process.pid).lastInsertRowid,
     );
   }
 
@@ -310,6 +312,46 @@ export class Store {
         `the key was ${was.key.join(" + ")} and is now ${schema.key.join(" + ")}; rows read before are keyed the old way and will not meet rows read now`,
       );
     return out;
+  }
+
+  /** This process's unfinished runs, marked failed with why. Returns how many. */
+  failOwnRuns(why: string): number {
+    return Number(
+      this.db
+        .prepare(
+          "UPDATE runs SET status = 'failed', failed_why = ?, message = ?, finished_at = ? WHERE status = 'running' AND pid = ?",
+        )
+        .run(`${why}.`, `Not finished: ${why}. Nothing of it was stored.`, new Date().toISOString(), process.pid)
+        .changes,
+    );
+  }
+
+  /**
+   * RUNS WHOSE PROCESS IS GONE (killed outright, or a machine that went down) are marked failed when the store is next
+   * opened. What the model used in such a run was never reported to Reader, and the record says so.
+   */
+  closeDeadRuns(): number {
+    const open = this.db.prepare("SELECT id, pid FROM runs WHERE status = 'running'").all() as Array<{
+      id: number;
+      pid: number | null;
+    }>;
+    const alive = (pid: number) => {
+      try {
+        process.kill(pid, 0);
+        return true;
+      } catch (e) {
+        return (e as NodeJS.ErrnoException).code === "EPERM";
+      }
+    };
+    const why =
+      "the process reading this file ended before it finished; what the model used in this run was not recorded, so check the vendor's usage page";
+    let closed = 0;
+    for (const r of open) {
+      if (r.pid != null && alive(r.pid)) continue;
+      this.patchRun(r.id, { status: "failed", failedWhy: `${why}.`, message: `Not finished: ${why}.` }, true);
+      closed++;
+    }
+    return closed;
   }
 
   patchRun(id: number, p: RunPatch, finished = false): void {

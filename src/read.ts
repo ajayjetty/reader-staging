@@ -71,11 +71,12 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
   };
   let runId: number | null = null,
     docId: number | null = null;
-  const fail = (why: string): ReadResult => {
+  const fail = (why: string, usage?: Usage): ReadResult => {
     if (runId != null)
-      store.patchRun(runId, { status: "failed", failedWhy: why, timings: { total: Date.now() - t0 } }, true);
+      store.patchRun(runId, { status: "failed", failedWhy: why, usage, timings: { total: Date.now() - t0 } }, true);
     return {
       ...empty,
+      ...(usage ? { usage, cost: costSaid(usage) } : {}),
       status: "failed",
       message: `${name} was not read: ${why} Nothing of it was stored.`,
       documentId: docId,
@@ -282,6 +283,8 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
       ms: { ...ms, save: saveMs, total },
     };
   } catch (e) {
+    // What the model used up to the failure stays on the run: a failed read may still have cost money.
+    const used = (e as { usage?: Usage })?.usage;
     if (e instanceof NoRoundInTime && runId != null) {
       const message = `${name} is held for review: ${e.message}. Read it again.`;
       store.patchRun(
@@ -290,6 +293,7 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
           status: "review",
           rowsStored: 0,
           failedWhy: e.message,
+          usage: used,
           flags: [e.message],
           timings: { total: Date.now() - t0 },
           message,
@@ -307,7 +311,7 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
       };
     }
     const why = (e as Error)?.message ?? String(e);
-    return fail(/[.!?]$/.test(why) ? why : `${why}.`);
+    return fail(/[.!?]$/.test(why) ? why : `${why}.`, used);
   }
 }
 

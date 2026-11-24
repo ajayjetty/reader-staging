@@ -15,7 +15,7 @@ Reader moves version by version. Each version solves the user's problem further 
 
 ## Where things stand (2026-11-22)
 
-**V1 is the current version. Its gate is failed.** 10 of its 17 tasks are done. The other 7 wait for a model key on file for this project, which is the owner's to give. Every quality check that needs neither the owner nor a key is closed. 59 ticks sit in V2 and V3, built early; they do not count.
+**V1 is the current version. Its gate is failed.** 13 of its 17 tasks are done. Task 011 waits on the re-run of read 3; 012 on the owner's files; 016 and 017 on those runs. Every quality check that needs neither the owner nor a key is closed. 59 ticks sit in V2 and V3, built early; they do not count.
 
 No version has passed, so there is no tag.
 
@@ -31,8 +31,8 @@ No version has passed, so there is no tag.
 
 | | Tasks | Waits for |
 |---|---|---|
-| Done | 001 to 007, 013 to 015 | |
-| Open | 008 to 011 (read the example files with the real model, fix what breaks) | a key |
+| Done | 001 to 010, 013 to 015 | |
+| Open | 011 (read example files 2, 3, 7 and 8 with the real model) | a paid run |
 | Open | 012 (three of the owner's own files, judged by him) | a key, and the owner |
 | Open | 016, 017 (write up what happened; put measured figures in the README) | the runs above |
 

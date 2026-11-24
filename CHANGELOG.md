@@ -19,6 +19,8 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Fixed
 
+- A read whose process was stopped stayed marked running forever, with no error. It now ends marked failed with why, and a failed read keeps the usage reported so far.
+
 - A model call that hung was given up with only "the read was stopped". It now says the connection said nothing for the set time, and names the setting.
 
 - A model message cut off at its size limit was taken as a whole one. A page's answer cut between two lines would have passed as a page with fewer rows. It is now never used.
@@ -44,4 +46,4 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Not done, and you should know
 
-- The real model has never read a file through this code. See `KNOWN_ISSUES.md`, item 1.
+- The real model has read only two made-up PDFs through this code. See `KNOWN_ISSUES.md`, item 1.

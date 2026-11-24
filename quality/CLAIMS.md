@@ -49,7 +49,7 @@ What this file does not do: a named test proves what its assertions check, which
 | A kept parser is not free. | limit |  |
 | One model vendor. | limit |  |
 | No OCR of its own. | test | `test/hardcases.test.ts`: "a scan (a PDF with no text layer) is refused with a sentence about OCR, and stores nothing" |
-| The real-model path is untested here. | limit |  |
+| The real-model path is lightly tested. | test | `test/vendor.test.ts`: "tasks 008, 009 and 010" |
 | Not for decisions nobody checks. | limit |  |
 | No old .xls or .doc, no images, no slides. | test | `test/hardcases.test.ts`: "an old Excel file is known by its first bytes, whatever it is called" ; `test/docx.test.ts`: "a broken or old Word file says so in one sentence" |
 | One reader at a time, one machine, local disk. | limit |  |

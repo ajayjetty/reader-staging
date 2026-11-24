@@ -64,9 +64,9 @@
     ],
     "src/model/anthropic.ts": [
       {
-        "text": "if (spent) throw new Error( `the spending cap of $${capUsd()} for one read was reached while the model was sti",
+        "text": "usage = addUsage(usage, { calls: 1, inputTokens: liveIn, outputTokens: liveOut, complete: false });",
         "kind": "rethrows",
-        "why": "Rethrown as a ModelError with a plain sentence (or as the spending-cap sentence when the cap ended the call)."
+        "why": "Rethrown as a ModelError with a plain sentence."
       },
       {
         "text": "const said = `a copy of the file sent to the model vendor (${id}) could not be deleted (${explainModelError(e)",
@@ -86,7 +86,7 @@
         "why": "The PDF is still read; a flag says its values have a page but no box."
       },
       {
-        "text": "if (e instanceof NoRoundInTime && runId != null) { const message = `${name} is held for review: ${e.message}. ",
+        "text": "const used = (e as { usage?: Usage })?.usage;",
         "kind": "returns-failure",
         "why": "Every failure of a read ends here: it is stored on the run and returned as a failed (or held) result with its sentence. Nothing is saved from a failed read."
       }
@@ -103,6 +103,11 @@
         "text": "this.db.exec(\"ROLLBACK\");",
         "kind": "rethrows",
         "why": "The transaction is rolled back and the failure rethrown unchanged."
+      },
+      {
+        "text": "return (e as NodeJS.ErrnoException).code === \"EPERM\";",
+        "kind": "returns-failure",
+        "why": "Asking whether a process is alive: the error is the answer (no such process, or alive but not ours)."
       }
     ],
     "src/text.ts": [

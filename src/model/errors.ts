@@ -7,6 +7,7 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { settings } from "../settings";
+import type { Usage } from "./prices";
 
 export const maxRetries = settings.maxRetries;
 
@@ -61,6 +62,7 @@ export class ModelError extends Error {
   constructor(
     readonly explained: Explained,
     cause: unknown,
+    /** What the call had used when it failed, as far as the stream reported it. */ readonly usage?: Usage,
   ) {
     super(explained.said, { cause });
     this.name = "ModelError";

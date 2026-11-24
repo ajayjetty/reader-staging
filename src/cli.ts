@@ -9,6 +9,7 @@ import { openReader, type Reader } from "./index";
 import { standInModel } from "./model/standin";
 import { costSaid, type Usage } from "./model/prices";
 import { DEFAULT_DATA, settings } from "./settings";
+import { guardRuns } from "./stopGuard";
 import type { ReadResult } from "./read";
 import { runDetail, writeRunLog } from "./runlog";
 import { score, scoreSaid, type AnswerKey } from "./score";
@@ -172,6 +173,10 @@ async function demo(): Promise<void> {
   reader.close();
 }
 
+/** The reader open in this process, for the stop guard. */
+let reader: Reader | null = null;
+let finished = false;
+
 async function main(): Promise<void> {
   loadEnv();
   const [cmd, ...more] = process.argv.slice(2);
@@ -239,7 +244,6 @@ async function main(): Promise<void> {
     await serve(flags.port ? Number(flags.port) : 4380);
     return;
   }
-  let reader: Reader | null = null;
   const need = () => {
     if (!flags.schema)
       throw new Error("Say which schema: --schema <name or path>. `reader schemas` lists the starters.");
@@ -595,7 +599,9 @@ async function main(): Promise<void> {
         throw new Error(`"${cmd}" is not a command. Try: reader help`);
     }
   } finally {
+    // The guard may still need the store if the process is stopped later; a closed one is not used again.
     reader?.close();
+    reader = null;
   }
 }
 
@@ -604,7 +610,15 @@ process.stdout.on("error", (e: NodeJS.ErrnoException) => {
   if (e.code === "EPIPE") process.exit(0);
   throw e;
 });
-main().catch((e: unknown) => {
-  console.error((e as Error)?.message ?? e);
-  process.exit(1);
-});
+guardRuns(
+  () => reader?.store ?? null,
+  () => finished,
+);
+main()
+  .then(() => {
+    finished = true;
+  })
+  .catch((e: unknown) => {
+    console.error((e as Error)?.message ?? e);
+    process.exit(1);
+  });

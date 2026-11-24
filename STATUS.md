@@ -19,13 +19,24 @@ Reader moves version by version (`VERSIONS.md`): finish a version and pass its g
 
 Only the owner can do these. Nothing here has been done or assumed.
 
-1. **Start the first real read, capped at $1.50 (limit for Reader: $2.00).** Approved in the owner's session on 2026-11-22, but this session's permission check blocked reading the key from `~/OpenJetty-local/local.env`, so **no paid call has been made: 0 tokens, $0.00.** To run it, with the key in your environment or in `.env`: `sh scripts/first-real-read.sh`. Three made-up files, capped at $0.70, $0.40 and $0.40, retries off, answers recorded so fixes need no further call. Estimated from the published price ($4 in, $20 out per million tokens for Opus 5.5): at worst about $1 for the first read, which is why it is capped. This leads to tasks 008 to 011, 016 and 017, and closes C6, D2, D4, D7, E2, E3, E4, F1, F7 and J3 only if the eval is then run too, which needs its own budget.
+1. **Re-run read 3 (ready).** With no two-minute command limit, and the key in the environment or `.env`: `sh scripts/first-real-read.sh 3`. It reads only `2-stock-export-quorrin.xlsx`, capped at $0.40, so reads 1 and 2 are not paid for again. Task 011 and the full eval follow; the eval needs its own budget, and it is what closes D2, D4, D7, E2, E3, E4, F1, F7 and J3.
 2. **Task 012: read three of your own real files** on your machine and judge the results. No content of them enters the repository.
 3. **Walk part B of `MANUAL_TEST.md` by hand** once the key is in.
 4. **Run the real-name sweep:** `sh scripts/name-sweep.sh` with your own list (H4, C5). No build lane may hold it.
 5. **Run `gitleaks detect --no-banner`** over the repository and its history (H1). It is not installed here.
 6. **Settle the name.** "Reader" is a working name.
 7. **Say yes to publishing.** The repository stays private until then.
+
+## Real-model spend so far (limit for Reader: $2.00)
+
+| Read | File (made-up) | Result | Tokens in / out | Estimated cost |
+|---|---|---|---|---|
+| 1 | `1-price-list-brindlewick.pdf` | saved, 11 of 11 rows | 43,738 / 6,798 | $0.3109 |
+| 2 | `4-price-list-brindlewick-november.pdf` | saved, 8 of 8 rows, kept parser, price change 0.18 to 0.19 flagged | 48,251 / 2,952 | $0.2520 |
+| 3 | `2-stock-export-quorrin.xlsx` | stopped part way; nothing stored | **not recorded** | **unknown** |
+| | **Known total** | | 91,989 / 9,750 | **$0.5629, plus read 3's unknown part** |
+
+**Why read 3 ended with no word.** Most likely the command was killed by a two-minute limit: read 1 began at 00:59:12 and read 3 at about 01:01:02, ten seconds before two minutes were up. This fits every symptom but was not observed directly. Whatever stopped it, the code could not say so: nothing marked a run failed when its process ended, and failed reads dropped their usage. Fixed and tested with no paid call: a stopped process marks its run failed and exits failing; a killed one is marked at the next open; every failed read keeps its reason and the usage reported so far. If read 3 was killed, its uploaded copy was not deleted and expires a day after upload.
 
 ## Choices made without asking (2026-11-22), under the hard rules and `QUALITY.md`
 
