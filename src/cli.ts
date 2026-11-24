@@ -178,6 +178,12 @@ async function demo(): Promise<void> {
 let reader: Reader | null = null;
 let finished = false;
 
+/** A command that shows rows says so when nothing has been read into this store, instead of printing nothing. */
+function emptyStore(r: Reader): void {
+  if (!r.documents().length)
+    console.error(`No file has been read into ${r.store.dir} yet (set READER_DATA to use another).`);
+}
+
 async function main(): Promise<void> {
   loadEnv();
   const [cmd, ...more] = process.argv.slice(2);
@@ -390,6 +396,7 @@ async function main(): Promise<void> {
         break;
       }
       case "rows":
+        emptyStore(reader);
         printRows(schema, reader.rows(schema));
         break;
       case "export": {
@@ -402,6 +409,7 @@ async function main(): Promise<void> {
         break;
       }
       case "conflicts":
+        emptyStore(reader);
         for (const c of reader.conflicts(schema))
           console.log(
             `${c.kind === "within_file" ? "in one file" : "across files"}: ${c.rowKey} ${c.field}: ${c.shown.value}${c.shown.unit ? ` ${c.shown.unit}` : ""} "${c.shown.raw}" (${c.shown.file}${c.shown.source ? `, ${c.shown.source}` : ""}, p.${c.shown.page ?? "?"}, shown) against ${c.other.value}${c.other.unit ? ` ${c.other.unit}` : ""} "${c.other.raw}" (${c.other.file}${c.other.source ? `, ${c.other.source}` : ""}, p.${c.other.page ?? "?"}); ${c.why}${c.settled ? ` [settled by ${c.settled.who}]` : ""}`,

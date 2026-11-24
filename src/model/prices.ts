@@ -105,7 +105,8 @@ export function affordableOutput(
   const p = PRICES[model];
   if (cap == null || !p) return most;
   const left = cap - spentUsd - (inputTokens * p.input) / 1_000_000;
-  return Math.max(1024, Math.min(most, Math.floor((left * 1_000_000) / p.output)));
+  // Nothing left means no call at all: the caller refuses it. Never rounded up to a minimum the cap cannot pay for.
+  return Math.max(0, Math.min(most, Math.floor((left * 1_000_000) / p.output)));
 }
 
 /**

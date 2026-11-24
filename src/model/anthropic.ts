@@ -158,6 +158,7 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
         let liveIn = 0,
           liveOut = 0;
         // What the stream has shown of this call, for looking ahead to what it will cost.
+        let nextInput = (instruction.length + extra.reduce((n, f) => n + f.text.length, 0)) / 3;
         let firstInput = 0,
           writtenChars = 0,
           resultChars = 0,
@@ -169,16 +170,22 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
           // A long turn in the sandbox may pause; it is resumed with what it has said so far, a few times at most.
           for (let turn = 0; turn < 8; turn++) {
             let sinceRun = "";
+            // What this turn will read: the instruction and the text files at first; on a resume, the whole conversation so far.
+            const most = affordableOutput(
+              modelId(),
+              capUsd(),
+              estimateUsd(usage) ?? 0,
+              Math.ceil(nextInput),
+              PARSER_TOKENS_MOST,
+            );
+            if (most === 0) {
+              spent = true;
+              throw new Error(`the spending cap of $${capUsd()} for one read leaves nothing for the next call`);
+            }
             const stream = client.beta.messages.stream(
               {
                 model: modelId(),
-                max_tokens: affordableOutput(
-                  modelId(),
-                  capUsd(),
-                  estimateUsd(usage) ?? 0,
-                  Math.ceil(instruction.length / 3),
-                  PARSER_TOKENS_MOST,
-                ),
+                max_tokens: most,
                 // The sandbox loop re-reads the whole conversation at every step; this lets each step read it from the cache.
                 cache_control: { type: "ephemeral" },
                 output_config: { effort: effort() },
@@ -269,6 +276,7 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
             const message = await watched(stream.finalMessage());
             usage = addUsage(usage, used(message));
             liveIn = liveOut = 0;
+            nextInput = firstInput + (writtenChars + resultChars) / 3;
             const short = endedShort(message.stop_reason, PARSER_TOKENS_MOST);
             if (short?.refused) throw new Error(short.said);
             written.push(...fileIdsWritten(message.content));
@@ -369,11 +377,20 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
       return r.input_tokens;
     },
 
-    async page({ instruction, signal }) {
+    async page({ instruction, signal, budgetUsd }) {
+      const most =
+        budgetUsd == null
+          ? PAGE_TOKENS_MOST
+          : affordableOutput(modelId(), budgetUsd, 0, Math.ceil(instruction.length / 3), PAGE_TOKENS_MOST);
+      if (most === 0)
+        throw new ModelError(
+          { said: `what is left of the spending cap ($${budgetUsd}) cannot pay for this page`, tryAgain: false },
+          null,
+        );
       const stream = client.beta.messages.stream(
         {
           model: modelId(),
-          max_tokens: PAGE_TOKENS_MOST,
+          max_tokens: most,
           output_config: { effort: "low" },
           messages: [{ role: "user", content: instruction }],
         },
@@ -404,8 +421,14 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
         .finally(() => clearTimeout(quiet));
       // A page's answer is its rows as lines. One that was cut off could pass for a whole one with fewer rows, so it is
       // not used at all: the page is reported as not read.
-      const short = endedShort(message.stop_reason, PAGE_TOKENS_MOST);
-      if (short) throw new Error(short.refused ? short.said : `${short.said}, so none of it was used`);
+      const short = endedShort(message.stop_reason, most);
+      // The answer is not used, but it was paid for: what it cost goes with the failure, so the cap still counts it.
+      if (short)
+        throw new ModelError(
+          { said: short.refused ? short.said : `${short.said}, so none of it was used`, tryAgain: false },
+          null,
+          addUsage(noUsage(modelId()), used(message)),
+        );
       return { text: message.content.map((b) => (b.type === "text" ? b.text : "")).join(""), usage: used(message) };
     },
   };

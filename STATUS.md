@@ -29,7 +29,20 @@ Only the owner can do these. Nothing here has been done or assumed.
 
 ## Documentation
 
-The README is the starting point: what it is, who it is for, a real screenshot, a quickstart re-run from a clean clone (`sh setup.sh`, then 125 tests passing), configuration, architecture, use cases, limits and roadmap. `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md` and issue and pull request templates are in place. Nothing is published.
+The README is the starting point: what it is, who it is for, a real screenshot, a quickstart re-run from a clean clone (`sh setup.sh`, then the tests passing), configuration, architecture, use cases, limits and roadmap. `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md` and issue and pull request templates are in place. Nothing is published.
+
+## Release review (2026-11-24)
+
+Seven independent reviewers checked V1, one lens each: cost and cap, correctness, failure handling, security, the first run from a clean clone, honesty of claims, and whether tests catch deliberate breaks. Their findings were confirmed against the code before any fix. Fixed, each with a test:
+
+- **Cost and cap:** a page call was not limited to what the cap had left. A cut-off page answer dropped its cost. A call the cap could not pay for was still sent with 1,024 tokens. A resumed turn's output limit counted only the instruction, not the conversation it re-reads.
+- **Correctness:** a value a person chose from one file kept showing, credited to that file, after the file was forgotten or erased. Now the choice lapses with the file, and an erase wipes the copied value.
+- **Failure handling:** a read held for review told its caller it cost nothing.
+- **First run:** the commands after the demo looked at an empty store and printed nothing. They now name the demo's folder, and an empty store says so.
+- **Honesty:** the third try's cost was called measured though its usage is short; it is now a lower bound. Two stale test counts are gone.
+- **Tests:** no test covered forgetting rows that state no key; one does now.
+
+The security reviewer found nothing it could reproduce.
 
 ## Real-model spend so far (limit for Reader: $2.00)
 
@@ -38,8 +51,8 @@ The README is the starting point: what it is, who it is for, a real screenshot, 
 | 1 | `1-price-list-brindlewick.pdf` | saved, 11 of 11 rows | 43,738 / 6,798 | $0.3109 |
 | 2 | `4-price-list-brindlewick-november.pdf` | saved, 8 of 8 rows, kept parser, price change 0.18 to 0.19 flagged | 48,251 / 2,952 | $0.2520 |
 | 3, first two tries | `2-stock-export-quorrin.xlsx` | stopped part way; nothing stored | **not recorded** | **unknown** |
-| 3, third try | `2-stock-export-quorrin.xlsx` | cap reported at the end of the call, answer discarded; 202.1 s | 76,399 / 8,670 | $0.4790 |
-| | **Known total** | | 168,388 / 18,420 | **$1.0419, plus the two unrecorded tries** |
+| 3, third try | `2-stock-export-quorrin.xlsx` | ended by the cap, nothing saved; 202.1 s. The run log marks the usage as short: it is the least the call cost | at least 76,399 / 8,670 | at least $0.4790 |
+| | **Known total** | | at least 168,388 / 18,420 | **at least $1.0419, plus the two unrecorded tries. The vendor's usage page has the true figure** |
 
 **Why read 3 cost so much.** The request itself is small: an 8,486 character instruction, a 7,995 byte workbook and 892 bytes of its text. The size comes from the vendor's sandbox loop, which re-reads the whole conversation at every step (up to 10 steps before a pause), and Reader sent no cache mark, so every step paid full input price (`cache_read` was 0 on every recorded run). The model's printed output was re-read at every later step too. How many steps read 3 took was not recorded.
 
@@ -48,14 +61,14 @@ The README is the starting point: what it is, who it is for, a real screenshot, 
 - The request now asks the vendor to cache the loop's re-reads.
 - The instruction tells the model to print counts and failing lines only, while its parser still reads the whole document.
 - **The cap looks ahead.** It ends the call before a sandbox step that would pass it, and limits the model's output to what the cap can pay for. Tested over a pretend vendor: a loop that would have cost $1.80 under a $0.10 cap stopped inside $0.10.
-- **A finished answer is no longer thrown away.** The vendor reports a call's use as it ends. The third try most likely crossed the cap at that report, so Reader discarded an answer already paid for. Now it keeps the answer and says the cap was passed.
+- **A finished answer is no longer thrown away.** The vendor reports a call's use as it ends, and the old cap acted on that report. Whether the third try had finished when the cap fired is not known: its record says only that the cap was reached and the usage is short. Either way, an answer that has finished is now kept, and the overrun is said.
 - Cache writes are priced at the listed write price.
 
 **What the cap cannot promise.** Hidden thinking is not visible in the stream, so the look-ahead can still run low. The limit on output is the backstop.
 
 **Token count before a call: not measured yet.** The vendor's counting call needs the key, which this session does not read. `--dry-run --count` is built and tested against a pretend vendor. What is measured without a key: 8,486 characters of instruction and 892 bytes of text.
 
-**Expected cost of one more read of this workbook: up to about $0.48, the last measured cost, and the $0.40 cap may end it first.** Caching and shorter output should lower it, but by how much is not measured, so no lower figure is given. If the cap ends it, nothing is saved and the spend is about $0.40.
+**Expected cost of one more read of this workbook: not known.** The last try cost at least $0.479, and that figure is short. Caching, shorter printed output and the look-ahead cap should lower what one more try spends, and the cap should stop it inside $0.40. None of that is measured on the real model, so no figure is given. Hidden thinking cannot be seen, so the cap is an estimate, not a promise.
 
 ## Choices made without asking (2026-11-22), under the hard rules and `QUALITY.md`
 
@@ -124,7 +137,7 @@ Installs, makes `.env`, runs the demo with no key (Node 22.13 or newer). Then `n
 - `TASKS.md` 121 and 129, brought forward: `reader watch <folder>` reads files as they arrive (by a saved column map with no model when the layout has one) and moves them to `done/` or `failed/`; the same report saved twice under other bytes is said on the read. A column map that reads a file is now kept for its layout wherever it was used (command, web screen, folder).
 - `TASKS.md` 132, brought forward: `reader backup <folder>` and `reader restore <folder>`.
 - `TASKS.md` 081 and 082: a note can be left on a value for the next reviewer; every undisputed value of a file can be confirmed in one go, with the disputed and the untyped ones listed for a person.
-- 100 tests pass.
+- The full suite passes on every push (CI); `npm test` prints the count.
 
 ## Not proven
 

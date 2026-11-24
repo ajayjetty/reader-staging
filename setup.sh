@@ -9,4 +9,4 @@ if [ ! -f .env ]; then cp .env.example .env; echo "Made .env. Your key goes ther
 echo
 nice -n 10 node bin/reader.mjs demo
 echo
-echo "Next: 'npm run serve' for the web screen, or 'npm run reader -- help' for the command."
+echo "Next: 'READER_DATA=.reader-demo npm run serve' to see the demo's rows on the web screen, or 'npm run reader -- help' for the command."

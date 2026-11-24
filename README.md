@@ -83,7 +83,7 @@ What happened on the way:
 Ask for the record of disagreements:
 
 ```bash
-npm run reader -- conflicts --schema price_list
+READER_DATA=.reader-demo npm run reader -- conflicts --schema price_list
 ```
 
 (One line of the output, wrapped here.)

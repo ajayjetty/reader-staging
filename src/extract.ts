@@ -72,6 +72,7 @@ export type PageCall = (a: {
   pageNo: number;
   text: string;
   signal: AbortSignal;
+  /** What is left of the read's spending cap, in US dollars; none when no cap is set. */ budgetUsd?: number | null;
 }) => Promise<string | { text: string; usage?: Partial<Usage> }>;
 export type Model = {
   name: string;
@@ -357,11 +358,15 @@ export async function extract(a: {
           pageNo,
           text: pg.text,
           signal: a.signal,
+          budgetUsd: capUsd() == null ? null : capUsd()! - (estimateUsd(usage) ?? 0),
           instruction: pagePrompt({ schema: a.schema, fileName: a.fileName, pageNo, text: pg.text }),
         });
         if (typeof out !== "string") usage = addUsage(usage, out.usage ?? {});
         lines = pageRowsOf(a.schema, pageNo, typeof out === "string" ? out : out.text, flags);
       } catch (e) {
+        // A page call that failed after it was paid for still counts toward the cap.
+        const cost = (e as { usage?: Partial<Usage> })?.usage;
+        if (cost) usage = addUsage(usage, cost);
         lines = { why: `page ${pageNo}: the page read failed (${(e as Error)?.message ?? e})` };
       }
       // A page the page read could not read keeps the parser's rows of that page, flagged: never a reason to refuse the file.

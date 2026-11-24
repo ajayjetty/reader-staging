@@ -31,9 +31,9 @@
         "why": "Returns a typed {why}; the caller flags the page as not read."
       },
       {
-        "text": "lines = { why: `page ${pageNo}: the page read failed (${(e as Error)?.message ?? e})` };",
+        "text": "const cost = (e as { usage?: Partial<Usage> })?.usage;",
         "kind": "returns-failure",
-        "why": "Becomes a typed {why}; the page is flagged as not read and the read says so."
+        "why": "A failed page read: what it cost is added to the read's spend, and the page is flagged as not read."
       }
     ],
     "src/handback.ts": [

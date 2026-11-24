@@ -215,6 +215,10 @@ export function projection(s: Store, schema: Schema, docId: number, conflicts: C
     observedOn: r.observed_on,
     sourceKind: r.source_kind,
   });
+  // A choice between files stands only while the file chosen still counts and still states the value chosen.
+  const stillStated = s.db.prepare(
+    "SELECT r.cells FROM readings r JOIN documents d ON d.id = r.doc_id WHERE r.schema = ? AND r.row_key = ? AND d.name = ? AND r.superseded_at IS NULL AND r.forgotten_at IS NULL",
+  );
   const fixesOf = s.db.prepare(
     "SELECT id, field, kind, cell, who, at FROM corrections WHERE schema = ? AND row_key = ? AND undone_at IS NULL ORDER BY id",
   );
@@ -239,8 +243,18 @@ export function projection(s: Store, schema: Schema, docId: number, conflicts: C
         cell: string;
         who: string;
         at: string;
-      }>)
-        fixes.set(f.field, { kind: f.kind, cell: JSON.parse(f.cell) as Cell, who: f.who, at: f.at });
+      }>) {
+        const cell = JSON.parse(f.cell) as Cell & { file?: string };
+        if (
+          f.kind === "settle" &&
+          !(stillStated.all(schema.name, top.row_key, cell.file ?? "") as Array<{ cells: string }>).some((r) => {
+            const c = (JSON.parse(r.cells) as Record<string, Cell>)[f.field];
+            return c != null && same(c, cell);
+          })
+        )
+          continue;
+        fixes.set(f.field, { kind: f.kind, cell, who: f.who, at: f.at });
+      }
     putRow.run(
       top.id,
       top.row_key,

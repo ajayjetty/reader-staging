@@ -4,6 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { spawnSync } from "node:child_process";
 import { cpSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -367,4 +368,124 @@ test("forgetting is a mark and can be undone: the rows come back whole; only an 
   );
   assert.ok(!JSON.stringify(acts).includes("nov.csv"));
   reader.close();
+});
+
+test("a choice of one file's value lapses when that file is forgotten, and an erase leaves nothing of the value chosen", async () => {
+  const P = parseSchema({
+    name: "choice",
+    row: "one",
+    key: ["sku"],
+    fields: [
+      { name: "sku", type: "text" },
+      { name: "price", type: "number", units: ["usd_per_each"] },
+    ],
+  });
+  const map = (reportDate: string) => ({
+    schema: "choice",
+    reportDate,
+    columns: { sku: "code", price: { heading: "cost", unit: "usd_per_each" } },
+  });
+  for (const erase of [false, true]) {
+    const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+    await reader.read({
+      file: { name: "oct.csv", bytes: Buffer.from("code,cost\nA-1,1.00\n") },
+      schema: P,
+      map: map("2026-10-01"),
+    });
+    await reader.read({
+      file: { name: "nov.csv", bytes: Buffer.from("code,cost\nA-1,1.30\n") },
+      schema: P,
+      map: map("2026-11-01"),
+    });
+    reader.settle(P, "A-1", "price", { file: "oct.csv" }, { who: "Sam" });
+    assert.deepEqual(
+      reader.rows(P).map((r) => [r.price, r.price__file, r.price__by]),
+      [[1, "oct.csv", "settled"]],
+    );
+    reader.forget("oct.csv", { erase });
+    // The only file left states 1.30: that shows, from that file, and no disagreement names the file that is gone.
+    assert.deepEqual(
+      reader.rows(P).map((r) => [r.price, r.price__file, r.price__by]),
+      [[1.3, "nov.csv", null]],
+    );
+    assert.ok(!JSON.stringify(reader.conflicts(P)).includes("oct.csv"));
+    if (erase)
+      assert.ok(!JSON.stringify(reader.store.db.prepare("SELECT cell FROM corrections").all()).includes('"value":1'));
+    else {
+      reader.unforget("oct.csv");
+      assert.deepEqual(
+        reader.rows(P).map((r) => [r.price, r.price__file, r.price__by]),
+        [[1, "oct.csv", "settled"]],
+      );
+    }
+    reader.close();
+  }
+});
+
+test("forgetting a file whose rows state no key takes those rows away, and bringing it back returns them", async () => {
+  const P = parseSchema({
+    name: "loose",
+    row: "one",
+    key: ["sku"],
+    fields: [
+      { name: "sku", type: "text" },
+      { name: "what", type: "text" },
+    ],
+  });
+  const cell = (v: string) => ({ value: v, unit: null, basis: null, raw: v, page: 1 });
+  const rows = [
+    { page: 1, what: cell("bolt") },
+    { page: 1, what: cell("nut") },
+  ]
+    .map((r) => JSON.stringify(r))
+    .join("\n");
+  const reader = await openReader({ dataDir: tmp(), model: fakeModel({ rows }) });
+  await reader.read({ file: { name: "l.txt", bytes: Buffer.from("made-up text") }, schema: P });
+  assert.equal(reader.rows(P).length, 2);
+  reader.forget("l.txt");
+  assert.equal(reader.rows(P).length, 0);
+  reader.unforget("l.txt");
+  assert.deepEqual(
+    reader
+      .rows(P)
+      .map((r) => r.what)
+      .sort(),
+    ["bolt", "nut"],
+  );
+  reader.close();
+});
+
+test("a read held for review because no round finished tells its caller what it cost", async () => {
+  const reader = await openReader({
+    dataDir: tmp(),
+    model: {
+      name: "made-up",
+      sandbox: async () => ({
+        files: [],
+        callMs: 1,
+        capped: { by: "no-round", rounds: 0 },
+        usage: { calls: 1, inputTokens: 500, outputTokens: 20 },
+      }),
+      page: async () => "",
+    },
+  });
+  const P = parseSchema({ name: "held", row: "one", key: ["sku"], fields: [{ name: "sku", type: "text" }] });
+  const r = await reader.read({ file: { name: "h.txt", bytes: Buffer.from("made-up text") }, schema: P });
+  assert.equal(r.status, "review");
+  assert.deepEqual([r.usage.inputTokens, r.usage.outputTokens], [500, 20]);
+  reader.close();
+});
+
+test("a command that shows rows says so when nothing has been read into the store", () => {
+  const dir = tmp();
+  const r = spawnSync(
+    process.execPath,
+    [join(import.meta.dirname, "..", "bin", "reader.mjs"), "conflicts", "--schema", "price_list"],
+    {
+      env: { ...process.env, READER_DATA: dir, READER_MODE: "standin", ANTHROPIC_API_KEY: "" },
+      encoding: "utf8",
+    },
+  );
+  assert.equal(r.status, 0);
+  assert.match(r.stderr, /No file has been read into .* yet \(set READER_DATA to use another\)/);
 });

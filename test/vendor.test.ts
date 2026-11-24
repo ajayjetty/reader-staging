@@ -9,6 +9,7 @@ import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { openReader, standInModel } from "../src/index";
 import { anthropicModel, PAGE_TOKENS_MOST } from "../src/model/anthropic";
+import { affordableOutput } from "../src/model/prices";
 import { replayModel } from "../src/model/recorded";
 import { loadSchema } from "../src/schema";
 import { fakeVendor, type Answer, type Sent } from "./fakeVendor";
@@ -77,7 +78,7 @@ test("one page: what is sent is the instruction alone, to the chosen model, with
 test("one page: a refusal is reported as a refusal, and an answer cut off at the size limit is not used at all", async () => {
   await assert.rejects(
     page(model([], [{ text: "", stop: "refusal" }])),
-    /^Error: the model declined to read this file$/,
+    /^ModelError: the model declined to read this file$/,
   );
   // The cut-off answer holds two whole lines. They would pass for the whole page, so none of it is taken.
   await assert.rejects(
@@ -342,4 +343,77 @@ test("a request's tokens are measured by the vendor's counting call before any r
   assert.equal(blocks.length, 2);
   assert.match(blocks[1].text, /QH-0104/);
   reader.close();
+});
+
+test("the cap is never rounded up: a call it cannot pay for is not sent, for the parser or for a page", async () => {
+  assert.equal(affordableOutput("claude-opus-5-5", 0.1, 0.099, 30_000, 64_000), 0);
+  assert.equal(affordableOutput("claude-opus-5-5", 0.1, 0, 1_000, 64_000), 4_800);
+  // A page with nothing left of the cap: refused before any call.
+  const none: Sent[] = [];
+  await assert.rejects(
+    model(none, []).page({
+      instruction: "made-up",
+      schema: PARTS,
+      fileName: "a.pdf",
+      pageNo: 1,
+      text: "t",
+      signal: new AbortController().signal,
+      budgetUsd: 0,
+    }),
+    /cannot pay for this page/,
+  );
+  assert.equal(none.length, 0);
+  // A page with a little left: its output is limited to what that pays for.
+  const some: Sent[] = [];
+  await model(some, [{ text: '{"no_rows": true}\n', stop: "end_turn" }]).page({
+    instruction: "made-up",
+    schema: PARTS,
+    fileName: "a.pdf",
+    pageNo: 1,
+    text: "t",
+    signal: new AbortController().signal,
+    budgetUsd: 0.01,
+  });
+  assert.ok((some[0].body!.max_tokens as number) <= 500, String(some[0].body!.max_tokens));
+  // The parser call: a cap already spent sends no message at all.
+  const parser: Sent[] = [];
+  await withEnv({ READER_MAX_USD_PER_READ: "0.00001" }, () =>
+    assert.rejects(sandbox(model(parser, [])), /spending cap of \$0\.00001 for one read/),
+  );
+  assert.ok(!parser.some((x) => x.path === "/v1/messages"));
+});
+
+test("a page answer cut off at its limit is not used, but what it cost is carried with the failure", async () => {
+  await assert.rejects(
+    model([], [{ text: '{"cells":{}}\n', stop: "max_tokens", inputTokens: 300, outputTokens: 900 }]).page({
+      instruction: "made-up",
+      schema: PARTS,
+      fileName: "a.pdf",
+      pageNo: 1,
+      text: "t",
+      signal: new AbortController().signal,
+    }),
+    (e: Error & { usage?: { outputTokens: number; inputTokens: number } }) => {
+      assert.match(e.message, /cut off .* so none of it was used/);
+      assert.deepEqual([e.usage?.inputTokens, e.usage?.outputTokens], [300, 900]);
+      return true;
+    },
+  );
+});
+
+test("a resumed turn's output limit counts the whole conversation it re-reads, not the instruction alone", async () => {
+  const sent: Sent[] = [];
+  const first = {
+    steps: 2,
+    resultChars: 30_000,
+    inputTokens: 4_000,
+    finalInput: 4_000,
+    finalOutput: 200,
+    stop: "pause_turn",
+  };
+  const second = { steps: 1, resultChars: 10, inputTokens: 15_000, finalInput: 15_000, finalOutput: 100 };
+  await withEnv({ READER_MAX_USD_PER_READ: "0.40" }, () => sandbox(model(sent, [first, second])));
+  const calls = sent.filter((x) => x.path === "/v1/messages").map((x) => x.body!.max_tokens as number);
+  assert.equal(calls.length, 2);
+  assert.ok(calls[1] < calls[0] - 400, `${calls[0]} then ${calls[1]}`);
 });

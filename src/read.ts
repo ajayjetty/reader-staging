@@ -303,6 +303,7 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
       return {
         ...empty,
         status: "review",
+        ...(used ? { usage: used, cost: costSaid(used) } : {}),
         message,
         documentId: docId,
         runId,

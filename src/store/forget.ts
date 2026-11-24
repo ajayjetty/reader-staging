@@ -169,6 +169,12 @@ export function erase(
     }
     for (const table of ["pages", "page_runs", "held", "runs"])
       s.db.prepare(`DELETE FROM ${table} WHERE doc_id = ?`).run(doc.id);
+    // A choice of this file's value goes with it: marked undone, and the value it copied is wiped, so nothing of it is left.
+    s.db
+      .prepare(
+        "UPDATE corrections SET undone_at = COALESCE(undone_at, ?), undone_by = COALESCE(undone_by, 'the erase of the file chosen'), cell = json_object('value', NULL, 'unit', NULL, 'basis', NULL, 'raw', 'erased', 'page', NULL, 'file', json_extract(cell, '$.file')) WHERE kind = 'settle' AND json_extract(cell, '$.file') = ?",
+      )
+      .run(new Date().toISOString(), fileName);
     s.db.prepare("DELETE FROM documents WHERE id = ?").run(doc.id);
     logFile(s, "erase", doc.id, readings, by);
     return { file: fileName, readings, rowsGone, schemas: names };

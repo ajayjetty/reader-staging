@@ -19,6 +19,11 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Fixed
 
+- Page reads were not limited to what was left of the spending cap, a cut-off page answer did not count toward it, and a call the cap could not pay for was still sent. All three now count.
+- A value a person chose from one file kept showing after that file was forgotten or erased. The choice now lapses with the file.
+- A read held for review reported a cost of nothing to its caller.
+- After the demo, `conflicts`, `rows` and the web screen looked at an empty store without saying so.
+
 - A read's spending cap fired only when the vendor reported the call's use at its end, which threw away a finished answer and could overshoot. It now looks ahead and ends the call before the step that would pass the cap, and a finished answer is kept.
 - The sandbox loop paid full price to re-read the conversation at each step. The request now asks for caching.
 

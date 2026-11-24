@@ -16,7 +16,7 @@ export type Answer =
   /** The stream starts and then neither ends nor answers to being aborted, with nothing holding the process open. */
   | { neverEnds: number }
   /** A sandbox loop: `steps` code runs, each with a result of `resultChars`. It ends unless the caller stops it first. */
-  | { steps: number; resultChars: number; inputTokens: number; finalInput: number; finalOutput: number };
+  | { steps: number; resultChars: number; inputTokens: number; finalInput: number; finalOutput: number; stop?: string };
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -144,7 +144,7 @@ export function fakeVendor(sent: Sent[], answers: Answer[], opts: { deleteFails?
         }
         out.push(
           say("message_delta", {
-            delta: { stop_reason: "end_turn", stop_sequence: null },
+            delta: { stop_reason: answer.stop ?? "end_turn", stop_sequence: null },
             usage: { input_tokens: answer.finalInput, output_tokens: answer.finalOutput },
           }),
         );
