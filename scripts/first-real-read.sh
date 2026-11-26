@@ -6,6 +6,7 @@
 # It takes several minutes: run it with no two-minute command limit, or the reads are stopped part way.
 #   sh scripts/first-real-read.sh        all three
 #   sh scripts/first-real-read.sh 3      only the third, so the first two are not paid for again
+#   CAP=0.60 sh scripts/first-real-read.sh 3   the same, with a cap the owner approved for this one run
 cd "$(dirname "$0")/.." || exit 1
 [ -n "$ANTHROPIC_API_KEY" ] || grep -q '^ANTHROPIC_API_KEY=.' .env 2>/dev/null || { echo "No key: set ANTHROPIC_API_KEY or put it in .env."; exit 2; }
 data=$(mktemp -d)
@@ -18,7 +19,7 @@ for step in "1-price-list-brindlewick.pdf 0.70" "4-price-list-brindlewick-novemb
   [ -z "$only" ] || [ "$only" = "$n" ] || continue
   set -- $step
   READER_MODE=record READER_RECORDINGS=eval/recordings READER_DATA="$data" READER_MODEL=claude-opus-5-5 \
-    READER_MAX_USD_PER_READ="$2" READER_MAX_RETRIES=0 READER_STUCK_MS=120000 READER_FIX_MINUTES_MOST=5 \
+    READER_MAX_USD_PER_READ="${CAP:-$2}" READER_MAX_RETRIES=0 READER_STUCK_MS=120000 READER_FIX_MINUTES_MOST=5 \
     nice -n 10 node bin/reader.mjs read "examples/files/$1" --schema price_list --log docs/runs || { status=$?; echo "Stopped at $1 (exit $status)."; break; }
 done
 READER_MODE=replay READER_RECORDINGS=eval/recordings READER_DATA="$data" node bin/reader.mjs runs

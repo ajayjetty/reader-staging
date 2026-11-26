@@ -19,6 +19,7 @@ Reader moves version by version (`VERSIONS.md`): finish a version and pass its g
 
 Only the owner can do these. Nothing here has been done or assumed.
 
+1. **One paid re-run of read 3 is approved (2026-11-25), at a $0.60 cap, once.** Run by the session that holds the key: `CAP=0.60 sh scripts/first-real-read.sh 3`. This session may not read the key. No further run without the owner's yes.
 1. **Approve any further paid read.** Reader's $2.00 test share is treated as used, so no paid call runs without the owner's yes. Free first step, with the key in the environment: `npm run reader -- read examples/files/2-stock-export-quorrin.xlsx --schema price_list --dry-run --count` measures the request with the vendor's counting call. Then `sh scripts/first-real-read.sh 3`, whose cap stays at $0.40. Task 011 and the full eval follow; the eval needs its own budget, and it is what closes D2, D4, D7, E2, E3, E4, F1, F7 and J3.
 2. **Task 012: read three of your own real files** on your machine and judge the results. No content of them enters the repository.
 3. **Walk part B of `MANUAL_TEST.md` by hand** once the key is in.
