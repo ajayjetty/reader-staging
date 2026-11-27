@@ -179,4 +179,4 @@ To ship a change: `sh scripts/ship.sh "message"`. It runs the type check, the li
 
 ## Rules for whoever continues
 
-Private repo only; publishing is the owner's yes. Made-up data only; no real names, addresses, phones or documents. No em dashes. No invented numbers: unmeasured means no figure. One job at a time on the laptop, `nice -n 10`, at most 2 test workers. Update this file, commit and push after every finished task.
+Commit and push after every step, so no work is ever lost (the owner's rule, 2026-11-27): `sh scripts/ship.sh "message"` runs every check, then commits and pushes. Private repo only; publishing is the owner's yes. Made-up data only; no real names, addresses, phones or documents. No em dashes. No invented numbers: unmeasured means no figure. One job at a time on the laptop, `nice -n 10`, at most 2 test workers. Update this file, commit and push after every finished task.
