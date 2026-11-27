@@ -19,7 +19,8 @@ Reader moves version by version (`VERSIONS.md`): finish a version and pass its g
 
 Only the owner can do these. Nothing here has been done or assumed.
 
-1. **One paid re-run of read 3 is approved (2026-11-25), at a $0.60 cap, once.** Run by the session that holds the key: `CAP=0.60 sh scripts/first-real-read.sh 3`. This session may not read the key. No further run without the owner's yes.
+1. **The broadest real-model test is ready for the desk to run** (budget raised to the $350 credits on 2026-11-27): `sh scripts/real-model-eval.sh`. All 51 golden documents, each read capped at $1.50, the run stopped once its estimate reaches $60, about an hour. The scorecard says what each case and the whole run cost. **Run it in the background, never under a two-minute limit.** Afterwards: review `eval/recordings`, `eval/scorecards/real-claude-opus-5-5.*` and the log in `docs/runs/` before committing them.
+2. **The owner's 15-minute hand test:** `HAND-TEST.md`, five cases, no key.
 1. **Approve any further paid read.** Reader's $2.00 test share is treated as used, so no paid call runs without the owner's yes. Free first step, with the key in the environment: `npm run reader -- read examples/files/2-stock-export-quorrin.xlsx --schema price_list --dry-run --count` measures the request with the vendor's counting call. Then `sh scripts/first-real-read.sh 3`, whose cap stays at $0.40. Task 011 and the full eval follow; the eval needs its own budget, and it is what closes D2, D4, D7, E2, E3, E4, F1, F7 and J3.
 2. **Task 012: read three of your own real files** on your machine and judge the results. No content of them enters the repository.
 3. **Walk part B of `MANUAL_TEST.md` by hand** once the key is in.
@@ -53,7 +54,8 @@ The security reviewer found nothing it could reproduce.
 | 2 | `4-price-list-brindlewick-november.pdf` | saved, 8 of 8 rows, kept parser, price change 0.18 to 0.19 flagged | 48,251 / 2,952 | $0.2520 |
 | 3, first two tries | `2-stock-export-quorrin.xlsx` | stopped part way; nothing stored | **not recorded** | **unknown** |
 | 3, third try | `2-stock-export-quorrin.xlsx` | ended by the cap, nothing saved; 202.1 s. The run log marks the usage as short: it is the least the call cost | at least 76,399 / 8,670 | at least $0.4790 |
-| | **Known total** | | at least 168,388 / 18,420 | **at least $1.0419, plus the two unrecorded tries. The vendor's usage page has the true figure** |
+| 3, fourth try (2026-11-26, $0.60 cap) | `2-stock-export-quorrin.xlsx` | **saved, 8 of 8 rows**; 69.2 s; the cache worked: 23,809 tokens read from it, 17,341 written | 10 in, 23,809 from cache, 17,341 to cache / 7,774 out | $0.2470 (cache reads and writes at their listed prices) |
+| | **Known total** | | | **at least $1.2889, plus the two unrecorded tries. The vendor's usage page has the true figure** |
 
 **Why read 3 cost so much.** The request itself is small: an 8,486 character instruction, a 7,995 byte workbook and 892 bytes of its text. The size comes from the vendor's sandbox loop, which re-reads the whole conversation at every step (up to 10 steps before a pause), and Reader sent no cache mark, so every step paid full input price (`cache_read` was 0 on every recorded run). The model's printed output was re-read at every later step too. How many steps read 3 took was not recorded.
 

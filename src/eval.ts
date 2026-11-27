@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, dirname, join, resolve } from "node:path";
 import type { Reader } from "./index";
 import { loadSchema, type Schema } from "./schema";
+import { addUsage, costSaid, estimateUsd, noUsage, type Usage } from "./model/prices";
 import { score, type AnswerKey, type Miss, type Score } from "./score";
 
 export type GoldenCase = {
@@ -34,6 +35,7 @@ export type CaseResult = {
   fallbackPages: number[];
   flags: number;
   score: Score | null;
+  /** What the model said it used for this case; none for a stand-in or a map. */ usage?: Usage;
   /** A refusal that was expected, or a read of a file that should have been refused. */ refusal:
     "expected" | "missed" | null;
 };
@@ -52,6 +54,7 @@ export type Scorecard = {
     refusalsExpected: number;
     refusalsMissed: number;
   };
+  /** Cases not read because the total spend reached the limit given. */ skipped?: string[];
 };
 
 /** The golden cases under a folder, in order of their ids. A folder with no case.json is not a case. */
@@ -93,10 +96,19 @@ export async function runEval(
   reader: Reader,
   cases: GoldenCase[],
   onCase?: (r: CaseResult) => void,
-  opts: { /** Read each case by its own column map, with no model. */ byMap?: boolean } = {},
+  opts: {
+    /** Read each case by its own column map, with no model. */ byMap?: boolean;
+    /** Stop before the next case once the estimated spend reaches this many US dollars. */ mostUsd?: number;
+  } = {},
 ): Promise<Scorecard> {
   const results: CaseResult[] = [];
+  const skipped: string[] = [];
+  let spentUsd = 0;
   for (const c of cases) {
+    if (opts.mostUsd != null && spentUsd >= opts.mostUsd) {
+      skipped.push(c.id);
+      continue;
+    }
     // Each case is read under its own name (many golden files are called "document"), so no case is taken for a second file of another's name.
     const r = await reader.read({
       file: { name: `${c.id}-${basename(c.file)}`, bytes: readFileSync(c.file) },
@@ -119,7 +131,9 @@ export async function runEval(
       // A file that should be refused and was read anyway is scored against an empty key: everything it stored is invented.
       score: c.key.refused && !saved ? null : score(c.schema, c.key, saved ? rows : []),
       refusal: c.key.refused ? (saved ? "missed" : "expected") : null,
+      ...(r.usage.calls ? { usage: r.usage } : {}),
     };
+    spentUsd += r.usage.calls ? (estimateUsd(r.usage) ?? 0) : 0;
     results.push(res);
     onCase?.(res);
   }
@@ -127,6 +141,7 @@ export async function runEval(
   return {
     model: opts.byMap ? "column map (no model)" : reader.model,
     cases: results,
+    ...(skipped.length ? { skipped } : {}),
     totals: {
       cases: results.length,
       read: results.filter((r) => r.status === "saved").length,
@@ -143,6 +158,22 @@ export async function runEval(
 }
 
 const miss = (m: Miss) => `${m.outcome}: ${m.row} ${m.field}`;
+
+/** What the model used over the whole card, when a model was called; nothing for a stand-in or a map, so their cards stay as they were. Pure. */
+function modelUse(card: Scorecard): string[] {
+  const used = card.cases.flatMap((c) => (c.usage ? [c.usage] : []));
+  const lines: string[] = [];
+  if (used.length) {
+    const total = used.reduce((a, u) => addUsage(a, u), noUsage(used[0].model));
+    lines.push(`**Model use, all cases:** ${costSaid(total)}.`, "");
+  }
+  if (card.skipped?.length)
+    lines.push(
+      `**Not read: ${card.skipped.length} case${card.skipped.length === 1 ? "" : "s"}**, because the spending limit for the run was reached: ${card.skipped.join(", ")}.`,
+      "",
+    );
+  return lines;
+}
 
 /** The scorecard as Markdown. It carries no date and no timing (those are on each run), so the same reads give the same file. Pure. */
 export function scorecardMarkdown(card: Scorecard): string {
@@ -165,6 +196,7 @@ export function scorecardMarkdown(card: Scorecard): string {
           "",
         ]
       : []),
+    ...modelUse(card),
     `| | |`,
     `|---|---|`,
     `| Values checked | ${checked} |`,

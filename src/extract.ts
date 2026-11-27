@@ -78,6 +78,7 @@ export type Model = {
   name: string;
   sandbox: SandboxCall;
   page: PageCall;
+  /** What the first step is called, when it is not the model writing a parser (a column map). */ firstStep?: string;
   /** The vendor's own count of a request's tokens, where it has one. */ count?: (a: {
     instruction: string;
     texts: string[];
@@ -287,7 +288,7 @@ export async function extract(a: {
   onStep: (s: string) => void;
 }): Promise<Extracted> {
   const { hit, sandboxName, instruction, extra } = planExtract(a);
-  a.onStep(hit ? "Running the parser kept for this layout" : "Writing a parser for this layout");
+  a.onStep(a.model.firstStep ?? (hit ? "Running the parser kept for this layout" : "Writing a parser for this layout"));
   const got = await a.model.sandbox({
     instruction,
     file: { name: a.fileName, sandboxName, bytes: a.bytes },

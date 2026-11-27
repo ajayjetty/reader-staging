@@ -486,6 +486,7 @@ const MAP_MODEL_NAME = "column map (no model)";
 export function mapModel(map: ColumnMap): Model {
   return {
     name: MAP_MODEL_NAME,
+    firstStep: "Reading by the column map (no model)",
     async sandbox({ schema, pages, file }) {
       const t0 = Date.now();
       const got = readByMap(schema, parseMap(map, schema), pages, file.name);

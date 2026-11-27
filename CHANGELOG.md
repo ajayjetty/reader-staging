@@ -19,6 +19,8 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Fixed
 
+- A read by column map said `Writing a parser for this layout`. It now says `Reading by the column map (no model)`.
+
 - Page reads were not limited to what was left of the spending cap, a cut-off page answer did not count toward it, and a call the cap could not pay for was still sent. All three now count.
 - A value a person chose from one file kept showing after that file was forgotten or erased. The choice now lapses with the file.
 - A read held for review reported a cost of nothing to its caller.
@@ -42,6 +44,9 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 - A very small file was refused as empty.
 
 ### Added
+
+- `HAND-TEST.md`: five cases a person can run in about 15 minutes, each with its exact expected result.
+- `scripts/real-model-eval.sh` and `reader eval --most-usd <n>`: the golden set read by the real model, with each case's cost on the scorecard and a stop once a total is reached.
 
 - `reader read --dry-run --count` measures a request's tokens with the vendor's free counting call (needs a key).
 

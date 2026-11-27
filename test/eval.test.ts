@@ -305,3 +305,26 @@ test("the heading row is a second key: a parser kept for a table is found again 
     [4, 8, 30],
   );
 });
+
+test("the eval says what each case cost and stops before the next case once a spending limit is reached", async () => {
+  const cases = loadGolden(join(import.meta.dirname, "..", "eval", "golden"))
+    .filter((c) => c.id.startsWith("ex-0"))
+    .slice(0, 3);
+  const paid = {
+    name: "claude-opus-5-5",
+    sandbox: async () => ({ files: [], callMs: 1, usage: { calls: 1, inputTokens: 10_000, outputTokens: 5_000 } }),
+    page: async () => "",
+  };
+  const reader = await openReader({ dataDir: tmp(), model: paid });
+  // Each case costs about $0.14 here; a $0.20 limit reads two and leaves the third.
+  const card = await runEval(reader, cases, undefined, { mostUsd: 0.2 });
+  reader.close();
+  assert.equal(card.cases.length, 2);
+  assert.deepEqual(card.skipped, [cases[2].id]);
+  const text = scorecardMarkdown(card);
+  assert.match(text, /\*\*Model use, all cases:\*\* 20,000 tokens in, 10,000 out, 2 calls; about \$0\.28/);
+  assert.match(
+    text,
+    new RegExp(`Not read: 1 case\\*\\*, because the spending limit for the run was reached: ${cases[2].id}`),
+  );
+});
