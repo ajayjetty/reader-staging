@@ -22,7 +22,7 @@ _Click any value to see where it came from. Made-up data, from the demo, read by
 
 **For startups.** A file-import step you do not have to design: your users' files become your rows, and when a customer asks "where did this number come from" you have the printed words, the page and the file. You bring your own model key and pay the model vendor directly.
 
-**For enterprises.** It runs on your own machine or server and keeps its data on local disk. Read the limits first: there are no user accounts, no access control and no audit of who read what; the files you read are sent to the model vendor; it has been run on one laptop and in CI, on made-up files, not at volume. It is a building block to put behind your own controls, not a finished system.
+**For enterprises.** It runs on your own machine or server and keeps its data on local disk. Read the limits first: there are no user accounts, no access control and no audit of who read what; the files you read are sent to the model vendor; it has been run on one laptop and, until 2026-11-30, on a hosted Linux machine, on made-up files, not at volume. It is a building block to put behind your own controls, not a finished system.
 
 ## Try it in one command
 
@@ -42,7 +42,7 @@ sh setup.sh
 
 That installs, makes a `.env` file for your key (left empty), and reads four example files with the stand-in model. Every company, item and figure in the example files is made up.
 
-Checked from a clean clone on macOS with Node 22.20 on 2026-11-23, and on Linux (`node:22`) by CI on every push.
+Checked from a clean clone on macOS with Node 22.20 on 2026-11-23, and on Linux (`node:22`) by the hosted checks used until 2026-11-30.
 
 ## What you will see
 

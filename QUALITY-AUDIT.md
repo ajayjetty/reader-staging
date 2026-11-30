@@ -31,7 +31,7 @@ Not a level 2 gap, but a limit to read: there are no accounts, so the web screen
 | B1 Strict types | Pass | `tsc --noEmit` exits 0 with `strict` and three more flags |
 | B3 Typed stored values | Pass | The rows tables are typed by the schema. `reading_values` now holds every reading's value in a column of its type (text, number, yes/no) with unit, basis, words, page and cell, filled on save and on opening an older store; the whole record stays beside it as JSON. Tested |
 | B5 Nothing fails quietly | Pass | No empty catch. 33 catches listed with what each does; 4 are quiet, each with its reason. Two real quiet failures were found and fixed while listing (an unsaid text encoding; a cut-off model message taken as whole) |
-| C2 Green on main | Pass | CI green on Linux at this commit |
+| C2 Green on main | Pass, on this machine only | `sh scripts/local-check.sh` from a clean clone. The standard asks for a CI link; hosted CI is off by the owner's rule, so there is none, and Linux is no longer run |
 | F3 Unlisted tool cannot run | Does not apply | Reader runs no tool on a model's request. The one tool, code execution, runs in the vendor's sandbox; nothing the model writes is run on this machine |
 | F4 Nothing leaves without a yes | Does not apply, with one thing to know | Reader sends no email, text, post or payment. It does send a file's text to the model vendor, and only when the user runs a read with a key set. `reader read --dry-run` shows what would be sent, with no call |
 | F5 No double send | Does not apply | Nothing is sent to a person |
@@ -96,7 +96,7 @@ Not a level 2 gap, but a limit to read: there are no accounts, so the web screen
 | Check | Verdict | What was found |
 |---|---|---|
 | A8 Reviewable files | Partly | `src/store.ts` was 1,373 lines and is 733 since it was split (`src/store/save.ts` 384, `src/store/corrections.ts` 328, `src/store/forget.ts` 68); next are `cli.ts` and `mapread.ts`, about 600 and 520. One function, `projection`, is about 240 lines |
-| I8 Dependencies kept current, actions pinned | Partly | The workflow uses no action. The image is named by tag. No update tool is configured |
+| I8 Dependencies kept current, actions pinned | Partly | There is no workflow. No update tool is configured |
 
 ## What was fixed because of this audit
 

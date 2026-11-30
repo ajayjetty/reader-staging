@@ -4,7 +4,7 @@ One entry per check of `QUALITY.md` (the OpenJetty standard) that Reader claims 
 
 All commands were run on 2026-11-21 at commit `e4e748f` unless an entry says otherwise, on macOS with Node 22.20, and by CI on Linux (`node:22`). CI runs `npm run ci`, which is: type check, linter, format check, the four rule checks, the tests, and the check that every ticked task has its proof.
 
-CI runs: https://github.com/ajayjetty/reader-staging/actions (private). The run for `e4e748f`, green: https://github.com/ajayjetty/reader-staging/actions/runs/44955453136
+**Since 2026-11-30 there is no hosted CI, by the owner's rule.** Where an entry below says "runs in CI", read `sh scripts/local-check.sh`, which runs the same checks from a clean clone on this machine.
 
 ## Level 1
 

@@ -62,7 +62,7 @@ A model is two functions (`sandbox` and `page`), defined as the type `Model` in 
 | Every README bullet has a proof | `scripts/check-claims.mjs` and `quality/CLAIMS.md` |
 | Every ticked task has a proof | `scripts/evidence.mjs` |
 
-`npm run ci` runs them all with the type check, the linter and the tests. `.github/workflows/ci.yml` runs that on every push.
+`npm run ci` runs them all with the type check, the linter and the tests. `sh scripts/local-check.sh` runs that from a clean clone, with the advisories and the quick start. There is no hosted CI.
 
 ## Measuring a reader
 

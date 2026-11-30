@@ -62,7 +62,7 @@ What this file does not do: a named test proves what its assertions check, which
 | reader is an open-source tool from openjetty, un | file | `LICENSE` ; `src/index.ts` ; `src/cli.ts` ; `src/web/server.ts` |
 | status: first cut, version 0.1.0. sheets, csvs a | limit |  |
 | you need node 22.13 or newer and git. no key is ne | file | `setup.sh` |
-| that installs, makes a .env file for your key (l | file | `setup.sh` ; `.github/workflows/ci.yml` |
+| that installs, makes a .env file for your key (l | file | `setup.sh` ; `scripts/local-check.sh` |
 | the four example files are different layouts of | file | `examples/make.ts` |
 | five more files in the same folder are the hard | test | `test/hardcases.test.ts`: "a scan (a PDF with no text layer) is refused" ; `test/hardcases.test.ts`: "a half-scanned PDF" ; `test/hardcases.test.ts`: "merged headings" ; `test/hardcases.test.ts`: "an old Excel file" |
 | the four demo files are read against one schema, | test | `test/pipeline.test.ts`: "the four example files, read with the stand-in model" |
@@ -108,7 +108,7 @@ What this file does not do: a named test proves what its assertions check, which
 | !the web screen showing one stored price | file | `docs/images/where-a-value-came-from.jpg` |
 | _click any value to see where it came from | test | `test/pdfboxes.test.ts`: "a value's box is settled by its row's key" ; `test/web.test.ts`: "the web screen: this machine only" |
 | contents: quickstart | file | `README.md` |
-| checked from a clean clone on macos | file | `setup.sh` ; `.github/workflows/ci.yml` |
+| checked from a clean clone on macos | file | `setup.sh` ; `scripts/local-check.sh` |
 | every setting is an environment variable | file | `.env.example` ; `src/settings.ts` ; `scripts/check-settings.mjs` |
 | the map of the code is in architecture.md | file | `ARCHITECTURE.md` |
 | reader moves one version at a time | file | `VERSIONS.md` ; `scripts/versions.mjs` |

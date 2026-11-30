@@ -24,7 +24,7 @@ Done on `work/next`: 016, 017 (V1); 031 to 034; 099, 127, 130; 120 partly.
 | 124: migrations | "Reversible" conflicts with the rule that a store is only ever added to | a ruling on which wins |
 | 120, rest: several files at a time | Reads are one at a time by design today | a design choice |
 | 059 to 062, 123, 134: OCR, Docling, Postgres, container | Scans, hard tables, volume | a yes to downloads |
-| 133: Windows in CI | Never run on Windows | a yes: uses more of the private repo's CI minutes |
+| 133: Windows | Never run on Windows | a Windows machine (no hosted CI, by rule) |
 | 035, 036: old `.xls` | The registry's reader has two high advisories | the owner's decision |
 | 046: large files in bounded memory | Memory grows with the file | nothing; large and risky, so proposed before starting |
 | 083, 084, 136 | Screen reader pass, timed check, operations guide | a person |
@@ -184,7 +184,7 @@ See `KNOWN_ISSUES.md` for the full list.
 The code is held to `~/Desktop/Claude Projects/OpenJetty-plan/QUALITY.md`. Read `QUALITY-AUDIT.md` first: every check, its verdict, worst first. `quality/EVIDENCE.md` has the proof for each pass (command and output, or CI link). `quality/LIMITS.md` lists every limit in the code.
 
 - Level 1: 16 pass, 3 do not apply. Level 2: 23 pass, 7 do not apply, 13 wait on the owner's list. Not level 2.
-- CI: `.github/workflows/ci.yml` runs `npm run ci` on every push (type check, linter, format, six rule checks, tests, evidence).
+- **No GitHub Actions, on any project (the owner's permanent rule, 2026-11-30): trigger no workflow, add no workflow file, never turn Actions on, never wait for or cite CI.** The workflow file is removed. The same checks run on the laptop: `sh scripts/local-check.sh` (a clean clone, `npm ci`, `npm run ci`, `npm audit`, the quick start), one heavy job at a time, at most 3 cores, nice 19, 4 GB. Report the command and its result. `scripts/ship.sh` runs the checks before every commit.
 - Six rule checks (`npm run rules`). Four have a reviewed list a person must update when the code changes: `check-boundaries` (who may import what), `check-no-word-decisions` (`quality/word-decisions.json`), `check-reviewed` (every catch and delete, `quality/reviewed.json`), `check-claims` (every README bullet, `quality/CLAIMS.md`). Two compare files: `check-settings` (`.env.example` against `src/settings.ts`), `check-paths` (paths named in `ARCHITECTURE.md` and the like exist).
 - Next quality work: none in V1 without the owner.
 - Tick a task only with its evidence (`EVIDENCE.md`, made by the ship script; a ticked task with none fails the ship).
