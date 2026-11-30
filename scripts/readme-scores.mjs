@@ -14,6 +14,10 @@ const SAID = {
     "Sheets, CSVs and text tables, by a column map. **No model.** Maps made by the generator: the best case",
   "stand-in": "**Not a score of anything:** the stand-in is code that knows these files. It shows the eval runs",
 };
+SAID["real-claude-opus-5-5"] =
+  "**The real model, paid run of 2026-11-30**, as first measured, by the scorer of that day. 25 of 51 documents not read. [Every fault traced](docs/GOLDEN-RUN-2026-11-30.md)";
+SAID["replay-already-seen"] =
+  "**Already seen, not a score:** the same answers replayed after fixes made from looking at them";
 const rows = readdirSync(CARDS)
   .filter((f) => f.endsWith(".json"))
   .sort()

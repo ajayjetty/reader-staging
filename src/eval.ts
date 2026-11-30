@@ -54,6 +54,10 @@ export type Scorecard = {
     refusalsExpected: number;
     refusalsMissed: number;
   };
+  /** Rows matched by all but one key field, and the totals when rows are matched by the whole key only. */ paired?: {
+    rows: number;
+    strict: { right: number; keptRaw: number; wrong: number; missed: number; invented: number };
+  };
   /** Cases not read because the total spend reached the limit given. */ skipped?: string[];
 };
 
@@ -141,6 +145,20 @@ export async function runEval(
   return {
     model: opts.byMap ? "column map (no model)" : reader.model,
     cases: results,
+    ...(results.some((r) => r.score?.rowsPaired.length)
+      ? {
+          paired: {
+            rows: sum((s) => s.rowsPaired.length),
+            strict: {
+              right: sum((s) => s.strict.right),
+              keptRaw: sum((s) => s.strict.keptRaw),
+              wrong: sum((s) => s.strict.wrong),
+              missed: sum((s) => s.strict.missed),
+              invented: sum((s) => s.strict.invented),
+            },
+          },
+        }
+      : {}),
     ...(skipped.length ? { skipped } : {}),
     totals: {
       cases: results.length,
@@ -165,7 +183,10 @@ function modelUse(card: Scorecard): string[] {
   const lines: string[] = [];
   if (used.length) {
     const total = used.reduce((a, u) => addUsage(a, u), noUsage(used[0].model));
-    lines.push(`**Model use, all cases:** ${costSaid(total)}.`, "");
+    lines.push(
+      `${card.model.startsWith("replay") ? "**Recorded use (no call was made for this card):**" : "**Model use, all cases:**"} ${costSaid(total)}.`,
+      "",
+    );
   }
   if (card.skipped?.length)
     lines.push(
@@ -197,6 +218,18 @@ export function scorecardMarkdown(card: Scorecard): string {
         ]
       : []),
     ...modelUse(card),
+    ...(card.paired
+      ? [
+          `**${card.paired.rows} rows** were matched to the key by everything but one key field, which is counted wrong. Matched by the whole key only, the same reads count: right ${card.paired.strict.right}, kept raw ${card.paired.strict.keptRaw}, wrong ${card.paired.strict.wrong}, missed ${card.paired.strict.missed}, invented ${card.paired.strict.invented}.`,
+          "",
+        ]
+      : []),
+    ...(card.model.startsWith("replay")
+      ? [
+          "**Already seen.** The answers were recorded in an earlier run, and the code and the schemas were changed after looking at them. This is not a fresh score and must not be quoted as one.",
+          "",
+        ]
+      : []),
     `| | |`,
     `|---|---|`,
     `| Values checked | ${checked} |`,

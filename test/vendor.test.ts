@@ -254,7 +254,7 @@ test("a process killed outright: the next open of the store marks its run failed
 
 test("tasks 008, 009 and 010: the real model's recorded answers for two made-up price lists replay to the right rows, with no call", async () => {
   const files = join(ROOT, "examples", "files");
-  const reader = await openReader({ dataDir: tmp(), model: replayModel(join(ROOT, "eval", "recordings")) });
+  const reader = await openReader({ dataDir: tmp(), model: replayModel(join(ROOT, "eval", "recordings-first")) });
   const schema = loadSchema("price_list");
   const first = await reader.read({ file: join(files, "1-price-list-brindlewick.pdf"), schema });
   const second = await reader.read({ file: join(files, "4-price-list-brindlewick-november.pdf"), schema });
@@ -424,7 +424,7 @@ test("tasks 016 and 017: the figures written up are what replaying the recorded 
   const cases = loadGolden(join(ROOT, "eval", "golden")).filter((c) =>
     ["ex-01", "ex-02", "ex-04"].some((id) => c.id.startsWith(id)),
   );
-  const reader = await openReader({ dataDir: tmp(), model: replayModel(join(ROOT, "eval", "recordings")) });
+  const reader = await openReader({ dataDir: tmp(), model: replayModel(join(ROOT, "eval", "recordings-first")) });
   const t = (await runEval(reader, cases)).totals;
   reader.close();
   assert.deepEqual([t.read, t.right, t.keptRaw, t.wrong, t.missed, t.invented], [3, 213, 3, 0, 0, 0]);

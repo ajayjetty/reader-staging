@@ -55,6 +55,11 @@ export function endedShort(stopReason: string | null, tokensMost: number): { sai
   return { said: `the model's message ended early (the vendor's reason: ${stopReason})`, refused: false };
 }
 
+const LOST = "the connection to the model was lost before it finished";
+/** A stream that broke: an error of the connection's, not an answer of the vendor's (those carry a status). */
+const lostConnection = (e: unknown): boolean =>
+  !(e instanceof ModelError) && !(e instanceof Anthropic.APIError && e.status !== undefined) && e instanceof Error;
+
 /**
  * The real model. `transport` is for tests only: a stand-in for the network, so that this file's own behaviour (what it
  * sends, how it ends a stuck call) can be exercised with no key and no call. The vendor's client is still the real one.
@@ -154,6 +159,7 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
         const written: string[] = [];
         let usage = noUsage(modelId());
         let spent = false;
+        let drops = 0;
         // What the call in progress has reported so far, so that a call that fails is not recorded as having cost nothing.
         let liveIn = 0,
           liveOut = 0;
@@ -273,7 +279,26 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
               sinceRun = "";
               cap.onResult(ids);
             });
-            const message = await watched(stream.finalMessage());
+            let message: Anthropic.Beta.BetaMessage;
+            try {
+              message = await watched(stream.finalMessage());
+            } catch (e) {
+              // A connection lost part way: not the vendor's answer, not the cap, not the stuck watch. It is tried again, within
+              // the retries set and the cap, and said; what it had used is counted.
+              if (spent || stuck || cap.hit || ctl.signal.aborted || !lostConnection(e)) throw e;
+              usage = addUsage(usage, {
+                calls: 1,
+                inputTokens: Math.max(liveIn, Math.ceil(billedInput || firstInput)),
+                outputTokens: Math.max(liveOut, Math.ceil(writtenChars / 3)),
+                complete: false,
+              });
+              liveIn = liveOut = firstInput = billedInput = writtenChars = resultChars = 0;
+              if (drops >= maxRetries()) throw new ModelError({ said: LOST, tryAgain: true }, e, usage);
+              drops++;
+              notes.push(`${LOST}; it was tried again (${drops} of ${maxRetries()})`);
+              alive();
+              continue;
+            }
             usage = addUsage(usage, used(message));
             liveIn = liveOut = 0;
             nextInput = firstInput + (writtenChars + resultChars) / 3;
@@ -297,6 +322,7 @@ export function anthropicModel(transport?: { fetch: typeof fetch; apiKey: string
             messages.push({ role: "assistant", content: message.content as Anthropic.Beta.BetaContentBlockParam[] });
           }
         } catch (e) {
+          if (e instanceof ModelError) throw e;
           // The call was ended before it reported its use: what is on file is what the stream had said, marked as short.
           usage = addUsage(usage, {
             calls: 1,

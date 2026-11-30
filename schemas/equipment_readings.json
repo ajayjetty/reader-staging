@@ -8,7 +8,8 @@
     {
       "name": "measure",
       "type": "text",
-      "description": "What was measured, as printed (discharge pressure, motor power)."
+      "verbatim": true,
+      "description": "What was measured, exactly as printed, its unit words included."
     },
     { "name": "read_on", "type": "date" },
     { "name": "reading", "type": "number", "description": "The figure, with the unit it is printed in." },

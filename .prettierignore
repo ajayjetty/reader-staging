@@ -8,3 +8,7 @@ docs/examples/*/files
 docs/examples/*/out
 out
 *.md
+# Recorded answers are evidence: kept as they were written.
+eval/recordings
+eval/recordings-first
+eval/scorecards/*.json

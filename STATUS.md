@@ -7,6 +7,10 @@ Updated 2026-11-21. This file is kept current after every finished task, so that
 - **`main` is the hand-test build and stays still** (tag `hand-test-2026-11-29`, `HAND-TEST.md`).
 - **New work is on the branch `work/next`**, pushed to the private repo after every step. `scripts/ship.sh` pushes whichever branch it is on.
 
+## The paid golden run (2026-11-30), traced
+
+`docs/GOLDEN-RUN-2026-11-30.md`. As measured: 909 right, 3 wrong, 329 missed, 213 invented on 26 of 51 documents; about $4.04, short. 209 of the missed and 207 of the invented came from one shortened key field, 120 missed from three lost connections, 6 invented are real. 76 of the "right" were credit for rows never read. Fixed, each with a test that failed first. **Replay after the fixes: 1,075 right, 6 kept raw, 11 wrong, 0 missed, 6 invented on 23 documents. ALREADY SEEN: not a score.** Expected cost of re-runs (none run): the three lost $0.57; the five that need a fresh answer $0.95; the 25 unread $4.73; everything $9.27. `STATUS.md` spend before this run was at least $1.2889.
+
 ## Proposed next (2026-11-29), for the desk and the owner
 
 **V1's gate still waits on the owner** (list below). V2 and V3 work since 2026-11-29 is on `work/next` by the desk's order, and its ticks are marked early and do not count.

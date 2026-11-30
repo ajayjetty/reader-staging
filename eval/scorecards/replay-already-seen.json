@@ -1,0 +1,1063 @@
+{
+ "model": "replay of recorded answers",
+ "cases": [
+  {
+   "id": "eq-01",
+   "layout": "inspection-table",
+   "schema": "equipment_readings",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished eq-01-document.pdf: 6 rows read, 6 kept; rows_equipment_readings now holds 6 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 54,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 54,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 4443,
+    "cacheReadTokens": 20303,
+    "cacheWriteTokens": 10069,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-02",
+   "layout": "inspection-sheet-by-location",
+   "schema": "equipment_readings",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished eq-02-document.xlsx: 6 rows read, 6 kept; rows_equipment_readings now holds 12 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 54,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 54,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 14,
+    "outputTokens": 7047,
+    "cacheReadTokens": 48740,
+    "cacheWriteTokens": 13845,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-04",
+   "layout": "inspection-csv",
+   "schema": "equipment_readings",
+   "file": "document.csv",
+   "status": "saved",
+   "said": "Finished eq-04-document.csv: 6 rows read, 6 kept; rows_equipment_readings now holds 18 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 54,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 54,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 5744,
+    "cacheReadTokens": 35531,
+    "cacheWriteTokens": 12701,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-06",
+   "layout": "inspection-two-pages",
+   "schema": "equipment_readings",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished eq-06-document.pdf: 10 rows read, 10 kept; rows_equipment_readings now holds 28 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 80,
+    "keptRaw": 0,
+    "wrong": 10,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 10,
+    "rowsRead": 10,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-08-15",
+      "field": "measure",
+      "outcome": "wrong",
+      "expected": "Discharge pressure (bar)",
+      "got": "Discharge pressure",
+      "raw": "Discharge pressure"
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-08-15",
+      "field": "measure",
+      "outcome": "wrong",
+      "expected": "Seat leakage (ml/min)",
+      "got": "Seat leakage",
+      "raw": "Seat leakage"
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-08-15",
+      "field": "measure",
+      "outcome": "wrong",
+      "expected": "Outlet temperature (C)",
+      "got": "Outlet temperature",
+      "raw": "Outlet temperature"
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-08-15",
+      "field": "measure",
+      "outcome": "wrong",
+      "expected": "Pressure drop (kPa)",
+      "got": "Pressure drop",
+      "raw": "Pressure drop"
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-08-15",
+      "field": "measure",
+      "outcome": "wrong",
+      "expected": "Vibration (mm/s)",
+      "got": "Vibration",
+      "raw": "Vibration"
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-08-15",
+      "field": "measure",
+      "outcome": "wrong",
+      "expected": "Level (%)",
+      "got": "Level",
+      "raw": "Level"
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-08-15",
+      "field": "measure",
+      "outcome": "wrong",
+      "expected": "Wall thickness (mm)",
+      "got": "Wall thickness",
+      "raw": "Wall thickness"
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-08-15",
+      "field": "measure",
+      "outcome": "wrong",
+      "expected": "Oil temperature (C)",
+      "got": "Oil temperature",
+      "raw": "Oil temperature"
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-08-15",
+      "field": "measure",
+      "outcome": "wrong",
+      "expected": "Discharge pressure (bar)",
+      "got": "Discharge pressure",
+      "raw": "Discharge pressure"
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-08-15",
+      "field": "measure",
+      "outcome": "wrong",
+      "expected": "Motor current (A)",
+      "got": "Motor current",
+      "raw": "Motor current"
+     }
+    ],
+    "rowsPaired": [
+     "p-102 + discharge pressure (bar) + 2026-08-15",
+     "v-220 + seat leakage (ml/min) + 2026-08-15",
+     "hx-07 + outlet temperature (c) + 2026-08-15",
+     "hx-07 + pressure drop (kpa) + 2026-08-15",
+     "fan-3 + vibration (mm/s) + 2026-08-15",
+     "tk-12 + level (%) + 2026-08-15",
+     "tk-12 + wall thickness (mm) + 2026-08-15",
+     "cmp-1 + oil temperature (c) + 2026-08-15",
+     "p-101 + discharge pressure (bar) + 2026-08-15",
+     "p-101 + motor current (a) + 2026-08-15"
+    ],
+    "strict": {
+     "right": 0,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 84,
+     "invented": 84
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 4678,
+    "cacheReadTokens": 11111,
+    "cacheWriteTokens": 11023,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-07",
+   "layout": "inspection-sheet-notes",
+   "schema": "equipment_readings",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished eq-07-document.xlsx: 6 rows read, 6 kept; rows_equipment_readings now holds 34 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 54,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 54,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 7421,
+    "cacheReadTokens": 41162,
+    "cacheWriteTokens": 15536,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-09",
+   "layout": "inspection-limits-as-words",
+   "schema": "equipment_readings",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished eq-09-document.pdf: 6 rows read, 6 kept; rows_equipment_readings now holds 40 rows. The parser kept for this layout was used.",
+   "cacheHit": true,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 52,
+    "keptRaw": 2,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 52,
+     "keptRaw": 2,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 14,
+    "outputTokens": 7163,
+    "cacheReadTokens": 43711,
+    "cacheWriteTokens": 15681,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-10",
+   "layout": "inspection-no-headings",
+   "schema": "equipment_readings",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished eq-10-document.xlsx: 6 rows read, 6 kept; rows_equipment_readings now holds 46 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 54,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 54,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 6626,
+    "cacheReadTokens": 12333,
+    "cacheWriteTokens": 13295,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-01",
+   "layout": "pdf-price-list",
+   "schema": "price_list",
+   "file": "1-price-list-brindlewick.pdf",
+   "status": "saved",
+   "said": "Finished ex-01-1-price-list-brindlewick.pdf: 11 rows read, 11 kept; rows_price_list now holds 11 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 86,
+    "keptRaw": 2,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 11,
+    "rowsRead": 11,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 86,
+     "keptRaw": 2,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 4946,
+    "cacheReadTokens": 11522,
+    "cacheWriteTokens": 11415,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-02",
+   "layout": "messy-stock-sheet",
+   "schema": "price_list",
+   "file": "2-stock-export-quorrin.xlsx",
+   "status": "saved",
+   "said": "Finished ex-02-2-stock-export-quorrin.xlsx: 8 rows read, 8 kept; rows_price_list now holds 18 rows. 5 values disagree with another reading (0 inside this file, 5 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 63,
+    "keptRaw": 1,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 8,
+    "rowsRead": 8,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 63,
+     "keptRaw": 1,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 7710,
+    "cacheReadTokens": 41347,
+    "cacheWriteTokens": 18435,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-03",
+   "layout": "two-source-survey",
+   "schema": "price_list",
+   "file": "3-price-survey.pdf",
+   "status": "saved",
+   "said": "Finished ex-03-3-price-survey.pdf: 6 rows read, 4 kept; rows_price_list now holds 18 rows. 6 values disagree with another reading (2 inside this file, 4 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 8,
+   "score": {
+    "right": 41,
+    "keptRaw": 0,
+    "wrong": 1,
+    "missed": 0,
+    "invented": 6,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [
+     {
+      "row": "bw-1001",
+      "field": "category",
+      "outcome": "invented",
+      "expected": null,
+      "got": "fastener",
+      "raw": "bolt"
+     },
+     {
+      "row": "bw-1003",
+      "field": "category",
+      "outcome": "invented",
+      "expected": null,
+      "got": "fastener",
+      "raw": "bolt"
+     },
+     {
+      "row": "bw-1003",
+      "field": "category",
+      "outcome": "invented",
+      "expected": null,
+      "got": "fastener",
+      "raw": "bolt"
+     },
+     {
+      "row": "bw-2001",
+      "field": "category",
+      "outcome": "invented",
+      "expected": null,
+      "got": "fitting",
+      "raw": "elbow"
+     },
+     {
+      "row": "bw-2001",
+      "field": "category",
+      "outcome": "invented",
+      "expected": null,
+      "got": "fitting",
+      "raw": "elbow"
+     },
+     {
+      "row": "bw-1005",
+      "field": "description",
+      "outcome": "wrong",
+      "expected": "Lock nut M8, nylon insert",
+      "got": "lock nut (M8, nylon insert)",
+      "raw": "lock nut (M8, nylon insert)"
+     },
+     {
+      "row": "bw-1005",
+      "field": "category",
+      "outcome": "invented",
+      "expected": null,
+      "got": "fastener",
+      "raw": "nut"
+     }
+    ],
+    "rowsPaired": [],
+    "strict": {
+     "right": 41,
+     "keptRaw": 0,
+     "wrong": 1,
+     "missed": 0,
+     "invented": 6
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 7286,
+    "cacheReadTokens": 23774,
+    "cacheWriteTokens": 13498,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-04",
+   "layout": "pdf-price-list",
+   "schema": "price_list",
+   "file": "4-price-list-brindlewick-november.pdf",
+   "status": "saved",
+   "said": "Finished ex-04-4-price-list-brindlewick-november.pdf: 8 rows read, 8 kept; rows_price_list now holds 24 rows. 2 values disagree with another reading (0 inside this file, 2 against other files); both are kept. The parser kept for this layout was used.",
+   "cacheHit": true,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 64,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 8,
+    "rowsRead": 8,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 64,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 2492,
+    "cacheReadTokens": 30200,
+    "cacheWriteTokens": 11233,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-05",
+   "layout": "scan",
+   "schema": "price_list",
+   "file": "5-scanned-price-list.pdf",
+   "status": "failed",
+   "said": "ex-05-5-scanned-price-list.pdf was not read: it has no text layer (a scan), and this tool has no OCR of its own. Run it through an OCR tool first. Nothing of it was stored.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": null,
+   "refusal": "expected"
+  },
+  {
+   "id": "ex-06",
+   "layout": "pdf-price-list",
+   "schema": "price_list",
+   "file": "6-half-scanned-price-list.pdf",
+   "status": "saved",
+   "said": "Finished ex-06-6-half-scanned-price-list.pdf: 2 rows read, 2 kept; rows_price_list now holds 26 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 16,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 2,
+    "rowsRead": 2,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 16,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 5472,
+    "cacheReadTokens": 23588,
+    "cacheWriteTokens": 11443,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-07",
+   "layout": "merged-heading-quote",
+   "schema": "price_list",
+   "file": "7-quote-merged-headers.xlsx",
+   "status": "saved",
+   "said": "Finished ex-07-7-quote-merged-headers.xlsx: 4 rows read, 4 kept; rows_price_list now holds 30 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 31,
+    "keptRaw": 1,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 31,
+     "keptRaw": 1,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 16,
+    "outputTokens": 8611,
+    "cacheReadTokens": 59156,
+    "cacheWriteTokens": 16970,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-08",
+   "layout": "plain-csv",
+   "schema": "price_list",
+   "file": "8-price-update.csv",
+   "status": "saved",
+   "said": "Finished ex-08-8-price-update.csv: 4 rows read, 4 kept; rows_price_list now holds 32 rows. 1 value disagrees with another reading (0 inside this file, 1 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 32,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 32,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 6160,
+    "cacheReadTokens": 23654,
+    "cacheWriteTokens": 12787,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-09",
+   "layout": "old-excel",
+   "schema": "price_list",
+   "file": "9-old-excel.xls",
+   "status": "failed",
+   "said": "ex-09-9-old-excel.xls was not read: \"ex-09-9-old-excel.xls\" is an older Excel file (.xls), which is not read. Open it and save it as .xlsx or .csv. Nothing of it was stored.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": null,
+   "refusal": "expected"
+  },
+  {
+   "id": "inv-01",
+   "layout": "invoice-classic",
+   "schema": "invoice_lines",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished inv-01-document.pdf: 4 rows read, 4 kept; rows_invoice_lines now holds 4 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 40,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 5146,
+    "cacheReadTokens": 10878,
+    "cacheWriteTokens": 10710,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-02",
+   "layout": "invoice-numbered-tax",
+   "schema": "invoice_lines",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished inv-02-document.pdf: 4 rows read, 4 kept; rows_invoice_lines now holds 8 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 40,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 4649,
+    "cacheReadTokens": 10898,
+    "cacheWriteTokens": 10370,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-03",
+   "layout": "invoice-blocks",
+   "schema": "invoice_lines",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished inv-03-document.pdf: 4 rows read, 4 kept; rows_invoice_lines now holds 12 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 40,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 4580,
+    "cacheReadTokens": 30386,
+    "cacheWriteTokens": 10519,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-04",
+   "layout": "invoice-sheet-totals",
+   "schema": "invoice_lines",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished inv-04-document.xlsx: 4 rows read, 4 kept; rows_invoice_lines now holds 16 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 40,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 16,
+    "outputTokens": 9298,
+    "cacheReadTokens": 49027,
+    "cacheWriteTokens": 16558,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-05",
+   "layout": "invoice-semicolon",
+   "schema": "invoice_lines",
+   "file": "document.csv",
+   "status": "saved",
+   "said": "Finished inv-05-document.csv: 4 rows read, 4 kept; rows_invoice_lines now holds 20 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 40,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 6598,
+    "cacheReadTokens": 35630,
+    "cacheWriteTokens": 13580,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-06",
+   "layout": "invoice-fixed-width",
+   "schema": "invoice_lines",
+   "file": "document.txt",
+   "status": "saved",
+   "said": "Finished inv-06-document.txt: 5 rows read, 5 kept; rows_invoice_lines now holds 25 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 50,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 5,
+    "rowsRead": 5,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 50,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 4577,
+    "cacheReadTokens": 11017,
+    "cacheWriteTokens": 10133,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-07",
+   "layout": "invoice-two-pages",
+   "schema": "invoice_lines",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished inv-07-document.pdf: 9 rows read, 9 kept; rows_invoice_lines now holds 34 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 90,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 9,
+    "rowsRead": 9,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 90,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "replay of recorded answers",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 4636,
+    "cacheReadTokens": 11159,
+    "cacheWriteTokens": 10489,
+    "complete": true
+   }
+  }
+ ],
+ "paired": {
+  "rows": 10,
+  "strict": {
+   "right": 995,
+   "keptRaw": 6,
+   "wrong": 1,
+   "missed": 84,
+   "invented": 90
+  }
+ },
+ "totals": {
+  "cases": 23,
+  "read": 21,
+  "failed": 0,
+  "right": 1075,
+  "keptRaw": 6,
+  "wrong": 11,
+  "missed": 0,
+  "invented": 6,
+  "refusalsExpected": 2,
+  "refusalsMissed": 0
+ }
+}

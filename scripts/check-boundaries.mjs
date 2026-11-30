@@ -54,7 +54,7 @@ const RULES = [
       f === "src/env.ts" ||
       (f === "src/index.ts" && /export \{ standInModel \}/.test(line)) ||
       (f === "src/read.ts" && /import \{ STANDIN_NAME \}/.test(line)) ||
-      (f === "src/cli.ts" && /import \{ standInModel \}/.test(line)) ||
+      (f === "src/cli.ts" && /import \{ (standInModel|replayModel) \}/.test(line)) ||
       (f === "src/doctor.ts" && /vendorQuestions\(\)/.test(line)),
   },
   {

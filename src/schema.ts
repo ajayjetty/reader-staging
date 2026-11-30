@@ -29,11 +29,14 @@ const FIELD = z
     unit: z.string().min(1).max(48).optional(),
     /** Other units a number may be stored in as stated, with no conversion (a price per each or per kilogram). */
     units: z.array(z.string().min(1).max(48)).optional(),
+    /** A text field whose value is its printed words, exactly: stored from "raw", however the model shortened it. For keys. */
+    verbatim: z.literal(true).optional(),
     /** An enum's values. */
     values: z.array(z.string().min(1)).min(1).optional(),
   })
   .strict()
   .refine((f) => f.type !== "enum" || !!f.values, { message: "an enum field needs its values" })
+  .refine((f) => !f.verbatim || f.type === "text", { message: "only a text field can be verbatim" })
   .refine((f) => (!f.unit && !f.units) || f.type === "number" || f.type === "integer", {
     message: "only a number carries a unit",
   });

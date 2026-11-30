@@ -6,6 +6,8 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Changed in a way you may notice
 
+- The starter schema `equipment_readings` stores `measure` exactly as printed, its unit words included. New reads may have a different key from rows read before.
+
 - `reader forget` now sets a file aside, and `reader unforget` brings it back. **Its data stays on disk until you use `--erase --yes`.**
 - A column map must name the words for yes and no; a map that does not is refused.
 - An export format that is not csv or json is refused.
@@ -18,6 +20,10 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 - `reader runs` prints each run's time and model use. `reader rows` names the fields it did not print.
 
 ### Fixed
+
+- A connection lost part way failed the read with the word "terminated". It is tried again within the retries set, and said.
+- The scorer gave credit for rows that were not read, and counted one shortened key as a whole row missed and invented.
+- Recording a file again wrote over the earlier paid answer.
 
 - Reading slowed as the store grew, because lookups made once per file searched whole tables. They use indexes now.
 
@@ -46,6 +52,8 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 - A very small file was refused as empty.
 
 ### Added
+
+- `"verbatim": true` on a text field stores its printed words exactly.
 
 - The web screen shows what changed between two dates. `GET /metrics` gives counts for a collector.
 

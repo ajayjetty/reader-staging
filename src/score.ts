@@ -44,6 +44,9 @@ export type Score = {
   rowsMissing: string[];
   rowsExtra: string[];
   misses: Miss[];
+  /** Rows matched to the key by everything but one key field, which is then counted wrong. */ rowsPaired: string[];
+  /** The same read counted with rows matched by their whole key only, as the scorer first did. */
+  strict: { right: number; keptRaw: number; wrong: number; missed: number; invented: number };
 };
 
 const same = (a: KeyValue, b: unknown): boolean => {
@@ -54,8 +57,42 @@ const same = (a: KeyValue, b: unknown): boolean => {
 };
 const printed = (k: KeyValue): k is { printed: string } => k !== null && typeof k === "object";
 
+/**
+ * ROWS MATCHED BY EVERYTHING BUT ONE KEY FIELD. One key field read a little differently is one wrong value; counting the row
+ * as missed and as invented counts it twenty times. A row is matched so only when exactly one key field differs, at least
+ * two and three quarters of its other stated values agree, and neither row could be matched with any other. Pure.
+ */
+function nearPairs(
+  schema: Schema,
+  wants: Array<Record<string, KeyValue>>,
+  got: Row[],
+): Map<Record<string, KeyValue>, Row> {
+  const fits = (w: Record<string, KeyValue>, r: Row) => {
+    const differ = schema.key.filter((k) => printed(w[k] ?? null) || !same(w[k] ?? null, r.cells[k]?.value ?? null));
+    if (differ.length !== 1 || w[differ[0]] == null || r.cells[differ[0]]?.value == null) return false;
+    const rest = schema.fields.filter((f) => !schema.key.some((k) => k === f.name) && w[f.name] != null);
+    const agree = rest.filter((f) => {
+      const x = w[f.name],
+        c = r.cells[f.name];
+      return printed(x) ? c?.value == null && same(x.printed, c?.raw) : same(x, c?.value ?? null);
+    }).length;
+    return agree >= 2 && agree >= rest.length * 0.75;
+  };
+  const out = new Map<Record<string, KeyValue>, Row>();
+  for (const w of wants) {
+    const c = got.filter((r) => fits(w, r));
+    if (c.length === 1 && wants.filter((x) => fits(x, c[0])).length === 1) out.set(w, c[0]);
+  }
+  return out;
+}
+
 export function score(schema: Schema, key: AnswerKey, rows: Row[]): Score {
-  const out: Score = {
+  const { right, keptRaw, wrong, missed, invented } = count(schema, key, rows, false);
+  return { ...count(schema, key, rows, true), strict: { right, keptRaw, wrong, missed, invented } };
+}
+
+function count(schema: Schema, key: AnswerKey, rows: Row[], near: boolean): Omit<Score, "strict"> {
+  const out: Omit<Score, "strict"> = {
     right: 0,
     keptRaw: 0,
     wrong: 0,
@@ -66,6 +103,7 @@ export function score(schema: Schema, key: AnswerKey, rows: Row[]): Score {
     rowsMissing: [],
     rowsExtra: [],
     misses: [],
+    rowsPaired: [],
   };
   const keyOfKeyRow = (r: Record<string, KeyValue>) =>
     schema.key.map((k) => (r[k] == null || printed(r[k]) ? "" : String(r[k]).trim().toLowerCase())).join("\u001f");
@@ -75,9 +113,23 @@ export function score(schema: Schema, key: AnswerKey, rows: Row[]): Score {
     read.set(k, [...(read.get(k) ?? []), r]);
   }
   const name = (k: string) => k.split("\u001f").join(" + ") || "(no key)";
+  const exact = new Map(key.rows.map((w) => [w, read.get(keyOfKeyRow(w))?.shift()] as const));
+  const pairs = near
+    ? nearPairs(
+        schema,
+        key.rows.filter((w) => !exact.get(w)),
+        [...read.values()].flat(),
+      )
+    : new Map<Record<string, KeyValue>, Row>();
+  for (const [k, left] of read)
+    read.set(
+      k,
+      left.filter((r) => ![...pairs.values()].some((p) => p === r)),
+    );
   for (const want of key.rows) {
     const k = keyOfKeyRow(want);
-    const got = read.get(k)?.shift();
+    const got = exact.get(want) ?? pairs.get(want);
+    if (!exact.get(want) && got) out.rowsPaired.push(name(k));
     if (!got) out.rowsMissing.push(name(k));
     for (const f of schema.fields) {
       const expected = want[f.name] ?? null;
@@ -93,9 +145,11 @@ export function score(schema: Schema, key: AnswerKey, rows: Row[]): Score {
         else if (raw != null && same(expected.printed, raw)) out.keptRaw++;
         else note("missed");
       } else if (expected === null) {
+        // A row that was not read says nothing about a field the file leaves unstated: no credit.
+        if (!got) continue;
         if (value != null) note("invented");
-        else if (got && raw !== NOT_STATED)
-          note("wrong"); // words kept where the file prints none
+        // Words kept where the file prints none. A dash, or any mark with no letter and no digit, is a blank in print.
+        else if (raw !== NOT_STATED && raw != null && /[\p{L}\p{N}]/u.test(raw)) note("wrong");
         else out.right++;
       } else if (value == null) note("missed");
       else if (same(expected, value)) out.right++;

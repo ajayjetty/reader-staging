@@ -38,7 +38,7 @@ Every field of every row lands in exactly one:
 | **Missed** | The file states a value and the read stored none | Bad, but visible: the row shows a gap |
 | **Invented** | The file does not state it and the read stored a value | The worst. A number nobody printed, sitting in a table looking like the others |
 
-A row in the key that was not read counts each of its stated values as missed. A row that was read and is not in the key counts each of its values as invented.
+A row that matches the key in all but one key field (and in at least three quarters of its other stated values, with no second row it could be) is one wrong value, and the scorecard prints the count by whole keys beside it. A row in the key that was not read earns nothing for fields the file leaves unstated, and counts each of its stated values as missed. A row that was read and is not in the key counts each of its values as invented.
 
 Reader exists to keep **invented** at zero. A scorecard with any invented value is a failing scorecard, whatever else it says.
 

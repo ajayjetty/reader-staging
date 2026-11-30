@@ -155,6 +155,8 @@ function checkTyped(f: Field, given: unknown, linePage: number | null, where: st
     return { value: null, unit: null, basis, raw, page: raw === NOT_STATED ? null : page };
   const t = typed(f, x.value);
   if ("why" in t) return none(t.why);
+  // A verbatim field is its printed words. The model says which words; code stores them whole.
+  if (f.verbatim && raw !== NOT_STATED && raw.trim()) return { value: raw.trim(), unit: null, basis, raw, page };
   if (f.type !== "number" && f.type !== "integer") return { value: t.value, unit: null, basis, raw, page };
   // A number's unit: the field's own, one it may also be stored in, or one the table converts to the field's.
   const unit = strOrNull(x.unit);
@@ -199,6 +201,23 @@ export function storedRow(schema: Schema, o: Record<string, unknown>, where: str
   const at = page != null ? `page ${page}, ${where}` : where;
   const cells: Record<string, Cell> = {};
   for (const f of schema.fields) cells[f.name] = checkCell(f, o[f.name], page, at, flags);
+  // A list value whose printed words are only part of another field's words may have been worked out from them. It is kept,
+  // because code does not decide what words mean, and flagged, because a person should look.
+  for (const f of schema.fields) {
+    const c = cells[f.name];
+    if (f.type !== "enum" || c.value == null || c.raw === NOT_STATED) continue;
+    const words = c.raw.trim().toLowerCase();
+    // The listed value printed as itself (a "tool" column beside "Flaring tool kit") is the file's own word for it.
+    if (words === String(c.value).toLowerCase()) continue;
+    const from = schema.fields.find((g) => {
+      const other = cells[g.name].raw.trim().toLowerCase();
+      return g.type === "text" && words && other !== words && other.includes(words);
+    });
+    if (from)
+      flags.push(
+        `${at}: ${f.name} "${String(c.value)}" rests on the words "${c.raw}", which are part of ${from.name}; check that the file itself states it`,
+      );
+  }
   const extras: Record<string, Cell> = {};
   if (o.extras && typeof o.extras === "object" && !Array.isArray(o.extras))
     for (const [k, e] of Object.entries(o.extras as Record<string, unknown>)) extras[k] = extraCell(e, page);

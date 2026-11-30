@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { loadEnv } from "./env";
 import { valueFromText } from "./handback";
 import { openReader, type Reader } from "./index";
+import { replayModel } from "./model/recorded";
 import { standInModel } from "./model/standin";
 import { costSaid, type Usage } from "./model/prices";
 import { DEFAULT_DATA, settings } from "./settings";
@@ -205,7 +206,23 @@ async function main(): Promise<void> {
     // The stand-in knows the example files only, so with it the eval reads those and says so.
     const byMap = flags["by-map"] === "true";
     const only = flags.only ?? (byMap ? "" : reader.model.startsWith("stand-in") ? "ex-" : "");
-    const cases = all.filter((c) => c.id.startsWith(only) && (!byMap || c.map != null));
+    const replay = settings.mode() === "replay" ? replayModel(resolve(settings.recordings())) : null;
+    // Played back, only what was recorded can be scored; a file that should be refused needs no recording.
+    const cases = all.filter(
+      (c) =>
+        c.id.startsWith(only) &&
+        (!byMap || c.map != null) &&
+        (!replay || c.key.refused || replay.has(c.schema, readFileSync(c.file))),
+    );
+    if (replay)
+      console.log(
+        `Not recorded, so not scored: ${
+          all
+            .filter((c) => !cases.some((x) => x === c))
+            .map((c) => c.id)
+            .join(", ") || "none"
+        }.`,
+      );
     if (cases.length < all.length)
       console.log(
         `${all.length - cases.length} of the ${all.length} golden documents are left out (${byMap ? "read by column map: only sheets, CSVs and text tables have one" : `only "${only}"${flags.only ? "" : ": the stand-in model cannot read the others; they wait for a real model"}`}).`,

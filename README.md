@@ -8,7 +8,7 @@ A value the file does not state is stored as **"Not stated"**. Reader's own code
 
 Reader is an open-source tool from OpenJetty, under the MIT licence. Use it as a library, as a command, or through a small web screen that runs on your own machine.
 
-> Status: first cut, version 0.1.0. Sheets, CSVs and text tables can be read today with no key, by a column map you write (in a file or in the web screen). PDFs need the model. The real model has read three made-up files through this code (two PDFs and a workbook, every row found); its accuracy on real files is not measured. Read [KNOWN_ISSUES.md](KNOWN_ISSUES.md) before you depend on it.
+> Status: first cut, version 0.1.0. Sheets, CSVs and text tables can be read today with no key, by a column map you write (in a file or in the web screen). PDFs need the model. The real model has been run on 24 made-up documents; three of those reads failed and one invented values. Its accuracy on real files is not measured. Read [KNOWN_ISSUES.md](KNOWN_ISSUES.md) before you depend on it.
 
 ![The web screen showing one stored price, its unit, basis, printed words, file and page, with the value boxed on a picture of the page](docs/images/where-a-value-came-from.jpg)
 
@@ -310,7 +310,7 @@ flowchart LR
 
 1. **Text.** The file's text is taken page by page. No word is cut.
 2. **Layout fingerprint.** A hash of the template's own words (the lines and labels that hold no figure) and of the table's shape, not of the data. Two reports from one template are meant to share it. The rule is simple and it misses. Measured on made-up layouts: 30 of 30 twin pairs in a first set; in a harder set, 4 of 10 by the fingerprint alone and 8 of 10 with the heading row as a second key ([scorecard](eval/scorecards/fingerprint.md)). Both sets were used to shape the rule, so neither is a fair test of it any more.
-3. **Parser.** The model is given the file in its code sandbox and is asked to write a small parser for that layout, run it, check its own output (lines it missed, pages with no rows, the count the document states), and fix it. The loop is capped in code at 3 fix rounds or 12 minutes, whichever comes first. This step has been run against the real model on three made-up files only.
+3. **Parser.** The model is given the file in its code sandbox and is asked to write a small parser for that layout, run it, check its own output (lines it missed, pages with no rows, the count the document states), and fix it. The loop is capped in code at 3 fix rounds or 12 minutes, whichever comes first. This step has been run against the real model on 24 made-up documents.
 4. **Check.** Every line that comes back is checked in code against your schema. A value of the wrong type is stored as none with its printed words, and flagged. Nothing refuses the whole file.
 5. **Page fallback.** A page the parser left failing is read by itself. If too many pages fail (more than 10, or more than a fifth of a document longer than 5 pages), nothing is saved and the read is held for you to look at.
 6. **Save.** One transaction per document. If any part fails, nothing of that document is stored.
@@ -334,13 +334,15 @@ Each of these is worked through, with what is proven today and what is not, in [
 
 ## Scores
 
-Every scorecard in the repository, the good and the bad, on made-up documents. No real model has been scored over the whole set yet.
+Every scorecard in the repository, the good and the bad, on made-up documents. The real model has read about half the set, once; the figures as first measured are poor, and most of that traces to two faults since fixed ([the trace](docs/GOLDEN-RUN-2026-11-30.md)).
 
 <!-- scores:start (made by scripts/readme-scores.mjs; do not edit by hand) -->
 
 | Scorecard | What read | Documents | Right | Kept as printed | Wrong | Missed | Invented | Failed |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [column-map](eval/scorecards/column-map.md) | Sheets, CSVs and text tables, by a column map. **No model.** Maps made by the generator: the best case | 24 | 969 | 9 | 0 | 0 | 0 | 0 |
+| [real-claude-opus-5-5](eval/scorecards/real-claude-opus-5-5.md) | **The real model, paid run of 2026-11-30**, as first measured, by the scorer of that day. 25 of 51 documents not read. [Every fault traced](docs/GOLDEN-RUN-2026-11-30.md) | 26 | 909 | 4 | 3 | 329 | 213 | 3 |
+| [replay-already-seen](eval/scorecards/replay-already-seen.md) | **Already seen, not a score:** the same answers replayed after fixes made from looking at them | 23 | 1075 | 6 | 11 | 0 | 6 | 0 |
 | [stand-in](eval/scorecards/stand-in.md) | **Not a score of anything:** the stand-in is code that knows these files. It shows the eval runs | 9 | 340 | 4 | 0 | 0 | 0 | 0 |
 
 <!-- scores:end -->
@@ -351,7 +353,7 @@ Every scorecard in the repository, the good and the bad, on made-up documents. N
 - **A kept parser is not free.** The next file of the same layout skips the writing, but the kept parser is still run in the model's sandbox, so it is still one model call.
 - **One model vendor.** Anthropic's API, with its Files API and code execution tool. No other vendor is supported.
 - **No OCR of its own.** A scanned PDF with no text layer is refused with a sentence saying so. Run it through an OCR tool first.
-- **The real-model path is lightly tested.** A real model has read three short made-up files: 213 values right, 3 kept as printed, none wrong, missed or invented ([the reads and the failures before them](docs/FIRST-REAL-READ.md)). That is three easy files. No survey, scan, long document or real-world file has been scored. The stand-in model only reads the example files.
+- **The real-model path is lightly tested.** Three first reads went well ([the write-up](docs/FIRST-REAL-READ.md)). The first wider run did not: of 26 made-up documents, 3 failed and 6 values were truly invented, in a survey ([the trace](docs/GOLDEN-RUN-2026-11-30.md)). No scan, trap, long document or real-world file has been scored. The stand-in model only reads the example files.
 - **Not for decisions nobody checks.** A model can misread a page. The raw words, the page and the flags are there so that a person can check. Use them.
 - No old `.xls` or `.doc`, no images, no slides. Word files (`.docx`) are read, but that reader has only been tried on a file we built by hand.
 - One reader at a time, one machine, local disk.

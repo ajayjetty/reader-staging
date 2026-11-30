@@ -160,6 +160,16 @@
       "text": "card.model.startsWith(\"stand-in\")",
       "kind": "own-text",
       "why": "The name Reader gave its own reader (column map, stand-in), to head the scorecard correctly."
+    },
+    {
+      "text": "card.model.startsWith(\"replay\")",
+      "kind": "own-text",
+      "why": "The name Reader gave its own replay of recorded answers, to label the scorecard as already seen."
+    },
+    {
+      "text": "card.model.startsWith(\"replay\")",
+      "kind": "own-text",
+      "why": "The name Reader gave its own replay of recorded answers, to label the scorecard as already seen."
     }
   ],
   "src/export.ts": [
@@ -241,6 +251,11 @@
       "text": "/^[A-Z]{1,3}[1-9][0-9]{0,6}$/",
       "kind": "format",
       "why": "The shape of a spreadsheet cell address."
+    },
+    {
+      "text": "other.includes(words)",
+      "kind": "format",
+      "why": "Is a list value's printed words a piece of another field's printed words, both as the model gave them. It only raises a flag for a person; the value is stored either way and no meaning is decided."
     }
   ],
   "src/mapread.ts": [
@@ -671,6 +686,11 @@
       "text": "/\\s+/g",
       "kind": "format",
       "why": "Runs of white space made one space before two values are compared."
+    },
+    {
+      "text": "/[\\p{L}\\p{N}]/u",
+      "kind": "format",
+      "why": "Whether a kept mark holds any letter or digit: a dash or dots are a blank in print. Scoring only; nothing stored depends on it."
     }
   ],
   "src/series.ts": [

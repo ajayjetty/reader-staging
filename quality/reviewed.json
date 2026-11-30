@@ -65,13 +65,8 @@
     "src/model/anthropic.ts": [
       {
         "text": "() => undefined",
-        "kind": "rethrows",
-        "why": "Rethrown as a ModelError with a plain sentence."
-      },
-      {
-        "text": "usage = addUsage(usage, { calls: 1, // The stream's own figure, or the look-ahead's count of the steps it saw,",
-        "kind": "rethrows",
-        "why": "Rethrown as a ModelError with a plain sentence."
+        "kind": "quiet",
+        "why": "Only stops Node calling the watch's own promise unhandled. The same failure is raced against every call and reported there."
       },
       {
         "text": "const said = `a copy of the file sent to the model vendor (${id}) could not be deleted (${explainModelError(e)",
@@ -82,6 +77,16 @@
         "text": "(e: unknown) => { throw new ModelError(explainModelError(e), e); }",
         "kind": "rethrows",
         "why": "Rethrown as a ModelError with a plain sentence."
+      },
+      {
+        "text": "if (spent || stuck || cap.hit || ctl.signal.aborted || !lostConnection(e)) throw e;",
+        "kind": "rethrows",
+        "why": "A lost connection is tried again within the retries set, with a note on the read and its cost counted; anything else is rethrown."
+      },
+      {
+        "text": "if (e instanceof ModelError) throw e;",
+        "kind": "rethrows",
+        "why": "Rethrown as a ModelError with a plain sentence and what was used."
       }
     ],
     "src/read.ts": [
