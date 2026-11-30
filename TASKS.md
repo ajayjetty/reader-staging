@@ -153,7 +153,7 @@ Grouped by the months of `ROADMAP.md`. Every task has a proof; a task is ticked 
 - [ ] **124.** Migrations for the store, numbered and reversible. Proof: upgrade and downgrade tests from version 0.1.0's database.
 - [ ] **125.** A progress view in the web screen and the command. Proof: browser check; test.
 - [ ] **126.** Backpressure and limits: rate limits respected, a daily spend cap. Proof: tests with a fake clock.
-- [ ] **127.** A soak test: a thousand made-up files across fifty layouts. Proof: the run's numbers (time, memory, failures) in `docs/`, as measured on the named machine.
+- [x] **127.** (Early: re-verify at V3.) A soak test: a thousand made-up files across fifty layouts. Proof: the run's numbers (time, memory, failures) in `docs/`, as measured on the named machine.
 - [ ] **128.** Find the slow parts with a profiler and fix the worst three. Proof: before and after numbers.
 - [x] **129.** (Early: re-verify at V3.) (Brought forward.) Duplicate and near-duplicate files: the same report saved twice under other bytes is found by its text and said on the read; nothing is merged or removed for it. Proof: test. (Files that are nearly but not exactly the same text are not found.)
 - [x] **130.** (Early: re-verify at V3.) Structured logs and a metrics endpoint. Proof: tests.

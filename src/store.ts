@@ -155,6 +155,10 @@ export class Store {
       );
       if (!has) this.db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
     }
+    // Looked up once per file saved: without these, each file is slower than the one before it.
+    this.db.exec(
+      "CREATE INDEX IF NOT EXISTS readings_doc ON readings (schema, doc_id); CREATE INDEX IF NOT EXISTS readings_run ON readings (run_id); CREATE INDEX IF NOT EXISTS documents_text ON documents (text_sha); CREATE INDEX IF NOT EXISTS documents_name ON documents (name); CREATE INDEX IF NOT EXISTS conflicts_key ON conflicts (schema, row_key, kind); CREATE INDEX IF NOT EXISTS conflicts_doc ON conflicts (schema, doc_id, kind); CREATE INDEX IF NOT EXISTS corrections_key ON corrections (schema, row_key); CREATE INDEX IF NOT EXISTS queue_state ON queue (state, path)",
+    );
     this.closeDeadRuns();
     // Readings saved by an earlier version get their typed copy now. A reading that has one is left alone.
     this.db.exec(`${FILL_READING_VALUES} WHERE NOT EXISTS (SELECT 1 FROM reading_values v WHERE v.reading_id = r.id)`);
@@ -467,6 +471,7 @@ export class Store {
       _from_fallback INTEGER NOT NULL, _extras TEXT NOT NULL, ${schema.fields.flatMap(fieldCols).join(", ")})`);
     // A row is found by its key on every save: without this, saving a large file looks through the whole table once per row.
     this.db.exec(`CREATE INDEX IF NOT EXISTS ${q(`${this.tableOf(schema)}_key`)} ON ${t} (_key)`);
+    this.db.exec(`CREATE INDEX IF NOT EXISTS ${q(`${this.tableOf(schema)}_doc`)} ON ${t} (_doc_id)`);
     const have = new Set(
       (this.db.prepare(`PRAGMA table_info(${t})`).all() as Array<{ name: string }>).map((c) => c.name),
     );

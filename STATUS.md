@@ -7,6 +7,25 @@ Updated 2026-11-21. This file is kept current after every finished task, so that
 - **`main` is the hand-test build and stays still** (tag `hand-test-2026-11-29`, `HAND-TEST.md`).
 - **New work is on the branch `work/next`**, pushed to the private repo after every step. `scripts/ship.sh` pushes whichever branch it is on.
 
+## Proposed next (2026-11-29), for the desk and the owner
+
+**V1's gate still waits on the owner** (list below). V2 and V3 work since 2026-11-29 is on `work/next` by the desk's order, and its ticks are marked early and do not count.
+
+Done on `work/next`: 016, 017 (V1); 031 to 034; 099, 127, 130; 120 partly.
+
+| Proposed | Why | Needs |
+|---|---|---|
+| Run `scripts/real-model-eval.sh` | Unlocks 011, 026, 030, 067 and most open quality checks. Nothing else moves Reader as much | the owner's yes to a paid run |
+| 075: save the good pages, queue the failing ones | Today one bad read holds the whole file | a yes: it changes "held for review, nothing saved" |
+| 124: migrations | "Reversible" conflicts with the rule that a store is only ever added to | a ruling on which wins |
+| 120, rest: several files at a time | Reads are one at a time by design today | a design choice |
+| 059 to 062, 123, 134: OCR, Docling, Postgres, container | Scans, hard tables, volume | a yes to downloads |
+| 133: Windows in CI | Never run on Windows | a yes: uses more of the private repo's CI minutes |
+| 035, 036: old `.xls` | The registry's reader has two high advisories | the owner's decision |
+| 046: large files in bounded memory | Memory grows with the file | nothing; large and risky, so proposed before starting |
+| 083, 084, 136 | Screen reader pass, timed check, operations guide | a person |
+| Merge `work/next` into `main` after the hand test | Keeps the hand-test build still until then | the hand test's result |
+
 ## Progress by version
 
 Reader moves version by version (`VERSIONS.md`): finish a version and pass its gate before any task of the next. This table is the output of `node scripts/versions.mjs`.
@@ -15,7 +34,7 @@ Reader moves version by version (`VERSIONS.md`): finish a version and pass its g
 |---|---|---|---|---|---|---|
 | V1 (current) | The first real read, honest and safe | 001 to 017 (17) | 15 | 0 | 2 | open |
 | V2 | Measured accuracy; spreadsheets and PDFs | 018 to 068 (51) | 0 | 38 | 13 | not started |
-| V3 | A person in the loop; repeated reports; any model; volume; controls | 069 to 152 (84) | 0 | 27 | 57 | not started |
+| V3 | A person in the loop; repeated reports; any model; volume; controls | 069 to 152 (84) | 0 | 28 | 56 | not started |
 | V4 | Storage, schemas, 1.0 | 153 to 200 (48) | 0 | 0 | 48 | not started |
 
 **V1's gate is failed, and only the owner's list below stands in its way.** Level 1 holds (16 pass, 3 do not apply). Level 2: 23 pass, 7 do not apply, 13 wait on this list. The build lane has nothing left in V1 and does not start V2.

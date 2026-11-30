@@ -22,3 +22,16 @@ A made-up CSV: six columns, one row per part. Read with `reader read --map`, int
 ## What would make it bounded
 
 Reading, checking and saving a file in batches, so that only one batch is in memory at a time. That means the reader hands rows over as a stream, and the save is still one transaction per document. It is task 046 in `TASKS.md`, still open.
+
+## A thousand files, fifty layouts (2026-11-29)
+
+`npx tsx eval/make/soak.mts 1000`: made-up price lists, 20 rows each, read through the queue by column map, no model. macOS, Apple M5, 17 GB, Node 22.20, at `nice -n 19` on a machine doing other work. One run each.
+
+| | Files read | Failed | Rows stored | Wrong prices | Time | Last 100 files | Peak memory |
+|---|---|---|---|---|---|---|---|
+| Before | 1,000 | 0 | 20,000 of 20,000 | 0 | 7.9 s | 1.3 s (first 100: 0.4 s) | 139 MB |
+| After | 1,000 | 0 | 20,000 of 20,000 | 0 | 3.9 s | 0.5 s (first 100: 0.3 s) | 142 MB |
+
+The run found that each file was slower than the one before it, because lookups made once per file searched whole tables. "After" is with indexes for them.
+
+What this does not show: files disagree on no row here, so conflicts were not exercised at this size; no model was called; nothing ran for hours.

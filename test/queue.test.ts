@@ -83,3 +83,30 @@ await runQueue(reader);
     reader.close();
   }
 });
+
+test("task 127: the soak run's checks pass on a hundred files, and the lookups made once per file use an index", async () => {
+  const c = spawn(
+    process.execPath,
+    ["--disable-warning=ExperimentalWarning", "--import", "tsx", join(ROOT, "eval", "make", "soak.mts"), "100"],
+    { cwd: ROOT, stdio: ["ignore", "pipe", "inherit"] },
+  );
+  let out = "";
+  c.stdout.on("data", (b: Buffer) => (out += b));
+  assert.equal(await new Promise((ok) => c.once("exit", ok)), 0, out);
+  assert.match(out, /100 done, 0 failed\. 2000 of 2000 rows; 0 wrong prices/);
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  for (const sql of [
+    "UPDATE readings SET superseded_at = 'x' WHERE schema = 'a' AND doc_id = 1",
+    "SELECT name FROM documents WHERE text_sha = 'a'",
+    "SELECT name FROM documents WHERE name = 'a'",
+    "SELECT * FROM corrections WHERE schema = 'a' AND row_key = 'b'",
+    "DELETE FROM conflicts WHERE schema = 'a' AND row_key = 'b' AND kind = 'across_files'",
+  ]) {
+    const plan = reader.store.db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all() as Array<{ detail: string }>;
+    assert.ok(
+      plan.every((p) => !/^SCAN/.test(p.detail)),
+      `${sql}: ${plan.map((p) => p.detail).join("; ")}`,
+    );
+  }
+  reader.close();
+});

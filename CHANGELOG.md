@@ -19,6 +19,8 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Fixed
 
+- Reading slowed as the store grew, because lookups made once per file searched whole tables. They use indexes now.
+
 - A read by column map said `Writing a parser for this layout`. It now says `Reading by the column map (no model)`.
 
 - Page reads were not limited to what was left of the spending cap, a cut-off page answer did not count toward it, and a call the cap could not pay for was still sent. All three now count.

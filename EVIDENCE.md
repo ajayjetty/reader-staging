@@ -6,9 +6,9 @@ For every ticked task: the test that proves it, by file and title, or the other 
 Run them all with `npm test`. A proof that says "checked by hand" was looked at once by a person or an agent and
 cannot be re-run from this file; it is weaker than a test and is marked so that nobody takes it for one.
 
-**Last full check:** 2026-11-30, `npm test`: 144 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check, boundary, word-decision, catch-and-delete, settings and README-claims checks and scan clean. It is the check of the commit that carries this file.
+**Last full check:** 2026-11-30, `npm test`: 145 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check, boundary, word-decision, catch-and-delete, settings and README-claims checks and scan clean. It is the check of the commit that carries this file.
 
-80 of 200 tasks are ticked. 144 tests; 71 of them guard behaviour that no single task names.
+81 of 200 tasks are ticked. 145 tests; 71 of them guard behaviour that no single task names.
 
 What a tick does not mean: that a real model has read anything. No test here calls a model. See `KNOWN_ISSUES.md` item 1.
 
@@ -491,6 +491,12 @@ Replace the README's "no figure" limits with the measured ones, or keep "not mea
 
 - `test/watch.test.ts`: "task 121: files put in a folder are read and moved to done/; what cannot be read goes to failed/ with why; nothing is read twice"
 - `test/watch.test.ts`: "task 121: a watched folder reads a file only once its size has stopped changing, and stops when told"
+
+### 127
+
+(Early: re-verify at V3.) A soak test: a thousand made-up files across fifty layouts. Proof: the run's numbers (time, memory, failures) in `docs/`, as measured on the named machine.
+
+- `test/queue.test.ts`: "task 127: the soak run's checks pass on a hundred files, and the lookups made once per file use an index"
 
 ### 129
 
