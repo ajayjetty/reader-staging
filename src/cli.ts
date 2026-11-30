@@ -51,6 +51,8 @@ const HELP = `reader: messy files into typed rows
   reader undo <number> --schema <s> [--who <name>]
                                                 take a correction back
   reader files                                  every file on file
+  reader queue add <file...> --schema <s> [--source <kind>] [--map <map.json>]
+  reader queue run [--again] | list             read queued files one at a time; a stop loses nothing. --again reads interrupted ones
   reader unforget <file name>                   bring a forgotten file back, with its readings
   reader forget <file name> [--older-than <date>] [--erase] --yes
                                                 set a file and its readings aside, undoably; --erase deletes them for good (or every file added before a date); cannot be undone
@@ -271,6 +273,48 @@ async function main(): Promise<void> {
       const { restoreBackup } = await import("./store");
       const r = restoreBackup(rest[0], settings.dataDir() ?? DEFAULT_DATA);
       console.log(`Restored into ${r.folder}.`);
+      return;
+    }
+    if (cmd === "queue") {
+      const { runQueue } = await import("./queue");
+      reader = await openReader();
+      const [what, ...files] = rest;
+      if (what === "add") {
+        if (!flags.schema || !files.length)
+          throw new Error("Say what to queue: reader queue add <file...> --schema <s>.");
+        loadSchema(flags.schema);
+        let added = 0;
+        for (const f of files) {
+          if (!existsSync(f)) throw new Error(`There is no file ${f}. Nothing after it was queued.`);
+          if (
+            reader.store.enqueue({
+              path: resolve(f),
+              schema: existsSync(flags.schema) ? resolve(flags.schema) : flags.schema,
+              source: flags.source ?? null,
+              map: flags.map ? resolve(flags.map) : null,
+            })
+          )
+            added++;
+        }
+        console.log(`${added} queued${added < files.length ? `, ${files.length - added} already in the queue` : ""}.`);
+        return;
+      }
+      if (what === "run") {
+        const r = await runQueue(reader, {
+          again: flags.again === "true",
+          onItem: (i, said, ok) => console.log(`${ok ? "✓" : "✗"} ${basename(i.path)}: ${said}`),
+        });
+        console.log(
+          `${r.done} done, ${r.failed} failed, ${r.waiting} waiting, ${r.interrupted} interrupted${r.interrupted ? " (reader queue run --again reads those again; a model read costs again)" : ""}.`,
+        );
+        if (r.failed || r.interrupted) process.exitCode = 1;
+        return;
+      }
+      if (what && what !== "list") throw new Error(`"queue ${what}" is not a command: add, run or list.`);
+      reader.store.settleDeadQueue();
+      const all = reader.store.listQueue();
+      for (const i of all) console.log(`#${i.id} ${i.state} ${i.path} [${i.schema}]${i.said ? `: ${i.said}` : ""}`);
+      if (!all.length) console.log("The queue is empty.");
       return;
     }
     if (cmd === "unforget") {

@@ -45,6 +45,9 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Added
 
+- `reader queue`: files queued on disk and read one at a time; a stop or a kill loses nothing. A model read that was cut off is read again only with `--again`, because it may already have cost something.
+- The web screen and the README show every scorecard.
+
 - `HAND-TEST.md`: five cases a person can run in about 15 minutes, each with its exact expected result.
 - `scripts/real-model-eval.sh` and `reader eval --most-usd <n>`: the golden set read by the real model, with each case's cost on the scorecard and a stop once a total is reached.
 

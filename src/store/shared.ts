@@ -30,3 +30,13 @@ export const FILL_READING_VALUES = `INSERT OR IGNORE INTO reading_values
  * so it is their word and not a checked identity.
  */
 export type By = { who?: string; why?: string; request?: string };
+
+/** Is this process running on this machine? One that is running but not ours counts as running. */
+export function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return (e as NodeJS.ErrnoException).code === "EPERM";
+  }
+}

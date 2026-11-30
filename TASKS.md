@@ -146,7 +146,7 @@ Grouped by the months of `ROADMAP.md`. Every task has a proof; a task is ticked 
 
 ## July 2027: volume
 
-- [ ] **120.** A job queue on disk: many files queued, read one or several at a time by setting, each resumable. Proof: tests; a kill mid-read and a restart.
+- [ ] **120.** A job queue on disk: many files queued, read one or several at a time by setting, each resumable. Proof: tests; a kill mid-read and a restart. **Partly done (2026-11-29, early):** `reader queue add`, `run` and `list`; a kill mid-read and a restart are tested. Still open: several files at a time; reads go one at a time.
 - [x] **121.** (Early: re-verify at V3.) (Brought forward.) `reader watch <folder>`: read what arrives, move what is read to `done/` and what is not to `failed/` with a note saying why. A file is read by the folder's column map, or by a map saved for its layout (no model), or by the model. A file still being copied in waits until its size stops changing. Proof: tests with a temp folder.
 - [ ] **122.** Batch reading by layout: group files by fingerprint, write one parser, run it over the group. Proof: one model call for twenty files of one made-up layout.
 - [ ] **123.** Postgres as a store, behind the same store tests. Proof: the store suite passes on both; run against a local Postgres in a container.

@@ -108,11 +108,6 @@
         "text": "this.db.exec(\"ROLLBACK\");",
         "kind": "rethrows",
         "why": "The transaction is rolled back and the failure rethrown unchanged."
-      },
-      {
-        "text": "return (e as NodeJS.ErrnoException).code === \"EPERM\";",
-        "kind": "returns-failure",
-        "why": "Asking whether a process is alive: the error is the answer (no such process, or alive but not ours)."
       }
     ],
     "src/text.ts": [
@@ -206,6 +201,20 @@
         "text": "(e) => { $(\"log\").append(el(\"p\", \"The scorecards could not be shown: \" + e.message, \"bad\")); }",
         "kind": "says",
         "why": "The failure's sentence is shown on the screen, and the rest of the screen still works."
+      }
+    ],
+    "src/store/shared.ts": [
+      {
+        "text": "return (e as NodeJS.ErrnoException).code === \"EPERM\";",
+        "kind": "returns-failure",
+        "why": "Asking whether a process is alive: the error is the answer (no such process, or alive but not ours)."
+      }
+    ],
+    "src/queue.ts": [
+      {
+        "text": "said = (e as Error)?.message ?? String(e);",
+        "kind": "says",
+        "why": "The file is marked failed in the queue with this sentence, and the next file is read."
       }
     ]
   },

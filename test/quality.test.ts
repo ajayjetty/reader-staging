@@ -80,6 +80,7 @@ test("every stored value has a real type: a rows table is typed by its schema, a
     "page_runs",
     "pages",
     "parsers",
+    "queue",
     "reading_values",
     "readings",
     "runs",

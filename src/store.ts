@@ -26,7 +26,8 @@ import { estimateUsd, type Usage } from "./model/prices";
 import * as corrections from "./store/corrections";
 import * as forget from "./store/forget";
 import * as save from "./store/save";
-import { FILL_READING_VALUES, q, sqlType, type By } from "./store/shared";
+import * as queue from "./store/queue";
+import { alive, FILL_READING_VALUES, q, sqlType, type By } from "./store/shared";
 
 export { CORRECTION_FILE } from "./store/shared";
 
@@ -99,6 +100,17 @@ export const ADDED_COLUMNS: ReadonlyArray<readonly [string, string, string]> = [
   ["readings", "forgotten_at", "TEXT"],
 ];
 
+/** One file in the queue (src/store/queue.ts). */
+export type QueueItem = {
+  id: number;
+  path: string;
+  schema: string;
+  source: string | null;
+  map: string | null;
+  state: "waiting" | "reading" | "done" | "failed" | "interrupted";
+  said: string | null;
+};
+
 export class Store {
   readonly db: DatabaseSync;
   readonly dir: string;
@@ -118,6 +130,8 @@ export class Store {
       CREATE TABLE IF NOT EXISTS readings (id INTEGER PRIMARY KEY, schema TEXT NOT NULL, row_key TEXT, doc_id INTEGER NOT NULL, run_id INTEGER NOT NULL, page INTEGER, stated_source TEXT, source_kind TEXT,
         observed_on TEXT NOT NULL, from_fallback INTEGER NOT NULL, dup INTEGER NOT NULL DEFAULT 0, cells TEXT NOT NULL, extras TEXT NOT NULL, superseded_at TEXT);
       CREATE INDEX IF NOT EXISTS readings_key ON readings (schema, row_key);
+      CREATE TABLE IF NOT EXISTS queue (id INTEGER PRIMARY KEY, path TEXT NOT NULL, schema TEXT NOT NULL, source TEXT, map TEXT,
+        state TEXT NOT NULL CHECK (state IN ('waiting', 'reading', 'done', 'failed', 'interrupted')), pid INTEGER, said TEXT, added_at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS file_log (id INTEGER PRIMARY KEY, action TEXT NOT NULL CHECK (action IN ('forget', 'unforget', 'erase')),
         doc_id INTEGER NOT NULL, readings INTEGER NOT NULL, who TEXT NOT NULL, request TEXT, at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS reading_values (reading_id INTEGER NOT NULL, field TEXT NOT NULL, value_text TEXT, value_number REAL,
@@ -335,14 +349,6 @@ export class Store {
       id: number;
       pid: number | null;
     }>;
-    const alive = (pid: number) => {
-      try {
-        process.kill(pid, 0);
-        return true;
-      } catch (e) {
-        return (e as NodeJS.ErrnoException).code === "EPERM";
-      }
-    };
     const why =
       "the process reading this file ended before it finished; what the model used in this run was not recorded, so check the vendor's usage page";
     let closed = 0;
@@ -352,6 +358,26 @@ export class Store {
       closed++;
     }
     return closed;
+  }
+
+  /** The queue: in store/queue.ts. */
+  enqueue(a: { path: string; schema: string; source?: string | null; map?: string | null }): boolean {
+    return queue.enqueue(this, a);
+  }
+  settleDeadQueue(): number {
+    return queue.settleDeadQueue(this);
+  }
+  againQueue(): number {
+    return queue.againQueue(this);
+  }
+  takeQueue(): QueueItem | null {
+    return queue.takeQueue(this);
+  }
+  finishQueue(id: number, state: "done" | "failed", said: string): void {
+    queue.finishQueue(this, id, state, said);
+  }
+  listQueue(): QueueItem[] {
+    return queue.listQueue(this);
   }
 
   patchRun(id: number, p: RunPatch, finished = false): void {
