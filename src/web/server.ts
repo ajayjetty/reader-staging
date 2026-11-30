@@ -137,6 +137,35 @@ export async function serve(
           });
         }
       }
+      // METRICS, in the plain text form collectors read: counts only, never a name or a value.
+      if (req.method === "GET" && p === "/metrics") {
+        const m = reader.store.metrics();
+        const lines = Object.entries(m.runs).map(([k, n]) => `reader_runs{status="${k}"} ${n}`);
+        lines.unshift("# HELP reader_runs Reads, by how they ended.", "# TYPE reader_runs gauge");
+        lines.push("# HELP reader_queue Files in the queue, by state.", "# TYPE reader_queue gauge");
+        for (const [k, n] of Object.entries(m.queue)) lines.push(`reader_queue{state="${k}"} ${n}`);
+        for (const [name, help, n] of [
+          ["reader_files", "Files on file.", m.files],
+          ["reader_readings", "Readings that count.", m.readings],
+          ["reader_tokens_in", "Tokens the model said it took in, over all runs.", m.tokensIn],
+          ["reader_tokens_out", "Tokens the model said it wrote, over all runs.", m.tokensOut],
+          ["reader_estimated_usd", "Estimated cost of all runs, in US dollars. The vendor's bill is the truth.", m.usd],
+        ] as const)
+          lines.push(`# HELP ${name} ${help}`, `# TYPE ${name} gauge`, `${name} ${n}`);
+        return send(res, 200, "text/plain; version=0.0.4; charset=utf-8", `${lines.join("\n")}\n`);
+      }
+      // WHAT CHANGED BETWEEN TWO DATES (the last two unless given). With fewer than two dates there is nothing to compare.
+      if (req.method === "GET" && p === "/api/diff") {
+        const s = schemaOf(name);
+        const dates = Array.from(new Set(reader.series(s).map((r) => r.date))).sort();
+        if (dates.length < 2) return json(res, 200, { dates, diff: null });
+        const day = (k: string) => {
+          const v = url.searchParams.get(k) || undefined;
+          if (v && !dates.includes(v)) throw new Error(`Nothing was read for ${v}.`);
+          return v;
+        };
+        return json(res, 200, { dates, diff: reader.diff(s, day("from"), day("to")) });
+      }
       // THE SCORECARDS OF THE LAST EVALS, as their files have them: which reader, how many documents, the five outcomes.
       if (req.method === "GET" && p === "/api/scorecards") {
         const dir = opts.scorecards ?? join(HERE, "..", "..", "eval", "scorecards");

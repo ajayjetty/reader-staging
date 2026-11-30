@@ -201,6 +201,11 @@
         "text": "(e) => { $(\"log\").append(el(\"p\", \"The scorecards could not be shown: \" + e.message, \"bad\")); }",
         "kind": "says",
         "why": "The failure's sentence is shown on the screen, and the rest of the screen still works."
+      },
+      {
+        "text": "(e) => { $(\"diffsaid\").textContent = e.message; }",
+        "kind": "says",
+        "why": "The failure's sentence is shown where the changes would be."
       }
     ],
     "src/store/shared.ts": [

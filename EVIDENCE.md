@@ -6,9 +6,9 @@ For every ticked task: the test that proves it, by file and title, or the other 
 Run them all with `npm test`. A proof that says "checked by hand" was looked at once by a person or an agent and
 cannot be re-run from this file; it is weaker than a test and is marked so that nobody takes it for one.
 
-**Last full check:** 2026-11-30, `npm test`: 143 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check, boundary, word-decision, catch-and-delete, settings and README-claims checks and scan clean. It is the check of the commit that carries this file.
+**Last full check:** 2026-11-30, `npm test`: 144 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check, boundary, word-decision, catch-and-delete, settings and README-claims checks and scan clean. It is the check of the commit that carries this file.
 
-78 of 200 tasks are ticked. 143 tests; 71 of them guard behaviour that no single task names.
+80 of 200 tasks are ticked. 144 tests; 71 of them guard behaviour that no single task names.
 
 What a tick does not mean: that a real model has read anything. No test here calls a model. See `KNOWN_ISSUES.md` item 1.
 
@@ -461,6 +461,12 @@ Replace the README's "no figure" limits with the measured ones, or keep "not mea
 
 - `test/series.test.ts`: "tasks 093 and 098: holes in the series are reported and never filled; what changed between two dates is said"
 
+### 099
+
+(Early: re-verify at V3.) A change report in the web screen. Proof: browser check.
+
+- `test/web.test.ts`: "tasks 099 and 130: the screen shows what changed between two dates, and /metrics gives counts with no name or value"
+
 ### 100
 
 (Early: re-verify at V3.) Period handling: say how often a file is expected (every month, quarter, week or day, or the dates themselves) and a date with no file is reported. (Changed while building: dates stay days; a fi...
@@ -491,6 +497,12 @@ Replace the README's "no figure" limits with the measured ones, or keep "not mea
 (Early: re-verify at V3.) (Brought forward.) Duplicate and near-duplicate files: the same report saved twice under other bytes is found by its text and said on the read; nothing is merged or removed for it. Proof: test. ...
 
 - `test/corrections.test.ts`: "task 129: the same report saved twice (other bytes, the same text) is said on the read; nothing is merged or removed for it"
+
+### 130
+
+(Early: re-verify at V3.) Structured logs and a metrics endpoint. Proof: tests.
+
+- `test/web.test.ts`: "tasks 099 and 130: the screen shows what changed between two dates, and /metrics gives counts with no name or value"
 
 ### 131
 

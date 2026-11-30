@@ -513,3 +513,43 @@ test("tasks 031 and 034: the screen gives each scorecard as its file has it, say
     /as their JSON has them/,
   );
 });
+
+test("tasks 099 and 130: the screen shows what changed between two dates, and /metrics gives counts with no name or value", async () => {
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const schema = loadSchema("price_list");
+  const s = await serve(0, { reader, quiet: true });
+  const at = `http://127.0.0.1:${s.port}`;
+  try {
+    const none = await screen(at);
+    none.window.close();
+    for (const f of ["1-price-list-brindlewick.pdf", "4-price-list-brindlewick-november.pdf"])
+      await reader.read({ file: join(FILES, f), schema });
+    const want = reader.diff(schema);
+    const dom = await screen(at);
+    const d = dom.window.document;
+    const said = d.getElementById("diffsaid")!.textContent!;
+    assert.equal(
+      said,
+      `${want.appeared.length} appeared, ${want.gone.length} no longer listed, ${want.changed.length} values differ, ${want.unchanged} the same.`,
+    );
+    assert.equal(d.querySelectorAll("#diff li").length, want.appeared.length + want.gone.length + want.changed.length);
+    assert.ok(
+      [...d.querySelectorAll("#diff li")].some(
+        (l) => l.textContent === "bw-1001 unit price: 0.18 to 0.19 usd_per_each",
+      ),
+    );
+    dom.window.close();
+    const bad = await fetch(`${at}/api/diff?schema=price_list&from=1999-01-01`);
+    assert.equal(bad.status, 400);
+    assert.match(((await bad.json()) as { error: string }).error, /Nothing was read for 1999-01-01/);
+    const m = await (await fetch(`${at}/metrics`)).text();
+    assert.match(m, /^reader_runs\{status="saved"\} 2$/m);
+    assert.match(m, /^reader_files 2$/m);
+    assert.match(m, /^reader_readings 19$/m);
+    assert.match(m, /^reader_estimated_usd 0$/m);
+    assert.doesNotMatch(m, /brindlewick|BW-|bw-/i);
+  } finally {
+    await s.close();
+    reader.close();
+  }
+});

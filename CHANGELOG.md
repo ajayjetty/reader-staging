@@ -45,6 +45,8 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Added
 
+- The web screen shows what changed between two dates. `GET /metrics` gives counts for a collector.
+
 - `reader queue`: files queued on disk and read one at a time; a stop or a kill loses nothing. A model read that was cut off is read again only with `--again`, because it may already have cost something.
 - The web screen and the README show every scorecard.
 

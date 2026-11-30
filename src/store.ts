@@ -380,6 +380,30 @@ export class Store {
     return queue.listQueue(this);
   }
 
+  /** Counts for whatever watches the process. No name and no value. */
+  metrics(): {
+    runs: Record<string, number>;
+    queue: Record<string, number>;
+    files: number;
+    readings: number;
+    tokensIn: number;
+    tokensOut: number;
+    usd: number;
+  } {
+    const by = (sql: string) =>
+      Object.fromEntries((this.db.prepare(sql).all() as Array<{ k: string; n: number }>).map((r) => [r.k, r.n]));
+    const one = (sql: string) => Number((this.db.prepare(sql).get() as { n: number | null }).n ?? 0);
+    return {
+      runs: by("SELECT status AS k, COUNT(*) AS n FROM runs GROUP BY status ORDER BY status"),
+      queue: by("SELECT state AS k, COUNT(*) AS n FROM queue GROUP BY state ORDER BY state"),
+      files: one("SELECT COUNT(*) AS n FROM documents WHERE forgotten_at IS NULL"),
+      readings: one("SELECT COUNT(*) AS n FROM readings WHERE superseded_at IS NULL AND forgotten_at IS NULL"),
+      tokensIn: one("SELECT SUM(json_extract(usage, '$.inputTokens')) AS n FROM runs"),
+      tokensOut: one("SELECT SUM(json_extract(usage, '$.outputTokens')) AS n FROM runs"),
+      usd: one("SELECT SUM(est_cost_usd) AS n FROM runs"),
+    };
+  }
+
   patchRun(id: number, p: RunPatch, finished = false): void {
     const cols: Record<string, unknown> = {
       status: p.status,

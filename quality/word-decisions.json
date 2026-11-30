@@ -904,6 +904,11 @@
       "text": "/\\s{2,}/",
       "kind": "format",
       "why": "Columns of a text table set apart by two or more spaces, to offer the right separator."
+    },
+    {
+      "text": "dates.includes(v)",
+      "kind": "membership",
+      "why": "Is the date asked for one of the dates read."
     }
   ],
   "src/web/static/app.js": [

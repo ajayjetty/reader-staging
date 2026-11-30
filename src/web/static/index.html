@@ -97,6 +97,24 @@
       </div>
       <h2>Where readings disagree</h2>
       <div class="card"><ul id="conflicts"></ul></div>
+      <h2>What changed</h2>
+      <div class="card">
+        <p class="soft">
+          Between two dates this schema was read for. A value a date does not state is "not stated", never carried over.
+        </p>
+        <div class="row" id="diffpick" hidden>
+          <div>
+            <label for="difffrom">From</label
+            ><select id="difffrom"></select>
+          </div>
+          <div>
+            <label for="diffto">To</label
+            ><select id="diffto"></select>
+          </div>
+        </div>
+        <p id="diffsaid" role="status"></p>
+        <ul id="diff"></ul>
+      </div>
       <h2>Scorecards</h2>
       <div class="card wrap">
         <p class="soft">

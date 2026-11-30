@@ -234,6 +234,7 @@ async function show() {
         })
       : [el("li", "None on record.", "soft")]),
   );
+  await showChanges();
 }
 async function source(s, r, field) {
   const body = $("srcbody");
@@ -748,6 +749,59 @@ for (const f of ["csv", "json"])
     const s = current();
     if (s) location.href = "/api/export?schema=" + encodeURIComponent(s.name) + "&format=" + f;
   });
+// What changed between two dates: what appeared, what is no longer listed, which values moved.
+async function changes(from, to) {
+  const s = current();
+  if (!s) return;
+  const q = (k, v) => (v ? "&" + k + "=" + encodeURIComponent(v) : "");
+  const { dates, diff } = await api("/api/diff?schema=" + encodeURIComponent(s.name) + q("from", from) + q("to", to));
+  $("diffpick").hidden = !diff;
+  $("diff").replaceChildren();
+  if (!diff) {
+    $("diffsaid").textContent =
+      dates.length === 1 ? "Only " + dates[0] + " has been read; two dates are needed." : "Nothing has been read yet.";
+    return;
+  }
+  for (const [id, v] of [
+    ["difffrom", diff.from],
+    ["diffto", diff.to],
+  ]) {
+    $(id).replaceChildren(...dates.map((d) => option(d, d)));
+    $(id).value = v;
+  }
+  $("diffsaid").textContent =
+    diff.appeared.length +
+    " appeared, " +
+    diff.gone.length +
+    " no longer listed, " +
+    diff.changed.length +
+    " values differ, " +
+    diff.unchanged +
+    " the same.";
+  const say = (v) => (v == null ? "not stated" : String(v));
+  for (const k of diff.appeared) $("diff").append(el("li", k + ": appeared"));
+  for (const k of diff.gone) $("diff").append(el("li", k + ": no longer listed"));
+  for (const c of diff.changed)
+    $("diff").append(
+      el(
+        "li",
+        c.key +
+          " " +
+          c.field.replace(/_/g, " ") +
+          ": " +
+          say(c.from) +
+          " to " +
+          say(c.to) +
+          (c.unit ? " " + c.unit : ""),
+      ),
+    );
+}
+const showChanges = (from, to) =>
+  changes(from, to).catch((e) => {
+    $("diffsaid").textContent = e.message;
+  });
+for (const id of ["difffrom", "diffto"])
+  $(id).addEventListener("change", () => showChanges($("difffrom").value, $("diffto").value));
 // The scorecards of the last evals, one line each. A count that is bad news is marked in words as well as colour.
 async function scorecards() {
   const { cards } = await api("/api/scorecards");

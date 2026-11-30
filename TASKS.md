@@ -119,7 +119,7 @@ Grouped by the months of `ROADMAP.md`. Every task has a proof; a task is ticked 
 - [ ] **096.** A pandera schema written from a Reader schema. Proof: generated file validates the series; a deliberately wrong frame fails.
 - [ ] **097.** A worked notebook: does lead time move with price within an item over the year? Entity effects with linearmodels. Proof: the notebook runs top to bottom on the made-up series; it says in plain words that this shows movement together, not cause.
 - [x] **098.** (Early: re-verify at V3.) Change detection between two waves: what appeared, what went, what changed, by how much. Proof: `reader diff`; tests.
-- [ ] **099.** A change report in the web screen. Proof: browser check.
+- [x] **099.** (Early: re-verify at V3.) A change report in the web screen. Proof: browser check.
 - [x] **100.** (Early: re-verify at V3.) Period handling: say how often a file is expected (every month, quarter, week or day, or the dates themselves) and a date with no file is reported. (Changed while building: dates stay days; a fiscal calendar is not built, and the schema does not carry the period, the question does.) Proof: `reader gaps --every month`; tests, the made-up year's missing July among them.
 - [x] **101.** (Early: re-verify at V3.) Worked example: "A year of monthly reports into one analysis-ready file". Proof: `npm run example:year` runs from a clean clone with no key.
 - [x] **102.** (Early: re-verify at V3.) Use-case page for analysts in `docs/`: what the data set is, what it can and cannot support. Proof: `docs/ANALYSIS.md`, written from what the series tests prove; no analysis is claimed, because none was run.
@@ -156,7 +156,7 @@ Grouped by the months of `ROADMAP.md`. Every task has a proof; a task is ticked 
 - [ ] **127.** A soak test: a thousand made-up files across fifty layouts. Proof: the run's numbers (time, memory, failures) in `docs/`, as measured on the named machine.
 - [ ] **128.** Find the slow parts with a profiler and fix the worst three. Proof: before and after numbers.
 - [x] **129.** (Early: re-verify at V3.) (Brought forward.) Duplicate and near-duplicate files: the same report saved twice under other bytes is found by its text and said on the read; nothing is merged or removed for it. Proof: test. (Files that are nearly but not exactly the same text are not found.)
-- [ ] **130.** Structured logs and a metrics endpoint. Proof: tests.
+- [x] **130.** (Early: re-verify at V3.) Structured logs and a metrics endpoint. Proof: tests.
 - [x] **131.** (Early: re-verify at V3.) (Brought forward.) Clean-up: delete a document and everything read from it (`reader forget <file> --yes`); delete every file added before a date (`--older-than`). Rows it fed are put together again from the files that are left; a person's corrections are kept. Proof: tests that no row, no page, no run and no file of it is left.
 - [x] **132.** (Early: re-verify at V3.) (Brought forward.) Back up and restore the store: `reader backup <folder>` makes a whole, consistent copy (the database, the original files, the saved maps) while Reader runs; `reader restore` puts one back into a folder that holds no store, never over one that is there. Proof: a restore test.
 - [ ] **133.** Run on Linux and Windows in a CI matrix. Proof: green runs; `KNOWN_ISSUES.md` item 4 closed.
