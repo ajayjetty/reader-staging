@@ -2,13 +2,18 @@
 
 Updated 2026-11-21. This file is kept current after every finished task, so that anyone (a person, another account, another AI) can continue from this repository alone.
 
+## Where work happens now (2026-11-29)
+
+- **`main` is the hand-test build and stays still** (tag `hand-test-2026-11-29`, `HAND-TEST.md`).
+- **New work is on the branch `work/next`**, pushed to the private repo after every step. `scripts/ship.sh` pushes whichever branch it is on.
+
 ## Progress by version
 
 Reader moves version by version (`VERSIONS.md`): finish a version and pass its gate before any task of the next. This table is the output of `node scripts/versions.mjs`.
 
 | Version | What it is | Tasks | Ticked and counted | Ticked early (not counted) | Open | Gate |
 |---|---|---|---|---|---|---|
-| V1 (current) | The first real read, honest and safe | 001 to 017 (17) | 10 | 0 | 7 | open |
+| V1 (current) | The first real read, honest and safe | 001 to 017 (17) | 15 | 0 | 2 | open |
 | V2 | Measured accuracy; spreadsheets and PDFs | 018 to 068 (51) | 0 | 34 | 17 | not started |
 | V3 | A person in the loop; repeated reports; any model; volume; controls | 069 to 152 (84) | 0 | 25 | 59 | not started |
 | V4 | Storage, schemas, 1.0 | 153 to 200 (48) | 0 | 0 | 48 | not started |

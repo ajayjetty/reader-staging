@@ -21,8 +21,8 @@ Grouped by the months of `ROADMAP.md`. Every task has a proof; a task is ticked 
 - [x] **013.** Compare a live read's rows with an answer key automatically (`reader compare <run> <key.json>`): right, wrong, missed, extra. Proof: test with made-up keys for example files 1 to 4.
 - [x] **014.** Answer keys for the nine example files, generated from `examples/make.ts` so they cannot drift. Proof: a test that the stand-in scores full marks against them.
 - [x] **015.** Retry rules for the model edge: which errors are tried again, how many times, and what the user is told. Proof: tests with a fake client for rate limit, overload, timeout and refusal.
-- [ ] **016.** Write `docs/FIRST-REAL-READ.md`: what happened in month 1, with the measured times and costs, and nothing rounded in our favour. Proof: the file, every figure traceable to a run log.
-- [ ] **017.** Replace the README's "no figure" limits with the measured ones, or keep "not measured" where month 1 did not measure. Proof: README diff reviewed against the run logs.
+- [x] **016.** Write `docs/FIRST-REAL-READ.md`: what happened in month 1, with the measured times and costs, and nothing rounded in our favour. Proof: the file, every figure traceable to a run log.
+- [x] **017.** Replace the README's "no figure" limits with the measured ones, or keep "not measured" where month 1 did not measure. Proof: README diff reviewed against the run logs.
 
 ## January 2027: accuracy you can measure
 

@@ -4,12 +4,14 @@
  */
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { openReader, standInModel } from "../src/index";
 import { anthropicModel, PAGE_TOKENS_MOST } from "../src/model/anthropic";
 import { affordableOutput } from "../src/model/prices";
+import { loadGolden, runEval } from "../src/eval";
 import { replayModel } from "../src/model/recorded";
 import { loadSchema } from "../src/schema";
 import { fakeVendor, type Answer, type Sent } from "./fakeVendor";
@@ -416,4 +418,42 @@ test("a resumed turn's output limit counts the whole conversation it re-reads, n
   const calls = sent.filter((x) => x.path === "/v1/messages").map((x) => x.body!.max_tokens as number);
   assert.equal(calls.length, 2);
   assert.ok(calls[1] < calls[0] - 400, `${calls[0]} then ${calls[1]}`);
+});
+
+test("tasks 016 and 017: the figures written up are what replaying the recorded real answers gives, scored against the keys", async () => {
+  const cases = loadGolden(join(ROOT, "eval", "golden")).filter((c) =>
+    ["ex-01", "ex-02", "ex-04"].some((id) => c.id.startsWith(id)),
+  );
+  const reader = await openReader({ dataDir: tmp(), model: replayModel(join(ROOT, "eval", "recordings")) });
+  const t = (await runEval(reader, cases)).totals;
+  reader.close();
+  assert.deepEqual([t.read, t.right, t.keptRaw, t.wrong, t.missed, t.invented], [3, 213, 3, 0, 0, 0]);
+  const doc = readFileSync(join(ROOT, "docs", "FIRST-REAL-READ.md"), "utf8");
+  assert.match(doc, /\| All\s+\| 213\s+\| 3\s+\| 0\s+\| 0\s+\| 0\s+\|/);
+  // Every cost and token count in the write-up is in a run log.
+  const logs = readdirSync(join(ROOT, "docs", "runs"))
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => readFileSync(join(ROOT, "docs", "runs", f), "utf8"))
+    .join("\n");
+  for (const figure of [
+    "$0.3109",
+    "$0.2520",
+    "$0.4790",
+    "$0.2470",
+    "43,738",
+    "6,798",
+    "48,251",
+    "2,952",
+    "76,399",
+    "8,670",
+    "23,809",
+    "7,774",
+    "67.7 s",
+    "41.2 s",
+    "202.1 s",
+    "69.2 s",
+  ]) {
+    assert.ok(doc.includes(figure), `${figure} in the write-up`);
+    assert.ok(logs.includes(figure), `${figure} in a run log`);
+  }
 });

@@ -6,9 +6,9 @@ For every ticked task: the test that proves it, by file and title, or the other 
 Run them all with `npm test`. A proof that says "checked by hand" was looked at once by a person or an agent and
 cannot be re-run from this file; it is weaker than a test and is marked so that nobody takes it for one.
 
-**Last full check:** 2026-11-27, `npm test`: 137 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check, boundary, word-decision, catch-and-delete, settings and README-claims checks and scan clean. It is the check of the commit that carries this file.
+**Last full check:** 2026-11-30, `npm test`: 138 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check, boundary, word-decision, catch-and-delete, settings and README-claims checks and scan clean. It is the check of the commit that carries this file.
 
-72 of 200 tasks are ticked. 137 tests; 71 of them guard behaviour that no single task names.
+74 of 200 tasks are ticked. 138 tests; 71 of them guard behaviour that no single task names.
 
 What a tick does not mean: that a real model has read anything. No test here calls a model. See `KNOWN_ISSUES.md` item 1.
 
@@ -90,6 +90,18 @@ Answer keys for the nine example files, generated from `examples/make.ts` so the
 Retry rules for the model edge: which errors are tried again, how many times, and what the user is told. Proof: tests with a fake client for rate limit, overload, timeout and refusal.
 
 - `test/month1.test.ts`: "task 015: each kind of model error is said in one plain sentence, with whether trying again can help"
+
+### 016
+
+Write `docs/FIRST-REAL-READ.md`: what happened in month 1, with the measured times and costs, and nothing rounded in our favour. Proof: the file, every figure traceable to a run log.
+
+- `test/vendor.test.ts`: "tasks 016 and 017: the figures written up are what replaying the recorded real answers gives, scored against the keys"
+
+### 017
+
+Replace the README's "no figure" limits with the measured ones, or keep "not measured" where month 1 did not measure. Proof: README diff reviewed against the run logs.
+
+- `test/vendor.test.ts`: "tasks 016 and 017: the figures written up are what replaying the recorded real answers gives, scored against the keys"
 
 ### 018
 

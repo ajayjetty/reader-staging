@@ -15,7 +15,7 @@ Reader moves version by version. Each version solves the user's problem further 
 
 ## Where things stand (2026-11-22)
 
-**V1 is the current version. Its gate is failed.** 13 of its 17 tasks are done. Task 011 waits on the re-run of read 3; 012 on the owner's files; 016 and 017 on those runs. Every quality check that needs neither the owner nor a key is closed. 59 ticks sit in V2 and V3, built early; they do not count.
+**V1 is the current version. Its gate is failed.** 15 of its 17 tasks are done. Task 011 waits on a paid run (the survey, the quote and the CSV); 012 on the owner's own files. Every quality check that needs neither the owner nor a key is closed. 59 ticks sit in V2 and V3, built early; they do not count.
 
 No version has passed, so there is no tag.
 

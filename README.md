@@ -8,7 +8,7 @@ A value the file does not state is stored as **"Not stated"**. Reader's own code
 
 Reader is an open-source tool from OpenJetty, under the MIT licence. Use it as a library, as a command, or through a small web screen that runs on your own machine.
 
-> Status: first cut, version 0.1.0. Sheets, CSVs and text tables can be read today with no key, by a column map you write (in a file or in the web screen). PDFs need the model. The real model has read only two made-up PDFs through this code (11 of 11 and 8 of 8 rows); its accuracy is not measured yet. Read [KNOWN_ISSUES.md](KNOWN_ISSUES.md) before you depend on it.
+> Status: first cut, version 0.1.0. Sheets, CSVs and text tables can be read today with no key, by a column map you write (in a file or in the web screen). PDFs need the model. The real model has read three made-up files through this code (two PDFs and a workbook, every row found); its accuracy on real files is not measured. Read [KNOWN_ISSUES.md](KNOWN_ISSUES.md) before you depend on it.
 
 ![The web screen showing one stored price, its unit, basis, printed words, file and page, with the value boxed on a picture of the page](docs/images/where-a-value-came-from.jpg)
 
@@ -310,7 +310,7 @@ flowchart LR
 
 1. **Text.** The file's text is taken page by page. No word is cut.
 2. **Layout fingerprint.** A hash of the template's own words (the lines and labels that hold no figure) and of the table's shape, not of the data. Two reports from one template are meant to share it. The rule is simple and it misses. Measured on made-up layouts: 30 of 30 twin pairs in a first set; in a harder set, 4 of 10 by the fingerprint alone and 8 of 10 with the heading row as a second key ([scorecard](eval/scorecards/fingerprint.md)). Both sets were used to shape the rule, so neither is a fair test of it any more.
-3. **Parser.** The model is given the file in its code sandbox and is asked to write a small parser for that layout, run it, check its own output (lines it missed, pages with no rows, the count the document states), and fix it. The loop is capped in code at 3 fix rounds or 12 minutes, whichever comes first. This step has been run against the real model on two made-up PDFs only.
+3. **Parser.** The model is given the file in its code sandbox and is asked to write a small parser for that layout, run it, check its own output (lines it missed, pages with no rows, the count the document states), and fix it. The loop is capped in code at 3 fix rounds or 12 minutes, whichever comes first. This step has been run against the real model on three made-up files only.
 4. **Check.** Every line that comes back is checked in code against your schema. A value of the wrong type is stored as none with its printed words, and flagged. Nothing refuses the whole file.
 5. **Page fallback.** A page the parser left failing is read by itself. If too many pages fail (more than 10, or more than a fifth of a document longer than 5 pages), nothing is saved and the read is held for you to look at.
 6. **Save.** One transaction per document. If any part fails, nothing of that document is stored.
@@ -334,11 +334,11 @@ Each of these is worked through, with what is proven today and what is not, in [
 
 ## Honest limits
 
-- **Slow and costly the first time it sees a layout.** The model writes and tests a program for that layout, using a capable model with a code sandbox. We expect that to take minutes, not seconds. We have measured neither the time nor the cost, so we give no figure for either.
+- **Slow and costly the first time it sees a layout.** The model writes and tests a program for that layout, using a capable model with a code sandbox. The two first reads we have of a layout took 68 and 69 seconds and cost about $0.31 and $0.25, on short made-up files ([what happened](docs/FIRST-REAL-READ.md)). A long or hard file has not been measured.
 - **A kept parser is not free.** The next file of the same layout skips the writing, but the kept parser is still run in the model's sandbox, so it is still one model call.
 - **One model vendor.** Anthropic's API, with its Files API and code execution tool. No other vendor is supported.
 - **No OCR of its own.** A scanned PDF with no text layer is refused with a sentence saying so. Run it through an OCR tool first.
-- **The real-model path is lightly tested.** A real model has read two made-up PDFs, at about $0.31 and $0.25 ([run logs](docs/runs/)). No workbook, no real-world file and no accuracy figure yet. The stand-in model only reads the example files.
+- **The real-model path is lightly tested.** A real model has read three short made-up files: 213 values right, 3 kept as printed, none wrong, missed or invented ([the reads and the failures before them](docs/FIRST-REAL-READ.md)). That is three easy files. No survey, scan, long document or real-world file has been scored. The stand-in model only reads the example files.
 - **Not for decisions nobody checks.** A model can misread a page. The raw words, the page and the flags are there so that a person can check. Use them.
 - No old `.xls` or `.doc`, no images, no slides. Word files (`.docx`) are read, but that reader has only been tried on a file we built by hand.
 - One reader at a time, one machine, local disk.
