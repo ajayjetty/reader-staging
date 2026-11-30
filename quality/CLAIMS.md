@@ -112,3 +112,4 @@ What this file does not do: a named test proves what its assertions check, which
 | every setting is an environment variable | file | `.env.example` ; `src/settings.ts` ; `scripts/check-settings.mjs` |
 | the map of the code is in architecture.md | file | `ARCHITECTURE.md` |
 | reader moves one version at a time | file | `VERSIONS.md` ; `scripts/versions.mjs` |
+| every scorecard in the repository | file | `scripts/readme-scores.mjs` ; `eval/scorecards/column-map.json` |

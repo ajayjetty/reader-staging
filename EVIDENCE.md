@@ -6,9 +6,9 @@ For every ticked task: the test that proves it, by file and title, or the other 
 Run them all with `npm test`. A proof that says "checked by hand" was looked at once by a person or an agent and
 cannot be re-run from this file; it is weaker than a test and is marked so that nobody takes it for one.
 
-**Last full check:** 2026-11-30, `npm test`: 138 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check, boundary, word-decision, catch-and-delete, settings and README-claims checks and scan clean. It is the check of the commit that carries this file.
+**Last full check:** 2026-11-30, `npm test`: 141 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check, boundary, word-decision, catch-and-delete, settings and README-claims checks and scan clean. It is the check of the commit that carries this file.
 
-74 of 200 tasks are ticked. 138 tests; 71 of them guard behaviour that no single task names.
+78 of 200 tasks are ticked. 141 tests; 71 of them guard behaviour that no single task names.
 
 What a tick does not mean: that a real model has read anything. No test here calls a model. See `KNOWN_ISSUES.md` item 1.
 
@@ -170,6 +170,30 @@ Replace the README's "no figure" limits with the measured ones, or keep "not mea
 (Early: re-verify at V2.) Measure the fingerprint: over the golden set, how often two files of one template match, and how often two different layouts collide. Proof: numbers in the scorecard; `KNOWN_ISSUES.md` item 12 u...
 
 - `test/eval.test.ts`: "tasks 029 and 049: the fingerprint is measured on thirty layouts and their twins, and the committed count is what a fresh count gives"
+
+### 031
+
+(Early: re-verify at V2.) A scorecard page in the web screen, read from the last eval. Proof: browser check at desktop and phone width; test of the endpoint.
+
+- `test/web.test.ts`: "tasks 031 and 034: the screen gives each scorecard as its file has it, says so when there is none, and the README's section is made from the same files"
+
+### 032
+
+(Early: re-verify at V2.) Blog draft: "How we score a document reader, and why 'invented' is the number that matters" in `docs/blog/`. Proof: the draft, every figure from a scorecard.
+
+- `test/eval.test.ts`: "task 032: every figure in the draft post is on a scorecard or in the write-up of the first real reads"
+
+### 033
+
+(Early: re-verify at V2.) `docs/EVAL.md` section for contributors: how to add a document to the golden set. Proof: a contributor's dry run by following only the document.
+
+- `test/eval.test.ts`: "task 033: the steps in docs/EVAL.md for adding a document work as written, and a wrong key is caught"
+
+### 034
+
+(Early: re-verify at V2.) Publish the month's scorecard in the README, good and bad. Proof: README section generated from the JSON, with a test that they agree.
+
+- `test/web.test.ts`: "tasks 031 and 034: the screen gives each scorecard as its file has it, says so when there is none, and the README's section is made from the same files"
 
 ### 037
 

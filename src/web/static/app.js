@@ -748,6 +748,42 @@ for (const f of ["csv", "json"])
     const s = current();
     if (s) location.href = "/api/export?schema=" + encodeURIComponent(s.name) + "&format=" + f;
   });
+// The scorecards of the last evals, one line each. A count that is bad news is marked in words as well as colour.
+async function scorecards() {
+  const { cards } = await api("/api/scorecards");
+  $("scoresnone").hidden = cards.length > 0;
+  $("scores").hidden = !cards.length;
+  const COLS = [
+    ["documents", "cases"],
+    ["right", "right"],
+    ["kept as printed", "keptRaw"],
+    ["wrong", "wrong"],
+    ["missed", "missed"],
+    ["invented", "invented"],
+    ["failed", "failed"],
+  ];
+  const head = el("tr");
+  for (const h of ["scorecard", "what read", ...COLS.map((c) => c[0]), "not read"]) {
+    const th = el("th", h);
+    th.scope = "col";
+    head.append(th);
+  }
+  $("scores").querySelector("thead").replaceChildren(head);
+  $("scores")
+    .querySelector("tbody")
+    .replaceChildren(
+      ...cards.map((c) => {
+        const tr = el("tr");
+        tr.append(el("td", c.name), el("td", c.model));
+        for (const [, k] of COLS) tr.append(el("td", String(c.totals[k])));
+        tr.append(el("td", String(c.skipped.length)));
+        return tr;
+      }),
+    );
+}
+scorecards().catch((e) => {
+  $("log").append(el("p", "The scorecards could not be shown: " + e.message, "bad"));
+});
 load().catch((e) => {
   $("log").append(el("p", e.message, "bad"));
 });

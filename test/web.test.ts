@@ -474,3 +474,42 @@ test("contrast and phone width: every text colour meets AA on its background in 
   for (const m of css.matchAll(/(?:^|[\s;{])(?:min-)?width:\s*(\d+)px/g)) assert.ok(Number(m[1]) <= 343, m[0]);
   assert.match(css, /overflow-x:\s*auto/);
 });
+
+test("tasks 031 and 034: the screen gives each scorecard as its file has it, says so when there is none, and the README's section is made from the same files", async () => {
+  const cards = join(import.meta.dirname, "..", "eval", "scorecards");
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const s = await serve(0, { reader, quiet: true });
+  const empty = await serve(0, { reader, quiet: true, scorecards: join(tmp(), "none") });
+  try {
+    const got = (await (await fetch(`http://127.0.0.1:${s.port}/api/scorecards`)).json()) as {
+      cards: Array<{ name: string; totals: Record<string, number> }>;
+    };
+    const onFile = JSON.parse(readFileSync(join(cards, "column-map.json"), "utf8")) as {
+      totals: Record<string, number>;
+    };
+    assert.deepEqual(got.cards.find((c) => c.name === "column-map")?.totals, onFile.totals);
+    const dom = await screen(`http://127.0.0.1:${s.port}`);
+    const line = [...dom.window.document.querySelectorAll("#scores tbody tr")].find((r) =>
+      r.textContent?.startsWith("column-map"),
+    );
+    assert.deepEqual(
+      [...line!.querySelectorAll("td")].slice(3).map((c) => c.textContent),
+      ["969", "9", "0", "0", "0", "0", "0"],
+    );
+    dom.window.close();
+    const none = await screen(`http://127.0.0.1:${empty.port}`);
+    assert.equal((none.window.document.getElementById("scoresnone") as HTMLElement).hidden, false);
+    none.window.close();
+  } finally {
+    await s.close();
+    await empty.close();
+    reader.close();
+  }
+  const { execFileSync } = await import("node:child_process");
+  assert.match(
+    execFileSync(process.execPath, [join(import.meta.dirname, "..", "scripts", "readme-scores.mjs"), "--check"], {
+      encoding: "utf8",
+    }),
+    /as their JSON has them/,
+  );
+});

@@ -4,13 +4,14 @@
  * model's own API when a key is set. It refuses a request that names another host, and a write that did not come from its
  * own page.
  */
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openReader, type Reader } from "../index";
+import type { Scorecard } from "../eval";
 import { log } from "../log";
 import { loadSchema, parseSchema, starterSchemas, type Schema } from "../schema";
 import { valueFromText } from "../handback";
@@ -53,6 +54,7 @@ export async function serve(
     dataDir?: string;
     quiet?: boolean;
     /** Serve a reader that is already open; it is then not closed here. */ reader?: Reader;
+    /** Where the scorecards are; the repository's own unless given. */ scorecards?: string;
   } = {},
 ): Promise<{ close: () => Promise<void>; port: number }> {
   const reader = opts.reader ?? (await openReader({ dataDir: opts.dataDir }));
@@ -134,6 +136,20 @@ export async function serve(
             error: `the store cannot be read: ${(e as Error)?.message ?? String(e)}`,
           });
         }
+      }
+      // THE SCORECARDS OF THE LAST EVALS, as their files have them: which reader, how many documents, the five outcomes.
+      if (req.method === "GET" && p === "/api/scorecards") {
+        const dir = opts.scorecards ?? join(HERE, "..", "..", "eval", "scorecards");
+        const cards = existsSync(dir)
+          ? readdirSync(dir)
+              .filter((f) => f.endsWith(".json"))
+              .sort()
+              .map((f) => {
+                const c = JSON.parse(readFileSync(join(dir, f), "utf8")) as Scorecard;
+                return { name: f.slice(0, -5), model: c.model, totals: c.totals, skipped: c.skipped ?? [] };
+              })
+          : [];
+        return json(res, 200, { cards });
       }
       if (req.method === "GET" && p === "/api/schemas")
         return json(res, 200, {

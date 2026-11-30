@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -327,4 +328,66 @@ test("the eval says what each case cost and stops before the next case once a sp
     text,
     new RegExp(`Not read: 1 case\\*\\*, because the spending limit for the run was reached: ${cases[2].id}`),
   );
+});
+
+test("task 033: the steps in docs/EVAL.md for adding a document work as written, and a wrong key is caught", () => {
+  const doc = readFileSync(join(ROOT, "docs", "EVAL.md"), "utf8");
+  const blocks = [...doc.matchAll(/```json\n([\s\S]*?)```/g)].map(
+    (m) => JSON.parse(m[1]) as { id: string; file: string; rows: Array<Record<string, unknown>> },
+  );
+  const given = blocks.find((b) => b.id === "try-01")!;
+  const attempt = (rows: Array<Record<string, unknown>>) => {
+    const dir = tmp();
+    mkdirSync(join(dir, "my-golden", given.id), { recursive: true });
+    writeFileSync(
+      join(dir, "my-golden", given.id, given.file),
+      "invoice_number,line,qty,price\nINV-1042,1,12,4.50\nINV-1042,2,3,\n",
+    );
+    writeFileSync(join(dir, "my-golden", given.id, "case.json"), JSON.stringify({ ...given, rows }));
+    return spawnSync(
+      process.execPath,
+      [
+        join(ROOT, "bin", "reader.mjs"),
+        "eval",
+        "--golden",
+        join(dir, "my-golden"),
+        "--by-map",
+        "--out",
+        join(dir, "cards"),
+      ],
+      {
+        encoding: "utf8",
+        env: { ...process.env, READER_MODE: "standin", ANTHROPIC_API_KEY: "" },
+      },
+    );
+  };
+  const good = attempt(given.rows);
+  assert.equal(good.status, 0, good.stdout + good.stderr);
+  assert.match(good.stdout, /try-01: saved; right \d+, wrong 0, missed 0, invented 0/);
+  // A key that leaves out what the file states makes the read look like an invention: the eval fails.
+  const bad = attempt([{ ...given.rows[0], unit_price: undefined }, given.rows[1]]);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /invented 1/);
+});
+
+test("task 032: every figure in the draft post is on a scorecard or in the write-up of the first real reads", () => {
+  const post = readFileSync(join(ROOT, "docs", "blog", "how-we-score-a-document-reader.md"), "utf8");
+  const t = (
+    JSON.parse(readFileSync(join(ROOT, "eval", "scorecards", "column-map.json"), "utf8")) as {
+      totals: Record<string, number>;
+    }
+  ).totals;
+  assert.ok(
+    post.includes(
+      `${t.right} values right, ${t.keptRaw} kept as printed, none wrong, missed or invented, over ${t.cases} documents`,
+    ),
+  );
+  assert.deepEqual([t.wrong, t.missed, t.invented], [0, 0, 0]);
+  const all = loadGolden(GOLDEN);
+  assert.ok(
+    post.includes(`twelve of our ${all.length} test documents are traps`) &&
+      all.filter((c) => c.id.startsWith("trap")).length === 12,
+  );
+  assert.match(post, /213 values right, 3 kept as printed/);
+  assert.match(readFileSync(join(ROOT, "docs", "FIRST-REAL-READ.md"), "utf8"), /\| All\s+\| 213\s+\| 3 /);
 });

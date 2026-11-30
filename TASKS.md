@@ -39,10 +39,10 @@ Grouped by the months of `ROADMAP.md`. Every task has a proof; a task is ticked 
 - [x] **028.** (Early: re-verify at V2.) Score "invented" hardest: a dedicated list of traps (a blank cell under a filled one, a total that could be computed, a unit implied by a neighbour). Proof: twelve trap documents with keys.
 - [x] **029.** (Early: re-verify at V2.) Measure the fingerprint: over the golden set, how often two files of one template match, and how often two different layouts collide. Proof: numbers in the scorecard; `KNOWN_ISSUES.md` item 12 updated with them.
 - [ ] **030.** Measure the page fallback: how often it is used and whether its rows score better or worse than the parser's. Proof: a section of the scorecard.
-- [ ] **031.** A scorecard page in the web screen, read from the last eval. Proof: browser check at desktop and phone width; test of the endpoint.
-- [ ] **032.** Blog draft: "How we score a document reader, and why 'invented' is the number that matters" in `docs/blog/`. Proof: the draft, every figure from a scorecard.
-- [ ] **033.** `docs/EVAL.md` section for contributors: how to add a document to the golden set. Proof: a contributor's dry run by following only the document.
-- [ ] **034.** Publish the month's scorecard in the README, good and bad. Proof: README section generated from the JSON, with a test that they agree.
+- [x] **031.** (Early: re-verify at V2.) A scorecard page in the web screen, read from the last eval. Proof: browser check at desktop and phone width; test of the endpoint.
+- [x] **032.** (Early: re-verify at V2.) Blog draft: "How we score a document reader, and why 'invented' is the number that matters" in `docs/blog/`. Proof: the draft, every figure from a scorecard.
+- [x] **033.** (Early: re-verify at V2.) `docs/EVAL.md` section for contributors: how to add a document to the golden set. Proof: a contributor's dry run by following only the document.
+- [x] **034.** (Early: re-verify at V2.) Publish the month's scorecard in the README, good and bad. Proof: README section generated from the JSON, with a test that they agree.
 
 ## February 2027: spreadsheets done right
 

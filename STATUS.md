@@ -14,7 +14,7 @@ Reader moves version by version (`VERSIONS.md`): finish a version and pass its g
 | Version | What it is | Tasks | Ticked and counted | Ticked early (not counted) | Open | Gate |
 |---|---|---|---|---|---|---|
 | V1 (current) | The first real read, honest and safe | 001 to 017 (17) | 15 | 0 | 2 | open |
-| V2 | Measured accuracy; spreadsheets and PDFs | 018 to 068 (51) | 0 | 34 | 17 | not started |
+| V2 | Measured accuracy; spreadsheets and PDFs | 018 to 068 (51) | 0 | 38 | 13 | not started |
 | V3 | A person in the loop; repeated reports; any model; volume; controls | 069 to 152 (84) | 0 | 25 | 59 | not started |
 | V4 | Storage, schemas, 1.0 | 153 to 200 (48) | 0 | 0 | 48 | not started |
 

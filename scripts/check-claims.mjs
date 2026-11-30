@@ -33,7 +33,7 @@ readFileSync(join(ROOT, "README.md"), "utf8")
   .split("\n")
   .forEach((line, i) => {
     if (/^\s*```/.test(line)) fenced = !fenced;
-    if (fenced || /^\s*```/.test(line) || !line.trim() || /^#|^\s*\|/.test(line)) return;
+    if (fenced || /^\s*```/.test(line) || !line.trim() || /^#|^\s*\||^<!--/.test(line)) return;
     // A bullet, a numbered item, or a paragraph of prose: each is a claim that needs a row.
     const m = /^\s*(?:(?:-|\d+\.)\s+|>\s*)?(.*)$/.exec(line);
     bullets.push({ line: i + 1, text: plain(m[1]) });

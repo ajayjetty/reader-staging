@@ -58,7 +58,7 @@ Some files should not be read at all: a scan with no text, an old Excel file. Th
 
 - **A stand-in scorecard proves the eval runs, and nothing else.** The stand-in is code that knows the example files.
 - A score on made-up documents is a score on made-up documents. Real files are messier in ways nobody thought to make up. Test on your own, with your own answer keys: `reader compare <run> <key.json>`.
-- It does not measure time or cost. Those are on each run (`reader runs --detail <run>`).
+- It does not measure time. That is on each run (`reader runs --detail <run>`). A scorecard made with a real model says what the whole run used and its estimated cost.
 
 ## Adding a document
 
@@ -77,7 +77,36 @@ Some files should not be read at all: a scan with no text, an old Excel file. Th
 
    `layout` is a name shared by documents printed from one template; the scorecard groups by it. A field left out of a row means "not stated".
 3. Read the key against the document yourself, field by field. A wrong key is worse than no key.
-4. Run `npm run eval`.
+4. **Try it alone, in a folder of its own, before it joins the set.** With no key set, `npm run eval` reads the example files only, so your document would be left out. Give a sheet, a CSV or a text table a column map in its `case.json` and read it by that, with no key. For the CSV `invoice_number,line,qty,price` with the rows `INV-1042,1,12,4.50` and `INV-1042,2,3,`:
+
+   ```json
+   {
+     "id": "try-01",
+     "schema": "invoice_lines",
+     "file": "try-01.csv",
+     "layout": "try-csv",
+     "rows": [
+       { "invoice_number": "INV-1042", "line_number": 1, "quantity": 12, "unit_price": 4.5 },
+       { "invoice_number": "INV-1042", "line_number": 2, "quantity": 3 }
+     ],
+     "map": {
+       "schema": "invoice_lines",
+       "columns": {
+         "invoice_number": "invoice_number",
+         "line_number": "line",
+         "quantity": { "heading": "qty", "unit": "each" },
+         "unit_price": { "heading": "price", "unit": "usd" }
+       }
+     }
+   }
+   ```
+
+   ```bash
+   npm run eval -- --golden ./my-golden --by-map --out ./my-cards
+   ```
+
+   It prints one line for your document. A wrong or invented value means the key or the map is wrong. A PDF has no column map, so its score waits for a run with a key; say so in your pull request.
+5. Move the folder under `eval/golden/` and make the committed scorecard again (`npm run eval -- --by-map`). Tests hold the count of documents and the scorecard, so they will fail until both are updated; say in your pull request why they changed.
 
 ## The rule for changes
 

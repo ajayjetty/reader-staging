@@ -332,6 +332,19 @@ What it is built for. Only the first and the last have been run end to end, on m
 
 Each of these is worked through, with what is proven today and what is not, in [docs/USE-CASES.md](docs/USE-CASES.md). One of them runs end to end with no key: [twelve suppliers, twelve spreadsheets, one table](docs/examples/twelve-suppliers/) (`npm run example:suppliers`). Where spreadsheets stand in full: [docs/SPREADSHEETS.md](docs/SPREADSHEETS.md).
 
+## Scores
+
+Every scorecard in the repository, the good and the bad, on made-up documents. No real model has been scored over the whole set yet.
+
+<!-- scores:start (made by scripts/readme-scores.mjs; do not edit by hand) -->
+
+| Scorecard | What read | Documents | Right | Kept as printed | Wrong | Missed | Invented | Failed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [column-map](eval/scorecards/column-map.md) | Sheets, CSVs and text tables, by a column map. **No model.** Maps made by the generator: the best case | 24 | 969 | 9 | 0 | 0 | 0 | 0 |
+| [stand-in](eval/scorecards/stand-in.md) | **Not a score of anything:** the stand-in is code that knows these files. It shows the eval runs | 9 | 340 | 4 | 0 | 0 | 0 | 0 |
+
+<!-- scores:end -->
+
 ## Honest limits
 
 - **Slow and costly the first time it sees a layout.** The model writes and tests a program for that layout, using a capable model with a code sandbox. The two first reads we have of a layout took 68 and 69 seconds and cost about $0.31 and $0.25, on short made-up files ([what happened](docs/FIRST-REAL-READ.md)). A long or hard file has not been measured.

@@ -201,6 +201,11 @@
         "text": "(e) => { $(\"log\").append(el(\"p\", e.message, \"bad\")); }",
         "kind": "says",
         "why": "The failure's sentence is shown on the screen where the person was working."
+      },
+      {
+        "text": "(e) => { $(\"log\").append(el(\"p\", \"The scorecards could not be shown: \" + e.message, \"bad\")); }",
+        "kind": "says",
+        "why": "The failure's sentence is shown on the screen, and the rest of the screen still works."
       }
     ]
   },
