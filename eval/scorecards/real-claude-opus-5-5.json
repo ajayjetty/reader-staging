@@ -1,0 +1,5319 @@
+{
+ "model": "claude-opus-5-5",
+ "cases": [
+  {
+   "id": "eq-01",
+   "layout": "inspection-table",
+   "schema": "equipment_readings",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished eq-01-document.pdf: 6 rows read, 6 kept; rows_equipment_readings now holds 6 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 9,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 45,
+    "invented": 45,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [
+     "p-102 + discharge pressure (bar) + 2026-03-05",
+     "v-220 + seat leakage (ml/min) + 2026-03-05",
+     "hx-07 + outlet temperature (c) + 2026-03-05",
+     "hx-07 + pressure drop (kpa) + 2026-03-05",
+     "fan-3 + vibration (mm/s) + 2026-03-05",
+     "tk-12 + level (%) + 2026-03-05"
+    ],
+    "rowsExtra": [
+     "p-102 + discharge pressure + 2026-03-05",
+     "v-220 + seat leakage + 2026-03-05",
+     "hx-07 + outlet temperature + 2026-03-05",
+     "hx-07 + pressure drop + 2026-03-05",
+     "fan-3 + vibration + 2026-03-05",
+     "tk-12 + level + 2026-03-05"
+    ],
+    "misses": [
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-03-05",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-102",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-03-05",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Discharge pressure (bar)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-03-05",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-03-05",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-03-05",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 4.9,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-03-05",
+      "field": "limit_low",
+      "outcome": "missed",
+      "expected": 5.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-03-05",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 7.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-03-05",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": false,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-03-05",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector1@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-03-05",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "V-220",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-03-05",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Seat leakage (ml/min)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-03-05",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-03-05",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-03-05",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 0.4,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-03-05",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 1,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-03-05",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-03-05",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector1@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-03-05",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "HX-07",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-03-05",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Outlet temperature (C)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-03-05",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-03-05",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-03-05",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 71,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-03-05",
+      "field": "limit_low",
+      "outcome": "missed",
+      "expected": 60,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-03-05",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 80,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-03-05",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-03-05",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector1@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-03-05",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "HX-07",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-03-05",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Pressure drop (kPa)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-03-05",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-03-05",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-03-05",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 38,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-03-05",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 35,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-03-05",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": false,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-03-05",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector1@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-03-05",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "FAN-3",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-03-05",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Vibration (mm/s)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-03-05",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-03-05",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-03-05",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 2.8,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-03-05",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 4.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-03-05",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-03-05",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector1@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-03-05",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "TK-12",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-03-05",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Level (%)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-03-05",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-03-05",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-03-05",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 64,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-03-05",
+      "field": "limit_low",
+      "outcome": "missed",
+      "expected": 20,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-03-05",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 90,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-03-05",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-03-05",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector1@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-03-05",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "P-102",
+      "raw": "P-102"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-03-05",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Discharge pressure",
+      "raw": "Discharge pressure (bar)"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-03-05",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-03-05",
+      "raw": "2026-03-05"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-03-05",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 4.9,
+      "raw": "4.9"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-03-05",
+      "field": "limit_low",
+      "outcome": "invented",
+      "expected": null,
+      "got": 5.5,
+      "raw": "5.5"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-03-05",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 7.5,
+      "raw": "7.5"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-03-05",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": false,
+      "raw": "FAIL"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-03-05",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector1@example.com",
+      "raw": "inspector1@example.com"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-03-05",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "V-220",
+      "raw": "V-220"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-03-05",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Seat leakage",
+      "raw": "Seat leakage (ml/min)"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-03-05",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-03-05",
+      "raw": "2026-03-05"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-03-05",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 0.4,
+      "raw": "0.4"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-03-05",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 1,
+      "raw": "1"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-03-05",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "PASS"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-03-05",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector1@example.com",
+      "raw": "inspector1@example.com"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-03-05",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "HX-07",
+      "raw": "HX-07"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-03-05",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Outlet temperature",
+      "raw": "Outlet temperature (C)"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-03-05",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-03-05",
+      "raw": "2026-03-05"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-03-05",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 71,
+      "raw": "71"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-03-05",
+      "field": "limit_low",
+      "outcome": "invented",
+      "expected": null,
+      "got": 60,
+      "raw": "60"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-03-05",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 80,
+      "raw": "80"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-03-05",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "PASS"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-03-05",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector1@example.com",
+      "raw": "inspector1@example.com"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-03-05",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "HX-07",
+      "raw": "HX-07"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-03-05",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Pressure drop",
+      "raw": "Pressure drop (kPa)"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-03-05",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-03-05",
+      "raw": "2026-03-05"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-03-05",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 38,
+      "raw": "38"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-03-05",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 35,
+      "raw": "35"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-03-05",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": false,
+      "raw": "FAIL"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-03-05",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector1@example.com",
+      "raw": "inspector1@example.com"
+     },
+     {
+      "row": "fan-3 + vibration + 2026-03-05",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "FAN-3",
+      "raw": "FAN-3"
+     },
+     {
+      "row": "fan-3 + vibration + 2026-03-05",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Vibration",
+      "raw": "Vibration (mm/s)"
+     },
+     {
+      "row": "fan-3 + vibration + 2026-03-05",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-03-05",
+      "raw": "2026-03-05"
+     },
+     {
+      "row": "fan-3 + vibration + 2026-03-05",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 2.8,
+      "raw": "2.8"
+     },
+     {
+      "row": "fan-3 + vibration + 2026-03-05",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 4.5,
+      "raw": "4.5"
+     },
+     {
+      "row": "fan-3 + vibration + 2026-03-05",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "PASS"
+     },
+     {
+      "row": "fan-3 + vibration + 2026-03-05",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector1@example.com",
+      "raw": "inspector1@example.com"
+     },
+     {
+      "row": "tk-12 + level + 2026-03-05",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "TK-12",
+      "raw": "TK-12"
+     },
+     {
+      "row": "tk-12 + level + 2026-03-05",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Level",
+      "raw": "Level (%)"
+     },
+     {
+      "row": "tk-12 + level + 2026-03-05",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-03-05",
+      "raw": "2026-03-05"
+     },
+     {
+      "row": "tk-12 + level + 2026-03-05",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 64,
+      "raw": "64"
+     },
+     {
+      "row": "tk-12 + level + 2026-03-05",
+      "field": "limit_low",
+      "outcome": "invented",
+      "expected": null,
+      "got": 20,
+      "raw": "20"
+     },
+     {
+      "row": "tk-12 + level + 2026-03-05",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 90,
+      "raw": "90"
+     },
+     {
+      "row": "tk-12 + level + 2026-03-05",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "PASS"
+     },
+     {
+      "row": "tk-12 + level + 2026-03-05",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector1@example.com",
+      "raw": "inspector1@example.com"
+     }
+    ]
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 4443,
+    "cacheReadTokens": 20303,
+    "cacheWriteTokens": 10069,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-02",
+   "layout": "inspection-sheet-by-location",
+   "schema": "equipment_readings",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished eq-02-document.xlsx: 6 rows read, 6 kept; rows_equipment_readings now holds 12 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 54,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 14,
+    "outputTokens": 7047,
+    "cacheReadTokens": 48740,
+    "cacheWriteTokens": 13845,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-03",
+   "layout": "inspection-cards",
+   "schema": "equipment_readings",
+   "file": "document.pdf",
+   "status": "failed",
+   "said": "eq-03-document.pdf was not read: terminated. Nothing of it was stored.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 3,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 42,
+    "invented": 0,
+    "rowsInKey": 5,
+    "rowsRead": 0,
+    "rowsMissing": [
+     "fan-3 + vibration (mm/s) + 2026-05-09",
+     "tk-12 + level (%) + 2026-05-09",
+     "tk-12 + wall thickness (mm) + 2026-05-09",
+     "cmp-1 + oil temperature (c) + 2026-05-09",
+     "p-101 + discharge pressure (bar) + 2026-05-09"
+    ],
+    "rowsExtra": [],
+    "misses": [
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-05-09",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "FAN-3",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-05-09",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Vibration (mm/s)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-05-09",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-05-09",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-05-09",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 2.8,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-05-09",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 4.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-05-09",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-05-09",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector3@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-05-09",
+      "field": "location",
+      "outcome": "missed",
+      "expected": "Roof",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-05-09",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "TK-12",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-05-09",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Level (%)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-05-09",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-05-09",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-05-09",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 64,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-05-09",
+      "field": "limit_low",
+      "outcome": "missed",
+      "expected": 20,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-05-09",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 90,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-05-09",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-05-09",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector3@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-05-09",
+      "field": "location",
+      "outcome": "missed",
+      "expected": "Tank farm",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-05-09",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "TK-12",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-05-09",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Wall thickness (mm)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-05-09",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-05-09",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-05-09",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 7.6,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-05-09",
+      "field": "limit_low",
+      "outcome": "missed",
+      "expected": 6,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-05-09",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-05-09",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector3@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-05-09",
+      "field": "location",
+      "outcome": "missed",
+      "expected": "Tank farm",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-05-09",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "CMP-1",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-05-09",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Oil temperature (C)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-05-09",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-05-09",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-05-09",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 88,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-05-09",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 85,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-05-09",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": false,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-05-09",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector3@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-05-09",
+      "field": "location",
+      "outcome": "missed",
+      "expected": "Compressor bay",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-05-09",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-101",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-05-09",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Discharge pressure (bar)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-05-09",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-05-09",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-05-09",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 6.2,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-05-09",
+      "field": "limit_low",
+      "outcome": "missed",
+      "expected": 5.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-05-09",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 7.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-05-09",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-05-09",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector3@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-05-09",
+      "field": "location",
+      "outcome": "missed",
+      "expected": "Pump room A",
+      "got": null,
+      "raw": null
+     }
+    ]
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 5209,
+    "outputTokens": 44,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 0,
+    "complete": false
+   }
+  },
+  {
+   "id": "eq-04",
+   "layout": "inspection-csv",
+   "schema": "equipment_readings",
+   "file": "document.csv",
+   "status": "saved",
+   "said": "Finished eq-04-document.csv: 6 rows read, 6 kept; rows_equipment_readings now holds 18 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 54,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 5744,
+    "cacheReadTokens": 35531,
+    "cacheWriteTokens": 12701,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-05",
+   "layout": "inspection-fixed-width",
+   "schema": "equipment_readings",
+   "file": "document.txt",
+   "status": "failed",
+   "said": "eq-05-document.txt was not read: terminated. Nothing of it was stored.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 12,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 42,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 0,
+    "rowsMissing": [
+     "p-101 + discharge pressure (bar) + 2026-07-13",
+     "p-101 + motor current (a) + 2026-07-13",
+     "p-102 + discharge pressure (bar) + 2026-07-13",
+     "v-220 + seat leakage (ml/min) + 2026-07-13",
+     "hx-07 + outlet temperature (c) + 2026-07-13",
+     "hx-07 + pressure drop (kpa) + 2026-07-13"
+    ],
+    "rowsExtra": [],
+    "misses": [
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-07-13",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-101",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-07-13",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Discharge pressure (bar)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-07-13",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-07-13",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-07-13",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 6.2,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-07-13",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 7.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-07-13",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-07-13",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector5@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-07-13",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-101",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-07-13",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Motor current (A)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-07-13",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-07-13",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-07-13",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 41.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-07-13",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 48,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-07-13",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-07-13",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector5@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-07-13",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-102",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-07-13",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Discharge pressure (bar)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-07-13",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-07-13",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-07-13",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 4.9,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-07-13",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 7.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-07-13",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": false,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-07-13",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector5@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-07-13",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "V-220",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-07-13",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Seat leakage (ml/min)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-07-13",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-07-13",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-07-13",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 0.4,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-07-13",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 1,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-07-13",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-07-13",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector5@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-07-13",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "HX-07",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-07-13",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Outlet temperature (C)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-07-13",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-07-13",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-07-13",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 71,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-07-13",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 80,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-07-13",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-07-13",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector5@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-07-13",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "HX-07",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-07-13",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Pressure drop (kPa)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-07-13",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-07-13",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-07-13",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 38,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-07-13",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 35,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-07-13",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": false,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-07-13",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector5@example.com",
+      "got": null,
+      "raw": null
+     }
+    ]
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 5222,
+    "outputTokens": 63,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 0,
+    "complete": false
+   }
+  },
+  {
+   "id": "eq-06",
+   "layout": "inspection-two-pages",
+   "schema": "equipment_readings",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished eq-06-document.pdf: 10 rows read, 10 kept; rows_equipment_readings now holds 28 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 6,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 84,
+    "invented": 84,
+    "rowsInKey": 10,
+    "rowsRead": 10,
+    "rowsMissing": [
+     "p-102 + discharge pressure (bar) + 2026-08-15",
+     "v-220 + seat leakage (ml/min) + 2026-08-15",
+     "hx-07 + outlet temperature (c) + 2026-08-15",
+     "hx-07 + pressure drop (kpa) + 2026-08-15",
+     "fan-3 + vibration (mm/s) + 2026-08-15",
+     "tk-12 + level (%) + 2026-08-15",
+     "tk-12 + wall thickness (mm) + 2026-08-15",
+     "cmp-1 + oil temperature (c) + 2026-08-15",
+     "p-101 + discharge pressure (bar) + 2026-08-15",
+     "p-101 + motor current (a) + 2026-08-15"
+    ],
+    "rowsExtra": [
+     "p-102 + discharge pressure + 2026-08-15",
+     "v-220 + seat leakage + 2026-08-15",
+     "hx-07 + outlet temperature + 2026-08-15",
+     "hx-07 + pressure drop + 2026-08-15",
+     "fan-3 + vibration + 2026-08-15",
+     "tk-12 + level + 2026-08-15",
+     "tk-12 + wall thickness + 2026-08-15",
+     "cmp-1 + oil temperature + 2026-08-15",
+     "p-101 + discharge pressure + 2026-08-15",
+     "p-101 + motor current + 2026-08-15"
+    ],
+    "misses": [
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-102",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-08-15",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Discharge pressure (bar)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-08-15",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-08-15",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-08-15",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 4.9,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-08-15",
+      "field": "limit_low",
+      "outcome": "missed",
+      "expected": 5.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 7.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-08-15",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": false,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector6@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-08-15",
+      "field": "location",
+      "outcome": "missed",
+      "expected": "Pump room A",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "V-220",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-08-15",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Seat leakage (ml/min)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-08-15",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-08-15",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-08-15",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 0.4,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 1,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-08-15",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector6@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-08-15",
+      "field": "location",
+      "outcome": "missed",
+      "expected": "Line 2",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "HX-07",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-08-15",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Outlet temperature (C)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-08-15",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-08-15",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-08-15",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 71,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-08-15",
+      "field": "limit_low",
+      "outcome": "missed",
+      "expected": 60,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 80,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-08-15",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector6@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-08-15",
+      "field": "location",
+      "outcome": "missed",
+      "expected": "Boiler house",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "HX-07",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-08-15",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Pressure drop (kPa)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-08-15",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-08-15",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-08-15",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 38,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 35,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-08-15",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": false,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector6@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-08-15",
+      "field": "location",
+      "outcome": "missed",
+      "expected": "Boiler house",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "FAN-3",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-08-15",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Vibration (mm/s)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-08-15",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-08-15",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-08-15",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 2.8,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 4.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-08-15",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector6@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-08-15",
+      "field": "location",
+      "outcome": "missed",
+      "expected": "Roof",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "TK-12",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-08-15",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Level (%)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-08-15",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-08-15",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-08-15",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 64,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-08-15",
+      "field": "limit_low",
+      "outcome": "missed",
+      "expected": 20,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 90,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-08-15",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector6@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-08-15",
+      "field": "location",
+      "outcome": "missed",
+      "expected": "Tank farm",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "TK-12",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-08-15",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Wall thickness (mm)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-08-15",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-08-15",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-08-15",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 7.6,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-08-15",
+      "field": "limit_low",
+      "outcome": "missed",
+      "expected": 6,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-08-15",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector6@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-08-15",
+      "field": "location",
+      "outcome": "missed",
+      "expected": "Tank farm",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "CMP-1",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-08-15",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Oil temperature (C)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-08-15",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-08-15",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-08-15",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 88,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 85,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-08-15",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": false,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector6@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-08-15",
+      "field": "location",
+      "outcome": "missed",
+      "expected": "Compressor bay",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-101",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-08-15",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Discharge pressure (bar)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-08-15",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-08-15",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-08-15",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 6.2,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-08-15",
+      "field": "limit_low",
+      "outcome": "missed",
+      "expected": 5.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 7.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-08-15",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector6@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-08-15",
+      "field": "location",
+      "outcome": "missed",
+      "expected": "Pump room A",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-101",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-08-15",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Motor current (A)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-08-15",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-08-15",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-08-15",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 41.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 48,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-08-15",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector6@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-08-15",
+      "field": "location",
+      "outcome": "missed",
+      "expected": "Pump room A",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "P-102",
+      "raw": "P-102"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-08-15",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Discharge pressure",
+      "raw": "Discharge pressure"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-08-15",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-08-15",
+      "raw": "2026-08-15"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-08-15",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 4.9,
+      "raw": "4.9"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-08-15",
+      "field": "limit_low",
+      "outcome": "invented",
+      "expected": null,
+      "got": 5.5,
+      "raw": "5.5"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 7.5,
+      "raw": "7.5"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-08-15",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": false,
+      "raw": "FAIL"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector6@example.com",
+      "raw": "inspector6@example.com"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-08-15",
+      "field": "location",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Pump room A",
+      "raw": "Pump room A"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "V-220",
+      "raw": "V-220"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-08-15",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Seat leakage",
+      "raw": "Seat leakage"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-08-15",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-08-15",
+      "raw": "2026-08-15"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-08-15",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 0.4,
+      "raw": "0.4"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 1,
+      "raw": "1"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-08-15",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "PASS"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector6@example.com",
+      "raw": "inspector6@example.com"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-08-15",
+      "field": "location",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Line 2",
+      "raw": "Line 2"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "HX-07",
+      "raw": "HX-07"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-08-15",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Outlet temperature",
+      "raw": "Outlet temperature"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-08-15",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-08-15",
+      "raw": "2026-08-15"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-08-15",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 71,
+      "raw": "71"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-08-15",
+      "field": "limit_low",
+      "outcome": "invented",
+      "expected": null,
+      "got": 60,
+      "raw": "60"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 80,
+      "raw": "80"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-08-15",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "PASS"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector6@example.com",
+      "raw": "inspector6@example.com"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-08-15",
+      "field": "location",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Boiler house",
+      "raw": "Boiler house"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "HX-07",
+      "raw": "HX-07"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-08-15",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Pressure drop",
+      "raw": "Pressure drop"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-08-15",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-08-15",
+      "raw": "2026-08-15"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-08-15",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 38,
+      "raw": "38"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 35,
+      "raw": "35"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-08-15",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": false,
+      "raw": "FAIL"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector6@example.com",
+      "raw": "inspector6@example.com"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-08-15",
+      "field": "location",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Boiler house",
+      "raw": "Boiler house"
+     },
+     {
+      "row": "fan-3 + vibration + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "FAN-3",
+      "raw": "FAN-3"
+     },
+     {
+      "row": "fan-3 + vibration + 2026-08-15",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Vibration",
+      "raw": "Vibration"
+     },
+     {
+      "row": "fan-3 + vibration + 2026-08-15",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-08-15",
+      "raw": "2026-08-15"
+     },
+     {
+      "row": "fan-3 + vibration + 2026-08-15",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 2.8,
+      "raw": "2.8"
+     },
+     {
+      "row": "fan-3 + vibration + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 4.5,
+      "raw": "4.5"
+     },
+     {
+      "row": "fan-3 + vibration + 2026-08-15",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "PASS"
+     },
+     {
+      "row": "fan-3 + vibration + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector6@example.com",
+      "raw": "inspector6@example.com"
+     },
+     {
+      "row": "fan-3 + vibration + 2026-08-15",
+      "field": "location",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Roof",
+      "raw": "Roof"
+     },
+     {
+      "row": "tk-12 + level + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "TK-12",
+      "raw": "TK-12"
+     },
+     {
+      "row": "tk-12 + level + 2026-08-15",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Level",
+      "raw": "Level"
+     },
+     {
+      "row": "tk-12 + level + 2026-08-15",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-08-15",
+      "raw": "2026-08-15"
+     },
+     {
+      "row": "tk-12 + level + 2026-08-15",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 64,
+      "raw": "64"
+     },
+     {
+      "row": "tk-12 + level + 2026-08-15",
+      "field": "limit_low",
+      "outcome": "invented",
+      "expected": null,
+      "got": 20,
+      "raw": "20"
+     },
+     {
+      "row": "tk-12 + level + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 90,
+      "raw": "90"
+     },
+     {
+      "row": "tk-12 + level + 2026-08-15",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "PASS"
+     },
+     {
+      "row": "tk-12 + level + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector6@example.com",
+      "raw": "inspector6@example.com"
+     },
+     {
+      "row": "tk-12 + level + 2026-08-15",
+      "field": "location",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Tank farm",
+      "raw": "Tank farm"
+     },
+     {
+      "row": "tk-12 + wall thickness + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "TK-12",
+      "raw": "TK-12"
+     },
+     {
+      "row": "tk-12 + wall thickness + 2026-08-15",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Wall thickness",
+      "raw": "Wall thickness"
+     },
+     {
+      "row": "tk-12 + wall thickness + 2026-08-15",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-08-15",
+      "raw": "2026-08-15"
+     },
+     {
+      "row": "tk-12 + wall thickness + 2026-08-15",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 7.6,
+      "raw": "7.6"
+     },
+     {
+      "row": "tk-12 + wall thickness + 2026-08-15",
+      "field": "limit_low",
+      "outcome": "invented",
+      "expected": null,
+      "got": 6,
+      "raw": "6"
+     },
+     {
+      "row": "tk-12 + wall thickness + 2026-08-15",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "PASS"
+     },
+     {
+      "row": "tk-12 + wall thickness + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector6@example.com",
+      "raw": "inspector6@example.com"
+     },
+     {
+      "row": "tk-12 + wall thickness + 2026-08-15",
+      "field": "location",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Tank farm",
+      "raw": "Tank farm"
+     },
+     {
+      "row": "cmp-1 + oil temperature + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "CMP-1",
+      "raw": "CMP-1"
+     },
+     {
+      "row": "cmp-1 + oil temperature + 2026-08-15",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Oil temperature",
+      "raw": "Oil temperature"
+     },
+     {
+      "row": "cmp-1 + oil temperature + 2026-08-15",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-08-15",
+      "raw": "2026-08-15"
+     },
+     {
+      "row": "cmp-1 + oil temperature + 2026-08-15",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 88,
+      "raw": "88"
+     },
+     {
+      "row": "cmp-1 + oil temperature + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 85,
+      "raw": "85"
+     },
+     {
+      "row": "cmp-1 + oil temperature + 2026-08-15",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": false,
+      "raw": "FAIL"
+     },
+     {
+      "row": "cmp-1 + oil temperature + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector6@example.com",
+      "raw": "inspector6@example.com"
+     },
+     {
+      "row": "cmp-1 + oil temperature + 2026-08-15",
+      "field": "location",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Compressor bay",
+      "raw": "Compressor bay"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "P-101",
+      "raw": "P-101"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-08-15",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Discharge pressure",
+      "raw": "Discharge pressure"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-08-15",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-08-15",
+      "raw": "2026-08-15"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-08-15",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 6.2,
+      "raw": "6.2"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-08-15",
+      "field": "limit_low",
+      "outcome": "invented",
+      "expected": null,
+      "got": 5.5,
+      "raw": "5.5"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 7.5,
+      "raw": "7.5"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-08-15",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "PASS"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector6@example.com",
+      "raw": "inspector6@example.com"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-08-15",
+      "field": "location",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Pump room A",
+      "raw": "Pump room A"
+     },
+     {
+      "row": "p-101 + motor current + 2026-08-15",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "P-101",
+      "raw": "P-101"
+     },
+     {
+      "row": "p-101 + motor current + 2026-08-15",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Motor current",
+      "raw": "Motor current"
+     },
+     {
+      "row": "p-101 + motor current + 2026-08-15",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-08-15",
+      "raw": "2026-08-15"
+     },
+     {
+      "row": "p-101 + motor current + 2026-08-15",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 41.5,
+      "raw": "41.5"
+     },
+     {
+      "row": "p-101 + motor current + 2026-08-15",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 48,
+      "raw": "48"
+     },
+     {
+      "row": "p-101 + motor current + 2026-08-15",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "PASS"
+     },
+     {
+      "row": "p-101 + motor current + 2026-08-15",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector6@example.com",
+      "raw": "inspector6@example.com"
+     },
+     {
+      "row": "p-101 + motor current + 2026-08-15",
+      "field": "location",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Pump room A",
+      "raw": "Pump room A"
+     }
+    ]
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 4678,
+    "cacheReadTokens": 11111,
+    "cacheWriteTokens": 11023,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-07",
+   "layout": "inspection-sheet-notes",
+   "schema": "equipment_readings",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished eq-07-document.xlsx: 6 rows read, 6 kept; rows_equipment_readings now holds 34 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 54,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 7421,
+    "cacheReadTokens": 41162,
+    "cacheWriteTokens": 15536,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-08",
+   "layout": "inspection-tabs",
+   "schema": "equipment_readings",
+   "file": "document.csv",
+   "status": "failed",
+   "said": "eq-08-document.csv was not read: terminated. Nothing of it was stored.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 18,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 36,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 0,
+    "rowsMissing": [
+     "fan-3 + vibration (mm/s) + 2026-10-19",
+     "tk-12 + level (%) + 2026-10-19",
+     "tk-12 + wall thickness (mm) + 2026-10-19",
+     "cmp-1 + oil temperature (c) + 2026-10-19",
+     "p-101 + discharge pressure (bar) + 2026-10-19",
+     "p-101 + motor current (a) + 2026-10-19"
+    ],
+    "rowsExtra": [],
+    "misses": [
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-10-19",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "FAN-3",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-10-19",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Vibration (mm/s)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-10-19",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-10-19",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-10-19",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 2.8,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-10-19",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "fan-3 + vibration (mm/s) + 2026-10-19",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector8@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-10-19",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "TK-12",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-10-19",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Level (%)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-10-19",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-10-19",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-10-19",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 64,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-10-19",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + level (%) + 2026-10-19",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector8@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-10-19",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "TK-12",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-10-19",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Wall thickness (mm)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-10-19",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-10-19",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-10-19",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 7.6,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-10-19",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-10-19",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector8@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-10-19",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "CMP-1",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-10-19",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Oil temperature (C)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-10-19",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-10-19",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-10-19",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 88,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-10-19",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": false,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-10-19",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector8@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-10-19",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-101",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-10-19",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Discharge pressure (bar)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-10-19",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-10-19",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-10-19",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 6.2,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-10-19",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-10-19",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector8@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-10-19",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-101",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-10-19",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Motor current (A)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-10-19",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-10-19",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-10-19",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 41.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-10-19",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-10-19",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector8@example.com",
+      "got": null,
+      "raw": null
+     }
+    ]
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 5715,
+    "outputTokens": 110,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 0,
+    "complete": false
+   }
+  },
+  {
+   "id": "eq-09",
+   "layout": "inspection-limits-as-words",
+   "schema": "equipment_readings",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished eq-09-document.pdf: 6 rows read, 6 kept; rows_equipment_readings now holds 40 rows. The parser kept for this layout was used.",
+   "cacheHit": true,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 10,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 44,
+    "invented": 42,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [
+     "tk-12 + wall thickness (mm) + 2026-02-21",
+     "cmp-1 + oil temperature (c) + 2026-02-21",
+     "p-101 + discharge pressure (bar) + 2026-02-21",
+     "p-101 + motor current (a) + 2026-02-21",
+     "p-102 + discharge pressure (bar) + 2026-02-21",
+     "v-220 + seat leakage (ml/min) + 2026-02-21"
+    ],
+    "rowsExtra": [
+     "tk-12 + wall thickness + 2026-02-21",
+     "cmp-1 + oil temperature + 2026-02-21",
+     "p-101 + discharge pressure + 2026-02-21",
+     "p-101 + motor current + 2026-02-21",
+     "p-102 + discharge pressure + 2026-02-21",
+     "v-220 + seat leakage + 2026-02-21"
+    ],
+    "misses": [
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-02-21",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "TK-12",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-02-21",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Wall thickness (mm)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-02-21",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-02-21",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-02-21",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 7.6,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-02-21",
+      "field": "limit_low",
+      "outcome": "missed",
+      "expected": 6,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-02-21",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": {
+       "printed": "see data sheet"
+      },
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-02-21",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness (mm) + 2026-02-21",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector9@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-02-21",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "CMP-1",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-02-21",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Oil temperature (C)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-02-21",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-02-21",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-02-21",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 88,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-02-21",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 85,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-02-21",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": false,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "cmp-1 + oil temperature (c) + 2026-02-21",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector9@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-02-21",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-101",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-02-21",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Discharge pressure (bar)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-02-21",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-02-21",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-02-21",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": {
+       "printed": "gauge fogged"
+      },
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-02-21",
+      "field": "limit_low",
+      "outcome": "missed",
+      "expected": 5.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-02-21",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 7.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-02-21",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector9@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-02-21",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-101",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-02-21",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Motor current (A)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-02-21",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-02-21",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-02-21",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 41.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-02-21",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 48,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-02-21",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-02-21",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector9@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-02-21",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-102",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-02-21",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Discharge pressure (bar)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-02-21",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-02-21",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-02-21",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 4.9,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-02-21",
+      "field": "limit_low",
+      "outcome": "missed",
+      "expected": 5.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-02-21",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 7.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-02-21",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": false,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-02-21",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector9@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-02-21",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "V-220",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-02-21",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Seat leakage (ml/min)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-02-21",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-02-21",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-02-21",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 0.4,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-02-21",
+      "field": "limit_high",
+      "outcome": "missed",
+      "expected": 1,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-02-21",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-02-21",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector9@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "tk-12 + wall thickness + 2026-02-21",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "TK-12",
+      "raw": "TK-12"
+     },
+     {
+      "row": "tk-12 + wall thickness + 2026-02-21",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Wall thickness",
+      "raw": "Wall thickness (mm)"
+     },
+     {
+      "row": "tk-12 + wall thickness + 2026-02-21",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-02-21",
+      "raw": "Feb 21, 2026"
+     },
+     {
+      "row": "tk-12 + wall thickness + 2026-02-21",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 7.6,
+      "raw": "7.6"
+     },
+     {
+      "row": "tk-12 + wall thickness + 2026-02-21",
+      "field": "limit_low",
+      "outcome": "invented",
+      "expected": null,
+      "got": 6,
+      "raw": "6"
+     },
+     {
+      "row": "tk-12 + wall thickness + 2026-02-21",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "PASS"
+     },
+     {
+      "row": "tk-12 + wall thickness + 2026-02-21",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector9@example.com",
+      "raw": "inspector9@example.com"
+     },
+     {
+      "row": "cmp-1 + oil temperature + 2026-02-21",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "CMP-1",
+      "raw": "CMP-1"
+     },
+     {
+      "row": "cmp-1 + oil temperature + 2026-02-21",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Oil temperature",
+      "raw": "Oil temperature (C)"
+     },
+     {
+      "row": "cmp-1 + oil temperature + 2026-02-21",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-02-21",
+      "raw": "Feb 21, 2026"
+     },
+     {
+      "row": "cmp-1 + oil temperature + 2026-02-21",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 88,
+      "raw": "88"
+     },
+     {
+      "row": "cmp-1 + oil temperature + 2026-02-21",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 85,
+      "raw": "85"
+     },
+     {
+      "row": "cmp-1 + oil temperature + 2026-02-21",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": false,
+      "raw": "FAIL"
+     },
+     {
+      "row": "cmp-1 + oil temperature + 2026-02-21",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector9@example.com",
+      "raw": "inspector9@example.com"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-02-21",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "P-101",
+      "raw": "P-101"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-02-21",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Discharge pressure",
+      "raw": "Discharge pressure (bar)"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-02-21",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-02-21",
+      "raw": "Feb 21, 2026"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-02-21",
+      "field": "limit_low",
+      "outcome": "invented",
+      "expected": null,
+      "got": 5.5,
+      "raw": "5.5"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-02-21",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 7.5,
+      "raw": "7.5"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-02-21",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector9@example.com",
+      "raw": "inspector9@example.com"
+     },
+     {
+      "row": "p-101 + motor current + 2026-02-21",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "P-101",
+      "raw": "P-101"
+     },
+     {
+      "row": "p-101 + motor current + 2026-02-21",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Motor current",
+      "raw": "Motor current (A)"
+     },
+     {
+      "row": "p-101 + motor current + 2026-02-21",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-02-21",
+      "raw": "Feb 21, 2026"
+     },
+     {
+      "row": "p-101 + motor current + 2026-02-21",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 41.5,
+      "raw": "41.5"
+     },
+     {
+      "row": "p-101 + motor current + 2026-02-21",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 48,
+      "raw": "48"
+     },
+     {
+      "row": "p-101 + motor current + 2026-02-21",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "PASS"
+     },
+     {
+      "row": "p-101 + motor current + 2026-02-21",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector9@example.com",
+      "raw": "inspector9@example.com"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-02-21",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "P-102",
+      "raw": "P-102"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-02-21",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Discharge pressure",
+      "raw": "Discharge pressure (bar)"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-02-21",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-02-21",
+      "raw": "Feb 21, 2026"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-02-21",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 4.9,
+      "raw": "4.9"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-02-21",
+      "field": "limit_low",
+      "outcome": "invented",
+      "expected": null,
+      "got": 5.5,
+      "raw": "5.5"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-02-21",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 7.5,
+      "raw": "7.5"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-02-21",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": false,
+      "raw": "FAIL"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-02-21",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector9@example.com",
+      "raw": "inspector9@example.com"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-02-21",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "V-220",
+      "raw": "V-220"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-02-21",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Seat leakage",
+      "raw": "Seat leakage (ml/min)"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-02-21",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-02-21",
+      "raw": "Feb 21, 2026"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-02-21",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 0.4,
+      "raw": "0.4"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-02-21",
+      "field": "limit_high",
+      "outcome": "invented",
+      "expected": null,
+      "got": 1,
+      "raw": "1"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-02-21",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "PASS"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-02-21",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector9@example.com",
+      "raw": "inspector9@example.com"
+     }
+    ]
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 14,
+    "outputTokens": 7163,
+    "cacheReadTokens": 43711,
+    "cacheWriteTokens": 15681,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-10",
+   "layout": "inspection-no-headings",
+   "schema": "equipment_readings",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished eq-10-document.xlsx: 6 rows read, 6 kept; rows_equipment_readings now holds 46 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 18,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 36,
+    "invented": 36,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [
+     "p-101 + discharge pressure (bar) + 2026-03-23",
+     "p-101 + motor current (a) + 2026-03-23",
+     "p-102 + discharge pressure (bar) + 2026-03-23",
+     "v-220 + seat leakage (ml/min) + 2026-03-23",
+     "hx-07 + outlet temperature (c) + 2026-03-23",
+     "hx-07 + pressure drop (kpa) + 2026-03-23"
+    ],
+    "rowsExtra": [
+     "p-101 + discharge pressure + 2026-03-23",
+     "p-101 + motor current + 2026-03-23",
+     "p-102 + discharge pressure + 2026-03-23",
+     "v-220 + seat leakage + 2026-03-23",
+     "hx-07 + outlet temperature + 2026-03-23",
+     "hx-07 + pressure drop + 2026-03-23"
+    ],
+    "misses": [
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-03-23",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-101",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-03-23",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Discharge pressure (bar)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-03-23",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-03-23",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-03-23",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 6.2,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-03-23",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure (bar) + 2026-03-23",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector10@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-03-23",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-101",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-03-23",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Motor current (A)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-03-23",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-03-23",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-03-23",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 41.5,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-03-23",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + motor current (a) + 2026-03-23",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector10@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-03-23",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "P-102",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-03-23",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Discharge pressure (bar)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-03-23",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-03-23",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-03-23",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 4.9,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-03-23",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": false,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-102 + discharge pressure (bar) + 2026-03-23",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector10@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-03-23",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "V-220",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-03-23",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Seat leakage (ml/min)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-03-23",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-03-23",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-03-23",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 0.4,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-03-23",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "v-220 + seat leakage (ml/min) + 2026-03-23",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector10@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-03-23",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "HX-07",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-03-23",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Outlet temperature (C)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-03-23",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-03-23",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-03-23",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 71,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-03-23",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": true,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + outlet temperature (c) + 2026-03-23",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector10@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-03-23",
+      "field": "equipment_id",
+      "outcome": "missed",
+      "expected": "HX-07",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-03-23",
+      "field": "measure",
+      "outcome": "missed",
+      "expected": "Pressure drop (kPa)",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-03-23",
+      "field": "read_on",
+      "outcome": "missed",
+      "expected": "2026-03-23",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-03-23",
+      "field": "reading",
+      "outcome": "missed",
+      "expected": 38,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-03-23",
+      "field": "passed",
+      "outcome": "missed",
+      "expected": false,
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "hx-07 + pressure drop (kpa) + 2026-03-23",
+      "field": "inspector_email",
+      "outcome": "missed",
+      "expected": "inspector10@example.com",
+      "got": null,
+      "raw": null
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-03-23",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "P-101",
+      "raw": "P-101"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-03-23",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Discharge pressure",
+      "raw": "Discharge pressure (bar)"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-03-23",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-03-23",
+      "raw": "2026-03-23"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-03-23",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 6.2,
+      "raw": "6.2"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-03-23",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "Y"
+     },
+     {
+      "row": "p-101 + discharge pressure + 2026-03-23",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector10@example.com",
+      "raw": "inspector10@example.com"
+     },
+     {
+      "row": "p-101 + motor current + 2026-03-23",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "P-101",
+      "raw": "P-101"
+     },
+     {
+      "row": "p-101 + motor current + 2026-03-23",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Motor current",
+      "raw": "Motor current (A)"
+     },
+     {
+      "row": "p-101 + motor current + 2026-03-23",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-03-23",
+      "raw": "2026-03-23"
+     },
+     {
+      "row": "p-101 + motor current + 2026-03-23",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 41.5,
+      "raw": "41.5"
+     },
+     {
+      "row": "p-101 + motor current + 2026-03-23",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "Y"
+     },
+     {
+      "row": "p-101 + motor current + 2026-03-23",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector10@example.com",
+      "raw": "inspector10@example.com"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-03-23",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "P-102",
+      "raw": "P-102"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-03-23",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Discharge pressure",
+      "raw": "Discharge pressure (bar)"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-03-23",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-03-23",
+      "raw": "2026-03-23"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-03-23",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 4.9,
+      "raw": "4.9"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-03-23",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": false,
+      "raw": "N"
+     },
+     {
+      "row": "p-102 + discharge pressure + 2026-03-23",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector10@example.com",
+      "raw": "inspector10@example.com"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-03-23",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "V-220",
+      "raw": "V-220"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-03-23",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Seat leakage",
+      "raw": "Seat leakage (ml/min)"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-03-23",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-03-23",
+      "raw": "2026-03-23"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-03-23",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 0.4,
+      "raw": "0.4"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-03-23",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "Y"
+     },
+     {
+      "row": "v-220 + seat leakage + 2026-03-23",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector10@example.com",
+      "raw": "inspector10@example.com"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-03-23",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "HX-07",
+      "raw": "HX-07"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-03-23",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Outlet temperature",
+      "raw": "Outlet temperature (C)"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-03-23",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-03-23",
+      "raw": "2026-03-23"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-03-23",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 71,
+      "raw": "71"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-03-23",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": true,
+      "raw": "Y"
+     },
+     {
+      "row": "hx-07 + outlet temperature + 2026-03-23",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector10@example.com",
+      "raw": "inspector10@example.com"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-03-23",
+      "field": "equipment_id",
+      "outcome": "invented",
+      "expected": null,
+      "got": "HX-07",
+      "raw": "HX-07"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-03-23",
+      "field": "measure",
+      "outcome": "invented",
+      "expected": null,
+      "got": "Pressure drop",
+      "raw": "Pressure drop (kPa)"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-03-23",
+      "field": "read_on",
+      "outcome": "invented",
+      "expected": null,
+      "got": "2026-03-23",
+      "raw": "2026-03-23"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-03-23",
+      "field": "reading",
+      "outcome": "invented",
+      "expected": null,
+      "got": 38,
+      "raw": "38"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-03-23",
+      "field": "passed",
+      "outcome": "invented",
+      "expected": null,
+      "got": false,
+      "raw": "N"
+     },
+     {
+      "row": "hx-07 + pressure drop + 2026-03-23",
+      "field": "inspector_email",
+      "outcome": "invented",
+      "expected": null,
+      "got": "inspector10@example.com",
+      "raw": "inspector10@example.com"
+     }
+    ]
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 6626,
+    "cacheReadTokens": 12333,
+    "cacheWriteTokens": 13295,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-01",
+   "layout": "pdf-price-list",
+   "schema": "price_list",
+   "file": "1-price-list-brindlewick.pdf",
+   "status": "saved",
+   "said": "Finished ex-01-1-price-list-brindlewick.pdf: 11 rows read, 11 kept; rows_price_list now holds 11 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 84,
+    "keptRaw": 2,
+    "wrong": 2,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 11,
+    "rowsRead": 11,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [
+     {
+      "row": "bw-2003",
+      "field": "lead_time",
+      "outcome": "wrong",
+      "expected": null,
+      "got": null,
+      "raw": "-"
+     },
+     {
+      "row": "bw-3002",
+      "field": "weight",
+      "outcome": "wrong",
+      "expected": null,
+      "got": null,
+      "raw": "-"
+     }
+    ]
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 4946,
+    "cacheReadTokens": 11522,
+    "cacheWriteTokens": 11415,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-02",
+   "layout": "messy-stock-sheet",
+   "schema": "price_list",
+   "file": "2-stock-export-quorrin.xlsx",
+   "status": "saved",
+   "said": "Finished ex-02-2-stock-export-quorrin.xlsx: 8 rows read, 8 kept; rows_price_list now holds 18 rows. 5 values disagree with another reading (0 inside this file, 5 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 63,
+    "keptRaw": 1,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 8,
+    "rowsRead": 8,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 7710,
+    "cacheReadTokens": 41347,
+    "cacheWriteTokens": 18435,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-03",
+   "layout": "two-source-survey",
+   "schema": "price_list",
+   "file": "3-price-survey.pdf",
+   "status": "saved",
+   "said": "Finished ex-03-3-price-survey.pdf: 6 rows read, 4 kept; rows_price_list now holds 18 rows. 6 values disagree with another reading (2 inside this file, 4 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 41,
+    "keptRaw": 0,
+    "wrong": 1,
+    "missed": 0,
+    "invented": 6,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [
+     {
+      "row": "bw-1001",
+      "field": "category",
+      "outcome": "invented",
+      "expected": null,
+      "got": "fastener",
+      "raw": "bolt"
+     },
+     {
+      "row": "bw-1003",
+      "field": "category",
+      "outcome": "invented",
+      "expected": null,
+      "got": "fastener",
+      "raw": "bolt"
+     },
+     {
+      "row": "bw-1003",
+      "field": "category",
+      "outcome": "invented",
+      "expected": null,
+      "got": "fastener",
+      "raw": "bolt"
+     },
+     {
+      "row": "bw-2001",
+      "field": "category",
+      "outcome": "invented",
+      "expected": null,
+      "got": "fitting",
+      "raw": "elbow"
+     },
+     {
+      "row": "bw-2001",
+      "field": "category",
+      "outcome": "invented",
+      "expected": null,
+      "got": "fitting",
+      "raw": "elbow"
+     },
+     {
+      "row": "bw-1005",
+      "field": "description",
+      "outcome": "wrong",
+      "expected": "Lock nut M8, nylon insert",
+      "got": "lock nut (M8, nylon insert)",
+      "raw": "lock nut (M8, nylon insert)"
+     },
+     {
+      "row": "bw-1005",
+      "field": "category",
+      "outcome": "invented",
+      "expected": null,
+      "got": "fastener",
+      "raw": "nut"
+     }
+    ]
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 7286,
+    "cacheReadTokens": 23774,
+    "cacheWriteTokens": 13498,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-04",
+   "layout": "pdf-price-list",
+   "schema": "price_list",
+   "file": "4-price-list-brindlewick-november.pdf",
+   "status": "saved",
+   "said": "Finished ex-04-4-price-list-brindlewick-november.pdf: 8 rows read, 8 kept; rows_price_list now holds 24 rows. 2 values disagree with another reading (0 inside this file, 2 against other files); both are kept. The parser kept for this layout was used.",
+   "cacheHit": true,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 64,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 8,
+    "rowsRead": 8,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 2492,
+    "cacheReadTokens": 30200,
+    "cacheWriteTokens": 11233,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-05",
+   "layout": "scan",
+   "schema": "price_list",
+   "file": "5-scanned-price-list.pdf",
+   "status": "failed",
+   "said": "ex-05-5-scanned-price-list.pdf was not read: it has no text layer (a scan), and this tool has no OCR of its own. Run it through an OCR tool first. Nothing of it was stored.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": null,
+   "refusal": "expected"
+  },
+  {
+   "id": "ex-06",
+   "layout": "pdf-price-list",
+   "schema": "price_list",
+   "file": "6-half-scanned-price-list.pdf",
+   "status": "saved",
+   "said": "Finished ex-06-6-half-scanned-price-list.pdf: 2 rows read, 2 kept; rows_price_list now holds 26 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 16,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 2,
+    "rowsRead": 2,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 5472,
+    "cacheReadTokens": 23588,
+    "cacheWriteTokens": 11443,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-07",
+   "layout": "merged-heading-quote",
+   "schema": "price_list",
+   "file": "7-quote-merged-headers.xlsx",
+   "status": "saved",
+   "said": "Finished ex-07-7-quote-merged-headers.xlsx: 4 rows read, 4 kept; rows_price_list now holds 30 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 31,
+    "keptRaw": 1,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 16,
+    "outputTokens": 8611,
+    "cacheReadTokens": 59156,
+    "cacheWriteTokens": 16970,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-08",
+   "layout": "plain-csv",
+   "schema": "price_list",
+   "file": "8-price-update.csv",
+   "status": "saved",
+   "said": "Finished ex-08-8-price-update.csv: 4 rows read, 4 kept; rows_price_list now holds 32 rows. 1 value disagrees with another reading (0 inside this file, 1 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 32,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 6160,
+    "cacheReadTokens": 23654,
+    "cacheWriteTokens": 12787,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-09",
+   "layout": "old-excel",
+   "schema": "price_list",
+   "file": "9-old-excel.xls",
+   "status": "failed",
+   "said": "ex-09-9-old-excel.xls was not read: \"ex-09-9-old-excel.xls\" is an older Excel file (.xls), which is not read. Open it and save it as .xlsx or .csv. Nothing of it was stored.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": null,
+   "refusal": "expected"
+  },
+  {
+   "id": "inv-01",
+   "layout": "invoice-classic",
+   "schema": "invoice_lines",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished inv-01-document.pdf: 4 rows read, 4 kept; rows_invoice_lines now holds 4 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 5146,
+    "cacheReadTokens": 10878,
+    "cacheWriteTokens": 10710,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-02",
+   "layout": "invoice-numbered-tax",
+   "schema": "invoice_lines",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished inv-02-document.pdf: 4 rows read, 4 kept; rows_invoice_lines now holds 8 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 4649,
+    "cacheReadTokens": 10898,
+    "cacheWriteTokens": 10370,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-03",
+   "layout": "invoice-blocks",
+   "schema": "invoice_lines",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished inv-03-document.pdf: 4 rows read, 4 kept; rows_invoice_lines now holds 12 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 4580,
+    "cacheReadTokens": 30386,
+    "cacheWriteTokens": 10519,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-04",
+   "layout": "invoice-sheet-totals",
+   "schema": "invoice_lines",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished inv-04-document.xlsx: 4 rows read, 4 kept; rows_invoice_lines now holds 16 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 16,
+    "outputTokens": 9298,
+    "cacheReadTokens": 49027,
+    "cacheWriteTokens": 16558,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-05",
+   "layout": "invoice-semicolon",
+   "schema": "invoice_lines",
+   "file": "document.csv",
+   "status": "saved",
+   "said": "Finished inv-05-document.csv: 4 rows read, 4 kept; rows_invoice_lines now holds 20 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 6598,
+    "cacheReadTokens": 35630,
+    "cacheWriteTokens": 13580,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-06",
+   "layout": "invoice-fixed-width",
+   "schema": "invoice_lines",
+   "file": "document.txt",
+   "status": "saved",
+   "said": "Finished inv-06-document.txt: 5 rows read, 5 kept; rows_invoice_lines now holds 25 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 50,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 5,
+    "rowsRead": 5,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 4577,
+    "cacheReadTokens": 11017,
+    "cacheWriteTokens": 10133,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-07",
+   "layout": "invoice-two-pages",
+   "schema": "invoice_lines",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished inv-07-document.pdf: 9 rows read, 9 kept; rows_invoice_lines now holds 34 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 90,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 9,
+    "rowsRead": 9,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": []
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 4636,
+    "cacheReadTokens": 11159,
+    "cacheWriteTokens": 10489,
+    "complete": true
+   }
+  }
+ ],
+ "skipped": [
+  "inv-08",
+  "inv-09",
+  "inv-10",
+  "pl-01",
+  "pl-02",
+  "pl-03",
+  "pl-04",
+  "pl-05",
+  "pl-06",
+  "pl-07",
+  "pl-08",
+  "pl-09",
+  "pl-10",
+  "trap-01",
+  "trap-02",
+  "trap-03",
+  "trap-04",
+  "trap-05",
+  "trap-06",
+  "trap-07",
+  "trap-08",
+  "trap-09",
+  "trap-10",
+  "trap-11",
+  "trap-12"
+ ],
+ "totals": {
+  "cases": 26,
+  "read": 21,
+  "failed": 3,
+  "right": 909,
+  "keptRaw": 4,
+  "wrong": 3,
+  "missed": 329,
+  "invented": 213,
+  "refusalsExpected": 2,
+  "refusalsMissed": 0
+ }
+}
