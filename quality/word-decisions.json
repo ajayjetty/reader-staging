@@ -1031,5 +1031,12 @@
       "kind": "format",
       "why": "A file's extension."
     }
+  ],
+  "src/contract.ts": [
+    {
+      "text": "schema.key.includes(f.name)",
+      "kind": "membership",
+      "why": "Is a field one of the schema's key fields (the contract's reference is not checked against the usual)."
+    }
   ]
 }

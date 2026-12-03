@@ -1,0 +1,14 @@
+{
+  "about": "A made-up example of what one buyer treats as usual. Every check compares a typed value; none reads words.",
+  "fields": {
+    "payment_days": { "most": 30 },
+    "notice_days": { "least": 30, "most": 90 },
+    "auto_renews": { "is": false },
+    "price_increase_pct": { "most": 3 },
+    "liability_cap": { "least": 100000 },
+    "governing_law": { "oneOf": ["England and Wales", "State of New York"] },
+    "termination_for_convenience": { "is": true },
+    "annual_value": { "most": 250000 },
+    "ends_on": { "stated": true }
+  }
+}

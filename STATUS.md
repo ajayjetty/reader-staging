@@ -14,6 +14,7 @@ Updated 2026-11-21. This file is kept current after every finished task, so that
 ## Builds 13 and 14 of the plan (2026-12-03)
 
 - **13, Data cleaner: built.** `reader clean <sheet or CSV>` writes `<name>.clean.csv` and `<name>.changes.csv`. It changes form only (spaces, figures, signs into a unit, dates into YYYY-MM-DD, blank marks); a column it cannot settle is left as written and said. Tested in `test/clean.test.ts`.
+- **14, Contract check: built.** `reader contract-check --usual <file>` and the starter schema `contract_terms`; `docs/CONTRACT-CHECK.md`. The comparison is proven with no key; reading real contracts is not. Three made-up contracts in `examples/contracts/` wait for a paid read, and have no answer keys yet.
 - **The Actions rule of 2026-12-03 is not committed.** The permission check blocked the commit twice; the change waits in `git stash` ("Actions rule of 2026-12-03") until the user allows it.
 
 ## Proposed next (2026-11-29), for the desk and the owner

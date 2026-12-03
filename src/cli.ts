@@ -56,6 +56,8 @@ const HELP = `reader: messy files into typed rows
   reader queue run [--again] | list             read queued files one at a time; a stop loses nothing. --again reads interrupted ones
   reader clean <sheet or CSV> [--sheet <name>] [--out <folder>] [--heading-row <n>]
                                                 clean typed columns, with a report of every change (no model)
+  reader contract-check [--schema contract_terms] [--usual <usual.json>]
+                                                terms of the contracts read that differ from the usual: your rules, else the other contracts
   reader unforget <file name>                   bring a forgotten file back, with its readings
   reader forget <file name> [--older-than <date>] [--erase] --yes
                                                 set a file and its readings aside, undoably; --erase deletes them for good (or every file added before a date); cannot be undone
@@ -334,6 +336,40 @@ async function main(): Promise<void> {
       const all = reader.store.listQueue();
       for (const i of all) console.log(`#${i.id} ${i.state} ${i.path} [${i.schema}]${i.said ? `: ${i.said}` : ""}`);
       if (!all.length) console.log("The queue is empty.");
+      return;
+    }
+    if (cmd === "contract-check") {
+      const { checkContracts, parseUsual } = await import("./contract");
+      reader = await openReader();
+      const schema = loadSchema(flags.schema ?? "contract_terms");
+      const usual = parseUsual(flags.usual ? JSON.parse(readFileSync(flags.usual, "utf8")) : { fields: {} }, schema);
+      const rows = reader.rows(schema).map((r) => ({
+        key: String(r._key),
+        file: (r._file as string | null) ?? null,
+        cells: Object.fromEntries(
+          schema.fields.map((f) => [
+            f.name,
+            {
+              value: r[f.name] as never,
+              unit: (r[`${f.name}__unit`] as string | null) ?? null,
+              basis: null,
+              raw: String(r[`${f.name}__raw`] ?? ""),
+              page: (r[`${f.name}__page`] as number | null) ?? null,
+              file: (r[`${f.name}__file`] as string) ?? undefined,
+            },
+          ]),
+        ),
+      }));
+      emptyStore(reader);
+      const found = checkContracts(schema, rows, usual);
+      for (const x of found)
+        console.log(
+          `${x.contract} ${x.field}: ${x.value == null ? "not stated" : `${String(x.value)}${x.unit ? ` ${x.unit}` : ""}`} (printed "${x.raw}", ${x.file ?? "?"}${x.page ? ` p.${x.page}` : ""}); usual: ${x.usual} (${x.from})`,
+        );
+      console.log(
+        `${found.length} term${found.length === 1 ? "" : "s"} differ from the usual, in ${new Set(found.map((x) => x.contract)).size} of ${rows.length} contracts.`,
+      );
+      if (found.length) process.exitCode = 1;
       return;
     }
     if (cmd === "clean") {

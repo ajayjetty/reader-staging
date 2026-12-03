@@ -236,7 +236,7 @@ test("trust: the newer day, then the more trusted kind, then the later read", ()
 });
 
 test("schemas: the starters load; a bad one says what is wrong; names cannot carry SQL", () => {
-  assert.deepEqual(starterSchemas(), ["equipment_readings", "invoice_lines", "price_list"]);
+  assert.deepEqual(starterSchemas(), ["contract_terms", "equipment_readings", "invoice_lines", "price_list"]);
   for (const n of starterSchemas()) assert.equal(loadSchema(n).name, n);
   assert.throws(
     () => parseSchema({ name: "x", row: "r", key: ["nope"], fields: [{ name: "a", type: "text" }] }),

@@ -1,0 +1,54 @@
+{
+  "name": "contract_terms",
+  "description": "The terms of a contract that are most often checked: who, how long, how much, and on what conditions.",
+  "row": "one contract",
+  "key": ["contract_ref"],
+  "fields": [
+    {
+      "name": "contract_ref",
+      "type": "text",
+      "description": "The contract's own number or title, exactly as printed.",
+      "verbatim": true
+    },
+    { "name": "counterparty", "type": "text", "description": "The other party, as named in the contract." },
+    { "name": "signed_on", "type": "date" },
+    { "name": "starts_on", "type": "date" },
+    { "name": "ends_on", "type": "date", "description": "The day the contract ends if it is not renewed." },
+    { "name": "auto_renews", "type": "boolean", "description": "Whether it renews itself unless notice is given." },
+    {
+      "name": "notice_days",
+      "type": "integer",
+      "unit": "days",
+      "description": "How long before the end notice must be given."
+    },
+    {
+      "name": "payment_days",
+      "type": "integer",
+      "unit": "days",
+      "description": "Days after an invoice by which payment is due."
+    },
+    {
+      "name": "annual_value",
+      "type": "number",
+      "units": ["usd", "eur", "gbp"],
+      "description": "The amount payable per year, as stated."
+    },
+    {
+      "name": "price_increase_pct",
+      "type": "number",
+      "description": "A yearly price increase the contract allows, in percent."
+    },
+    {
+      "name": "liability_cap",
+      "type": "number",
+      "units": ["usd", "eur", "gbp"],
+      "description": "The most either side can owe under the contract, as stated."
+    },
+    { "name": "governing_law", "type": "text", "description": "The law the contract is governed by, as printed." },
+    {
+      "name": "termination_for_convenience",
+      "type": "boolean",
+      "description": "Whether a party may end it without cause."
+    }
+  ]
+}
