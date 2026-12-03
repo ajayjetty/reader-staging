@@ -197,7 +197,8 @@ test("recording the same file again keeps the earlier paid answer", async () => 
 });
 
 test("the golden run re-scored by replay: labelled as already seen, with no call, only recorded documents, and both ways of counting", async () => {
-  const replay = replayModel(join(ROOT, "eval", "recordings"));
+  // The answers of the 2026-11-30 run as they were committed: later runs add to eval/recordings, and must not move this card.
+  const replay = replayModel(join(ROOT, "eval", "recordings-2026-11-30"));
   const all = loadGolden(join(ROOT, "eval", "golden"));
   const cases = all.filter((c) => c.key.refused || replay.has(c.schema, readFileSync(c.file)));
   const reader = await openReader({ dataDir: tmp(), model: replay });

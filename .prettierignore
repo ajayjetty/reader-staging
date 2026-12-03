@@ -11,4 +11,5 @@ out
 # Recorded answers are evidence: kept as they were written.
 eval/recordings
 eval/recordings-first
+eval/recordings-2026-11-30
 eval/scorecards/*.json

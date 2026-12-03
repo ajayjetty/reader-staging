@@ -54,6 +54,8 @@ const HELP = `reader: messy files into typed rows
   reader files                                  every file on file
   reader queue add <file...> --schema <s> [--source <kind>] [--map <map.json>]
   reader queue run [--again] | list             read queued files one at a time; a stop loses nothing. --again reads interrupted ones
+  reader clean <sheet or CSV> [--sheet <name>] [--out <folder>] [--heading-row <n>]
+                                                clean typed columns, with a report of every change (no model)
   reader unforget <file name>                   bring a forgotten file back, with its readings
   reader forget <file name> [--older-than <date>] [--erase] --yes
                                                 set a file and its readings aside, undoably; --erase deletes them for good (or every file added before a date); cannot be undone
@@ -332,6 +334,40 @@ async function main(): Promise<void> {
       const all = reader.store.listQueue();
       for (const i of all) console.log(`#${i.id} ${i.state} ${i.path} [${i.schema}]${i.said ? `: ${i.said}` : ""}`);
       if (!all.length) console.log("The queue is empty.");
+      return;
+    }
+    if (cmd === "clean") {
+      const file = rest[0];
+      if (!file || !existsSync(file))
+        throw new Error("Say which file to clean: reader clean <sheet or CSV> [--sheet <name>] [--out <folder>].");
+      const { cleanTable, csvCell } = await import("./clean");
+      const { tableOfFile } = await import("./cleanFile");
+      const table = await tableOfFile(file, flags.sheet);
+      const c = cleanTable(table.rows, flags["heading-row"] ? { headingRow: Number(flags["heading-row"]) } : {});
+      const out = resolve(flags.out ?? ".");
+      mkdirSync(out, { recursive: true });
+      const base = join(out, basename(file).replace(/\.[^.]+$/, ""));
+      const line = (cells: Array<string | number | null>) => cells.map(csvCell).join(",");
+      writeFileSync(
+        `${base}.clean.csv`,
+        [
+          line(c.columns.map((x) => x.name + (x.unit ? ` (${x.unit})` : ""))),
+          ...c.rows.map((r) => line(r.values)),
+        ].join("\n") + "\n",
+      );
+      writeFileSync(
+        `${base}.changes.csv`,
+        [
+          line(["row", "column", "before", "after", "why"]),
+          ...c.changes.map((x) => line([x.row, x.column, x.before, x.after, x.why])),
+        ].join("\n") + "\n",
+      );
+      console.log(
+        `${c.rows.length} rows, ${c.columns.length} columns (headings on row ${c.headingRow}${table.sheet ? `, sheet "${table.sheet}"` : ""}); ${c.changes.length} cells changed.`,
+      );
+      for (const x of c.columns) console.log(`  ${x.name}: ${x.type}${x.unit ? `, in ${x.unit}` : ""}`);
+      for (const n of [...table.notes, ...c.notes]) console.log(`  note: ${n}`);
+      console.log(`Wrote ${base}.clean.csv and ${base}.changes.csv (every change: row, column, before, after, why).`);
       return;
     }
     if (cmd === "unforget") {

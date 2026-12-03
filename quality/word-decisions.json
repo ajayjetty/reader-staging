@@ -39,6 +39,11 @@
       "text": "/\"/g",
       "kind": "format",
       "why": "CSV writing: which characters need quoting, and a leading =, +, - or @ that a spreadsheet would run as a formula."
+    },
+    {
+      "text": "/\\.[^.]+$/",
+      "kind": "format",
+      "why": "Whether a figure carries a currency sign or a percent sign, which is moved to the column's unit."
     }
   ],
   "src/docx.ts": [
@@ -951,6 +956,80 @@
       "text": "s.key.includes(f.name)",
       "kind": "membership",
       "why": "Is a field one of the schema's key fields."
+    }
+  ],
+  "src/clean.ts": [
+    {
+      "text": "/\\.$/",
+      "kind": "format",
+      "why": "A full stop after a month's short name (\"Nov.\"), in a date's printed form."
+    },
+    {
+      "text": "m.startsWith(x)",
+      "kind": "format",
+      "why": "A month's English name or its first three letters, in a date's printed form. A name that is not a month leaves the cell as written."
+    },
+    {
+      "text": "/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/",
+      "kind": "format",
+      "why": "The shape of a date: digits, slashes, dashes, a month's name."
+    },
+    {
+      "text": "/^(\\d{1,2}) ([A-Za-z]{3,9}\\.?),? (\\d{4})$/",
+      "kind": "format",
+      "why": "The shape of a date: digits, slashes, dashes, a month's name."
+    },
+    {
+      "text": "/^([A-Za-z]{3,9}\\.?) (\\d{1,2}),? (\\d{4})$/",
+      "kind": "format",
+      "why": "The shape of a date: digits, slashes, dashes, a month's name."
+    },
+    {
+      "text": "/^(\\d{1,2})[/.](\\d{1,2})[/.](\\d{4})$/",
+      "kind": "format",
+      "why": "The shape of a date: digits, slashes, dashes, a month's name."
+    },
+    {
+      "text": "/\\s+/g",
+      "kind": "format",
+      "why": "Runs of white space made one space."
+    },
+    {
+      "text": "/[\\p{L}\\p{N}]/u",
+      "kind": "format",
+      "why": "Whether a cell holds any letter or digit: a mark with none is a blank in print."
+    },
+    {
+      "text": "r.cells[j].includes(\"$\")",
+      "kind": "format",
+      "why": "Whether a figure carries a currency sign or a percent sign, which is moved to the column's unit."
+    },
+    {
+      "text": "r.cells[j].trim().endsWith(\"%\")",
+      "kind": "format",
+      "why": "Whether a figure carries a currency sign or a percent sign, which is moved to the column's unit."
+    },
+    {
+      "text": "/^[=+\\-@]/",
+      "kind": "format",
+      "why": "CSV writing: which characters need quoting, and a leading character a spreadsheet would run as a formula."
+    },
+    {
+      "text": "/[\",\\n\\r]/",
+      "kind": "format",
+      "why": "CSV writing: which characters need quoting, and a leading character a spreadsheet would run as a formula."
+    },
+    {
+      "text": "/\"/g",
+      "kind": "format",
+      "why": "CSV writing: which characters need quoting, and a leading character a spreadsheet would run as a formula."
+    }
+  ],
+  "src/cleanFile.ts": [
+    {
+      "text": "[\"csv\", \"tsv\", \"txt\"].includes(ext)",
+      "kind": "format",
+      "why": "A file's extension."
     }
   ]
 }

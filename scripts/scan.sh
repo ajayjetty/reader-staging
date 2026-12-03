@@ -17,7 +17,7 @@ check "phone numbers" '(\(?[0-9]{3}\)?[ .-])[0-9]{3}[ .-][0-9]{4}\b'
 check "street addresses" '\b[0-9]{2,5} [A-Z][a-z]+ (Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln)\b'
 check "home folder paths" '/Users/[a-z]|/home/[a-z]+/'
 # Recorded answers are a model's own words, kept as evidence: the writing rules are not for them. Every check above is.
-files=$(printf '%s\n' "$files" | grep -v -E '^eval/recordings(-first)?/')
+files=$(printf '%s\n' "$files" | grep -v -E '^eval/recordings(-first|-2026-11-30)?/')
 check "em dashes" "$(printf '\342\200\224')"
 check "the words we do not use" 'small[ -]busines[s]'
 check "leftovers of the source app" 'busines[s]Id|uploadV[2]|realto[r]|real[ -]estat[e]|listing[s]\.jsonl|rule [4]\b'

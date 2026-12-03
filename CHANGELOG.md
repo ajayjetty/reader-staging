@@ -53,6 +53,8 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Added
 
+- `reader clean`: a messy sheet or CSV made into clean typed columns, with a report of every change (row, column, before, after, why). Form only: words are never interpreted.
+
 - `"verbatim": true` on a text field stores its printed words exactly.
 
 - The web screen shows what changed between two dates. `GET /metrics` gives counts for a collector.

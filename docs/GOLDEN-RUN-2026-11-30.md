@@ -1,6 +1,6 @@
 # The first paid golden run, traced
 
-On 2026-11-30 (UTC) `claude-opus-5-5` read 26 of the 51 golden documents (24 by a call, 2 refused without one). The other 25 were not read, because the run's own spending limit was reached. The scorecard as first measured is `eval/scorecards/real-claude-opus-5-5.md` and is left as it was. Below, every invented value, missed value, wrong value and failed document, by cause. All of it was done from the saved answers, with no call.
+On 2026-11-30 (UTC) `claude-opus-5-5` read 26 of the 51 golden documents (24 by a call, 2 refused without one). The other 25 were not read, because the run's own spending limit was reached. The scorecard as first measured is `eval/scorecards/real-claude-opus-5-5.md` and is left as it was. Below, every invented value, missed value, wrong value and failed document, by cause. All of it was done from the saved answers, with no call. Those answers are kept as they were in `eval/recordings-2026-11-30`.
 
 **No read reached its own spending cap.**
 

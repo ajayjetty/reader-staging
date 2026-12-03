@@ -11,6 +11,11 @@ Updated 2026-11-21. This file is kept current after every finished task, so that
 
 `docs/GOLDEN-RUN-2026-11-30.md`. As measured: 909 right, 3 wrong, 329 missed, 213 invented on 26 of 51 documents; about $4.04, short. 209 of the missed and 207 of the invented came from one shortened key field, 120 missed from three lost connections, 6 invented are real. 76 of the "right" were credit for rows never read. Fixed, each with a test that failed first. **Replay after the fixes: 1,075 right, 6 kept raw, 11 wrong, 0 missed, 6 invented on 23 documents. ALREADY SEEN: not a score.** Expected cost of re-runs (none run): the three lost $0.57; the five that need a fresh answer $0.95; the 25 unread $4.73; everything $9.27. `STATUS.md` spend before this run was at least $1.2889.
 
+## Builds 13 and 14 of the plan (2026-12-03)
+
+- **13, Data cleaner: built.** `reader clean <sheet or CSV>` writes `<name>.clean.csv` and `<name>.changes.csv`. It changes form only (spaces, figures, signs into a unit, dates into YYYY-MM-DD, blank marks); a column it cannot settle is left as written and said. Tested in `test/clean.test.ts`.
+- **The Actions rule of 2026-12-03 is not committed.** The permission check blocked the commit twice; the change waits in `git stash` ("Actions rule of 2026-12-03") until the user allows it.
+
 ## Proposed next (2026-11-29), for the desk and the owner
 
 **V1's gate still waits on the owner** (list below). V2 and V3 work since 2026-11-29 is on `work/next` by the desk's order, and its ticks are marked early and do not count.
