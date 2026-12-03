@@ -2,6 +2,71 @@
 
 Updated 2026-11-21. This file is kept current after every finished task, so that anyone (a person, another account, another AI) can continue from this repository alone.
 
+## Resume here (saved 2026-12-03, for a new account)
+
+**Where things are.** Private repo `ajayjetty/reader-staging`. Nothing is public.
+
+| Branch or tag | Commit | What it is |
+|---|---|---|
+| `main` | `d8fca7b` | The hand-test build. Kept still until the hand test passes |
+| tag `hand-test-2026-11-29` | `d8fca7b` | The build `HAND-TEST.md` was written for |
+| `work/next` | the newest commit on it | All work since 2026-11-29: V1 tasks 016 and 017; early V2 and V3 tasks; the golden-run trace and fixes; plan builds 13 and 14 |
+
+**Done and proven since 2026-11-29**, each by tests run on this machine:
+
+- The first real reads written up.
+- Scorecards on the screen and in the README.
+- A queue that survives a kill.
+- What changed between dates, on the screen.
+- Metrics.
+- A soak run of 1,000 files.
+- The 2026-11-30 golden run traced to its causes and fixed.
+- Plan build 13, the data cleaner (`reader clean`).
+- Plan build 14, the contract check (`reader contract-check`).
+
+**Running when saved.** The desk's real-model runs of all 51 golden documents (2026-12-03): the log is `docs/runs/real-eval-2026-12-03.log` (ignored by git), and the answers are in `eval/recordings/`. The answers recorded so far are committed; the results are to come from the desk.
+
+**Not committed, on purpose: one change, in `git stash` on this machine only.** It is "Actions rule of 2026-12-03": the workflow file back for `main` and pull requests, a minutes check in `scripts/ship.sh`, and the rule in this file. The permission check blocked committing it twice; it waits for the user's own yes. On a new machine it is not there. Redo it from the rule as written under "Rules for whoever continues" if the user agrees.
+
+**Open:**
+
+- V1's gate: the owner list below.
+- The owner's yes to paid runs. Their expected costs are in the section on the golden run.
+- Answer keys for the three made-up contracts.
+
+**Next:**
+
+1. Score the desk's 12-03 runs: replay `eval/recordings` and trace any fault, as was done for 11-30.
+2. The items under "Proposed next".
+
+**To resume:**
+
+```bash
+git clone <the private repo> reader
+```
+
+```bash
+cd reader
+```
+
+```bash
+git switch work/next
+```
+
+```bash
+sh setup.sh
+```
+
+```bash
+sh scripts/local-check.sh
+```
+
+```bash
+READER_MODE=replay READER_RECORDINGS=eval/recordings npm run reader -- eval --name replay-latest --out /tmp/cards
+```
+
+Read this file, `VERSIONS.md` and `QUALITY-AUDIT.md` first. Ship every step with `sh scripts/ship.sh "message"`: it runs every check, then commits and pushes the branch it is on.
+
 ## Where work happens now (2026-11-29)
 
 - **`main` is the hand-test build and stays still** (tag `hand-test-2026-11-29`, `HAND-TEST.md`).
@@ -212,5 +277,8 @@ The current version is V1. The next step is item 1 of the "Owner list for V1" ab
 To ship a change: `sh scripts/ship.sh "message"`. It runs the type check, the linter, the format check, the rule checks, the dead-code check, the tests, the evidence check and the scan, and only then commits and pushes to the private repository.
 
 ## Rules for whoever continues
+
+GitHub Actions, the owner's rule of 2026-12-03: it runs on pushes to `main` and on pull requests; all projects share 2,000 minutes a month. Push to `main` or open a pull request only when a step is finished and the local check passes. Run `python3 "$HOME/Desktop/Claude Projects/OpenJetty-plan/tools/actions-meter.py"` first, and stop at 1,800 minutes. (The note above saying there is no hosted CI records the rule of 2026-11-30, which this replaced; the workflow file is not on `work/next`.)
+
 
 Commit and push after every step, so no work is ever lost (the owner's rule, 2026-11-27): `sh scripts/ship.sh "message"` runs every check, then commits and pushes. Private repo only; publishing is the owner's yes. Made-up data only; no real names, addresses, phones or documents. No em dashes. No invented numbers: unmeasured means no figure. One job at a time on the laptop, `nice -n 10`, at most 2 test workers. Update this file, commit and push after every finished task.
