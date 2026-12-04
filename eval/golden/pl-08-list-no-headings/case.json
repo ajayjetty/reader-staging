@@ -29,6 +29,9 @@
   "separator": "spaces",
   "firstRow": 4
  },
+ "units": {
+  "unit_price": null
+ },
  "rows": [
   {
    "sku": "FS-112B",

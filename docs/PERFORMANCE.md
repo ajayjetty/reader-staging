@@ -27,7 +27,20 @@ One document (trap-10) made two calls, and the first ended before it reported it
 
 "Before" held every row while it was checked and saved. Now a column-map read takes one row at a time and the save is still one transaction per file. 60,000 rows fit in an 80 MB heap, where the old reader ran out of memory; a test holds that.
 
-**What is still held:** the file's text, and one key for each row. So memory still grows with the file, more slowly. **Not bounded yet:** a workbook (`.xlsx`) is opened whole before any row is read, and none of this size was run. A read by a model still holds its rows.
+**What is still held:** the file's text, and one key for each row. So memory still grows with the file, more slowly. **Not bounded yet:** a workbook (`.xlsx`) is opened whole before any row is read; its figures are in the next section. A read by a model still holds its rows.
+
+## A large workbook by column map (2026-12-04)
+
+`npx tsx eval/make/large.mts <rows> "" xlsx`: the same rows in one sheet of an `.xlsx`. Same machine, one run each. A workbook is opened whole, by exceljs, before any row is read.
+
+| Rows | Time | Peak memory |
+|---|---|---|
+| 20,000 | 1.4 s | 253 MB |
+| 50,000 | 2.7 s | 404 MB |
+| 100,000 | 5.3 s | 717 MB |
+| 200,000 | 10.8 s | 1,087 MB |
+
+**Left as it is, on purpose.** The library's row-at-a-time reader needs a package that states no licence, and a reader of our own would have to get merges, formulas and number formats right again. If a file is too large, save the sheet as CSV.
 
 ## A thousand files, fifty layouts (2026-11-29)
 

@@ -3,6 +3,9 @@
  "schema": "price_list",
  "file": "document.pdf",
  "layout": "trap-same-item-twice",
+ "units": {
+  "unit_price": "usd_per_each"
+ },
  "rows": [
   {
    "sku": "HF-50",

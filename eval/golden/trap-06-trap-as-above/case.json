@@ -24,6 +24,9 @@
   },
   "separator": "fixed"
  },
+ "units": {
+  "unit_price": "usd_per_each"
+ },
  "rows": [
   {
    "sku": "HF-40",

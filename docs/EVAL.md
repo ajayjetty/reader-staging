@@ -50,6 +50,19 @@ Reader exists to keep **invented** at zero. A scorecard with any invented value 
 - Rows are paired by the schema's key. When a file prints the same key twice, the first printing is paired with the first in the answer key, the second with the second.
 - Extras (facts no field holds) are not scored.
 
+## Units, counted apart
+
+A figure can be right and its unit made up. So a case may say which unit its document prints for a field: `"units": { "unit_price": "usd_per_each" }`, or `null` when it prints none anywhere (no sign beside the figure, no heading, no note). For each row that was read:
+
+| The document prints | The read stored | Counts as |
+|---|---|---|
+| a unit | a value in that unit | right unit |
+| a unit | a value in another unit, or in none | wrong unit |
+| none | no unit | right unit |
+| none | a value with a unit | **invented unit** |
+
+A unit never changes the five outcomes above, so scorecards made before this rule still compare. A field the case names no unit for is not checked. A read by a column map is not checked either: there the user states the unit.
+
 ## Files that should be refused
 
 Some files should not be read at all: a scan with no text, an old Excel file. Their case says `"refused": true`. Refusing them is the right result. Reading one anyway is counted, and everything stored from it is invented.

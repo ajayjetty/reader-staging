@@ -88,3 +88,28 @@ test("task 014: the answer keys on disk are the ones the example data gives, and
   assert.deepEqual([s.wrong, s.invented], [1, 1]);
   reader.close();
 });
+
+test("units are counted apart: a unit nobody printed is invented, another unit is wrong, and the five outcomes stay as they were", () => {
+  const rows = [
+    row({ sku: "A", price: { value: 1, unit: "usd_per_each", raw: "1" } }),
+    row({ sku: "B", price: { value: 2, unit: "usd_per_each", raw: "2" } }),
+    row({ sku: "C", price: { value: null, raw: "3" } }),
+  ];
+  // As a schema that takes several units would store it.
+  rows[1].cells.price.unit = "usd_per_kg";
+  const k = key({ sku: "A", price: 1 }, { sku: "B", price: 2 }, { sku: "C", price: 3 });
+  const plain = score(PARTS, k, rows);
+  assert.equal(plain.units, undefined);
+  // The file prints a unit: one row right, one in another unit. A row with no value has no unit to check.
+  const printed = score(PARTS, { ...k, units: { price: "usd_per_each" } }, rows);
+  assert.deepEqual([printed.units!.right, printed.units!.wrong, printed.units!.invented], [1, 1, 0]);
+  // The file prints none: both figures were given a unit, and the row kept as printed was not.
+  const none = score(PARTS, { ...k, units: { price: null } }, rows);
+  assert.deepEqual([none.units!.right, none.units!.wrong, none.units!.invented], [1, 0, 2]);
+  for (const s of [printed, none])
+    assert.deepEqual(
+      [s.right, s.keptRaw, s.wrong, s.missed, s.invented],
+      [plain.right, plain.keptRaw, plain.wrong, plain.missed, plain.invented],
+    );
+  assert.match(scoreSaid(none).join("\n"), /Units: right 1, wrong 0, invented 2/);
+});

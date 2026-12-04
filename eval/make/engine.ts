@@ -279,6 +279,16 @@ export function mapOf(spec: Spec): Record<string, unknown> | null {
   return map;
 }
 
+/** The unit the document prints for each column that has one to print: in its heading. With no headings there is none, and the key says so. */
+function unitsOf(spec: Spec): Record<string, string | null> {
+  return Object.fromEntries(
+    spec.columns.flatMap((c) => {
+      const unit = (c.map as { unit?: string } | undefined)?.unit;
+      return unit ? [[c.field, spec.opts?.noHeadings ? null : unit]] : [];
+    }),
+  );
+}
+
 /** One golden case made in its folder: the document (left as it is when already there, unless forced) and its case.json. */
 export async function makeCase(
   root: string,
@@ -299,6 +309,7 @@ export async function makeCase(
         file: name,
         layout: spec.layout,
         ...(mapOf(spec) ? { map: mapOf(spec) } : {}),
+        ...(Object.keys(unitsOf(spec)).length ? { units: unitsOf(spec) } : {}),
         rows: keyRows(spec),
       },
       null,

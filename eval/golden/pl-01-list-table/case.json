@@ -3,6 +3,9 @@
  "schema": "price_list",
  "file": "document.pdf",
  "layout": "list-table",
+ "units": {
+  "unit_price": "usd_per_each"
+ },
  "rows": [
   {
    "sku": "TL-301",

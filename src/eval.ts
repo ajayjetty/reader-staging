@@ -56,6 +56,11 @@ export type Scorecard = {
     refusalsExpected: number;
     refusalsMissed: number;
   };
+  /** Units checked, over the cases whose key states them. */ units?: {
+    right: number;
+    wrong: number;
+    invented: number;
+  };
   /** Rows matched by all but one key field, and the totals when rows are matched by the whole key only. */ paired?: {
     rows: number;
     strict: { right: number; keptRaw: number; wrong: number; missed: number; invented: number };
@@ -77,6 +82,7 @@ export function loadGolden(root: string): GoldenCase[] {
       layout?: string;
       refused?: boolean;
       rows?: AnswerKey["rows"];
+      units?: AnswerKey["units"];
       map?: unknown;
     };
     const dir = dirname(path),
@@ -90,7 +96,13 @@ export function loadGolden(root: string): GoldenCase[] {
       file,
       source: c.source ?? null,
       layout: c.layout ?? name,
-      key: { schema: schema.name, file: basename(file), refused: !!c.refused, rows: c.rows ?? [] },
+      key: {
+        schema: schema.name,
+        file: basename(file),
+        refused: !!c.refused,
+        rows: c.rows ?? [],
+        ...(c.units ? { units: c.units } : {}),
+      },
       map: c.map ?? null,
     });
   }
@@ -121,6 +133,8 @@ export async function runEval(
       ...(opts.byMap ? { map: c.map } : {}),
     });
     const saved = r.status === "saved" || r.status === "review";
+    // By a column map the unit is the user's word, not the document's: it is not checked against the page.
+    const key = opts.byMap ? { ...c.key, units: undefined } : c.key;
     const rows = r.status === "saved" && r.runId != null ? reader.store.readingsOfRun(r.runId) : r.rows;
     const res: CaseResult = {
       id: c.id,
@@ -133,7 +147,7 @@ export async function runEval(
       fallbackPages: r.fallbackPages,
       flags: r.flags.length,
       // A file that should be refused and was read anyway is scored against an empty key: everything it stored is invented.
-      score: c.key.refused && !saved ? null : score(c.schema, c.key, saved ? rows : []),
+      score: c.key.refused && !saved ? null : score(c.schema, key, saved ? rows : []),
       refusal: c.key.refused ? (saved ? "missed" : "expected") : null,
       ...(r.usage.calls ? { usage: r.usage } : {}),
     };
@@ -188,6 +202,15 @@ export async function runEval(
         }
       : {}),
     ...(skipped.length ? { skipped } : {}),
+    ...(results.some((r) => r.score?.units)
+      ? {
+          units: {
+            right: sum((s) => s.units?.right ?? 0),
+            wrong: sum((s) => s.units?.wrong ?? 0),
+            invented: sum((s) => s.units?.invented ?? 0),
+          },
+        }
+      : {}),
     totals: {
       cases: results.length,
       read: results.filter((r) => r.status === "saved").length,
@@ -204,6 +227,10 @@ export async function runEval(
 }
 
 const miss = (m: Miss) => `${m.outcome}: ${m.row} ${m.field}`;
+const missesOf = (s: Score) => [
+  ...s.misses.map(miss),
+  ...(s.units?.misses ?? []).map((m) => `${m.outcome} unit: ${m.row} ${m.field}`),
+];
 
 /** What the model used over the whole card, when a model was called; nothing for a stand-in or a map, so their cards stay as they were. Pure. */
 function modelUse(card: Scorecard): string[] {
@@ -275,6 +302,13 @@ export function scorecardMarkdown(card: Scorecard): string {
     `| Wrong | ${t.wrong} |`,
     `| Missed | ${t.missed} |`,
     `| **Invented** | **${t.invented}** |`,
+    ...(card.units
+      ? [
+          `| Units checked (counted apart) | ${card.units.right + card.units.wrong + card.units.invented} |`,
+          `| Wrong units | ${card.units.wrong} |`,
+          `| **Invented units** | **${card.units.invented}** |`,
+        ]
+      : []),
     `| Documents read | ${t.read} of ${t.cases} |`,
     `| Documents that failed and should not have | ${t.failed} |`,
     `| Refused, as they should be | ${t.refusalsExpected} |`,
@@ -302,7 +336,7 @@ export function scorecardMarkdown(card: Scorecard): string {
   );
   for (const c of card.cases)
     lines.push(
-      `| ${c.id} | ${c.refusal === "expected" ? "refused, as it should be" : c.refusal === "missed" ? "READ, should be refused" : c.status} | ${c.cacheHit ? "yes" : "no"} | ${c.fallbackPages.join(", ") || "none"} | ${c.flags} | ${c.score && c.score.misses.length ? c.score.misses.map(miss).join("; ") : c.status === "failed" && c.refusal !== "expected" ? c.said : "nothing"} |`,
+      `| ${c.id} | ${c.refusal === "expected" ? "refused, as it should be" : c.refusal === "missed" ? "READ, should be refused" : c.status} | ${c.cacheHit ? "yes" : "no"} | ${c.fallbackPages.join(", ") || "none"} | ${c.flags} | ${c.score && missesOf(c.score).length ? missesOf(c.score).join("; ") : c.status === "failed" && c.refusal !== "expected" ? c.said : "nothing"} |`,
     );
   return lines.join("\n") + "\n";
 }

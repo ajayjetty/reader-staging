@@ -10,7 +10,7 @@
  *   invented     the key says the file does not state it, and the read has a value. The worst kind: a number nobody printed
  *
  * A row in the key that the read does not have counts each of its stated values as missed; a row the read has that the key
- * does not counts each of its values as invented. Extras are not scored. Rows are paired by the schema's key, the first
+ * does not counts each of its values as invented. Units are counted apart (UnitScore) and never change these. Extras are not scored. Rows are paired by the schema's key, the first
  * printing with the first, the second with the second. Pure.
  */
 import { keyOf, NOT_STATED, type Row } from "./handback";
@@ -23,6 +23,21 @@ export type AnswerKey = {
   file: string;
   /** The file should be refused, not read. */ refused?: boolean;
   rows: Array<Record<string, KeyValue>>;
+  /** The unit the file prints for a field; null when it prints none. A field not named here has no unit checked. */
+  units?: Record<string, string | null>;
+};
+/** Units checked against what the file prints, for every row read: a unit nobody printed is the worst kind here too. */
+export type UnitScore = {
+  right: number;
+  wrong: number;
+  invented: number;
+  misses: Array<{
+    row: string;
+    field: string;
+    outcome: "wrong" | "invented";
+    expected: string | null;
+    got: string | null;
+  }>;
 };
 export type Outcome = "right" | "kept raw" | "wrong" | "missed" | "invented";
 export type Miss = {
@@ -45,6 +60,7 @@ export type Score = {
   rowsExtra: string[];
   misses: Miss[];
   /** Rows matched to the key by everything but one key field, which is then counted wrong. */ rowsPaired: string[];
+  /** Only when the key states units. */ units?: UnitScore;
   /** The same read counted with rows matched by their whole key only, as the scorer first did. */
   strict: { right: number; keptRaw: number; wrong: number; missed: number; invented: number };
 };
@@ -126,6 +142,7 @@ function count(schema: Schema, key: AnswerKey, rows: Row[], near: boolean): Omit
       k,
       left.filter((r) => ![...pairs.values()].some((p) => p === r)),
     );
+  const units: UnitScore = { right: 0, wrong: 0, invented: 0, misses: [] };
   for (const want of key.rows) {
     const k = keyOfKeyRow(want);
     const got = exact.get(want) ?? pairs.get(want);
@@ -136,6 +153,16 @@ function count(schema: Schema, key: AnswerKey, rows: Row[], near: boolean): Omit
       const cell = got?.cells[f.name];
       const value = cell?.value ?? null,
         raw = cell?.raw ?? null;
+      const unit = key.units?.[f.name];
+      if (cell && unit !== undefined && (value != null || unit === null)) {
+        const got = cell.unit ?? null;
+        if (got === unit) units.right++;
+        else {
+          const outcome = unit === null ? "invented" : "wrong";
+          units[outcome]++;
+          units.misses.push({ row: name(k), field: f.name, outcome, expected: unit, got });
+        }
+      }
       const note = (outcome: Miss["outcome"]) => {
         out[outcome]++;
         out.misses.push({ row: name(k), field: f.name, outcome, expected, got: value, raw });
@@ -172,6 +199,7 @@ function count(schema: Schema, key: AnswerKey, rows: Row[], near: boolean): Omit
           });
         }
     }
+  if (key.units) out.units = units;
   return out;
 }
 
@@ -181,6 +209,7 @@ export function scoreSaid(s: Score): string[] {
   return [
     `${total} values checked in ${s.rowsInKey} rows of the key (${s.rowsRead} rows read).`,
     `right ${s.right}, kept raw ${s.keptRaw}, wrong ${s.wrong}, missed ${s.missed}, invented ${s.invented}.`,
+    ...(s.units ? [`Units: right ${s.units.right}, wrong ${s.units.wrong}, invented ${s.units.invented}.`] : []),
     ...(s.rowsMissing.length ? [`Rows in the key that were not read: ${s.rowsMissing.join(", ")}.`] : []),
     ...(s.rowsExtra.length ? [`Rows read that are not in the key: ${s.rowsExtra.join(", ")}.`] : []),
     ...s.misses
