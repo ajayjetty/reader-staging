@@ -1,0 +1,29 @@
+{
+ "model": "claude-opus-5-5",
+ "file": "trap-03-document.pdf",
+ "files": [
+  {
+   "name": "rows.jsonl",
+   "text": "{\"page\": 1, \"sku\": \"HF-10\", \"description\": \"Sash clamp 600 mm\", \"category\": null, \"pack_size\": {\"value\": null, \"unit\": null, \"basis\": null, \"raw\": \"Not stated\", \"page\": null}, \"unit_price\": {\"value\": 14.0, \"unit\": \"usd_per_each\", \"basis\": null, \"raw\": \"$14.00\", \"page\": 1}, \"weight\": {\"value\": 1.8, \"unit\": \"kg\", \"basis\": null, \"raw\": \"1.8 kg\", \"page\": 1}, \"lead_time\": {\"value\": null, \"unit\": null, \"basis\": null, \"raw\": \"Not stated\", \"page\": null}, \"in_stock\": {\"value\": null, \"unit\": null, \"basis\": null, \"raw\": \"Not stated\", \"page\": null}, \"source\": null, \"extras\": {}}\n{\"page\": 1, \"sku\": \"HF-11\", \"description\": \"Sash clamp 900 mm\", \"category\": null, \"pack_size\": {\"value\": null, \"unit\": null, \"basis\": null, \"raw\": \"Not stated\", \"page\": null}, \"unit_price\": {\"value\": 17.5, \"unit\": \"usd_per_each\", \"basis\": null, \"raw\": \"$17.50\", \"page\": 1}, \"weight\": {\"value\": 2.4, \"unit\": \"kg\", \"basis\": null, \"raw\": \"2.4 kg\", \"page\": 1}, \"lead_time\": {\"value\": null, \"unit\": null, \"basis\": null, \"raw\": \"Not stated\", \"page\": null}, \"in_stock\": {\"value\": null, \"unit\": null, \"basis\": null, \"raw\": \"Not stated\", \"page\": null}, \"source\": null, \"extras\": {}}\n{\"page\": 1, \"sku\": \"HF-12\", \"description\": \"Sash clamp 1200 mm\", \"category\": null, \"pack_size\": {\"value\": null, \"unit\": null, \"basis\": null, \"raw\": \"Not stated\", \"page\": null}, \"unit_price\": {\"value\": 21.0, \"unit\": \"usd_per_each\", \"basis\": null, \"raw\": \"$21.00\", \"page\": 1}, \"weight\": {\"value\": 3.0, \"unit\": null, \"basis\": null, \"raw\": \"3\", \"page\": 1}, \"lead_time\": {\"value\": null, \"unit\": null, \"basis\": null, \"raw\": \"Not stated\", \"page\": null}, \"in_stock\": {\"value\": null, \"unit\": null, \"basis\": null, \"raw\": \"Not stated\", \"page\": null}, \"source\": null, \"extras\": {}}\n"
+  },
+  {
+   "name": "parser.py",
+   "text": "import sys, os, re, json\nNS = {\"value\": None, \"unit\": None, \"basis\": None, \"raw\": \"Not stated\", \"page\": None}\ndef ns(): return dict(NS)\nUNITS = {\"kg\": \"kg\", \"g\": \"g\", \"lb\": \"lbs\", \"lbs\": \"lbs\", \"oz\": \"oz\", \"t\": \"tonnes\"}\ndef num(s):\n    try: return float(s.replace(\",\", \"\"))\n    except: return None\n\ndef main(doc, txt, out):\n    os.makedirs(out, exist_ok=True)\n    text = open(txt, encoding=\"utf-8\").read()\n    pages, cur = [], []\n    for ln in text.split(\"\\n\"):\n        m = re.match(r\"^-- (\\d+) of (\\d+) --$\", ln.strip())\n        if m: pages.append(cur); cur = []\n        else: cur.append(ln)\n    if any(l.strip() for l in cur): pages.append(cur)\n    rows, unparsed, zero = [], [], []\n    stated = None; report_date = None\n    price_unit = \"usd_per_each\"; price_basis = None\n    row_re = re.compile(r\"^(?P<sku>[A-Z][A-Z0-9]*-[A-Z0-9-]+)\\s+(?P<desc>.+?)\\s+(?P<w>\\d[\\d,]*(?:\\.\\d+)?)(?:\\s*(?P<wu>kg|g|lbs?|oz))?\\s+(?P<p>\\$\\s?[\\d,]+(?:\\.\\d+)?|[A-Za-z][A-Za-z ]+)$\")\n    sku_re = re.compile(r\"^[A-Z][A-Z0-9]*-[A-Z0-9-]+\\s\")\n    for pi, lines in enumerate(pages, 1):\n        n0 = len(rows); data_lines = 0\n        for ln in lines:\n            s = ln.strip()\n            if not s: continue\n            m = re.search(r\"(\\d+)\\s+(?:items|rows|products|lines)\\b\", s, re.I)\n            if m and re.search(r\"total|count|contains|lists\", s, re.I): stated = int(m.group(1))\n            if re.match(r\"^SKU\\b\", s, re.I):\n                if re.search(r\"per\\s*kg\", s, re.I): price_unit = \"usd_per_kg\"\n                elif re.search(r\"per\\s*m\\b\", s, re.I): price_unit = \"usd_per_m\"\n                continue\n            if not sku_re.match(s): continue\n            data_lines += 1\n            m = row_re.match(s)\n            if not m: unparsed.append((pi, s)); continue\n            wraw = m.group(\"w\") + ((\" \" + m.group(\"wu\")) if m.group(\"wu\") else \"\")\n            wu = UNITS.get(m.group(\"wu\")) if m.group(\"wu\") else None\n            praw = m.group(\"p\")\n            pv = num(praw.replace(\"$\", \"\").strip()) if praw.startswith(\"$\") else None\n            rows.append({\n                \"page\": pi, \"sku\": m.group(\"sku\"), \"description\": m.group(\"desc\"),\n                \"category\": None, \"pack_size\": ns(),\n                \"unit_price\": {\"value\": pv, \"unit\": price_unit if pv is not None else None, \"basis\": price_basis, \"raw\": praw, \"page\": pi},\n                \"weight\": {\"value\": num(m.group(\"w\")), \"unit\": wu, \"basis\": None, \"raw\": wraw, \"page\": pi},\n                \"lead_time\": ns(), \"in_stock\": ns(), \"source\": None, \"extras\": {}})\n        if data_lines and len(rows) == n0: zero.append(pi)\n    with open(os.path.join(out, \"rows.jsonl\"), \"w\") as f:\n        for r in rows: f.write(json.dumps(r) + \"\\n\")\n    res = {\"pages\": len(pages), \"report_date\": report_date, \"stated_rows\": stated,\n           \"unparsed\": unparsed, \"zero\": zero, \"extracted\": len(rows)}\n    json.dump(res, open(os.path.join(out, \"_check.json\"), \"w\"))\nif __name__ == \"__main__\": main(*sys.argv[1:4])\n"
+  },
+  {
+   "name": "report.json",
+   "text": "{\n \"pages\": 1,\n \"report_date\": null,\n \"stated_rows\": null,\n \"rounds\": [\n  {\n   \"round\": 1,\n   \"started_at\": 1796335157,\n   \"ended_at\": 1796335174,\n   \"unparsed_lines\": 0,\n   \"pages_with_zero_rows\": [],\n   \"extracted_rows\": 3,\n   \"failures\": 0\n  }\n ],\n \"flagged_pages\": []\n}"
+  }
+ ],
+ "callMs": 25909,
+ "usage": {
+  "model": "claude-opus-5-5",
+  "calls": 1,
+  "inputTokens": 8,
+  "outputTokens": 2699,
+  "cacheReadTokens": 11007,
+  "cacheWriteTokens": 8067,
+  "complete": true
+ },
+ "notes": []
+}

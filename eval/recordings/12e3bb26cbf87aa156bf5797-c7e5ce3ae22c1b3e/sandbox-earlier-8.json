@@ -1,0 +1,20 @@
+{
+ "model": "claude-opus-5-5",
+ "file": "inv-03-document.pdf",
+ "files": [],
+ "callMs": 1057255,
+ "capped": {
+  "by": "no-round",
+  "rounds": 0
+ },
+ "usage": {
+  "model": "claude-opus-5-5",
+  "calls": 1,
+  "inputTokens": 5340,
+  "outputTokens": 71,
+  "cacheReadTokens": 0,
+  "cacheWriteTokens": 0,
+  "complete": false
+ },
+ "notes": []
+}

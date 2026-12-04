@@ -36,6 +36,8 @@ export type CaseResult = {
   flags: number;
   score: Score | null;
   /** What the model said it used for this case; none for a stand-in or a map. */ usage?: Usage;
+  /** How many times it was read, when more than once, and what each earlier attempt said. */ attempts?: number;
+  earlier?: string[];
   /** A refusal that was expected, or a read of a file that should have been refused. */ refusal:
     "expected" | "missed" | null;
 };
@@ -103,16 +105,14 @@ export async function runEval(
   opts: {
     /** Read each case by its own column map, with no model. */ byMap?: boolean;
     /** Stop before the next case once the estimated spend reaches this many US dollars. */ mostUsd?: number;
+    /** Read again, up to this many more times, each case that failed or was held for review (not one that should be refused). */ retryFailed?: number;
+    /** The pause before each such pass, so that a passing fault at the vendor can clear. */ retryWaitMs?: number;
   } = {},
 ): Promise<Scorecard> {
   const results: CaseResult[] = [];
   const skipped: string[] = [];
   let spentUsd = 0;
-  for (const c of cases) {
-    if (opts.mostUsd != null && spentUsd >= opts.mostUsd) {
-      skipped.push(c.id);
-      continue;
-    }
+  const readCase = async (c: GoldenCase): Promise<CaseResult> => {
     // Each case is read under its own name (many golden files are called "document"), so no case is taken for a second file of another's name.
     const r = await reader.read({
       file: { name: `${c.id}-${basename(c.file)}`, bytes: readFileSync(c.file) },
@@ -138,8 +138,36 @@ export async function runEval(
       ...(r.usage.calls ? { usage: r.usage } : {}),
     };
     spentUsd += r.usage.calls ? (estimateUsd(r.usage) ?? 0) : 0;
+    return res;
+  };
+  for (const c of cases) {
+    if (opts.mostUsd != null && spentUsd >= opts.mostUsd) {
+      skipped.push(c.id);
+      continue;
+    }
+    const res = await readCase(c);
     results.push(res);
     onCase?.(res);
+  }
+  // A READ THAT FAILED IS READ AGAIN, NOT DROPPED: a call given up as stuck, a lost connection, a parser call with no round
+  // in time. Each pass waits first. Every attempt is counted on the card, and the answer of each is kept in the recordings.
+  for (let pass = 1; pass <= (opts.retryFailed ?? 0); pass++) {
+    const again = results.filter((r) => (r.status === "failed" && r.refusal !== "expected") || r.status === "review");
+    if (!again.length) break;
+    if (opts.retryWaitMs) await new Promise((ok) => setTimeout(ok, opts.retryWaitMs));
+    for (const before of again) {
+      if (opts.mostUsd != null && spentUsd >= opts.mostUsd) break;
+      const c = cases.find((x) => x.id === before.id)!;
+      const res = await readCase(c);
+      const merged: CaseResult = {
+        ...res,
+        attempts: (before.attempts ?? 1) + 1,
+        earlier: [...(before.earlier ?? []), before.said],
+        usage: before.usage && res.usage ? addUsage(before.usage, res.usage) : (res.usage ?? before.usage),
+      };
+      results[results.findIndex((x) => x === before)] = merged;
+      onCase?.(merged);
+    }
   }
   const sum = (f: (s: Score) => number) => results.reduce((n, r) => n + (r.score ? f(r.score) : 0), 0);
   return {
@@ -218,6 +246,15 @@ export function scorecardMarkdown(card: Scorecard): string {
         ]
       : []),
     ...modelUse(card),
+    ...(card.cases.some((c) => (c.attempts ?? 1) > 1)
+      ? [
+          `**Read more than once:** ${card.cases
+            .filter((c) => (c.attempts ?? 1) > 1)
+            .map((c) => `${c.id} (${c.attempts} times, ${c.status} at the last)`)
+            .join(", ")}. A failed attempt's cost is in the model use above.`,
+          "",
+        ]
+      : []),
     ...(card.paired
       ? [
           `**${card.paired.rows} rows** were matched to the key by everything but one key field, which is counted wrong. Matched by the whole key only, the same reads count: right ${card.paired.strict.right}, kept raw ${card.paired.strict.keptRaw}, wrong ${card.paired.strict.wrong}, missed ${card.paired.strict.missed}, invented ${card.paired.strict.invented}.`,

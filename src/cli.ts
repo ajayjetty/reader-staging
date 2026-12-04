@@ -67,6 +67,7 @@ const HELP = `reader: messy files into typed rows
   reader compare <run> <key.json> --schema <s>  score one read against an answer key: right, kept raw, wrong, missed, invented
   reader release <run> --schema <s>             save a read held for review, as it is
   reader eval [--golden eval/golden] [--out eval/scorecards] [--name <n>] [--only <id prefix>] [--by-map] [--most-usd <n>]
+                                                [--retry-failed <n>]: read failed or held cases again, after a minute
                                                 read the golden set from nothing and write a scorecard
   reader doctor                                 check the setup and the key before a first real read (reads no file, uses no tokens)
   reader schemas                                the starter schemas
@@ -241,7 +242,11 @@ async function main(): Promise<void> {
         console.log(
           `  ${r.id}: ${r.refusal === "expected" ? "refused, as it should be" : r.status}${r.score ? `; right ${r.score.right + r.score.keptRaw}, wrong ${r.score.wrong}, missed ${r.score.missed}, invented ${r.score.invented}` : ""}`,
         ),
-      { byMap, ...(flags["most-usd"] ? { mostUsd: Number(flags["most-usd"]) } : {}) },
+      {
+        byMap,
+        ...(flags["most-usd"] ? { mostUsd: Number(flags["most-usd"]) } : {}),
+        ...(flags["retry-failed"] ? { retryFailed: Number(flags["retry-failed"]), retryWaitMs: 60_000 } : {}),
+      },
     );
     reader.close();
     const t = card.totals;

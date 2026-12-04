@@ -341,7 +341,7 @@ Every scorecard in the repository, the good and the bad, on made-up documents. T
 | Scorecard | What read | Documents | Right | Kept as printed | Wrong | Missed | Invented | Failed |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [column-map](eval/scorecards/column-map.md) | Sheets, CSVs and text tables, by a column map. **No model.** Maps made by the generator: the best case | 24 | 969 | 9 | 0 | 0 | 0 | 0 |
-| [real-claude-opus-5-5](eval/scorecards/real-claude-opus-5-5.md) | **The real model, paid run of 2026-11-30**, as first measured, by the scorer of that day. 25 of 51 documents not read. [Every fault traced](docs/GOLDEN-RUN-2026-11-30.md) | 26 | 909 | 4 | 3 | 329 | 213 | 3 |
+| [real-claude-opus-5-5](eval/scorecards/real-claude-opus-5-5.md) | **The real model, the paid run of 2026-12-04**, as measured: 19 documents failed or were held, most when the model went silent, and were not read again. [The trace](docs/GOLDEN-RUNS-2026-12.md) | 51 | 1213 | 14 | 6 | 778 | 0 | 15 |
 | [replay-already-seen](eval/scorecards/replay-already-seen.md) | **Already seen, not a score:** the same answers replayed after fixes made from looking at them | 23 | 1075 | 6 | 11 | 0 | 6 | 0 |
 | [stand-in](eval/scorecards/stand-in.md) | **Not a score of anything:** the stand-in is code that knows these files. It shows the eval runs | 9 | 340 | 4 | 0 | 0 | 0 | 0 |
 

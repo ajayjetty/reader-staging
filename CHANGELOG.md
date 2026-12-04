@@ -21,6 +21,8 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Fixed
 
+- A golden run dropped every document whose read failed. `reader eval --retry-failed <n>` reads them again, and the scorecard counts every attempt.
+
 - A connection lost part way failed the read with the word "terminated". It is tried again within the retries set, and said.
 - The scorer gave credit for rows that were not read, and counted one shortened key as a whole row missed and invented.
 - Recording a file again wrote over the earlier paid answer.

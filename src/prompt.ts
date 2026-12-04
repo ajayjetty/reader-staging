@@ -34,7 +34,7 @@ function typeSaid(f: Field): string {
     case "email":
       return "an email address, lower case";
     case "enum":
-      return `one of ${f.values!.map((v) => `"${v}"`).join(", ")}, or null when none fits (the printed words stay in "raw"). Only where the document itself states it for the row, as a column, a heading or a label; never from what another field's words suggest`;
+      return `one of ${f.values!.map((v) => `"${v}"`).join(", ")}, or null when none fits (the printed words stay in "raw"). Only where the document itself states it for the row, as a column, a heading or a label; never from what another field's words suggest. A printed word that is not on the list is never put under a catch-all such as "other": its value is null and its words stay in "raw"`;
   }
 }
 

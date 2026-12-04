@@ -5,13 +5,13 @@
 # out, a unit implied by a neighbour, a scan that must be refused, and so on).
 #
 # It spends real money, so a person starts it, with the key in the environment or in .env. Every read is capped at $1.50,
-# and the run stops before the next document once its estimated total reaches $60 (change with MOST_USD=...). Expect it to
+# documents that fail or are held are read again up to twice, a minute apart, and the run stops before the next document once its estimated total reaches $60 (change with MOST_USD=...). Expect it to
 # take about an hour: run it in the background, never under a short command time limit.
 #
 #   sh scripts/real-model-eval.sh
 #
 # It writes, all made-up data only, for review before any commit:
-#   eval/scorecards/real-claude-opus-5-5.md and .json   the score, the model use per case and in all
+#   eval/scorecards/real-claude-opus-5-5-<time>.md and .json   the score, the model use per case and in all (one per run)
 #   eval/recordings/                                    every answer, so it can be replayed and re-scored for free
 #   docs/runs/real-eval-<date>.log                      everything it printed
 cd "$(dirname "$0")/.." || exit 1
@@ -25,6 +25,6 @@ echo "Writing everything to $log"
   echo "== The 51 golden documents, read by the real model"
   READER_MODE=record READER_RECORDINGS=eval/recordings READER_MODEL=claude-opus-5-5 \
     READER_MAX_USD_PER_READ=1.50 READER_MAX_RETRIES=1 READER_STUCK_MS=300000 \
-    nice -n 10 node bin/reader.mjs eval --name real-claude-opus-5-5 --most-usd "${MOST_USD:-60}"
+    nice -n 10 node bin/reader.mjs eval --name "real-claude-opus-5-5-$(date -u +%Y-%m-%dT%H%M)" --most-usd "${MOST_USD:-60}" --retry-failed 2
   echo "== Exit $? (1 means some value was wrong, missed or invented: read the scorecard)"
 } 2>&1 | tee "$log"

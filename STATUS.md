@@ -76,6 +76,10 @@ Read this file, `VERSIONS.md` and `QUALITY-AUDIT.md` first. Ship every step with
 
 `docs/GOLDEN-RUN-2026-11-30.md`. As measured: 909 right, 3 wrong, 329 missed, 213 invented on 26 of 51 documents; about $4.04, short. 209 of the missed and 207 of the invented came from one shortened key field, 120 missed from three lost connections, 6 invented are real. 76 of the "right" were credit for rows never read. Fixed, each with a test that failed first. **Replay after the fixes: 1,075 right, 6 kept raw, 11 wrong, 0 missed, 6 invented on 23 documents. ALREADY SEEN: not a score.** Expected cost of re-runs (none run): the three lost $0.57; the five that need a fresh answer $0.95; the 25 unread $4.73; everything $9.27. `STATUS.md` spend before this run was at least $1.2889.
 
+## The paid runs of 2026-12-03 and 12-04 (traced 2026-12-04)
+
+`docs/GOLDEN-RUNS-2026-12.md`. The 15 documents lost on 12-04 all went silent at the model for 300 s, one after another; that points to the vendor's side, by inference. **Reader's fault, fixed:** a failed document was dropped instead of read again. `reader eval --retry-failed 2` reads it again after a minute, and the run script uses it and keeps each run's scorecard under its own name. **The one invented value** is "Shims" put under the catch-all "other" in one answer for ex-01; the instruction now forbids that, which is unproven until a paid run. Since the 11-30 change, all 14 recorded answers for ex-03 had no invented category.
+
 ## Builds 13 and 14 of the plan (2026-12-03)
 
 - **13, Data cleaner: built.** `reader clean <sheet or CSV>` writes `<name>.clean.csv` and `<name>.changes.csv`. It changes form only (spaces, figures, signs into a unit, dates into YYYY-MM-DD, blank marks); a column it cannot settle is left as written and said. Tested in `test/clean.test.ts`.

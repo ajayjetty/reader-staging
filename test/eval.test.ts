@@ -391,3 +391,60 @@ test("task 032: every figure in the draft post is on a scorecard or in the write
   assert.match(post, /213 values right, 3 kept as printed/);
   assert.match(readFileSync(join(ROOT, "docs", "FIRST-REAL-READ.md"), "utf8"), /\| All\s+\| 213\s+\| 3 /);
 });
+
+test("a document whose read failed is read again, not dropped, and the card counts every attempt and its cost", async () => {
+  const cases = loadGolden(GOLDEN)
+    .filter((c) => c.id.startsWith("ex-0"))
+    .slice(0, 2);
+  let calls = 0;
+  const flaky = {
+    name: "claude-opus-5-5",
+    sandbox: async () => {
+      calls++;
+      if (calls <= 2)
+        throw Object.assign(new Error("the model's connection said nothing for 300 s"), {
+          usage: {
+            model: "claude-opus-5-5",
+            calls: 1,
+            inputTokens: 1000,
+            outputTokens: 50,
+            cacheReadTokens: 0,
+            cacheWriteTokens: 0,
+            complete: false,
+          },
+        });
+      return {
+        files: [{ name: "report.json", text: '{"pages":1,"rounds":[],"no_rows":true}' }],
+        callMs: 1,
+        usage: { calls: 1, inputTokens: 2000, outputTokens: 100 },
+      };
+    },
+    page: async () => "",
+  };
+  const reader = await openReader({ dataDir: tmp(), model: flaky });
+  const card = await runEval(reader, cases, undefined, { retryFailed: 2 });
+  reader.close();
+  assert.equal(calls, 4);
+  assert.deepEqual(
+    card.cases.map((c) => [c.status, c.attempts]),
+    [
+      ["saved", 2],
+      ["saved", 2],
+    ],
+  );
+  assert.match(card.cases[0].earlier![0], /said nothing for 300 s/);
+  assert.equal(card.cases[0].usage!.inputTokens, 3000);
+  assert.match(
+    scorecardMarkdown(card),
+    /\*\*Read more than once:\*\* ex-01 \(2 times, saved at the last\), ex-02 \(2 times, saved at the last\)/,
+  );
+  // With no retries asked for, a failure stays a failure.
+  calls = 0;
+  const again = await openReader({ dataDir: tmp(), model: flaky });
+  const once = await runEval(again, cases);
+  again.close();
+  assert.deepEqual(
+    once.cases.map((c) => c.status),
+    ["failed", "failed"],
+  );
+});
