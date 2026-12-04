@@ -1,8 +1,8 @@
 # Status
 
-Updated 2026-11-21. This file is kept current after every finished task, so that anyone (a person, another account, another AI) can continue from this repository alone.
+Updated 2026-12-04. This file is kept current after every finished task, so that anyone (a person, another account, another AI) can continue from this repository alone.
 
-## Resume here (saved 2026-12-03, for a new account)
+## Resume here (2026-12-04)
 
 **Where things are.** Private repo `ajayjetty/reader-staging`. Nothing is public.
 
@@ -24,7 +24,15 @@ Updated 2026-11-21. This file is kept current after every finished task, so that
 - Plan build 13, the data cleaner (`reader clean`).
 - Plan build 14, the contract check (`reader contract-check`).
 
-**Running when saved.** The desk's real-model runs of all 51 golden documents (2026-12-03): the log is `docs/runs/real-eval-2026-12-03.log` (ignored by git), and the answers are in `eval/recordings/`. The answers recorded so far are committed; the results are to come from the desk.
+**Done on 2026-12-04**, each by tests run on this machine:
+
+- The real-model retest traced: 2,120 right, 22 kept as printed, 7 wrong, 6 missed, 0 invented (`docs/GOLDEN-RUNS-2026-12.md`). No document failed, so it did not exercise the dropped-document fix.
+- Units are scored. The model is told never to supply one; unproven until a paid run.
+- Large CSVs are read a row at a time. Speed and cost, with and without a model, are in `docs/PERFORMANCE.md`.
+- A value after a long run of blank rows names its right cell.
+- `READER_OFFLINE=1`, and the tested list of what leaves the machine (`SECURITY.md`).
+- `reader parsers`: the programs the model wrote can be read, approved and set aside.
+- `sbom.cdx.json`: every package Reader ships, made and checked by `scripts/licences.mjs`.
 
 **Not committed, on purpose: one change, in `git stash` on this machine only.** It is "Actions rule of 2026-12-03": the workflow file back for `main` and pull requests, a minutes check in `scripts/ship.sh`, and the rule in this file. The permission check blocked committing it twice; it waits for the user's own yes. On a new machine it is not there. Redo it from the rule as written under "Rules for whoever continues" if the user agrees.
 
@@ -34,11 +42,7 @@ Updated 2026-11-21. This file is kept current after every finished task, so that
 - The owner's yes to paid runs. Their expected costs are in the section on the golden run.
 - A paid read of the three made-up contracts. Their answer keys are written (`examples/contracts/keys/`), not yet run against anything.
 
-**Next:**
-
-1. The retest of 2026-12-04 is traced (`docs/GOLDEN-RUNS-2026-12.md`): 2,120 right, 22 kept as printed, 7 wrong, 6 missed, 0 invented. No document failed, so it did not exercise the dropped-document fix. One instruction changed after it (a unit is never supplied), unproven until a paid run.
-2. Task 046: large CSVs are done and measured (`docs/PERFORMANCE.md`). Left: a large workbook, which is still opened whole.
-3. The items under "Proposed next".
+**Next:** free items that need nobody, from V2 and V3: 057 (tables across pages: made-up files with keys), 125 (a progress view). Then the items under "Proposed next".
 
 **To resume:**
 

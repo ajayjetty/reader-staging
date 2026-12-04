@@ -176,7 +176,7 @@ Grouped by the months of `ROADMAP.md`. Every task has a proof; a task is ticked 
 - [ ] **144.** Single sign-on (OIDC). Proof: test against a local identity server.
 - [ ] **145.** A written data-flow diagram and a list of sub-processors per provider. Proof: `docs/DATA-FLOW.md`, checked against task 115's host list.
 - [ ] **146.** A security review by someone other than the author. Proof: findings and fixes published in `docs/security/`.
-- [ ] **147.** Dependency audit in CI and a software bill of materials per release. Proof: the files; a failing audit blocks a merge.
+- [ ] **147.** Dependency audit in CI and a software bill of materials per release. Proof: the files; a failing audit blocks a merge. **Partly done (2026-12-04):** `sbom.cdx.json` is made from the lock file and checked by every ship; `scripts/local-check.sh` fails on a high or critical advisory. Still open: nothing blocks a merge, and there has been no release.
 - [ ] **148.** A deployment guide for a private network. Proof: followed on a clean machine.
 - [ ] **149.** An admin page: users, keys, spend, storage. Proof: browser check.
 - [ ] **150.** Legal hold: stop deletion for named documents. Proof: tests.
