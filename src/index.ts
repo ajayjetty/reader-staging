@@ -142,7 +142,7 @@ export { type Conflict, restoreBackup } from "./store";
 export { type Model, type SandboxCall, type PageCall } from "./extract";
 export { standInModel } from "./model/standin";
 export { watch, watchOnce, type WatchOptions, type WatchResult } from "./watch";
-export { mapModel, parseMap, readByMap, type ColumnMap } from "./mapread";
+export { parseMap, readByMap, type ColumnMap } from "./mapread";
 export { convertUnit, UNIT_TABLE } from "./units";
 export { expectedDates, type Expect } from "./series";
 export { type Diff, type Gaps, type SeriesOptions, type SeriesRow, type Change } from "./series";

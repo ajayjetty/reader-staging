@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import type { Model } from "../src/extract";
 import { loadGolden, runEval, scorecardMarkdown } from "../src/eval";
 import { openReader, standInModel } from "../src/index";
 import { cellValue, dayOf, parseMap, readByMap } from "../src/mapread";
 import { pagesOf } from "../src/pages";
+import { csvLines } from "../src/rowCells";
 import { loadSchema } from "../src/schema";
 import { score } from "../src/score";
 import { fakeModel, FILES, line, PARTS, tmp } from "./helpers";
@@ -252,8 +255,7 @@ test("task 044: the golden sheets, CSVs and text tables read by their maps; the 
 });
 
 test("task 027: the gate bites. A reader that gets one thing wrong, or invents one value, no longer gives the committed scorecard", async () => {
-  const { mapModel, parseMap: parse } = await import("../src/mapread");
-  const { ROWS_FILE } = await import("../src/handback");
+  const { REPORT_FILE, ROWS_FILE } = await import("../src/handback");
   const cases = loadGolden(join(ROOT, "eval", "golden")).filter((c) => c.map != null);
   const committed = readFileSync(join(ROOT, "eval", "scorecards", "column-map.md"), "utf8");
   // A reader broken on purpose: it reads by each case's map, then spoils what it hands back.
@@ -261,27 +263,31 @@ test("task 027: the gate bites. A reader that gets one thing wrong, or invents o
     spoil: (row: Record<string, { value: unknown; raw?: string } | undefined>, schema: string) => void,
   ) => ({
     name: "broken on purpose",
-    sandbox: async (a: Parameters<ReturnType<typeof mapModel>["sandbox"]>[0]) => {
+    sandbox: async (a: Parameters<Model["sandbox"]>[0]) => {
       const c = cases.find((x) => x.schema.name === a.schema.name && a.file.bytes.equals(readFileSync(x.file)))!;
-      const got = await mapModel(parse(c.map, c.schema)).sandbox(a);
+      const got = readByMap(a.schema, parseMap(c.map, c.schema), a.pages, a.file.name);
+      const rows = got.rows.map((r) => {
+        const row = JSON.parse(JSON.stringify(r));
+        spoil(row, a.schema.name);
+        return JSON.stringify(row);
+      });
+      const round = { round: 1, started_at: 0, ended_at: 0, unparsed_lines: 0, pages_with_zero_rows: [] };
+      const report = {
+        pages: a.pages.length,
+        report_date: parseMap(c.map, c.schema).reportDate ?? null,
+        stated_rows: got.statedRows ?? null,
+        flagged_pages: [],
+        notes: got.notes,
+        rounds: [{ ...round, extracted_rows: rows.length, failures: 0 }],
+        ...(rows.length ? {} : { no_rows: true }),
+      };
       return {
-        ...got,
-        files: got.files.map((f) =>
-          f.name !== ROWS_FILE
-            ? f
-            : {
-                ...f,
-                text: f.text
-                  .split("\n")
-                  .filter(Boolean)
-                  .map((l) => {
-                    const row = JSON.parse(l);
-                    spoil(row, a.schema.name);
-                    return JSON.stringify(row);
-                  })
-                  .join("\n"),
-              },
-        ),
+        callMs: 0,
+        files: [
+          { name: ROWS_FILE, text: rows.join("\n") },
+          { name: REPORT_FILE, text: JSON.stringify(report) },
+          { name: "parser.py", text: "# by map" },
+        ],
       };
     },
     page: async () => '{"no_rows": true}',
@@ -312,7 +318,7 @@ test("task 027: the gate bites. A reader that gets one thing wrong, or invents o
 
 test("task 047: CSV dialects. A byte-order mark, an older Windows encoding, UTF-16, and a line break inside a quoted cell", async () => {
   const { textOfBytes, fileText } = await import("../src/text");
-  const { csvLines, rowsOf } = await import("../src/rowCells");
+  const { rowsOf } = await import("../src/rowCells");
   // The byte-order mark is not part of the first heading.
   const bom = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from("code,cost\nA-1,2\n")]);
   assert.ok((await fileText("b.csv", bom)).text.startsWith("code,cost"));
@@ -624,4 +630,32 @@ test("nothing is assumed or cut quietly: a unit taken from the field is said, an
     [row.cells.qty.basis, row.cells.qty.unit, row.statedSource],
     [long, "boxes of twelve as packed for the northern depot only", long],
   );
+});
+
+test("task 046: a large CSV is read in a small, fixed heap, its rows never all held; every row is stored and the result still gives them", () => {
+  // 60,000 rows in 80 MB of heap, in a process of its own. The reader that held every row ended here with no memory left.
+  const out = execFileSync(
+    process.execPath,
+    [
+      "--disable-warning=ExperimentalWarning",
+      "--max-old-space-size=80",
+      "--import",
+      "tsx",
+      join(ROOT, "eval", "make", "large.mts"),
+      "60000",
+    ],
+    { cwd: ROOT, encoding: "utf8", env: { ...process.env, NODE_OPTIONS: "" } },
+  );
+  const got = JSON.parse(out) as { rows: number; stored: number; sum: number; want: number; twice: number };
+  assert.deepEqual([got.rows, got.stored, got.twice, got.sum], [60_001, 60_000, 1, got.want]);
+});
+
+test("task 046: a cell that opens a quote and never closes it costs one pass over the file, not one per line", () => {
+  const lines = Array.from({ length: 60_000 }, (_, i) => `P-${i},part ${i},1.25`);
+  const t0 = Date.now();
+  const got = csvLines(`code,what,cost\nX-1,"never closed,2\n${lines.join("\n")}`);
+  assert.deepEqual([got.length, got[1].line], [2, 2]);
+  assert.ok(got[1].text.endsWith("P-59999,part 59999,1.25"));
+  // Going back over the held text at each line took minutes at this size.
+  assert.ok(Date.now() - t0 < 5000);
 });

@@ -39,52 +39,58 @@ export function splitRow(line: string, delimiter = ","): string[] {
   return out;
 }
 
+/** A text's lines, one at a time, each ended by a line feed (and, for a CSV, the carriage return before it). Pure. */
+export function* linesOf(text: string, carriageReturns = false): Generator<string> {
+  for (let from = 0; ; ) {
+    const at = text.indexOf("\n", from);
+    if (at < 0) {
+      yield text.slice(from);
+      return;
+    }
+    yield text.slice(from, carriageReturns && at > from && text[at - 1] === "\r" ? at - 1 : at);
+    from = at + 1;
+  }
+}
+
 /**
  * THE LINES OF A CSV, AS ITS ROWS: a line break inside a quoted cell is part of the cell, not the end of the row (RFC 4180).
  * A row is ended by a line break only when no quote is open. A quote opens a cell only at the cell's start, as in splitRow.
- * Each row comes with the number of the line it starts on. Pure.
+ * Each row comes with the number of the line it starts on. One row at a time, each line looked at once. Pure.
  */
-export function csvLines(text: string, delimiter = ","): Array<{ line: number; text: string }> {
-  const out: Array<{ line: number; text: string }> = [];
-  let held: string | null = null,
-    from = 0;
-  const open = (row: string): boolean => {
-    let quoted = false,
-      atStart = true;
-    for (let i = 0; i < row.length; i++) {
-      const ch = row[i];
+export function* csvRows(text: string, delimiter = ","): Generator<{ line: number; text: string }> {
+  let held: string[] = [],
+    from = 0,
+    quoted = false,
+    n = 0;
+  for (const l of linesOf(text, true)) {
+    n++;
+    if (!held.length) from = n;
+    let atStart = !quoted;
+    for (let i = 0; i < l.length; i++) {
+      const ch = l[i];
       if (quoted) {
-        if (ch === '"' && row[i + 1] === '"') i++;
+        if (ch === '"' && l[i + 1] === '"') i++;
         else if (ch === '"') quoted = false;
         continue;
       }
-      if (ch === delimiter) {
-        atStart = true;
-        continue;
-      }
-      if (ch === '"' && atStart) {
+      if (ch === delimiter) atStart = true;
+      else if (ch === '"' && atStart) {
         quoted = true;
         atStart = false;
-        continue;
-      }
-      if (ch !== " " && ch !== "\t") atStart = false;
+      } else if (ch !== " " && ch !== "\t") atStart = false;
     }
-    return quoted;
-  };
-  text.split(/\r?\n/).forEach((l, i) => {
-    const row: string = held == null ? l : `${held}\n${l}`;
-    if (held == null) from = i + 1;
-    if (open(row)) {
-      held = row;
-      return;
-    }
-    held = null;
-    out.push({ line: from, text: row });
-  });
+    held.push(l);
+    if (quoted) continue;
+    yield { line: from, text: held.length === 1 ? l : held.join("\n") };
+    held = [];
+  }
   // A quote opened and never closed: the rest is given as it is, never dropped.
-  if (held != null) out.push({ line: from, text: held });
-  return out;
+  if (held.length) yield { line: from, text: held.join("\n") };
 }
+
+/** The same, all at once. Pure. */
+export const csvLines = (text: string, delimiter = ","): Array<{ line: number; text: string }> =>
+  Array.from(csvRows(text, delimiter));
 
 /** The non-empty lines of a file's text (a CSV, a pasted table), each split into its cells. Pure. */
 export function rowsOf(text: string, delimiter = ","): string[][] {

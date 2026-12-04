@@ -61,6 +61,7 @@ export type Conflict = {
 export type Saved = {
   /** The file's own rows kept (the same row printed twice counts once). */ stored: number;
   readings: number;
+  /** Rows with a key field not stated, each kept as its own row. */ unkeyed: number;
   sameRowTwice: number;
   /** The rows in the schema's table now. */ tableRows: number;
   conflicts: Conflict[];
@@ -485,7 +486,7 @@ export class Store {
     schema: Schema;
     docId: number;
     runId: number;
-    rows: Row[];
+    rows: Iterable<Row>;
     fromFallback: boolean[];
     observedOn: string | null;
     sourceKind: string | null;

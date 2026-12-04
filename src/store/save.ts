@@ -21,7 +21,7 @@ export function saveDocument(
     schema: Schema;
     docId: number;
     runId: number;
-    rows: Row[];
+    /** Taken one at a time: only the row in hand is held. */ rows: Iterable<Row>;
     fromFallback: boolean[];
     observedOn: string | null;
     sourceKind: string | null;
@@ -81,12 +81,17 @@ export function saveDocument(
       "INSERT INTO readings (schema, row_key, doc_id, run_id, page, stated_source, source_kind, observed_on, from_fallback, dup, cells, extras) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     );
     const file = fileOf(docId);
-    const first = new Map<string, Row>();
+    // The keys this file has given. The row itself is on file already, and is looked up only when its key comes again.
+    const seen = new Set<string>();
+    const firstOf = s.db.prepare(
+      "SELECT cells, stated_source FROM readings WHERE schema = ? AND row_key = ? AND run_id = ? AND dup = 0 AND superseded_at IS NULL ORDER BY id LIMIT 1",
+    );
+    let i = 0;
     const loose: number[] = [];
     let sameRowTwice = 0;
-    a.rows.forEach((row, i) => {
+    for (const row of a.rows) {
       const key = keyOf(schema, row);
-      const before = key != null ? first.get(key) : undefined;
+      const before = key != null && seen.has(key);
       const id = Number(
         putReading.run(
           schema.name,
@@ -97,36 +102,38 @@ export function saveDocument(
           row.statedSource,
           a.sourceKind,
           observedOn,
-          Number(!!a.fromFallback[i]),
-          Number(!!before),
+          Number(!!a.fromFallback[i++]),
+          Number(before),
           JSON.stringify(row.cells),
           JSON.stringify(row.extras),
         ).lastInsertRowid,
       );
       if (key == null) {
         loose.push(id);
-        return;
+        continue;
       }
       affected.add(key);
       if (!before) {
-        first.set(key, row);
-        return;
+        seen.add(key);
+        continue;
       }
-      const differs = differingFields(schema, before.cells, row.cells);
+      const was = firstOf.get(schema.name, key, a.runId) as { cells: string; stated_source: string | null };
+      const cells = JSON.parse(was.cells) as Record<string, Cell>;
+      const differs = differingFields(schema, cells, row.cells);
       if (!differs.length) {
         sameRowTwice++;
-        return;
+        continue;
       }
       for (const f of differs)
         note({
           kind: "within_file",
           rowKey: key,
           field: f,
-          shown: side(file, before.statedSource, before.cells[f]),
+          shown: side(file, was.stated_source, cells[f]),
           other: side(file, row.statedSource, row.cells[f]),
           why: "the file prints this row twice with different values; the first printed shows; check which is right",
         });
-    });
+    }
     s.db.prepare(`${FILL_READING_VALUES} WHERE r.run_id = ? AND r.doc_id = ?`).run(a.runId, docId);
     // The row that shows, for every row this file touches, across all files (projection, below).
     const project = projection(s, schema, docId, conflicts);
@@ -134,7 +141,7 @@ export function saveDocument(
     // A row with no key (a key field not stated) is never merged with another: it is its own row.
     for (const id of loose) project.loose(id);
     const tableRows = Number((s.db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n);
-    return { stored: first.size + loose.length, readings: a.rows.length, sameRowTwice, tableRows, conflicts };
+    return { stored: seen.size + loose.length, readings: i, unkeyed: loose.length, sameRowTwice, tableRows, conflicts };
   });
 }
 

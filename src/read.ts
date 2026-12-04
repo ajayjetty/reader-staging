@@ -6,8 +6,8 @@
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { extract, NoRoundInTime, planExtract, type Model } from "./extract";
-import type { Row } from "./handback";
-import { fingerprintOf, headingKeyOf, pagesOf } from "./pages";
+import { readReport, ROWS_FILE, storedRow, type Row } from "./handback";
+import { fingerprintOf, headingKeyOf, pagesOf, type Page } from "./pages";
 import type { Schema } from "./schema";
 import { summarizeSheets } from "./sheetSummary";
 import type { Conflict, Store } from "./store";
@@ -15,7 +15,7 @@ import { fileText } from "./text";
 import { pdfRuns } from "./pdfwords";
 import { capUsd, costSaid, noUsage, startable, type Usage } from "./model/prices";
 import { STANDIN_NAME } from "./model/standin";
-import { mapModel, parseMap } from "./mapread";
+import { MAP_MODEL_NAME, openByMap, parseMap, type ColumnMap } from "./mapread";
 
 export type ReadResult = {
   status: "saved" | "review" | "failed";
@@ -23,7 +23,11 @@ export type ReadResult = {
   file: string;
   documentId: number | null;
   runId: number | null;
-  /** The rows this file gave, checked (every value {value, unit, basis, raw, page}). Empty when nothing was saved. */ rows: Row[];
+  /**
+   * The rows this file gave, checked (every value {value, unit, basis, raw, page}). Empty when nothing was saved. A read by
+   * column map of more than 10,000 rows takes them from the store when they are asked for, so ask before closing it.
+   */
+  readonly rows: Row[];
   /** How many of them were kept as readings (the same row printed twice in the file counts once). */ stored: number;
   conflicts: Conflict[];
   flags: string[];
@@ -44,6 +48,53 @@ export type ReadInput = {
   onStep?: (s: string) => void;
 };
 
+/** A read of more rows than this does not hold them all: its result takes them from the store when they are asked for. */
+const ROWS_HELD = 10_000;
+
+/**
+ * A FILE READ BY ITS COLUMN MAP, AS THE SAVE TAKES IT: each row checked against the schema as it is asked for, so only the
+ * row in hand is in memory. What the read has to say is whole once the last row has been taken.
+ */
+function mappedRows(schema: Schema, map: ColumnMap, pages: Page[], fileName: string) {
+  const got = openByMap(schema, map, pages, fileName);
+  if ("why" in got) throw new Error(`The column map could not read "${fileName}": ${got.why}.`);
+  const rowFlags: string[] = [];
+  const report = (flags: string[]) =>
+    readReport(
+      JSON.stringify({
+        pages: pages.length,
+        report_date: map.reportDate ?? null,
+        stated_rows: got.end.statedRows,
+        flagged_pages: [],
+        notes: got.notes,
+        rounds: [],
+      }),
+      flags,
+    );
+  function* checked(): Generator<Row> {
+    let line = 0;
+    for (const o of got.rows as Iterable<Record<string, unknown>>)
+      yield storedRow(schema, o, `${ROWS_FILE} line ${++line}`, rowFlags);
+  }
+  const rows = checked();
+  const first = rows.next();
+  return {
+    none: !!first.done,
+    reportDate: report([]).report_date,
+    *rows(): Generator<Row> {
+      if (first.done) return;
+      yield first.value;
+      yield* rows;
+    },
+    /** Asked for after the last row. */ end() {
+      const flags: string[] = [];
+      const { stated_rows } = report(flags);
+      for (const f of rowFlags) flags.push(f);
+      return { flags, statedRows: stated_rows };
+    },
+  };
+}
+
 /** What a page with this little text is taken as: no text layer (a scan). Counted, never read: there is no OCR here. */
 const NO_TEXT_BELOW = 20;
 /** A file with nothing to read: a PDF whose pages hold almost no text (a scan), or any other file that is empty. A short sheet or CSV is not a scan. */
@@ -54,7 +105,7 @@ const scannedPages = (pages: Array<{ pageNo: number; text: string }>, pdfPages: 
   pdfPages ? pages.filter((p) => p.text.trim().length < NO_TEXT_BELOW).map((p) => p.pageNo) : [];
 
 export async function readOne(store: Store, given: Model, input: ReadInput): Promise<ReadResult> {
-  let model = given;
+  const modelName = input.map != null ? MAP_MODEL_NAME : given.name;
   const t0 = Date.now();
   const name = typeof input.file === "string" ? basename(input.file) : input.file.name;
   const onStep = input.onStep ?? (() => undefined);
@@ -66,8 +117,8 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
     conflicts: [] as Conflict[],
     cacheHit: false,
     fallbackPages: [] as number[],
-    usage: noUsage(model.name),
-    cost: costSaid(noUsage(model.name)),
+    usage: noUsage(modelName),
+    cost: costSaid(noUsage(modelName)),
   };
   let runId: number | null = null,
     docId: number | null = null;
@@ -90,9 +141,9 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
       return fail(
         `"${input.sourceKind}" is not one of the schema's kinds of source (${input.schema.sources.join(", ")}).`,
       );
-    if (input.map != null) model = mapModel(parseMap(input.map, input.schema));
-    const noStart = startable(model.name, capUsd());
-    if (noStart && model.name !== STANDIN_NAME && input.map == null) return fail(`${noStart}.`);
+    const map = input.map != null ? parseMap(input.map, input.schema) : null;
+    const noStart = startable(modelName, capUsd());
+    if (noStart && modelName !== STANDIN_NAME && !map) return fail(`${noStart}.`);
     const bytes = typeof input.file === "string" ? readFileSync(input.file) : input.file.bytes;
     // The text of each page, stored.
     onStep("Reading the file's text");
@@ -119,16 +170,21 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
     }
     const twins = store.sameText(doc.id, text);
     const schemaChanged = store.schemaChanges(input.schema);
-    runId = store.startRun(doc.id, input.schema, model.name);
+    const savedRun = (runId = store.startRun(doc.id, input.schema, modelName));
     const scanned = scannedPages(pages, pdfPages);
     const fingerprint = fingerprintOf(pages),
       headingKey = headingKeyOf(pages);
     const textMs = Date.now() - tText;
     store.patchRun(runId, { pages: pages.length, fingerprint });
-    // Extract, the loop inside it, then the fallback.
-    const got = await extract({
+    // By the user's column map: code alone, a row at a time. It is not kept as a layout's parser, and a kept parser is not for it.
+    if (map) onStep("Reading by the column map (no model)");
+    const tMap = Date.now();
+    const mapped = map ? mappedRows(input.schema, map, pages, name) : null;
+    const mapMs = Date.now() - tMap;
+    // Or extract, the loop inside it, then the fallback.
+    const got = mapped ? null : await extract({
       schema: input.schema,
-      model,
+      model: given,
       fileName: name,
       bytes,
       pages,
@@ -137,19 +193,15 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
       noText: scanned,
       signal,
       onStep,
-      // A column map is the user's own, given with each read: it is not kept as a layout's parser, and a kept parser is not for it.
-      cache:
-        input.map != null
-          ? { get: () => null, keep: () => undefined }
-          : {
-              get: (f) => store.cachedParser(f, input.schema, headingKey),
-              keep: (f, program, hit) => {
-                store.keepParser(f, input.schema, program, hit, headingKey);
-              },
-            },
+      cache: {
+        get: (f) => store.cachedParser(f, input.schema, headingKey),
+        keep: (f, program, hit) => {
+          store.keepParser(f, input.schema, program, hit, headingKey);
+        },
+      },
     });
     // What the file itself has to say (a hidden sheet, a merge down a column, a formula with no result) comes first.
-    const flags = [...(fileNotes ?? []), ...got.flags];
+    const flags = [...(fileNotes ?? []), ...(got?.flags ?? [])];
     if (schemaChanged.length)
       flags.unshift(
         ...schemaChanged.map((c) => `the schema ${input.schema.name} has changed since it was last read against: ${c}`),
@@ -168,17 +220,26 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
       flags.unshift(
         `page${scanned.length === 1 ? "" : "s"} ${scanned.join(", ")} had no text layer and ${scanned.length === 1 ? "was" : "were"} not read (there is no OCR here)`,
       );
-    const ms = { text: textMs, parser: got.ms.parser, fixRounds: got.ms.fixRounds, fallback: got.ms.fallback };
-    const spent = { usage: got.usage, cost: costSaid(got.usage) };
-    const base = {
-      usage: got.usage,
-      cacheHit: got.cacheHit,
-      rounds: got.report.rounds.length,
-      fallbackPages: got.fallbackPages,
-      rowsExtracted: got.rows.length,
-      statedRows: got.report.stated_rows,
+    // A read by map is timed to its first row; the rest of its rows are made as the save takes them, and are in its time.
+    const ms = {
+      text: textMs,
+      parser: got?.ms.parser ?? mapMs,
+      fixRounds: got?.ms.fixRounds ?? [],
+      fallback: got?.ms.fallback ?? 0,
     };
-    if (got.report.no_rows && !got.rows.length) {
+    const usage = got?.usage ?? noUsage(modelName),
+      cacheHit = !!got?.cacheHit;
+    const spent = { usage, cost: costSaid(usage) };
+    const base = {
+      usage,
+      cacheHit,
+      rounds: got?.report.rounds.length ?? 1,
+      fallbackPages: got?.fallbackPages ?? [],
+      rowsExtracted: got?.rows.length ?? 0,
+      statedRows: got?.report.stated_rows ?? null,
+    };
+    if (mapped ? mapped.none : got!.report.no_rows && !got!.rows.length) {
+      for (const f of mapped?.end().flags ?? []) flags.push(f);
       const message = `Finished ${name}: it holds no ${input.schema.name} rows, so nothing was added.`;
       store.patchRun(
         runId,
@@ -192,14 +253,14 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
         documentId: doc.id,
         runId,
         flags,
-        cacheHit: got.cacheHit,
+        cacheHit,
         ...spent,
         ms: { ...ms, total: Date.now() - t0 },
       };
     }
     // HELD FOR REVIEW, NOTHING SAVED: too many pages failed the parser's own check. The checked hand-back is kept, so it can
     // be released later with no model call (release below).
-    if (got.needsReview) {
+    if (got?.needsReview) {
       store.hold(runId, doc.id, input.schema, {
         rows: got.rows,
         fromFallback: got.fromFallback,
@@ -220,51 +281,71 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
         runId,
         rows: got.rows,
         flags,
-        cacheHit: got.cacheHit,
+        cacheHit,
         ...spent,
         ms: { ...ms, total: Date.now() - t0 },
       };
     }
     // The save, one transaction.
-    onStep(`Saving ${got.rows.length.toLocaleString("en-US")} rows`);
+    onStep(got ? `Saving ${got.rows.length.toLocaleString("en-US")} rows` : "Saving the rows");
+    let held: Row[] | null = got?.rows ?? [];
+    const taken = function* (): Generator<Row> {
+      for (const row of mapped!.rows()) {
+        if (held && held.length < ROWS_HELD) held.push(row);
+        else held = null;
+        yield row;
+      }
+    };
     const tSave = Date.now();
     const saved = store.saveDocument({
       schema: input.schema,
       docId: doc.id,
       runId,
-      rows: got.rows,
-      fromFallback: got.fromFallback,
-      observedOn: got.report.report_date,
+      rows: got?.rows ?? taken(),
+      fromFallback: got?.fromFallback ?? [],
+      observedOn: got ? got.report.report_date : mapped!.reportDate,
       sourceKind: input.sourceKind ?? null,
     });
     const saveMs = Date.now() - tSave;
     // The checks after the save: flags only, they change nothing.
-    if (got.report.stated_rows != null && got.report.stated_rows !== got.rows.length)
-      flags.push(`the document states ${got.report.stated_rows} rows and ${got.rows.length} were read`);
+    const said = mapped?.end();
+    for (const f of said?.flags ?? []) flags.push(f);
+    const statedRows = said ? said.statedRows : got!.report.stated_rows;
+    if (statedRows != null && statedRows !== saved.readings)
+      flags.push(`the document states ${statedRows} rows and ${saved.readings} were read`);
     if (saved.sameRowTwice)
       flags.push(
         `${saved.sameRowTwice} row${saved.sameRowTwice === 1 ? " was" : "s were"} printed twice with the same values and ${saved.sameRowTwice === 1 ? "is" : "are"} kept once`,
       );
-    if (got.report.report_date == null)
+    if ((got ? got.report.report_date : mapped!.reportDate) == null)
       flags.push("the document states no date of its own; the day it was read is used");
-    const notStatedKeys = got.rows.filter((r) => input.schema.key.some((k) => r.cells[k]?.value == null)).length;
+    const notStatedKeys = saved.unkeyed;
     if (notStatedKeys)
       flags.push(
         `${notStatedKeys} row${notStatedKeys === 1 ? " has" : "s have"} no ${input.schema.key.join(" + ")} stated and ${notStatedKeys === 1 ? "is" : "are"} kept as ${notStatedKeys === 1 ? "its" : "their"} own row${notStatedKeys === 1 ? "" : "s"}`,
       );
     // A column map that read its file is kept for the layout, so the next file of that layout can be read by it with no model.
-    if (input.map != null) store.saveMap(input.schema, pages, input.map);
+    if (map) store.saveMap(input.schema, pages, input.map);
     const total = Date.now() - t0;
     const within = saved.conflicts.filter((c) => c.kind === "within_file").length,
       across = saved.conflicts.length - within;
-    const message = `Finished ${name}: ${got.rows.length} rows read, ${saved.stored} kept; ${store.tableOf(input.schema)} now holds ${saved.tableRows} rows.${doc.seenBefore ? " This file was read before; this read replaces its earlier one." : ""}${
+    const message = `Finished ${name}: ${saved.readings} rows read, ${saved.stored} kept; ${store.tableOf(input.schema)} now holds ${saved.tableRows} rows.${doc.seenBefore ? " This file was read before; this read replaces its earlier one." : ""}${
       saved.conflicts.length
         ? ` ${saved.conflicts.length} value${saved.conflicts.length === 1 ? "" : "s"} disagree${saved.conflicts.length === 1 ? "s" : ""} with another reading (${within} inside this file, ${across} against other files); both are kept.`
         : ""
-    }${got.cacheHit ? " The parser kept for this layout was used." : ""}`;
+    }${cacheHit ? " The parser kept for this layout was used." : ""}`;
     store.patchRun(
       runId,
-      { ...base, status: "saved", rowsStored: saved.stored, flags, timings: { ...ms, save: saveMs, total }, message },
+      {
+        ...base,
+        rowsExtracted: saved.readings,
+        statedRows,
+        status: "saved",
+        rowsStored: saved.stored,
+        flags,
+        timings: { ...ms, save: saveMs, total },
+        message,
+      },
       true,
     );
     return {
@@ -273,12 +354,14 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
       file: name,
       documentId: doc.id,
       runId,
-      rows: got.rows,
+      get rows() {
+        return held ?? store.readingsOfRun(savedRun);
+      },
       stored: saved.stored,
       conflicts: saved.conflicts,
       flags,
-      cacheHit: got.cacheHit,
-      fallbackPages: got.fallbackPages,
+      cacheHit,
+      fallbackPages: got?.fallbackPages ?? [],
       ...spent,
       ms: { ...ms, save: saveMs, total },
     };

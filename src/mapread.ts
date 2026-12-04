@@ -7,17 +7,16 @@
  * map spells it (case and spaces aside). A cell that is not of its field's type is stored as none with its words kept. A row
  * that is skipped is named in a flag. There are no synonyms, no "probably the price column".
  *
- * It is a model in the pipeline's sense (extract.ts Model): it hands back rows and a report, and everything after it (the
- * check against the schema, the save, the trust order, the conflicts, the exports) is the same code as for a real model.
+ * Everything after it (the check against the schema, the save, the trust order, the conflicts, the exports) is the same code
+ * as for a real model. Its rows are handed on one at a time, so a large file's rows are never all in memory.
  *
  * What it cannot read: a PDF table (its cells arrive as one run of words with no way to tell where one ends), and anything
  * whose layout is not a table.
  */
 import { z } from "zod";
-import type { Model, SandboxFile } from "./extract";
-import { addressOf, PARSER_FILE, REPORT_FILE, ROWS_FILE } from "./handback";
+import { addressOf } from "./handback";
 import type { Page } from "./pages";
-import { cellNumber, csvLines, splitRow } from "./rowCells";
+import { cellNumber, csvRows, linesOf, splitRow } from "./rowCells";
 import type { Field, Schema } from "./schema";
 
 export const DATE_FORMATS = ["YYYY-MM-DD", "MM/DD/YYYY", "DD/MM/YYYY", "D MMMM YYYY", "MMM D, YYYY"] as const;
@@ -208,75 +207,76 @@ export function cellValue(
   }
 }
 
-/** The lines of the page as rows of cells: a workbook's sheet by its tabs, anything else by the separator. Pure. */
-function tableOf(
-  text: string,
-  map: ColumnMap,
-  fileName: string,
-): { lines: Array<{ line: number; cells: string[]; raw: string }>; why?: string } {
-  let body = text;
+type Line = { line: number; cells: string[]; raw: string };
+
+/** The lines of the page as rows of cells, made one at a time, as often as they are asked for: a workbook's sheet by its tabs, anything else by the separator. Pure. */
+function tableOf(text: string, map: ColumnMap, fileName: string): { lines: () => Iterable<Line>; why?: string } {
+  const by = (body: string, cells: (l: string) => string[]) =>
+    function* (): Generator<Line> {
+      let line = 0;
+      for (const raw of linesOf(body)) yield { line: ++line, raw, cells: cells(raw) };
+    };
   if (/^# Sheet: /m.test(text)) {
     const sheets = text
       .split(/^# Sheet: /m)
       .filter(Boolean)
-      .map((s) => ({ name: s.split("\n")[0].trim(), body: s.slice(s.indexOf("\n") + 1) }));
+      .map((s) => ({ name: s.split("\n", 1)[0].trim(), body: s.slice(s.indexOf("\n") + 1) }));
     const sheet = map.sheet ? sheets.find((s) => s.name === map.sheet) : sheets[0];
     if (!sheet)
       return {
-        lines: [],
+        lines: () => [],
         why: `the workbook has no sheet named "${map.sheet}" (it has ${sheets.map((s) => s.name).join(", ")})`,
       };
-    body = sheet.body;
-    return {
-      lines: body.split("\n").map((l, i) => ({ line: i + 1, raw: l, cells: l.split("\t").map((c) => c.trim()) })),
-    };
+    return { lines: by(sheet.body, (l) => l.split("\t").map((c) => c.trim())) };
   }
   const sep = map.separator ?? (/\.tsv$/i.test(fileName) ? "\t" : ",");
   if (sep === "spaces" || sep === "fixed")
     return {
-      lines: body.split("\n").map((l, i) => ({
-        line: i + 1,
-        raw: l,
-        cells: l
+      lines: by(text, (l) =>
+        l
           .trim()
           .split(/\s{2,}/)
           .map((c) => c.trim()),
-      })),
+      ),
     };
   // A CSV's rows: a line break inside a quoted cell stays inside its cell.
-  return { lines: csvLines(body, sep).map((l) => ({ line: l.line, raw: l.text, cells: splitRow(l.text, sep) })) };
+  return {
+    *lines() {
+      for (const l of csvRows(text, sep)) yield { line: l.line, raw: l.text, cells: splitRow(l.text, sep) };
+    },
+  };
 }
 
-/** A file read by its map: the lines the hand-back carries, the flags for every line passed over, and why it could not be read at all. Pure. */
-export function readByMap(
+export type MapRow = Record<string, unknown>;
+/** A file opened by its map. `notes` and `end` are whole only once every row has been taken. */
+export type MapReading = {
+  rows: Iterable<MapRow>;
+  /** The flags for every line passed over, and what the map leaves to the schema. */ notes: string[];
+  end: { /** The count of rows the file itself states, when the map says where. */ statedRows: number | null };
+};
+
+/**
+ * A file read by its map, ONE ROW AT A TIME, so a large file's rows are never all held: or why it could not be read at all.
+ * The file's lines are gone through once to find the headings and once more for the rows. Pure.
+ */
+export function openByMap(
   schema: Schema,
   map: ColumnMap,
   pages: Page[],
   fileName: string,
-): {
-  rows: unknown[];
-  notes: string[];
-  why?: string;
-  /** The count of rows the file itself states, when the map says where. */ statedRows?: number | null;
-} {
+): MapReading | { why: string } {
   // A workbook's sheets are its pages; the sheet the map names (the first, when it names none) is the page that is read.
   const sheets = pages.filter((p) => p.label != null);
   if (pages.length > 1 && sheets.length !== pages.length)
     return {
-      rows: [],
-      notes: [],
       why: "a column map reads a sheet, a CSV or a text table; this file has pages (a PDF's table cells cannot be told apart by code)",
     };
   const sheet = map.sheet ? sheets.find((p) => p.label === map.sheet) : pages[0];
   if (!sheet)
-    return {
-      rows: [],
-      notes: [],
-      why: `the workbook has no sheet named "${map.sheet}" (it has ${sheets.map((p) => p.label).join(", ")})`,
-    };
+    return { why: `the workbook has no sheet named "${map.sheet}" (it has ${sheets.map((p) => p.label).join(", ")})` };
   const pageNo = sheet.pageNo;
   const { lines, why } = tableOf(sheet.text, map, fileName);
-  if (why) return { rows: [], notes: [], why };
+  if (why) return { why };
   const cols = Object.entries(map.columns).map(([field, c]) => ({
     field,
     f: schema.fields.find((x) => x.name === field)!,
@@ -286,48 +286,66 @@ export function readByMap(
   const unsaid = cols.filter((c) => c.f.type === "boolean" && !(c.col.yes?.length && c.col.no?.length));
   if (unsaid.length)
     return {
-      rows: [],
-      notes: [],
       why: `the map does not say which words mean yes and no for ${unsaid.map((c) => c.field).join(", ")}. Add them, for example "yes": ["Y"], "no": ["N"]`,
     };
   let start = (map.firstRow ?? 1) - 1,
-    at: number[];
-  if (cols[0].col.column != null) at = cols.map((c) => c.col.column! - 1);
+    at: number[],
+    // A fixed-width table: each column starts where its heading starts, so an empty cell does not shift the ones after it.
+    starts: number[] | null = null;
+  const byPlace = cols[0].col.column != null;
+  if (byPlace) at = cols.map((c) => c.col.column! - 1);
   else {
     // The row of headings: the first line that holds every heading the map names, each spelled as the map spells it.
     const want = cols.map((c) => norm(c.col.heading!));
-    const head = lines.findIndex((l) => want.every((w) => l.cells.some((x) => norm(x) === w)));
-    if (head < 0) {
-      const best = lines
-        .map((l) => want.filter((w) => l.cells.some((x) => norm(x) === w)).length)
-        .reduce((a, b) => Math.max(a, b), 0);
-      const missing = want.filter((w) => !lines.some((l) => l.cells.some((x) => norm(x) === w)));
+    const seen = new Set<string>();
+    let head: Line | null = null,
+      best = 0;
+    start = 0;
+    for (const l of lines()) {
+      start++;
+      const has = new Set(l.cells.map(norm));
+      const hits = want.filter((w) => has.has(w));
+      if (hits.length === want.length) {
+        head = l;
+        break;
+      }
+      for (const w of hits) seen.add(w);
+      best = Math.max(best, hits.length);
+    }
+    if (!head) {
+      const missing = want.filter((w) => !seen.has(w));
       return {
-        rows: [],
-        notes: [],
         why: `no line of the file holds all the headings the map names${missing.length ? ` (not found anywhere: ${missing.map((m) => `"${m}"`).join(", ")})` : ` (the most on one line is ${best} of ${want.length})`}`,
       };
     }
-    at = want.map((w) => lines[head].cells.findIndex((x) => norm(x) === w));
-    start = head + 1;
-    // A fixed-width table: each column starts where its heading starts, so an empty cell does not shift the ones after it.
+    const heads = head.cells.map(norm);
+    at = want.map((w) => heads.indexOf(w));
     if (map.separator === "fixed") {
-      const starts: number[] = [];
-      const h = lines[head].raw;
+      const h = head.raw;
+      starts = [];
       for (let i = 0; i < h.length; i++)
         if (h[i] !== " " && (i === 0 || (h[i - 1] === " " && (i === 1 || h[i - 2] === " ")))) starts.push(i);
-      for (const l of lines.slice(start))
-        l.cells = starts.map((from, k) => l.raw.slice(from, starts[k + 1] ?? undefined).trim());
     }
   }
-  // What is printed once above the table: "Label: value" on a line of its own, or in a cell.
-  const above = lines.slice(0, cols[0].col.column != null ? lines.length : start).flatMap((l) => l.cells);
+  // What is printed once above the table: "Label: value" on a line of its own, or in a cell. With no headings, anywhere.
+  const labels = Object.entries(map.shared ?? {}).map(([field, s]) => ({
+    field,
+    sh: typeof s === "string" ? { label: s } : s,
+    hit: null as string | null,
+  }));
+  if (labels.length) {
+    let n = 0;
+    for (const l of lines()) {
+      if (!byPlace && ++n > start) break;
+      for (const x of l.cells)
+        for (const a of labels) if (a.hit == null && norm(x).startsWith(`${norm(a.sh.label)}:`)) a.hit = x;
+      if (labels.every((a) => a.hit != null)) break;
+    }
+  }
   const shared: Record<string, unknown> = {};
   const notes: string[] = [];
-  for (const [field, s] of Object.entries(map.shared ?? {})) {
-    const sh = typeof s === "string" ? { label: s } : s;
-    const hit = above.find((x) => norm(x).startsWith(`${norm(sh.label)}:`));
-    if (!hit) {
+  for (const { field, sh, hit } of labels) {
+    if (hit == null) {
       notes.push(`the map's "${sh.label}:" was not found above the table; ${field} is not stated`);
       continue;
     }
@@ -343,7 +361,7 @@ export function readByMap(
     try {
       keyFits = new RegExp(map.keyPattern);
     } catch {
-      return { rows: [], notes: [], why: `the map's keyPattern "${map.keyPattern}" is not a pattern that can be used` };
+      return { why: `the map's keyPattern "${map.keyPattern}" is not a pattern that can be used` };
     }
   }
   const keyAt = schema.key.map((k) => cols.findIndex((c) => c.field === k)).filter((i) => i >= 0);
@@ -363,67 +381,6 @@ export function readByMap(
   const statedLabels = [...(map.stated?.rows ? [map.stated.rows] : []), ...Object.values(map.stated?.sums ?? {})].map(
     norm,
   );
-  const rows: unknown[] = [];
-  let section: unknown;
-  for (const l of lines.slice(start)) {
-    if (!l.cells.some(Boolean)) continue;
-    // A section line the map lists: one cell filled, its words one of the map's. It names the field for the rows under it.
-    const only = l.cells.filter(Boolean);
-    const named =
-      map.sections && only.length === 1
-        ? Object.entries(map.sections.values).find(([k]) => norm(k) === norm(only[0]))
-        : undefined;
-    if (map.sections && named) {
-      section = cellValue(
-        schema.fields.find((x) => x.name === map.sections!.field)!,
-        { values: map.sections.values } as Col,
-        only[0],
-        pageNo,
-      );
-      continue;
-    }
-    const filled = at.filter((i) => (l.cells[i] ?? "") !== "").length;
-    const keyed = keyAt.every((i) => (l.cells[at[i]] ?? "") !== "");
-    // A line the map names as the file's own count or total is never a row, whatever it fills.
-    if (statedLabels.some((label) => l.cells.some((x) => labelled(x, label)))) {
-      notes.push(
-        `line ${l.line} is not a row (it is the file's own count or total) and was passed over: "${l.cells.filter(Boolean).join(" | ").slice(0, 80)}"`,
-      );
-      continue;
-    }
-    // A row is a line that fills its key columns and at least one more mapped column. Anything else is named, never read.
-    if (!keyed || filled < Math.min(2, cols.length)) {
-      notes.push(
-        `line ${l.line} is not a row (${!keyed ? "its key column is empty" : "only its key column is filled"}) and was passed over: "${l.cells.filter(Boolean).join(" | ").slice(0, 80)}"`,
-      );
-      continue;
-    }
-    if (keyFits && !keyAt.every((i) => keyFits!.test(l.cells[at[i]] ?? ""))) {
-      notes.push(
-        `line ${l.line} is not a row (its key cell does not fit the map's pattern) and was passed over: "${l.cells.filter(Boolean).join(" | ").slice(0, 80)}"`,
-      );
-      continue;
-    }
-    const row: Record<string, unknown> = {
-      page: pageNo,
-      ...shared,
-      ...(map.sections && section !== undefined ? { [map.sections.field]: section } : {}),
-    };
-    // Each value with its cell: the column's place and the line, which in a workbook is the sheet's own row.
-    cols.forEach((c, i) => {
-      const v = cellValue(c.f, c.col, l.cells[at[i]] ?? "", pageNo);
-      if (v !== undefined) row[c.field] = addressed ? { ...(v as object), cell: addressOf(at[i] + 1, l.line) } : v;
-    });
-    if (map.counted)
-      row[map.counted] = {
-        value: rows.length + 1,
-        unit: null,
-        basis: "counted",
-        raw: `row ${rows.length + 1} of the table`,
-        page: pageNo,
-      };
-    rows.push(row);
-  }
   // WHAT THE FILE STATES ABOUT ITS OWN TABLE, CHECKED AGAINST WHAT WAS READ. The line is found by the label the map gives; the
   // figure is the one in the field's own column on that line, or else the first figure after the label. A total is never
   // used to fill a row: it is only compared, and a difference is said.
@@ -440,88 +397,131 @@ export function readByMap(
     }
     return null;
   };
+  const sums = Object.entries(map.stated?.sums ?? {}).map(([field, label]) => ({ field, label, sum: 0, without: 0 }));
+  /** The first line under the headings that carries each label. */
+  const statedOn = new Map<string, string[]>();
+  const end: MapReading["end"] = { statedRows: null };
   const found = (label: string, column?: number): number | null | undefined => {
-    const line = lines.slice(start).find((l) => l.cells.some((x) => labelled(x, label)));
-    return line ? figureAfter(line.cells, label, column) : undefined;
+    const cells = statedOn.get(norm(label));
+    return cells ? figureAfter(cells, label, column) : undefined;
   };
-  let statedRows: number | null = null;
-  if (map.stated?.rows) {
-    const n = found(map.stated.rows);
-    if (n === undefined)
-      notes.push(
-        `the map's count line "${map.stated.rows}" was not found under the table; the count of rows was not checked`,
-      );
-    else if (n === null) notes.push(`the line "${map.stated.rows}" gives no figure; the count of rows was not checked`);
-    else statedRows = n;
-  }
-  for (const [field, label] of Object.entries(map.stated?.sums ?? {})) {
-    const i = cols.findIndex((c) => c.field === field);
-    const n = found(label, i >= 0 ? at[i] : undefined);
-    if (n === undefined) {
-      notes.push(
-        `the map's total line "${label}" was not found under the table; the total of ${field} was not checked`,
-      );
-      continue;
+  function* read(): Generator<MapRow> {
+    let section: unknown,
+      count = 0,
+      n = 0;
+    for (const l of lines()) {
+      if (++n <= start) continue;
+      if (starts) l.cells = starts.map((from, k) => l.raw.slice(from, starts![k + 1] ?? undefined).trim());
+      if (!l.cells.some(Boolean)) continue;
+      const carries = statedLabels.filter((label) => l.cells.some((x) => labelled(x, label)));
+      for (const label of carries) if (!statedOn.has(label)) statedOn.set(label, l.cells);
+      // A section line the map lists: one cell filled, its words one of the map's. It names the field for the rows under it.
+      const only = l.cells.filter(Boolean);
+      const named =
+        map.sections && only.length === 1
+          ? Object.entries(map.sections.values).find(([k]) => norm(k) === norm(only[0]))
+          : undefined;
+      if (map.sections && named) {
+        section = cellValue(
+          schema.fields.find((x) => x.name === map.sections!.field)!,
+          { values: map.sections.values } as Col,
+          only[0],
+          pageNo,
+        );
+        continue;
+      }
+      const passedOver = (why: string) =>
+        notes.push(
+          `line ${l.line} is not a row (${why}) and was passed over: "${l.cells.filter(Boolean).join(" | ").slice(0, 80)}"`,
+        );
+      const filled = at.filter((i) => (l.cells[i] ?? "") !== "").length;
+      const keyed = keyAt.every((i) => (l.cells[at[i]] ?? "") !== "");
+      // A line the map names as the file's own count or total is never a row, whatever it fills.
+      if (carries.length) {
+        passedOver("it is the file's own count or total");
+        continue;
+      }
+      // A row is a line that fills its key columns and at least one more mapped column. Anything else is named, never read.
+      if (!keyed || filled < Math.min(2, cols.length)) {
+        passedOver(!keyed ? "its key column is empty" : "only its key column is filled");
+        continue;
+      }
+      if (keyFits && !keyAt.every((i) => keyFits!.test(l.cells[at[i]] ?? ""))) {
+        passedOver("its key cell does not fit the map's pattern");
+        continue;
+      }
+      const row: MapRow = {
+        page: pageNo,
+        ...shared,
+        ...(map.sections && section !== undefined ? { [map.sections.field]: section } : {}),
+      };
+      // Each value with its cell: the column's place and the line, which in a workbook is the sheet's own row.
+      cols.forEach((c, i) => {
+        const v = cellValue(c.f, c.col, l.cells[at[i]] ?? "", pageNo);
+        if (v !== undefined) row[c.field] = addressed ? { ...(v as object), cell: addressOf(at[i] + 1, l.line) } : v;
+      });
+      count++;
+      if (map.counted)
+        row[map.counted] = {
+          value: count,
+          unit: null,
+          basis: "counted",
+          raw: `row ${count} of the table`,
+          page: pageNo,
+        };
+      for (const s of sums) {
+        const v = (row[s.field] as { value?: unknown } | undefined)?.value;
+        if (typeof v === "number") s.sum += v;
+        else s.without++;
+      }
+      yield row;
     }
-    if (n === null) {
-      notes.push(`the line "${label}" gives no figure; the total of ${field} was not checked`);
-      continue;
+    if (map.stated?.rows) {
+      const n = found(map.stated.rows);
+      if (n === undefined)
+        notes.push(
+          `the map's count line "${map.stated.rows}" was not found under the table; the count of rows was not checked`,
+        );
+      else if (n === null)
+        notes.push(`the line "${map.stated.rows}" gives no figure; the count of rows was not checked`);
+      else end.statedRows = n;
     }
-    const values = (rows as Array<Record<string, { value?: unknown }>>).map((r) => r[field]?.value);
-    const sum = Math.round(values.reduce((a: number, v) => a + (typeof v === "number" ? v : 0), 0) * 1e6) / 1e6;
-    const without = values.filter((v) => typeof v !== "number").length;
-    if (Math.abs(sum - n) <= 0.005)
-      notes.push(`the file's total of ${field} ("${label}": ${n}) agrees with the ${rows.length} rows read`);
-    else
-      notes.push(
-        `THE TOTAL DOES NOT AGREE: the file states ${n} for ${field} ("${label}") and the rows read add up to ${sum}${without ? `; ${without} row${without === 1 ? " has" : "s have"} no figure for it` : ""}. No row was changed`,
-      );
+    for (const { field, label, sum: added, without } of sums) {
+      const i = cols.findIndex((c) => c.field === field);
+      const n = found(label, i >= 0 ? at[i] : undefined);
+      if (n === undefined) {
+        notes.push(
+          `the map's total line "${label}" was not found under the table; the total of ${field} was not checked`,
+        );
+        continue;
+      }
+      if (n === null) {
+        notes.push(`the line "${label}" gives no figure; the total of ${field} was not checked`);
+        continue;
+      }
+      const sum = Math.round(added * 1e6) / 1e6;
+      if (Math.abs(sum - n) <= 0.005)
+        notes.push(`the file's total of ${field} ("${label}": ${n}) agrees with the ${count} rows read`);
+      else
+        notes.push(
+          `THE TOTAL DOES NOT AGREE: the file states ${n} for ${field} ("${label}") and the rows read add up to ${sum}${without ? `; ${without} row${without === 1 ? " has" : "s have"} no figure for it` : ""}. No row was changed`,
+        );
+    }
   }
-  return { rows, notes, statedRows };
+  return { rows: read(), notes, end };
 }
 
-const MAP_MODEL_NAME = "column map (no model)";
-
-/** The map as a model: its one "call" is code. A page is never read alone: a map has no second opinion to give. */
-export function mapModel(map: ColumnMap): Model {
-  return {
-    name: MAP_MODEL_NAME,
-    firstStep: "Reading by the column map (no model)",
-    async sandbox({ schema, pages, file }) {
-      const t0 = Date.now();
-      const got = readByMap(schema, parseMap(map, schema), pages, file.name);
-      if (got.why) throw new Error(`The column map could not read "${file.name}": ${got.why}.`);
-      const now = Math.floor(Date.now() / 1000);
-      const files: SandboxFile[] = [
-        { name: ROWS_FILE, text: got.rows.map((r) => JSON.stringify(r)).join("\n") },
-        {
-          name: REPORT_FILE,
-          text: JSON.stringify({
-            pages: pages.length,
-            report_date: map.reportDate ?? null,
-            stated_rows: got.statedRows ?? null,
-            flagged_pages: [],
-            ...(got.rows.length ? {} : { no_rows: true }),
-            notes: got.notes,
-            rounds: [
-              {
-                round: 1,
-                started_at: now,
-                ended_at: now,
-                unparsed_lines: 0,
-                pages_with_zero_rows: [],
-                extracted_rows: got.rows.length,
-                failures: 0,
-              },
-            ],
-          }),
-        },
-        { name: PARSER_FILE, text: JSON.stringify(map, null, 1) },
-      ];
-      return { files, callMs: Date.now() - t0 };
-    },
-    async page() {
-      return JSON.stringify({ no_rows: true });
-    },
-  };
+/** The same, with every row at once: for a small file, or to look at what a map gives. Pure. */
+export function readByMap(
+  schema: Schema,
+  map: ColumnMap,
+  pages: Page[],
+  fileName: string,
+): { rows: MapRow[]; notes: string[]; why?: string; statedRows?: number | null } {
+  const got = openByMap(schema, map, pages, fileName);
+  if ("why" in got) return { rows: [], notes: [], why: got.why };
+  return { rows: Array.from(got.rows), notes: got.notes, statedRows: got.end.statedRows };
 }
+
+/** What a run read by a column map says in place of a model's name. */
+export const MAP_MODEL_NAME = "column map (no model)";
