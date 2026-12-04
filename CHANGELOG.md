@@ -10,6 +10,7 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 - `mapModel` is no longer exported. `readByMap`, or a read with a `map`, does the same.
 - A read by column map of more than 10,000 rows takes its `rows` from the store when asked: ask before closing the reader.
+- `reader parsers` lists the programs the model wrote for each layout, and lets you read, approve and set them aside.
 - `READER_OFFLINE=1` connects to nothing but this machine. `SECURITY.md` lists all that leaves it.
 - The model is told never to supply a unit the document does not print. A bare figure is kept as printed.
 

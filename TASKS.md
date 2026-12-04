@@ -133,7 +133,7 @@ Grouped by the months of `ROADMAP.md`. Every task has a proof; a task is ticked 
 - [ ] **107.** Run kept parsers locally by default when the sandbox is available, so a known layout makes no model call. Proof: test that a cache hit makes zero model calls; rows equal to the sandbox run's.
 - [ ] **108.** The model writes the parser locally too (no vendor sandbox needed): a tool loop where the model's code runs in our sandbox. Proof: contract suite on a provider with no code execution of its own.
 - [ ] **109.** A parser that fails its checks locally falls back to the model, and says so. Proof: test.
-- [ ] **110.** Parsers as files a person can read, diff and sign off: `reader parsers list|show|approve|forget`. Proof: tests.
+- [x] **110.** (Early: re-verify at V3.) Parsers as files a person can read, diff and sign off: `reader parsers list|show|approve|forget`. Proof: tests.
 - [ ] **111.** Share parsers: export and import a parser with its fingerprint and schema hash, and never run an imported one outside the sandbox. Proof: tests.
 - [x] **112.** (Early: re-verify at V3.) Fully offline mode: a flag that refuses any network call, for use with a local model. Proof: a test that fails if a socket opens.
 - [ ] **113.** Per-provider cost and time in the scorecard. Proof: scorecard.

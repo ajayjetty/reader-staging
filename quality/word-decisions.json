@@ -59,6 +59,11 @@
       "text": "/^-|-$/g",
       "kind": "format",
       "why": "Dashes at the ends of a draft's file name."
+    },
+    {
+      "text": "[\"show\", \"approve\", \"forget\", \"unforget\"].includes(what)",
+      "kind": "membership",
+      "why": "The actions of the parsers command, as typed by the user."
     }
   ],
   "src/docx.ts": [

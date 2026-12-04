@@ -26,6 +26,7 @@ import { estimateUsd, type Usage } from "./model/prices";
 import * as corrections from "./store/corrections";
 import * as forget from "./store/forget";
 import * as save from "./store/save";
+import * as parsers from "./store/parsers";
 import * as queue from "./store/queue";
 import { alive, FILL_READING_VALUES, q, sqlType, type By } from "./store/shared";
 
@@ -99,7 +100,25 @@ export const ADDED_COLUMNS: ReadonlyArray<readonly [string, string, string]> = [
   ["runs", "pid", "INTEGER"],
   ["documents", "forgotten_at", "TEXT"],
   ["readings", "forgotten_at", "TEXT"],
+  ["parsers", "set_aside_at", "TEXT"],
+  ["parsers", "approved_by", "TEXT"],
+  ["parsers", "approved_at", "TEXT"],
+  ["parsers", "approved_program", "TEXT"],
 ];
+
+/** A program the model wrote for a layout, kept for the next file of it (src/store/parsers.ts). */
+export type KeptParser = {
+  id: number;
+  schema: string | null;
+  /** The newest file on file of its layout. */ file: string | null;
+  program: string;
+  uses: number;
+  createdAt: string;
+  lastUsedAt: string | null;
+  /** When the model last changed it. */ fixedAt: string | null;
+  setAsideAt: string | null;
+  approved: { by: string; at: string; program: string; changedSince: boolean } | null;
+};
 
 /** One file in the queue (src/store/queue.ts). */
 export type QueueItem = {
@@ -235,13 +254,13 @@ export class Store {
     headingKey?: string | null,
   ): { id: number; program: string; by: "fingerprint" | "headings" } | null {
     const exact = this.db
-      .prepare("SELECT id, program FROM parsers WHERE fingerprint = ? AND schema_hash = ?")
+      .prepare("SELECT id, program FROM parsers WHERE fingerprint = ? AND schema_hash = ? AND set_aside_at IS NULL")
       .get(fingerprint, schemaHash(schema)) as { id: number; program: string } | undefined;
     if (exact) return { ...exact, by: "fingerprint" };
     const near = headingKey
       ? (this.db
           .prepare(
-            "SELECT id, program FROM parsers WHERE heading_key = ? AND schema_hash = ? ORDER BY last_used_at DESC, id DESC LIMIT 1",
+            "SELECT id, program FROM parsers WHERE heading_key = ? AND schema_hash = ? AND set_aside_at IS NULL ORDER BY last_used_at DESC, id DESC LIMIT 1",
           )
           .get(headingKey, schemaHash(schema)) as { id: number; program: string } | undefined)
       : undefined;
@@ -269,7 +288,7 @@ export class Store {
     const r = this.db
       .prepare(
         `INSERT INTO parsers (fingerprint, schema_hash, program, uses, created_at, last_used_at, heading_key) VALUES (?, ?, ?, 1, ?, ?, ?)
-      ON CONFLICT (fingerprint, schema_hash) DO UPDATE SET program = excluded.program, uses = uses + 1, last_used_at = excluded.last_used_at RETURNING id`,
+      ON CONFLICT (fingerprint, schema_hash) DO UPDATE SET program = excluded.program, uses = uses + 1, last_used_at = excluded.last_used_at, set_aside_at = NULL RETURNING id`,
       )
       .get(fingerprint, schemaHash(schema), program, now, now, headingKey ?? null) as { id: number };
     return r.id;
@@ -363,6 +382,17 @@ export class Store {
       closed++;
     }
     return closed;
+  }
+
+  /** The kept parsers, for a person: in store/parsers.ts. */
+  parsers(): KeptParser[] {
+    return parsers.listParsers(this);
+  }
+  approveParser(id: number, by?: By): KeptParser {
+    return parsers.approveParser(this, id, by);
+  }
+  setParserAside(id: number, back?: boolean): KeptParser {
+    return parsers.setParserAside(this, id, back);
   }
 
   /** The queue: in store/queue.ts. */

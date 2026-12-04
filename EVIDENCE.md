@@ -6,9 +6,9 @@ For every ticked task: the test that proves it, by file and title, or the other 
 Run them all with `npm test`. A proof that says "checked by hand" was looked at once by a person or an agent and
 cannot be re-run from this file; it is weaker than a test and is marked so that nobody takes it for one.
 
-**Last full check:** 2026-12-04, `npm test`: 173 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check, boundary, word-decision, catch-and-delete, settings and README-claims checks and scan clean. It is the check of the commit that carries this file.
+**Last full check:** 2026-12-04, `npm test`: 174 pass, 0 fail (Node v22.20.0, Darwin); type check, linter, format check, boundary, word-decision, catch-and-delete, settings and README-claims checks and scan clean. It is the check of the commit that carries this file.
 
-84 of 200 tasks are ticked. 173 tests; 93 of them guard behaviour that no single task names.
+85 of 200 tasks are ticked. 174 tests; 93 of them guard behaviour that no single task names.
 
 What a tick does not mean: that a real model has read anything. No test here calls a model. See `KNOWN_ISSUES.md` item 1.
 
@@ -491,6 +491,12 @@ Replace the README's "no figure" limits with the measured ones, or keep "not mea
 (Early: re-verify at V3.) Use-case page for analysts in `docs/`: what the data set is, what it can and cannot support. Proof: `docs/ANALYSIS.md`, written from what the series tests prove; no analysis is claimed, because ...
 
 - docs/ANALYSIS.md; what it says the series does is what the tests named for tasks 086, 087, 090 and 093 assert
+
+### 110
+
+(Early: re-verify at V3.) Parsers as files a person can read, diff and sign off: `reader parsers list|show|approve|forget`. Proof: tests.
+
+- `test/parsers.test.ts`: "task 110: a kept parser can be listed, read, approved and set aside; a fix after the approval is said, and both texts are there to compare"
 
 ### 112
 

@@ -54,6 +54,11 @@ const HELP = `reader: messy files into typed rows
   reader files                                  every file on file
   reader queue add <file...> --schema <s> [--source <kind>] [--map <map.json>]
   reader queue run [--again] | list             read queued files one at a time; a stop loses nothing. --again reads interrupted ones
+  reader parsers list                           the programs the model wrote, one per layout, kept for the next file of it
+  reader parsers show <n> [--approved] [--out <file>]
+                                                one of them, to read; --approved gives the words that were signed off
+  reader parsers approve <n> [--who <name>]     sign one off as it is now (a record: an unapproved one is still used)
+  reader parsers forget <n> | unforget <n>      set one aside, or use it again; the next file of its layout gets a new one
   reader clean <sheet or CSV> [--sheet <name>] [--out <folder>] [--heading-row <n>]
                                                 clean typed columns, with a report of every change (no model)
   reader contract-check [--schema contract_terms] [--usual <usual.json>]
@@ -445,6 +450,44 @@ async function main(): Promise<void> {
       for (const x of c.columns) console.log(`  ${x.name}: ${x.type}${x.unit ? `, in ${x.unit}` : ""}`);
       for (const n of [...table.notes, ...c.notes]) console.log(`  note: ${n}`);
       console.log(`Wrote ${base}.clean.csv and ${base}.changes.csv (every change: row, column, before, after, why).`);
+      return;
+    }
+    if (cmd === "parsers") {
+      reader = await openReader();
+      const [what = "list", n] = rest;
+      const all = reader.store.parsers();
+      if (what === "list") {
+        for (const p of all)
+          console.log(
+            `#${p.id} ${p.schema ?? "a schema not on file"}; ${p.file ? `as in ${p.file}` : "its files are gone"}; used ${p.uses} time${p.uses === 1 ? "" : "s"}; ${p.setAsideAt ? "set aside" : !p.approved ? "not approved" : p.approved.changedSince ? `CHANGED since ${p.approved.by} approved it on ${p.approved.at.slice(0, 10)}` : `approved by ${p.approved.by} on ${p.approved.at.slice(0, 10)}`}`,
+          );
+        if (!all.length) console.log("No parser is kept yet. One is kept for each layout a model reads.");
+        return;
+      }
+      if (!n || !["show", "approve", "forget", "unforget"].includes(what))
+        throw new Error("Say what to do: reader parsers list | show <n> | approve <n> | forget <n> | unforget <n>.");
+      if (what === "show") {
+        const p = all.find((x) => x.id === Number(n));
+        if (!p) throw new Error(`There is no kept parser ${n}. "reader parsers list" gives their numbers.`);
+        if (flags.approved === "true" && !p.approved) throw new Error(`Parser ${n} has not been approved.`);
+        const program = flags.approved === "true" ? p.approved!.program : p.program;
+        if (flags.out) {
+          writeFileSync(flags.out, program);
+          console.log(`Wrote ${flags.out}.`);
+        } else console.log(program);
+        return;
+      }
+      if (what === "approve") {
+        const p = reader.store.approveParser(Number(n), { who: flags.who });
+        console.log(`Parser ${p.id} is approved by ${p.approved!.by}, as it is now.`);
+      } else {
+        const p = reader.store.setParserAside(Number(n), what === "unforget");
+        console.log(
+          p.setAsideAt
+            ? `Parser ${p.id} is set aside. The next file of its layout gets a new one, which takes its place.`
+            : `Parser ${p.id} is used again.`,
+        );
+      }
       return;
     }
     if (cmd === "unforget") {
