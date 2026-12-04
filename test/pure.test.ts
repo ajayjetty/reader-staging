@@ -279,6 +279,7 @@ test("the instruction carries the schema's fields and the rules, in words (that 
     "A PARSER KEPT FOR THIS LAYOUT",
     "up to 3 fix rounds",
     '"grade": one of "a", "b"',
+    "never supply a unit because the field has one",
   ])
     assert.ok(p.includes(part), part);
   assert.ok(

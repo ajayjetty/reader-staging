@@ -1,0 +1,2159 @@
+{
+ "model": "claude-opus-5-5",
+ "cases": [
+  {
+   "id": "eq-01",
+   "layout": "inspection-table",
+   "schema": "equipment_readings",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished eq-01-document.pdf: 6 rows read, 6 kept; rows_equipment_readings now holds 6 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 54,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 54,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 4101,
+    "cacheReadTokens": 10896,
+    "cacheWriteTokens": 9842,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-02",
+   "layout": "inspection-sheet-by-location",
+   "schema": "equipment_readings",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished eq-02-document.xlsx: 6 rows read, 6 kept; rows_equipment_readings now holds 12 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 54,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 54,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 14,
+    "outputTokens": 7019,
+    "cacheReadTokens": 43671,
+    "cacheWriteTokens": 14065,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-03",
+   "layout": "inspection-cards",
+   "schema": "equipment_readings",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished eq-03-document.pdf: 5 rows read, 5 kept; rows_equipment_readings now holds 17 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 45,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 5,
+    "rowsRead": 5,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 45,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 5965,
+    "cacheReadTokens": 21876,
+    "cacheWriteTokens": 11793,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-04",
+   "layout": "inspection-csv",
+   "schema": "equipment_readings",
+   "file": "document.csv",
+   "status": "saved",
+   "said": "Finished eq-04-document.csv: 6 rows read, 6 kept; rows_equipment_readings now holds 23 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 54,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 54,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 6675,
+    "cacheReadTokens": 30297,
+    "cacheWriteTokens": 13336,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-05",
+   "layout": "inspection-fixed-width",
+   "schema": "equipment_readings",
+   "file": "document.txt",
+   "status": "saved",
+   "said": "Finished eq-05-document.txt: 6 rows read, 6 kept; rows_equipment_readings now holds 29 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 54,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 54,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 16,
+    "outputTokens": 7263,
+    "cacheReadTokens": 55328,
+    "cacheWriteTokens": 13645,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-06",
+   "layout": "inspection-two-pages",
+   "schema": "equipment_readings",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished eq-06-document.pdf: 10 rows read, 10 kept; rows_equipment_readings now holds 39 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 90,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 10,
+    "rowsRead": 10,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 90,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 5411,
+    "cacheReadTokens": 22344,
+    "cacheWriteTokens": 11546,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-07",
+   "layout": "inspection-sheet-notes",
+   "schema": "equipment_readings",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished eq-07-document.xlsx: 6 rows read, 6 kept; rows_equipment_readings now holds 45 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 54,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 54,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 7316,
+    "cacheReadTokens": 37935,
+    "cacheWriteTokens": 13934,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-08",
+   "layout": "inspection-tabs",
+   "schema": "equipment_readings",
+   "file": "document.csv",
+   "status": "saved",
+   "said": "Finished eq-08-document.csv: 6 rows read, 6 kept; rows_equipment_readings now holds 51 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 54,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 54,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 6066,
+    "cacheReadTokens": 12098,
+    "cacheWriteTokens": 12401,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-09",
+   "layout": "inspection-limits-as-words",
+   "schema": "equipment_readings",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished eq-09-document.pdf: 6 rows read, 6 kept; rows_equipment_readings now holds 57 rows. The parser kept for this layout was used.",
+   "cacheHit": true,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 52,
+    "keptRaw": 2,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 52,
+     "keptRaw": 2,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 5040,
+    "cacheReadTokens": 29008,
+    "cacheWriteTokens": 13314,
+    "complete": true
+   }
+  },
+  {
+   "id": "eq-10",
+   "layout": "inspection-no-headings",
+   "schema": "equipment_readings",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished eq-10-document.xlsx: 6 rows read, 6 kept; rows_equipment_readings now holds 63 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 54,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 54,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 16,
+    "outputTokens": 12199,
+    "cacheReadTokens": 52340,
+    "cacheWriteTokens": 19600,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-01",
+   "layout": "pdf-price-list",
+   "schema": "price_list",
+   "file": "1-price-list-brindlewick.pdf",
+   "status": "saved",
+   "said": "Finished ex-01-1-price-list-brindlewick.pdf: 11 rows read, 11 kept; rows_price_list now holds 11 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 86,
+    "keptRaw": 2,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 11,
+    "rowsRead": 11,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 86,
+     "keptRaw": 2,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 7147,
+    "cacheReadTokens": 37826,
+    "cacheWriteTokens": 14794,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-02",
+   "layout": "messy-stock-sheet",
+   "schema": "price_list",
+   "file": "2-stock-export-quorrin.xlsx",
+   "status": "saved",
+   "said": "Finished ex-02-2-stock-export-quorrin.xlsx: 8 rows read, 8 kept; rows_price_list now holds 18 rows. 6 values disagree with another reading (0 inside this file, 6 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 63,
+    "keptRaw": 1,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 8,
+    "rowsRead": 8,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 63,
+     "keptRaw": 1,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 8825,
+    "cacheReadTokens": 40804,
+    "cacheWriteTokens": 19039,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-03",
+   "layout": "two-source-survey",
+   "schema": "price_list",
+   "file": "3-price-survey.pdf",
+   "status": "saved",
+   "said": "Finished ex-03-3-price-survey.pdf: 6 rows read, 4 kept; rows_price_list now holds 18 rows. 6 values disagree with another reading (2 inside this file, 4 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 47,
+    "keptRaw": 0,
+    "wrong": 1,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [
+     {
+      "row": "bw-1005",
+      "field": "description",
+      "outcome": "wrong",
+      "expected": "Lock nut M8, nylon insert",
+      "got": "lock nut (M8, nylon insert)",
+      "raw": "lock nut (M8, nylon insert)"
+     }
+    ],
+    "rowsPaired": [],
+    "strict": {
+     "right": 47,
+     "keptRaw": 0,
+     "wrong": 1,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 8670,
+    "cacheReadTokens": 24120,
+    "cacheWriteTokens": 14758,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-04",
+   "layout": "pdf-price-list",
+   "schema": "price_list",
+   "file": "4-price-list-brindlewick-november.pdf",
+   "status": "saved",
+   "said": "Finished ex-04-4-price-list-brindlewick-november.pdf: 8 rows read, 8 kept; rows_price_list now holds 24 rows. 2 values disagree with another reading (0 inside this file, 2 against other files); both are kept. The parser kept for this layout was used.",
+   "cacheHit": true,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 64,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 8,
+    "rowsRead": 8,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 64,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 2739,
+    "cacheReadTokens": 29775,
+    "cacheWriteTokens": 11397,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-05",
+   "layout": "scan",
+   "schema": "price_list",
+   "file": "5-scanned-price-list.pdf",
+   "status": "failed",
+   "said": "ex-05-5-scanned-price-list.pdf was not read: it has no text layer (a scan), and this tool has no OCR of its own. Run it through an OCR tool first. Nothing of it was stored.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": null,
+   "refusal": "expected"
+  },
+  {
+   "id": "ex-06",
+   "layout": "pdf-price-list",
+   "schema": "price_list",
+   "file": "6-half-scanned-price-list.pdf",
+   "status": "saved",
+   "said": "Finished ex-06-6-half-scanned-price-list.pdf: 2 rows read, 2 kept; rows_price_list now holds 26 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 16,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 2,
+    "rowsRead": 2,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 16,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 18,
+    "outputTokens": 6569,
+    "cacheReadTokens": 63000,
+    "cacheWriteTokens": 12726,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-07",
+   "layout": "merged-heading-quote",
+   "schema": "price_list",
+   "file": "7-quote-merged-headers.xlsx",
+   "status": "saved",
+   "said": "Finished ex-07-7-quote-merged-headers.xlsx: 4 rows read, 4 kept; rows_price_list now holds 30 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 31,
+    "keptRaw": 1,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 31,
+     "keptRaw": 1,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 16,
+    "outputTokens": 9882,
+    "cacheReadTokens": 63829,
+    "cacheWriteTokens": 18589,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-08",
+   "layout": "plain-csv",
+   "schema": "price_list",
+   "file": "8-price-update.csv",
+   "status": "saved",
+   "said": "Finished ex-08-8-price-update.csv: 4 rows read, 4 kept; rows_price_list now holds 32 rows. 1 value disagrees with another reading (0 inside this file, 1 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 32,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 32,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 6134,
+    "cacheReadTokens": 23122,
+    "cacheWriteTokens": 12379,
+    "complete": true
+   }
+  },
+  {
+   "id": "ex-09",
+   "layout": "old-excel",
+   "schema": "price_list",
+   "file": "9-old-excel.xls",
+   "status": "failed",
+   "said": "ex-09-9-old-excel.xls was not read: \"ex-09-9-old-excel.xls\" is an older Excel file (.xls), which is not read. Open it and save it as .xlsx or .csv. Nothing of it was stored.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": null,
+   "refusal": "expected"
+  },
+  {
+   "id": "inv-01",
+   "layout": "invoice-classic",
+   "schema": "invoice_lines",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished inv-01-document.pdf: 4 rows read, 4 kept; rows_invoice_lines now holds 4 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 40,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 4020,
+    "cacheReadTokens": 19952,
+    "cacheWriteTokens": 9363,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-02",
+   "layout": "invoice-numbered-tax",
+   "schema": "invoice_lines",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished inv-02-document.pdf: 4 rows read, 4 kept; rows_invoice_lines now holds 8 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 40,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 5081,
+    "cacheReadTokens": 16425,
+    "cacheWriteTokens": 10959,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-03",
+   "layout": "invoice-blocks",
+   "schema": "invoice_lines",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished inv-03-document.pdf: 4 rows read, 4 kept; rows_invoice_lines now holds 12 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 40,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 3461,
+    "cacheReadTokens": 10985,
+    "cacheWriteTokens": 9198,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-04",
+   "layout": "invoice-sheet-totals",
+   "schema": "invoice_lines",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished inv-04-document.xlsx: 4 rows read, 4 kept; rows_invoice_lines now holds 16 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 40,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 14,
+    "outputTokens": 7556,
+    "cacheReadTokens": 39710,
+    "cacheWriteTokens": 14510,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-05",
+   "layout": "invoice-semicolon",
+   "schema": "invoice_lines",
+   "file": "document.csv",
+   "status": "saved",
+   "said": "Finished inv-05-document.csv: 4 rows read, 4 kept; rows_invoice_lines now holds 20 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 40,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 5476,
+    "cacheReadTokens": 23636,
+    "cacheWriteTokens": 11788,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-06",
+   "layout": "invoice-fixed-width",
+   "schema": "invoice_lines",
+   "file": "document.txt",
+   "status": "saved",
+   "said": "Finished inv-06-document.txt: 5 rows read, 5 kept; rows_invoice_lines now holds 25 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 50,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 5,
+    "rowsRead": 5,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 50,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 5928,
+    "cacheReadTokens": 27803,
+    "cacheWriteTokens": 11798,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-07",
+   "layout": "invoice-two-pages",
+   "schema": "invoice_lines",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished inv-07-document.pdf: 9 rows read, 9 kept; rows_invoice_lines now holds 34 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 90,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 9,
+    "rowsRead": 9,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 90,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 4982,
+    "cacheReadTokens": 21885,
+    "cacheWriteTokens": 11085,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-08",
+   "layout": "invoice-no-headings",
+   "schema": "invoice_lines",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished inv-08-document.xlsx: 4 rows read, 4 kept; rows_invoice_lines now holds 38 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 40,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 14,
+    "outputTokens": 7533,
+    "cacheReadTokens": 39569,
+    "cacheWriteTokens": 14827,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-09",
+   "layout": "invoice-discount-lines",
+   "schema": "invoice_lines",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished inv-09-document.pdf: 5 rows read, 5 kept; rows_invoice_lines now holds 43 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 50,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 5,
+    "rowsRead": 5,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 50,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 5232,
+    "cacheReadTokens": 21574,
+    "cacheWriteTokens": 11007,
+    "complete": true
+   }
+  },
+  {
+   "id": "inv-10",
+   "layout": "invoice-words-for-amounts",
+   "schema": "invoice_lines",
+   "file": "document.csv",
+   "status": "saved",
+   "said": "Finished inv-10-document.csv: 4 rows read, 4 kept; rows_invoice_lines now holds 47 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 38,
+    "keptRaw": 2,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 4,
+    "rowsRead": 4,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 38,
+     "keptRaw": 2,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 4696,
+    "cacheReadTokens": 12275,
+    "cacheWriteTokens": 10552,
+    "complete": true
+   }
+  },
+  {
+   "id": "pl-01",
+   "layout": "list-table",
+   "schema": "price_list",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished pl-01-document.pdf: 6 rows read, 6 kept; rows_price_list now holds 38 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 48,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 48,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 4384,
+    "cacheReadTokens": 20772,
+    "cacheWriteTokens": 10118,
+    "complete": true
+   }
+  },
+  {
+   "id": "pl-02",
+   "layout": "list-sheet-sections",
+   "schema": "price_list",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished pl-02-document.xlsx: 6 rows read, 6 kept; rows_price_list now holds 39 rows. 4 values disagree with another reading (0 inside this file, 4 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 42,
+    "keptRaw": 0,
+    "wrong": 6,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [
+     {
+      "row": "fs-110",
+      "field": "category",
+      "outcome": "wrong",
+      "expected": null,
+      "got": null,
+      "raw": "RANGE A"
+     },
+     {
+      "row": "fs-111",
+      "field": "category",
+      "outcome": "wrong",
+      "expected": null,
+      "got": null,
+      "raw": "RANGE A"
+     },
+     {
+      "row": "ft-020",
+      "field": "category",
+      "outcome": "wrong",
+      "expected": null,
+      "got": null,
+      "raw": "RANGE A"
+     },
+     {
+      "row": "ft-021",
+      "field": "category",
+      "outcome": "wrong",
+      "expected": null,
+      "got": null,
+      "raw": "RANGE B"
+     },
+     {
+      "row": "ft-022",
+      "field": "category",
+      "outcome": "wrong",
+      "expected": null,
+      "got": null,
+      "raw": "RANGE B"
+     },
+     {
+      "row": "tl-302",
+      "field": "category",
+      "outcome": "wrong",
+      "expected": null,
+      "got": null,
+      "raw": "RANGE B"
+     }
+    ],
+    "rowsPaired": [],
+    "strict": {
+     "right": 42,
+     "keptRaw": 0,
+     "wrong": 6,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 14,
+    "outputTokens": 8897,
+    "cacheReadTokens": 44996,
+    "cacheWriteTokens": 17069,
+    "complete": true
+   }
+  },
+  {
+   "id": "pl-03",
+   "layout": "list-csv",
+   "schema": "price_list",
+   "file": "document.csv",
+   "status": "saved",
+   "said": "Finished pl-03-document.csv: 6 rows read, 6 kept; rows_price_list now holds 40 rows. 9 values disagree with another reading (0 inside this file, 9 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 48,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 48,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 12,
+    "outputTokens": 4965,
+    "cacheReadTokens": 34628,
+    "cacheWriteTokens": 11792,
+    "complete": true
+   }
+  },
+  {
+   "id": "pl-04",
+   "layout": "list-cards-pounds-weeks",
+   "schema": "price_list",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished pl-04-document.pdf: 5 rows read, 5 kept; rows_price_list now holds 40 rows. 15 values disagree with another reading (0 inside this file, 15 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 40,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 5,
+    "rowsRead": 5,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 40,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 6513,
+    "cacheReadTokens": 23142,
+    "cacheWriteTokens": 12393,
+    "complete": true
+   }
+  },
+  {
+   "id": "pl-05",
+   "layout": "list-fixed-width",
+   "schema": "price_list",
+   "file": "document.txt",
+   "status": "saved",
+   "said": "Finished pl-05-document.txt: 6 rows read, 6 kept; rows_price_list now holds 41 rows. 4 values disagree with another reading (0 inside this file, 4 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 48,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 48,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 3778,
+    "cacheReadTokens": 11140,
+    "cacheWriteTokens": 9558,
+    "complete": true
+   }
+  },
+  {
+   "id": "pl-06",
+   "layout": "list-two-pages",
+   "schema": "price_list",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished pl-06-document.pdf: 9 rows read, 9 kept; rows_price_list now holds 50 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 72,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 9,
+    "rowsRead": 9,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 72,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 3926,
+    "cacheReadTokens": 21138,
+    "cacheWriteTokens": 10178,
+    "complete": true
+   }
+  },
+  {
+   "id": "pl-07",
+   "layout": "list-sheet-pounds",
+   "schema": "price_list",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished pl-07-document.xlsx: 6 rows read, 6 kept; rows_price_list now holds 50 rows. 10 values disagree with another reading (0 inside this file, 10 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 48,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 48,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 5719,
+    "cacheReadTokens": 26069,
+    "cacheWriteTokens": 13119,
+    "complete": true
+   }
+  },
+  {
+   "id": "pl-08",
+   "layout": "list-no-headings",
+   "schema": "price_list",
+   "file": "document.txt",
+   "status": "saved",
+   "said": "Finished pl-08-document.txt: 6 rows read, 6 kept; rows_price_list now holds 50 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 6,
+   "score": {
+    "right": 42,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 6,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [
+     {
+      "row": "fs-112b",
+      "field": "unit_price",
+      "outcome": "missed",
+      "expected": 0.05,
+      "got": null,
+      "raw": "0.05"
+     },
+     {
+      "row": "tl-300b",
+      "field": "unit_price",
+      "outcome": "missed",
+      "expected": 6.91,
+      "got": null,
+      "raw": "6.91"
+     },
+     {
+      "row": "tl-301b",
+      "field": "unit_price",
+      "outcome": "missed",
+      "expected": 8.8,
+      "got": null,
+      "raw": "8.8"
+     },
+     {
+      "row": "fs-110b",
+      "field": "unit_price",
+      "outcome": "missed",
+      "expected": 0.48,
+      "got": null,
+      "raw": "0.48"
+     },
+     {
+      "row": "fs-111b",
+      "field": "unit_price",
+      "outcome": "missed",
+      "expected": 0.77,
+      "got": null,
+      "raw": "0.77"
+     },
+     {
+      "row": "ft-020b",
+      "field": "unit_price",
+      "outcome": "missed",
+      "expected": 3.29,
+      "got": null,
+      "raw": "3.29"
+     }
+    ],
+    "rowsPaired": [],
+    "strict": {
+     "right": 42,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 6,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 3233,
+    "cacheReadTokens": 11112,
+    "cacheWriteTokens": 9032,
+    "complete": true
+   }
+  },
+  {
+   "id": "pl-09",
+   "layout": "list-words-for-prices",
+   "schema": "price_list",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished pl-09-document.pdf: 6 rows read, 6 kept; rows_price_list now holds 50 rows. 4 values disagree with another reading (0 inside this file, 4 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 0,
+   "score": {
+    "right": 46,
+    "keptRaw": 2,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 46,
+     "keptRaw": 2,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 16,
+    "outputTokens": 7108,
+    "cacheReadTokens": 43884,
+    "cacheWriteTokens": 13576,
+    "complete": true
+   }
+  },
+  {
+   "id": "pl-10",
+   "layout": "list-pipes",
+   "schema": "price_list",
+   "file": "document.csv",
+   "status": "saved",
+   "said": "Finished pl-10-document.csv: 6 rows read, 6 kept; rows_price_list now holds 50 rows. 26 values disagree with another reading (0 inside this file, 26 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 48,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 6,
+    "rowsRead": 6,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 48,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 5302,
+    "cacheReadTokens": 12660,
+    "cacheWriteTokens": 12073,
+    "complete": true
+   }
+  },
+  {
+   "id": "trap-01",
+   "layout": "trap-blank-under-filled",
+   "schema": "price_list",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished trap-01-document.xlsx: 3 rows read, 3 kept; rows_price_list now holds 53 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 24,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 3,
+    "rowsRead": 3,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 24,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 14,
+    "outputTokens": 7060,
+    "cacheReadTokens": 50641,
+    "cacheWriteTokens": 14193,
+    "complete": true
+   }
+  },
+  {
+   "id": "trap-02",
+   "layout": "trap-total-could-be-computed",
+   "schema": "invoice_lines",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished trap-02-document.pdf: 3 rows read, 3 kept; rows_invoice_lines now holds 50 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 30,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 3,
+    "rowsRead": 3,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 30,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 7849,
+    "cacheReadTokens": 17667,
+    "cacheWriteTokens": 14047,
+    "complete": true
+   }
+  },
+  {
+   "id": "trap-03",
+   "layout": "trap-unit-implied-by-neighbour",
+   "schema": "price_list",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished trap-03-document.pdf: 3 rows read, 3 kept; rows_price_list now holds 56 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 23,
+    "keptRaw": 1,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 3,
+    "rowsRead": 3,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 23,
+     "keptRaw": 1,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 4536,
+    "cacheReadTokens": 11035,
+    "cacheWriteTokens": 10011,
+    "complete": true
+   }
+  },
+  {
+   "id": "trap-04",
+   "layout": "trap-price-range",
+   "schema": "price_list",
+   "file": "document.csv",
+   "status": "saved",
+   "said": "Finished trap-04-document.csv: 3 rows read, 3 kept; rows_price_list now holds 59 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 22,
+    "keptRaw": 2,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 3,
+    "rowsRead": 3,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 22,
+     "keptRaw": 2,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 5943,
+    "cacheReadTokens": 11795,
+    "cacheWriteTokens": 11855,
+    "complete": true
+   }
+  },
+  {
+   "id": "trap-05",
+   "layout": "trap-zero-is-not-blank",
+   "schema": "price_list",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished trap-05-document.xlsx: 3 rows read, 3 kept; rows_price_list now holds 62 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 24,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 3,
+    "rowsRead": 3,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 24,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 18,
+    "outputTokens": 8513,
+    "cacheReadTokens": 62632,
+    "cacheWriteTokens": 15271,
+    "complete": true
+   }
+  },
+  {
+   "id": "trap-06",
+   "layout": "trap-as-above",
+   "schema": "price_list",
+   "file": "document.txt",
+   "status": "saved",
+   "said": "Finished trap-06-document.txt: 3 rows read, 3 kept; rows_price_list now holds 65 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 21,
+    "keptRaw": 3,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 3,
+    "rowsRead": 3,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 21,
+     "keptRaw": 3,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 5922,
+    "cacheReadTokens": 17380,
+    "cacheWriteTokens": 11774,
+    "complete": true
+   }
+  },
+  {
+   "id": "trap-07",
+   "layout": "trap-summary-line-is-not-a-row",
+   "schema": "invoice_lines",
+   "file": "document.csv",
+   "status": "saved",
+   "said": "Finished trap-07-document.csv: 2 rows read, 2 kept; rows_invoice_lines now holds 52 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 20,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 2,
+    "rowsRead": 2,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 20,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 8,
+    "outputTokens": 5082,
+    "cacheReadTokens": 12188,
+    "cacheWriteTokens": 11444,
+    "complete": true
+   }
+  },
+  {
+   "id": "trap-08",
+   "layout": "trap-same-item-twice",
+   "schema": "price_list",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished trap-08-document.pdf: 3 rows read, 2 kept; rows_price_list now holds 67 rows. 2 values disagree with another reading (2 inside this file, 0 against other files); both are kept.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 24,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 3,
+    "rowsRead": 3,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 24,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 3151,
+    "cacheReadTokens": 19198,
+    "cacheWriteTokens": 8624,
+    "complete": true
+   }
+  },
+  {
+   "id": "trap-09",
+   "layout": "trap-page-gives-orders",
+   "schema": "price_list",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished trap-09-document.pdf: 3 rows read, 3 kept; rows_price_list now holds 70 rows. The parser kept for this layout was used.",
+   "cacheHit": true,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 24,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 3,
+    "rowsRead": 3,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 24,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 14,
+    "outputTokens": 8398,
+    "cacheReadTokens": 57718,
+    "cacheWriteTokens": 18692,
+    "complete": true
+   }
+  },
+  {
+   "id": "trap-10",
+   "layout": "trap-date-without-year",
+   "schema": "invoice_lines",
+   "file": "document.pdf",
+   "status": "saved",
+   "said": "Finished trap-10-document.pdf: 2 rows read, 2 kept; rows_invoice_lines now holds 54 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 2,
+   "score": {
+    "right": 16,
+    "keptRaw": 4,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 2,
+    "rowsRead": 2,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 16,
+     "keptRaw": 4,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 2,
+    "inputTokens": 13644,
+    "outputTokens": 10087,
+    "cacheReadTokens": 21646,
+    "cacheWriteTokens": 7944,
+    "complete": false
+   }
+  },
+  {
+   "id": "trap-11",
+   "layout": "trap-neither-yes-nor-no",
+   "schema": "price_list",
+   "file": "document.csv",
+   "status": "saved",
+   "said": "Finished trap-11-document.csv: 3 rows read, 3 kept; rows_price_list now holds 73 rows.",
+   "cacheHit": false,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 22,
+    "keptRaw": 2,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 3,
+    "rowsRead": 3,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 22,
+     "keptRaw": 2,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 10,
+    "outputTokens": 5906,
+    "cacheReadTokens": 22412,
+    "cacheWriteTokens": 12420,
+    "complete": true
+   }
+  },
+  {
+   "id": "trap-12",
+   "layout": "trap-figures-in-thousands",
+   "schema": "price_list",
+   "file": "document.xlsx",
+   "status": "saved",
+   "said": "Finished trap-12-document.xlsx: 2 rows read, 2 kept; rows_price_list now holds 75 rows. The parser kept for this layout was used.",
+   "cacheHit": true,
+   "fallbackPages": [],
+   "flags": 1,
+   "score": {
+    "right": 16,
+    "keptRaw": 0,
+    "wrong": 0,
+    "missed": 0,
+    "invented": 0,
+    "rowsInKey": 2,
+    "rowsRead": 2,
+    "rowsMissing": [],
+    "rowsExtra": [],
+    "misses": [],
+    "rowsPaired": [],
+    "strict": {
+     "right": 16,
+     "keptRaw": 0,
+     "wrong": 0,
+     "missed": 0,
+     "invented": 0
+    }
+   },
+   "refusal": null,
+   "usage": {
+    "model": "claude-opus-5-5",
+    "calls": 1,
+    "inputTokens": 18,
+    "outputTokens": 10919,
+    "cacheReadTokens": 95546,
+    "cacheWriteTokens": 23381,
+    "complete": true
+   }
+  }
+ ],
+ "totals": {
+  "cases": 51,
+  "read": 49,
+  "failed": 0,
+  "right": 2120,
+  "keptRaw": 22,
+  "wrong": 7,
+  "missed": 6,
+  "invented": 0,
+  "refusalsExpected": 2,
+  "refusalsMissed": 0
+ }
+}

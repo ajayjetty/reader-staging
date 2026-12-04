@@ -10,7 +10,11 @@
       "description": "The contract's own number, exactly as printed, without the word before it (No., Ref.). Its title if it has no number.",
       "verbatim": true
     },
-    { "name": "counterparty", "type": "text", "description": "The party that supplies the goods or services, as named in the contract." },
+    {
+      "name": "counterparty",
+      "type": "text",
+      "description": "The party that supplies the goods or services, as named in the contract."
+    },
     { "name": "signed_on", "type": "date" },
     { "name": "starts_on", "type": "date" },
     { "name": "ends_on", "type": "date", "description": "The day the contract ends if it is not renewed." },
@@ -44,7 +48,11 @@
       "units": ["usd", "eur", "gbp"],
       "description": "The limit on liability, as stated, whether it limits one party or both."
     },
-    { "name": "governing_law", "type": "text", "description": "The place whose law governs the contract, as printed, without the words before it: England and Wales, not the laws of England and Wales." },
+    {
+      "name": "governing_law",
+      "type": "text",
+      "description": "The place whose law governs the contract, as printed, without the words before it: England and Wales, not the laws of England and Wales."
+    },
     {
       "name": "termination_for_convenience",
       "type": "boolean",
