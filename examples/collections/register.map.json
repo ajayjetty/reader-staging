@@ -1,0 +1,12 @@
+{
+  "schema": "invoices_due",
+  "columns": {
+    "invoice_number": "Invoice",
+    "customer": "Customer",
+    "customer_email": "Email",
+    "invoice_date": "Issued",
+    "due_date": "Due",
+    "amount_due": { "heading": "Owed (USD)", "unit": "usd" },
+    "paid_on": "Paid"
+  }
+}

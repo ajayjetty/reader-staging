@@ -1,0 +1,20 @@
+{
+  "name": "invoices_due",
+  "description": "Invoices a business has issued and is owed, one row per invoice, from its own register or its invoices.",
+  "row": "one invoice issued to a customer",
+  "key": ["invoice_number"],
+  "fields": [
+    { "name": "invoice_number", "type": "text", "verbatim": true },
+    { "name": "customer", "type": "text", "description": "Who owes it, as named." },
+    { "name": "customer_email", "type": "email", "description": "Where reminders go, when the file gives an address." },
+    { "name": "invoice_date", "type": "date" },
+    { "name": "due_date", "type": "date" },
+    {
+      "name": "amount_due",
+      "type": "number",
+      "units": ["usd", "eur", "gbp"],
+      "description": "What is still owed on it, as stated."
+    },
+    { "name": "paid_on", "type": "date", "description": "The day it was paid in full, when the file says so." }
+  ]
+}

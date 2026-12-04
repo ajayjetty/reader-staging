@@ -55,6 +55,8 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Added
 
+- `reader collections`: overdue invoices on a day you give, and a reminder drafted per customer. Nothing is sent. See `docs/COLLECTIONS.md`.
+
 - `reader contract-check` and the starter schema `contract_terms`: the terms read from contracts that differ from your own rules, or from what most of your other contracts say. See `docs/CONTRACT-CHECK.md`.
 
 - `reader clean`: a messy sheet or CSV made into clean typed columns, with a report of every change (row, column, before, after, why). Form only: words are never interpreted.

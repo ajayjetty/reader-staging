@@ -44,6 +44,21 @@
       "text": "/\\.[^.]+$/",
       "kind": "format",
       "why": "Whether a figure carries a currency sign or a percent sign, which is moved to the column's unit."
+    },
+    {
+      "text": "/^\\d{4}-\\d{2}-\\d{2}$/",
+      "kind": "format",
+      "why": "The shape of the day given with --as-of."
+    },
+    {
+      "text": "/[^A-Za-z0-9]+/g",
+      "kind": "format",
+      "why": "Characters not safe in a draft's file name."
+    },
+    {
+      "text": "/^-|-$/g",
+      "kind": "format",
+      "why": "Dashes at the ends of a draft's file name."
     }
   ],
   "src/docx.ts": [

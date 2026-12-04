@@ -58,6 +58,8 @@ const HELP = `reader: messy files into typed rows
                                                 clean typed columns, with a report of every change (no model)
   reader contract-check [--schema contract_terms] [--usual <usual.json>]
                                                 terms of the contracts read that differ from the usual: your rules, else the other contracts
+  reader collections --as-of <YYYY-MM-DD> [--schema invoices_due] [--from <name>] [--out drafts]
+                                                overdue invoices and a reminder DRAFT per customer; nothing is ever sent
   reader unforget <file name>                   bring a forgotten file back, with its readings
   reader forget <file name> [--older-than <date>] [--erase] --yes
                                                 set a file and its readings aside, undoably; --erase deletes them for good (or every file added before a date); cannot be undone
@@ -341,6 +343,40 @@ async function main(): Promise<void> {
       const all = reader.store.listQueue();
       for (const i of all) console.log(`#${i.id} ${i.state} ${i.path} [${i.schema}]${i.said ? `: ${i.said}` : ""}`);
       if (!all.length) console.log("The queue is empty.");
+      return;
+    }
+    if (cmd === "collections") {
+      const { disputedKeys, drafts, overdueOn } = await import("./collections");
+      if (!flags["as-of"] || !/^\d{4}-\d{2}-\d{2}$/.test(flags["as-of"]))
+        throw new Error(
+          "Say the day to count from: reader collections --as-of YYYY-MM-DD [--from <your name>] [--out <folder>].",
+        );
+      reader = await openReader();
+      const schema = loadSchema(flags.schema ?? "invoices_due");
+      emptyStore(reader);
+      const { overdue, checkFirst } = overdueOn(
+        reader.rows(schema),
+        flags["as-of"],
+        disputedKeys(schema, reader.conflicts(schema)),
+      );
+      const out = resolve(flags.out ?? "drafts");
+      mkdirSync(out, { recursive: true });
+      const made = drafts(overdue, flags.from ?? "(your name)", flags["as-of"]);
+      for (const d of made) {
+        const file = join(
+          out,
+          `${d.customer.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "customer"}.draft.txt`,
+        );
+        writeFileSync(
+          file,
+          `DRAFT. NOT SENT: Reader sends nothing. Read it, change it, and send it yourself.\nTo: ${d.to ?? "(no address on file)"}\nSubject: ${d.subject}\n\n${d.body}\n`,
+        );
+        console.log(`${d.customer}: ${d.invoices.length} overdue; draft ${file}`);
+      }
+      for (const c of checkFirst) console.log(`check first: ${c.invoice}: ${c.why}`);
+      console.log(
+        `${overdue.length} overdue invoice${overdue.length === 1 ? "" : "s"} on ${flags["as-of"]}, ${made.length} draft${made.length === 1 ? "" : "s"} written, ${checkFirst.length} to check first. Nothing was sent.`,
+      );
       return;
     }
     if (cmd === "contract-check") {
