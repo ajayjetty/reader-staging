@@ -85,6 +85,7 @@ Read this file, `VERSIONS.md` and `QUALITY-AUDIT.md` first. Ship every step with
 - **13, Data cleaner: built.** `reader clean <sheet or CSV>` writes `<name>.clean.csv` and `<name>.changes.csv`. It changes form only (spaces, figures, signs into a unit, dates into YYYY-MM-DD, blank marks); a column it cannot settle is left as written and said. Tested in `test/clean.test.ts`.
 - **14, Contract check: built.** `reader contract-check --usual <file>` and the starter schema `contract_terms`; `docs/CONTRACT-CHECK.md`. The comparison is proven with no key; reading real contracts is not. Three made-up contracts in `examples/contracts/` wait for a paid read, and have no answer keys yet.
 - **15, Collections: built (drafts only).** `reader collections --as-of <day>` writes one reminder draft per customer and sends nothing; files that disagree about an invoice put it on a check-first list. `docs/COLLECTIONS.md`. Proven with no key on a made-up register.
+- **19, File reader toolkit: built.** `docs/TOOLKIT.md`: the library's surface, what code can rely on, and three runnable examples in `examples/toolkit/` (a sheet with no model, your own schema, your own model). A test runs all three. Not published to npm.
 - **The Actions rule of 2026-12-03 is not committed.** The permission check blocked the commit twice; the change waits in `git stash` ("Actions rule of 2026-12-03") until the user allows it.
 
 ## Proposed next (2026-11-29), for the desk and the owner

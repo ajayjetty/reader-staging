@@ -6,7 +6,8 @@
     "eval/make/*.mts",
     "examples/*.ts",
     "docs/examples/*/run.mts",
-    "scripts/*.mjs"
+    "scripts/*.mjs",
+    "examples/toolkit/*.ts"
   ],
   "project": [
     "src/**/*.ts",
