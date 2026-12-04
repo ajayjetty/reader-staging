@@ -5,7 +5,7 @@
  *
  * The answers are written in the shape the vendor documents for its Messages API (server-sent events) and Files API.
  */
-export type Sent = { method: string; path: string; body: Record<string, unknown> | null };
+export type Sent = { method: string; host: string; path: string; body: Record<string, unknown> | null };
 export type Answer =
   /** The model's message: its text, how it ended, and what it says it used. */
   | { text: string; stop: string; inputTokens?: number; outputTokens?: number }
@@ -63,9 +63,9 @@ export function fakeVendor(sent: Sent[], answers: Answer[], opts: { deleteFails?
     // The vendor's client asks fetch for an empty data: address once, to see what this runtime supports. Not a call out.
     if (url.startsWith("data:")) return fetch(input, init);
     const method = init?.method ?? "GET";
-    const path = new URL(url).pathname;
+    const { pathname: path, host } = new URL(url);
     const body = typeof init?.body === "string" ? (JSON.parse(init.body) as Record<string, unknown>) : null;
-    sent.push({ method, path, body });
+    sent.push({ method, host, path, body });
     if (method === "POST" && path === "/v1/files")
       return json({
         id: `file_made_up_${++files}`,

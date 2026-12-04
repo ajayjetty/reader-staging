@@ -457,3 +457,17 @@ test("tasks 016 and 017: the figures written up are what replaying the recorded 
     assert.ok(logs.includes(figure), `${figure} in a run log`);
   }
 });
+
+test("task 116: every address a call goes to is in the table of SECURITY.md, and the table names no other", async () => {
+  const sent: Sent[] = [];
+  const m = model(sent, [
+    { text: "done", stop: "end_turn" },
+    { text: "{}", stop: "end_turn" },
+  ]);
+  await sandbox(m);
+  await page(m);
+  await m.count!({ instruction: "made-up", texts: ["made-up"] });
+  const table = readFileSync(join(import.meta.dirname, "..", "SECURITY.md"), "utf8");
+  const named = [...table.matchAll(/^\| `([a-z0-9.-]+)` \|/gm)].map((x) => x[1]);
+  assert.deepEqual([...new Set(sent.map((s) => s.host))], [...new Set(named)]);
+});

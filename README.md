@@ -366,6 +366,7 @@ More in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 - Your key lives in `.env`, which git ignores. It is read once and sent only to the model vendor's API.
 - With a key set, each file you read, and its text, is uploaded to the model vendor so its sandbox can open it. Reader asks the vendor to delete those copies when the read ends, and says so on the read if a delete fails. What the vendor keeps and for how long is the vendor's policy, not something Reader can promise.
 - With no key, nothing leaves your machine.
+- With `READER_OFFLINE=1`, Reader connects to nothing but your machine, whatever key is set.
 
 See [SECURITY.md](SECURITY.md).
 

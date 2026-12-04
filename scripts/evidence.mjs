@@ -15,6 +15,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 // A check made by hand in a browser is named as that: it is weaker than a test, and a reader should know which they have.
 const OTHER = {
   "018": ["docs/EVAL.md (the definition); the scorer's own cases are the tests named for task 013"],
+  "026": [
+    "eval/recordings: the model's answer for each of the 49 documents that are read (the other two are refused before any call)",
+    "eval/scorecards/real-claude-opus-5-5-2026-12-04T1919.md, the scorecard of those answers",
+  ],
   "045": [
     "test/web.test.ts: the peek, read-by-map and saved-map endpoints",
     "checked by hand in a browser at desktop and phone width on 2026-11-21 (not repeatable from this file)",

@@ -6,6 +6,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Model } from "./extract";
+import { offlineModel } from "./offline";
 import { settings } from "./settings";
 
 let loaded = false;
@@ -23,7 +24,7 @@ export function loadEnv(path = resolve(".env")): void {
 /**
  * Which model reads: READER_MODE=standin or anthropic; with none set, the real model when a key is there, else the stand-in.
  * READER_MODE=record reads with the real model and saves its answers (READER_RECORDINGS, eval/recordings unless set);
- * READER_MODE=replay plays those answers back with no key and no call.
+ * READER_MODE=replay plays those answers back with no key and no call. READER_OFFLINE=1 never gives the real model.
  */
 export async function pickModel(): Promise<Model> {
   loadEnv();
@@ -36,6 +37,7 @@ export async function pickModel(): Promise<Model> {
   if ((mode === "anthropic" || mode === "record") && !hasKey)
     throw new Error("READER_MODE is anthropic but no key is set. Put ANTHROPIC_API_KEY in .env.");
   if (mode === "standin" || (!mode && !hasKey)) return (await import("./model/standin")).standInModel();
+  if (settings.offline()) return offlineModel();
   const real = (await import("./model/anthropic")).anthropicModel();
   return mode === "record" ? (await import("./model/recorded")).recordingModel(real, recordings) : real;
 }

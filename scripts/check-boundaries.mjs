@@ -23,6 +23,12 @@ const RULES = [
     allowed: (f) => f.startsWith("src/model/"),
   },
   {
+    rule: "The network is reached from one folder: only src/model/ calls out. The web screen answers this machine; src/offline.ts refuses connections.",
+    in: CODE.filter((f) => f.startsWith("src/") && !f.startsWith("src/web/")),
+    find: /(?:from|import|require)[\s(]*["'](?:node:)?(?:https?|http2|net|tls|dgram|dns)["']|\bfetch\(|\bnew WebSocket\(/,
+    allowed: (f) => f.startsWith("src/model/") || f === "src/offline.ts",
+  },
+  {
     rule: "One place opens the database: only src/store.ts imports node:sqlite.",
     in: CODE,
     find: /["']node:sqlite["']/,

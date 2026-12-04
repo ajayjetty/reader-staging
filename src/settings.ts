@@ -19,6 +19,12 @@ export const settings = {
   hasKey: (): boolean => !!(env("ANTHROPIC_API_KEY") || env("ANTHROPIC_AUTH_TOKEN")),
   /** READER_MODE: standin, anthropic, record or replay; empty when not set. Checked where the model is picked. */
   mode: (): string => (env("READER_MODE") ?? "").toLowerCase(),
+  /** READER_OFFLINE: 1 to connect to nothing but this machine (offline.ts). Anything else but 0 is refused, so that a slip of the pen does not leave it off. */
+  offline: (): boolean => {
+    const o = env("READER_OFFLINE") ?? "0";
+    if (o !== "1" && o !== "0") throw new Error(`READER_OFFLINE is "${o}"; it is 1 or 0.`);
+    return o === "1";
+  },
   /** READER_RECORDINGS: where recorded answers are kept. */
   recordings: (): string => env("READER_RECORDINGS") ?? "eval/recordings",
   /** READER_MODEL: the vendor's model id. */

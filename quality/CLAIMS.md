@@ -55,6 +55,7 @@ What this file does not do: a named test proves what its assertions check, which
 | One reader at a time, one machine, local disk. | limit |  |
 | Your key lives in .env, which git ignores. | file | `.gitignore` ; `src/env.ts` |
 | With a key set, each file you read, and its text, is uploaded to the model vendor | unproven | `src/model/anthropic.ts` |
+| With `READER_OFFLINE=1`, Reader connects to nothing but your machine | test | `test/offline.test.ts`: "task 112: offline, with a key set: no model is called and the read says why; a column map still reads; only this machine is reached" |
 | With no key, nothing leaves your machine. | test | `test/mapread.test.ts`: "a read by map makes no model call, keeps no parser, and goes through the same check, save and conflicts as any read" ; `test/web.test.ts`: "the web screen: this machine only, writes only from its own page, a file in and rows out" |
 | messy files into typed rows. | how-to |  |
 | you say what rows you want. you drop in pdfs and | test | `test/pipeline.test.ts`: "the four example files, read with the stand-in model" |

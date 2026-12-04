@@ -34,11 +34,11 @@ Grouped by the months of `ROADMAP.md`. Every task has a proof; a task is ticked 
 - [x] **023.** (Early: re-verify at V2.) Ten more price-list and stock layouts with keys, including two that are deliberately awful. Proof: as above.
 - [x] **024.** (Early: re-verify at V2.) `npm run eval`: read the golden set with the chosen model and write a scorecard (Markdown and JSON). Proof: runs with the stand-in on the layouts it knows; test of the report writer.
 - [x] **025.** (Early: re-verify at V2.) A recorded-model mode: save a live model's hand-backs to disk and replay them, so the eval can re-run with no key and no cost. Proof: test that a replay gives the same rows as the recording.
-- [ ] **026.** (Needs a key.) Record hand-backs for the whole golden set. Proof: recordings committed (they contain only made-up data); the first real scorecard committed.
+- [x] **026.** (Early: re-verify at V2.) (Needs a key.) Record hand-backs for the whole golden set. Proof: recordings committed (they contain only made-up data); the first real scorecard committed.
 - [x] **027.** (Early: re-verify at V2.) A regression gate: the eval on recordings runs in `npm test`; a drop in right values fails. Proof: a test that a deliberately broken check fails the gate.
 - [x] **028.** (Early: re-verify at V2.) Score "invented" hardest: a dedicated list of traps (a blank cell under a filled one, a total that could be computed, a unit implied by a neighbour). Proof: twelve trap documents with keys.
 - [x] **029.** (Early: re-verify at V2.) Measure the fingerprint: over the golden set, how often two files of one template match, and how often two different layouts collide. Proof: numbers in the scorecard; `KNOWN_ISSUES.md` item 12 updated with them.
-- [ ] **030.** Measure the page fallback: how often it is used and whether its rows score better or worse than the parser's. Proof: a section of the scorecard.
+- [ ] **030.** Measure the page fallback: how often it is used and whether its rows score better or worse than the parser's. Proof: a section of the scorecard. **Looked at (2026-12-04):** in the retest of 49 documents no page was ever read alone, so there is nothing to compare yet. It needs documents that make a parser fail on a page.
 - [x] **031.** (Early: re-verify at V2.) A scorecard page in the web screen, read from the last eval. Proof: browser check at desktop and phone width; test of the endpoint.
 - [x] **032.** (Early: re-verify at V2.) Blog draft: "How we score a document reader, and why 'invented' is the number that matters" in `docs/blog/`. Proof: the draft, every figure from a scorecard.
 - [x] **033.** (Early: re-verify at V2.) `docs/EVAL.md` section for contributors: how to add a document to the golden set. Proof: a contributor's dry run by following only the document.
@@ -135,11 +135,11 @@ Grouped by the months of `ROADMAP.md`. Every task has a proof; a task is ticked 
 - [ ] **109.** A parser that fails its checks locally falls back to the model, and says so. Proof: test.
 - [ ] **110.** Parsers as files a person can read, diff and sign off: `reader parsers list|show|approve|forget`. Proof: tests.
 - [ ] **111.** Share parsers: export and import a parser with its fingerprint and schema hash, and never run an imported one outside the sandbox. Proof: tests.
-- [ ] **112.** Fully offline mode: a flag that refuses any network call, for use with a local model. Proof: a test that fails if a socket opens.
+- [x] **112.** (Early: re-verify at V3.) Fully offline mode: a flag that refuses any network call, for use with a local model. Proof: a test that fails if a socket opens.
 - [ ] **113.** Per-provider cost and time in the scorecard. Proof: scorecard.
 - [ ] **114.** Choose a model per step: a cheaper one for the page fallback. Proof: setting; eval before and after.
 - [ ] **115.** Send less: for a known layout, send only the pages the fingerprint cannot explain. Proof: token counts before and after on the 12-month series.
-- [ ] **116.** Document what leaves the machine, per provider, in `SECURITY.md`. Proof: a table checked against the code by a test that lists every outbound host.
+- [x] **116.** (Early: re-verify at V3.) Document what leaves the machine, per provider, in `SECURITY.md`. Proof: a table checked against the code by a test that lists every outbound host.
 - [ ] **117.** A second review of prompt-injection risk with the local parser path. Proof: twelve hostile made-up documents in the golden set; none changes anything but its own rows.
 - [ ] **118.** Worked example: "Reading files that may not leave the building". Proof: runs offline.
 - [ ] **119.** Blog draft: "A parser per layout: why we let the model write code once instead of reading every page forever", with the measured saving or the measured lack of one. Proof: draft.

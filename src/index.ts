@@ -9,6 +9,8 @@
  */
 import type { Model } from "./extract";
 import { pickModel } from "./env";
+import { keepOffline } from "./offline";
+import { settings } from "./settings";
 import { toCsv, toJson } from "./export";
 import { planRead, readOne, release, type ReadInput, type ReadPlan, type ReadResult } from "./read";
 import type { Schema } from "./schema";
@@ -94,6 +96,7 @@ export type Reader = {
 
 export async function openReader(opts: { dataDir?: string; model?: Model } = {}): Promise<Reader> {
   const model = opts.model ?? (await pickModel());
+  if (settings.offline()) keepOffline();
   const store = new Store(opts.dataDir);
   // One read at a time: the store is one file, and a laptop is not a server farm.
   let last: Promise<unknown> = Promise.resolve();

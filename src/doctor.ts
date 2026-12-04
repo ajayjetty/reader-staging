@@ -36,6 +36,7 @@ export async function doctor(opts: { vendor?: Vendor | null; dataDir?: string } 
   const mode = settings.mode();
   const standIn = mode === "standin" || (!mode && !hasKey);
   const model = settings.model();
+  const offline = settings.offline();
   out.push({
     name: "Key",
     ok: hasKey ? true : null,
@@ -46,7 +47,11 @@ export async function doctor(opts: { vendor?: Vendor | null; dataDir?: string } 
   out.push({
     name: "Mode",
     ok: null,
-    said: standIn ? "the stand-in model reads; nothing leaves this machine" : `the real model reads: ${model}`,
+    said: standIn
+      ? "the stand-in model reads; nothing leaves this machine"
+      : offline
+        ? "READER_OFFLINE is set: no model is called and nothing leaves this machine; files are read by column map only"
+        : `the real model reads: ${model}`,
   });
   out.push({
     name: "Price on file",
@@ -55,7 +60,7 @@ export async function doctor(opts: { vendor?: Vendor | null; dataDir?: string } 
       ? `a price for ${model} is on file (as listed ${PRICES_AS_OF}), so reads get a cost estimate`
       : `no price for ${model} is on file, so reads get token counts and no cost estimate`,
   });
-  if (!standIn && opts.vendor !== null) {
+  if (!standIn && !offline && opts.vendor !== null) {
     let vendor = opts.vendor;
     if (!vendor) {
       // The vendor is spoken to from one place only, the model folder; it is loaded here only when a key is on file.

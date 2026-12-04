@@ -15,6 +15,7 @@ import { fileText } from "./text";
 import { pdfRuns } from "./pdfwords";
 import { capUsd, costSaid, noUsage, startable, type Usage } from "./model/prices";
 import { STANDIN_NAME } from "./model/standin";
+import { OFFLINE_NAME } from "./offline";
 import { MAP_MODEL_NAME, openByMap, parseMap, type ColumnMap } from "./mapread";
 
 export type ReadResult = {
@@ -143,7 +144,7 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
       );
     const map = input.map != null ? parseMap(input.map, input.schema) : null;
     const noStart = startable(modelName, capUsd());
-    if (noStart && modelName !== STANDIN_NAME && !map) return fail(`${noStart}.`);
+    if (noStart && modelName !== STANDIN_NAME && modelName !== OFFLINE_NAME && !map) return fail(`${noStart}.`);
     const bytes = typeof input.file === "string" ? readFileSync(input.file) : input.file.bytes;
     // The text of each page, stored.
     onStep("Reading the file's text");

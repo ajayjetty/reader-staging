@@ -8,6 +8,11 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 - The starter schema `equipment_readings` stores `measure` exactly as printed, its unit words included. New reads may have a different key from rows read before.
 
+- `mapModel` is no longer exported. `readByMap`, or a read with a `map`, does the same.
+- A read by column map of more than 10,000 rows takes its `rows` from the store when asked: ask before closing the reader.
+- `READER_OFFLINE=1` connects to nothing but this machine. `SECURITY.md` lists all that leaves it.
+- The model is told never to supply a unit the document does not print. A bare figure is kept as printed.
+
 - `reader forget` now sets a file aside, and `reader unforget` brings it back. **Its data stays on disk until you use `--erase --yes`.**
 - A column map must name the words for yes and no; a map that does not is refused.
 - An export format that is not csv or json is refused.
@@ -21,6 +26,7 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Fixed
 
+- After more than 5,000 blank rows in a sheet, a value named the wrong cell.
 - A golden run dropped every document whose read failed. `reader eval --retry-failed <n>` reads them again, and the scorecard counts every attempt.
 
 - A connection lost part way failed the read with the word "terminated". It is tried again within the retries set, and said.

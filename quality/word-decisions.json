@@ -1058,5 +1058,17 @@
       "kind": "membership",
       "why": "Is a field one of the schema's key fields (the contract's reference is not checked against the usual)."
     }
+  ],
+  "src/offline.ts": [
+    {
+      "text": "[\"localhost\", \"::1\"].includes(host)",
+      "kind": "membership",
+      "why": "The names of this machine, so that a connection to anything else is refused when offline."
+    },
+    {
+      "text": "/^127(\\.\\d{1,3}){3}$/",
+      "kind": "format",
+      "why": "The shape of an address of this machine."
+    }
   ]
 }
