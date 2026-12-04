@@ -17,5 +17,16 @@ npm run reader -- contract-check --usual examples/contracts/usual.json
 ## What is proven and what is not
 
 - **Proven, with no key** (`test/contract.test.ts`): given terms as a model would hand them back, every difference from the rules and from the other contracts is found, with its printed words and page; a rule for a field the schema has not is refused.
-- **Not proven:** that the model reads real contracts' terms correctly. The three made-up contracts in `examples/contracts/` need a key to read, and no answer keys exist for them yet. Contracts are long and worded every way; expect values kept as words, and check every finding against its page.
+- **Not proven:** that the model reads real contracts' terms correctly. The three made-up contracts in `examples/contracts/` wait for a paid read. Their answer keys are in `examples/contracts/keys/`, written before any read. Contracts are long and worded every way; expect values kept as words, and check every finding against its page.
 - **Not legal advice.** It points at terms to look at. A person decides what they mean.
+
+## How the answer keys were settled
+
+Written from the contracts before any model read them. Score a read with `reader compare <run> examples/contracts/keys/msa-001.key.json --schema contract_terms`. Where a contract could be read two ways, the schema's description now says which way:
+
+- **The other party** is the one that supplies. A single contract does not say which side you are on; if you are the supplier, change that description in your own copy.
+- **Notice** is the notice that ends the contract, or, where it renews itself, the notice that stops the renewal.
+- **Governing law** is the place alone ("England and Wales"), so that it can be set against your list.
+- **A fixed price** has no percentage printed, so its yearly increase is not stated. It is not 0.
+- **The liability cap** is the one stated, even when it limits one side only (MSA-002).
+- **MSA-002 gives no right to end without cause**, so that term is not stated. It is not "no".

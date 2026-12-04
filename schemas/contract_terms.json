@@ -7,10 +7,10 @@
     {
       "name": "contract_ref",
       "type": "text",
-      "description": "The contract's own number or title, exactly as printed.",
+      "description": "The contract's own number, exactly as printed, without the word before it (No., Ref.). Its title if it has no number.",
       "verbatim": true
     },
-    { "name": "counterparty", "type": "text", "description": "The other party, as named in the contract." },
+    { "name": "counterparty", "type": "text", "description": "The party that supplies the goods or services, as named in the contract." },
     { "name": "signed_on", "type": "date" },
     { "name": "starts_on", "type": "date" },
     { "name": "ends_on", "type": "date", "description": "The day the contract ends if it is not renewed." },
@@ -19,7 +19,7 @@
       "name": "notice_days",
       "type": "integer",
       "unit": "days",
-      "description": "How long before the end notice must be given."
+      "description": "The notice a party must give to end the contract. Where the contract renews itself, the notice that stops the renewal."
     },
     {
       "name": "payment_days",
@@ -36,15 +36,15 @@
     {
       "name": "price_increase_pct",
       "type": "number",
-      "description": "A yearly price increase the contract allows, in percent."
+      "description": "The most the price may rise in a year, in percent, as printed. Not stated when no percentage is printed, also when the price is fixed."
     },
     {
       "name": "liability_cap",
       "type": "number",
       "units": ["usd", "eur", "gbp"],
-      "description": "The most either side can owe under the contract, as stated."
+      "description": "The limit on liability, as stated, whether it limits one party or both."
     },
-    { "name": "governing_law", "type": "text", "description": "The law the contract is governed by, as printed." },
+    { "name": "governing_law", "type": "text", "description": "The place whose law governs the contract, as printed, without the words before it: England and Wales, not the laws of England and Wales." },
     {
       "name": "termination_for_convenience",
       "type": "boolean",
