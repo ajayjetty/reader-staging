@@ -2,26 +2,21 @@
 
 Only measured figures are on this page. Each says what was read, how, and on what. They are one machine's numbers (a laptop, macOS, Node 22.20), taken once each with other work running, so read them as the size of the thing, not as a benchmark.
 
-No figure here involves a model. Time and cost with a real model have not been measured, because no real-model read has been run yet.
+No figure here involves a model. What the real-model runs used is on their scorecards (`eval/scorecards/`); their speed has not been measured.
 
-## A large CSV by column map (2026-11-21)
+## A large CSV by column map (2026-12-04)
 
-A made-up CSV: six columns, one row per part. Read with `reader read --map`, into an empty store. Time is the whole command; memory is the most the process held at once.
+`npx tsx eval/make/large.mts <rows>`: a made-up CSV of six columns, read into an empty store. Time is the read; memory is the most the process held, about 110 MB of which is there before the read. macOS, Node 22.20, `nice -n 10`, one run each, with other work on the machine.
 
-| Rows | Time | Peak memory |
-|---|---|---|
-| 20,000 | 1.0 s | 214 MB |
-| 100,000 | 4.3 s | 486 MB |
+| Rows | Before: time | Before: peak memory | Now: time | Now: peak memory |
+|---|---|---|---|---|
+| 20,000 | 1.0 s | 202 MB | 1.0 s | 163 MB |
+| 100,000 | 5.3 s | 525 MB | 4.5 s | 243 MB |
+| 200,000 | not run | not run | 8.6 s | 298 MB |
 
-**What this shows.** Time grows in step with the rows. Memory grows with the file too: about 3.4 MB for each further thousand rows on this file. Reader holds a whole file's rows in memory while it checks and saves them. It is **not** bounded.
+"Before" held every row while it was checked and saved. Now a column-map read takes one row at a time and the save is still one transaction per file. 60,000 rows fit in an 80 MB heap, where the old reader ran out of memory; a test holds that.
 
-**What was not measured.** 200,000 rows was not run: by the figures above it would hold about 830 MB, more than this machine's rules for background work allow. A workbook (`.xlsx`) of that size was not run either; it is expected to be heavier, because the workbook is opened whole before any row is read.
-
-**What was fixed on the way.** The first measurement of 20,000 rows took 17 seconds. The save looked through the whole table once for every row, because the table had no index on the row's key. With the index it takes 1.0 second.
-
-## What would make it bounded
-
-Reading, checking and saving a file in batches, so that only one batch is in memory at a time. That means the reader hands rows over as a stream, and the save is still one transaction per document. It is task 046 in `TASKS.md`, still open.
+**What is still held:** the file's text, and one key for each row. So memory still grows with the file, more slowly. **Not bounded yet:** a workbook (`.xlsx`) is opened whole before any row is read, and none of this size was run. A read by a model still holds its rows.
 
 ## A thousand files, fifty layouts (2026-11-29)
 
