@@ -673,6 +673,26 @@ test("task 046: a read of more than 10,000 rows still gives every row in its res
   reader.close();
 });
 
+test("a long run of blank rows does not move the rows after it: each value names the cell it was printed in", async () => {
+  const ExcelJS = (await import("exceljs")).default;
+  const book = new ExcelJS.Workbook();
+  const sheet = book.addWorksheet("Stock");
+  sheet.getRow(1).values = ["code", "cost"];
+  sheet.getRow(2).values = ["A-1", 1];
+  sheet.getRow(8000).values = ["A-2", 2];
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const r = await reader.read({
+    file: { name: "gap.xlsx", bytes: Buffer.from(await book.xlsx.writeBuffer()) },
+    schema: loadSchema("price_list"),
+    map: { schema: "price_list", columns: { sku: "code", unit_price: { heading: "cost", unit: "usd_per_each" } } },
+  });
+  assert.deepEqual(
+    r.rows.map((x) => x.cells.sku.cell),
+    ["A2", "A8000"],
+  );
+  reader.close();
+});
+
 test("task 046: a cell that opens a quote and never closes it costs one pass over the file, not one per line", () => {
   const lines = Array.from({ length: 60_000 }, (_, i) => `P-${i},part ${i},1.25`);
   const t0 = Date.now();

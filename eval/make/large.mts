@@ -2,8 +2,9 @@
  * A LARGE FILE, MEASURED (task 046): one made-up CSV of six columns read by column map into an empty store. It prints one
  * line of JSON: rows kept, what the prices written add up to (in cents), time, and the most memory held. No model.
  *
- *   npx tsx eval/make/large.mts [rows] [data folder to keep]     (200000 rows unless given; a folder of its own, removed after)
+ *   npx tsx eval/make/large.mts [rows] [data folder to keep, or ""] [xlsx]     (200000 rows of CSV unless given; a folder of its own, removed after)
  */
+import { execFileSync } from "node:child_process";
 import { closeSync, mkdtempSync, openSync, rmSync, writeSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -43,11 +44,14 @@ for (let i = 0; i < ROWS; i += 1000) {
 // One row printed twice, so the lookup of a row already on file is exercised.
 writeSync(out, line(0));
 closeSync(out);
+const book = process.argv[4] === "xlsx" ? join(dir, "large.xlsx") : null;
+if (book)
+  execFileSync(process.execPath, ["--import", "tsx", join(import.meta.dirname, "largebook.mts"), String(ROWS), book]);
 const before = process.resourceUsage().maxRSS;
-const reader = await openReader({ dataDir: process.argv[3] ?? join(dir, "data"), model: standInModel() });
+const reader = await openReader({ dataDir: process.argv[3] || join(dir, "data"), model: standInModel() });
 const t0 = Date.now();
 const r = await reader.read({
-  file: path,
+  file: book ?? path,
   schema,
   map: {
     schema: "large",
@@ -66,6 +70,7 @@ const peak = process.resourceUsage().maxRSS;
 console.log(
   JSON.stringify({
     status: r.status,
+    said: r.status === "saved" ? undefined : r.message,
     stored: r.stored,
     want,
     ms,

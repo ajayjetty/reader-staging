@@ -196,7 +196,7 @@ async function spreadsheetRead(buffer: Buffer): Promise<{ text: string; notes: s
     const rows: string[] = [];
     let at = 0;
     for (const { n, cells } of sheet.rows) {
-      for (let gap = Math.min(n - at - 1, 5000); gap > 0; gap--) rows.push("");
+      for (let gap = n - at - 1; gap > 0; gap--) rows.push("");
       rows.push(cells.join("\t"));
       at = n;
     }
