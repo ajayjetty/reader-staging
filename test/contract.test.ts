@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { checkContracts, parseUsual } from "../src/contract";
 import { openReader } from "../src/index";
 import { loadSchema } from "../src/schema";
+import type { AnswerKey } from "../src/score";
 import { fakeModel, tmp } from "./helpers";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -102,5 +103,36 @@ test("plan build 14: with no rule for a field, a value is checked against what m
   assert.throws(
     () => parseUsual({ fields: { colour: { is: "red" } } }, schema),
     /"colour", which is no field of contract_terms/,
+  );
+});
+
+test("the answer keys of the three made-up contracts fit the schema, and the check finds what a perfect read should give", () => {
+  const dir = join(ROOT, "examples", "contracts");
+  const names = schema.fields.map((f) => f.name);
+  const rows = ["msa-001", "msa-002", "msa-003"].map((n) => {
+    const key = JSON.parse(readFileSync(join(dir, "keys", `${n}.key.json`), "utf8")) as AnswerKey;
+    assert.equal(key.schema, schema.name);
+    assert.equal(key.rows.length, 1);
+    assert.deepEqual(Object.keys(key.rows[0]), names);
+    const text = readFileSync(join(dir, key.file), "utf8");
+    for (const f of ["contract_ref", "counterparty", "governing_law"])
+      assert.ok(text.includes(String(key.rows[0][f])), `${n} prints its ${f}`);
+    return {
+      key: n,
+      file: key.file,
+      cells: Object.fromEntries(names.map((f) => [f, v(key.rows[0][f] as string | number | boolean | null)])),
+    };
+  });
+  assert.deepEqual(
+    checkContracts(schema, rows, usual).map((x) => [x.contract, x.field, x.value]),
+    [
+      ["msa-002", "ends_on", null],
+      ["msa-002", "auto_renews", true],
+      ["msa-002", "payment_days", 60],
+      ["msa-002", "annual_value", 310000],
+      ["msa-002", "price_increase_pct", 5],
+      ["msa-002", "liability_cap", 50000],
+      ["msa-002", "governing_law", "State of Delaware"],
+    ],
   );
 });

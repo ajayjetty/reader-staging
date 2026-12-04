@@ -30,6 +30,24 @@ One answer of all those recorded has an invented value. An answer for ex-01, sav
 - **pl-02:** six answers keep the printed section headings ("RANGE A") as the category's words, where the key has no category. The scorer counts that as wrong; no value is invented. It is a choice between keeping printed words and keeping none, and it is the owner's to settle in the key.
 - **eq-06:** the ten shortened measures, recorded before the schema change, are still wrong. Answers made since then have not been scored apart from the others yet.
 
+## The retest of 2026-12-04, after the fix
+
+`eval/scorecards/real-claude-opus-5-5-2026-12-04T1919.md`, as measured: **2,120 right, 22 kept as printed, 7 wrong, 6 missed, 0 invented.** 49 documents read, the other 2 refused as they should be. About $9.67, and that is short. The score is left as it is; no answer key was changed.
+
+**The retest does not prove the dropped-document fix.** No document failed, so `--retry-failed` had nothing to read again. It is proven by its test only. One document (trap-10) made a second call inside its own read, after a first that ended before it reported its use.
+
+| Document | Faults | What happened |
+|---|---|---|
+| pl-02 | 6 wrong | "RANGE A" and "RANGE B" kept as the category's words, with no value. The key has no category. The open question below |
+| ex-03 | 1 wrong | The description put together from a sentence. The open question in `docs/GOLDEN-RUN-2026-11-30.md` |
+| pl-08 | 6 missed | **New.** The list prints bare figures ("0.05"), with no currency and no unit anywhere. The model gave no unit, so the figure was kept as printed with no value. The key expects the value |
+
+**What pl-08 hides.** Replaying all 16 recorded answers for it (free): in 12 the model supplied "US dollars each", which the page does not print, and the score counted it right. In 4, this one included, it supplied nothing and was marked down. So the same document could be read either way, and **the score does not check units**. Every other price list in the set that can be read prints a currency.
+
+**Changed, in the instruction only:** the unit is what the document prints (a sign, a heading or a note), and is never supplied because the field has one. A bare price is then kept as printed, with a flag, every time. Whether the model follows it is not known until a paid run. A user who knows the unit can say it in a column map.
+
+**Open, for the owner: three answer keys.** pl-08's key says 0.05 is a value. Trap 3 of the same set says a figure with no unit is not one. pl-02's and ex-03's questions are as before. The recommendation is to settle all three before the next paid run, so that the rule is written first.
+
 ## Cost
 
 Each run's model use is on its scorecard and in its log. The last scorecard says what the 12-04 run used. Because the scorecards of the other runs were written over, their totals are not on file. The vendor's usage page has the true total.

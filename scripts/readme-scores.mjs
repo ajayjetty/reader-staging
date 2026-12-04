@@ -16,6 +16,8 @@ const SAID = {
 };
 SAID["real-claude-opus-5-5"] =
   "**The real model, the paid run of 2026-12-04**, as measured: 19 documents failed or were held, most when the model went silent, and were not read again. [The trace](docs/GOLDEN-RUNS-2026-12.md)";
+SAID["real-claude-opus-5-5-2026-12-04T1919"] =
+  "**The real model, the paid retest of 2026-12-04**, in which no document failed. Its 13 faults are in three documents. [The trace](docs/GOLDEN-RUNS-2026-12.md)";
 SAID["replay-already-seen"] =
   "**Already seen, not a score:** the same answers replayed after fixes made from looking at them";
 const rows = readdirSync(CARDS)
