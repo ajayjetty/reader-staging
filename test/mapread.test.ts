@@ -256,7 +256,10 @@ test("task 044: the golden sheets, CSVs and text tables read by their maps; the 
 
 test("task 027: the gate bites. A reader that gets one thing wrong, or invents one value, no longer gives the committed scorecard", async () => {
   const { REPORT_FILE, ROWS_FILE } = await import("../src/handback");
-  const cases = loadGolden(join(ROOT, "eval", "golden")).filter((c) => c.map != null);
+  // Units are not scored for a read by map (there the user states them), so they are not here either.
+  const cases = loadGolden(join(ROOT, "eval", "golden"))
+    .filter((c) => c.map != null)
+    .map((c) => ({ ...c, key: { ...c.key, units: undefined } }));
   const committed = readFileSync(join(ROOT, "eval", "scorecards", "column-map.md"), "utf8");
   // A reader broken on purpose: it reads by each case's map, then spoils what it hands back.
   const broken = (

@@ -42,7 +42,9 @@ One answer of all those recorded has an invented value. An answer for ex-01, sav
 | ex-03 | 1 wrong | The description put together from a sentence. The open question in `docs/GOLDEN-RUN-2026-11-30.md` |
 | pl-08 | 6 missed | **New.** The list prints bare figures ("0.05"), with no currency and no unit anywhere. The model gave no unit, so the figure was kept as printed with no value. The key expects the value |
 
-**What pl-08 hides.** Replaying all 16 recorded answers for it (free): in 12 the model supplied "US dollars each", which the page does not print, and the score counted it right. In 4, this one included, it supplied nothing and was marked down. So the same document could be read either way, and **the score does not check units**. Every other price list in the set that can be read prints a currency.
+**What pl-08 hides.** Replaying all 16 recorded answers for it (free): in 12 the model supplied "US dollars each", which the page does not print, and the score counted it right. In 4, this one included, it supplied nothing and was marked down. So the same document could be read either way, and **the score did not check units**. Every other price list in the set that can be read prints a currency.
+
+**Units are now scored** (`docs/EVAL.md`, the rule committed before anything was scored by it), apart from the five outcomes. Replayed, so already seen and not a fresh score: the retest's answers give 82 units right, 0 wrong, 0 invented, and the same five outcomes as measured. The 12 earlier pl-08 answers that had passed as perfect show 6 invented units each.
 
 **Changed, in the instruction only:** the unit is what the document prints (a sign, a heading or a note), and is never supplied because the field has one. A bare price is then kept as printed, with a flag, every time. Whether the model follows it is not known until a paid run. A user who knows the unit can say it in a column map.
 

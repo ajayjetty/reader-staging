@@ -20,6 +20,9 @@
   },
   "separator": ";"
  },
+ "units": {
+  "unit_price": "usd_per_each"
+ },
  "rows": [
   {
    "sku": "IC-3001",
