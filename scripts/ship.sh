@@ -2,6 +2,9 @@
 # Check, then commit and push: nothing leaves this machine with a failing check.
 #   sh scripts/ship.sh "the commit message"
 # Runs the type check, the linter, the format check, the tests and the scan. Any failure stops it before the commit.
+# One heavy job on the whole Mac at a time (the owner's rule): this script waits for the shared slot, then runs inside it.
+W="$HOME/Desktop/Claude Projects/OpenJetty-work/heavy-slots/run-heavy.sh"
+if [ -z "$READER_IN_SLOT" ] && [ -f "$W" ]; then READER_IN_SLOT=1 exec zsh "$W" reader-ship nice -n 10 sh "$0" "$@"; fi
 [ -n "$1" ] || { echo "Give the commit message."; exit 2; }
 cd "$(dirname "$0")/.." || exit 1
 # The laptop rule: a heavy job waits while the machine is busy (1-minute load above 5), for up to ten minutes.

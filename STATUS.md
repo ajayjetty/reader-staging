@@ -284,6 +284,8 @@ To ship a change: `sh scripts/ship.sh "message"`. It runs the type check, the li
 
 ## Rules for whoever continues
 
+**Laptop (the owner's permanent rule):** all lanes together use at most half the CPU, memory (8 GB) and power. Every build, test or script runs through `$HOME/Desktop/Claude Projects/OpenJetty-work/heavy-slots/run-heavy.sh <label> nice -n 10 <command>`, one heavy job on the whole Mac at a time. `scripts/ship.sh`, `local-check.sh`, `real-model-eval.sh` and `first-real-read.sh` wait for that slot themselves. Test runners use 1 worker. No parallel sub-agents.
+
 GitHub Actions, the owner's rule of 2026-12-03: it runs on pushes to `main` and on pull requests; all projects share 2,000 minutes a month. Push to `main` or open a pull request only when a step is finished and the local check passes. Run `python3 "$HOME/Desktop/Claude Projects/OpenJetty-plan/tools/actions-meter.py"` first, and stop at 1,800 minutes. (The note above saying there is no hosted CI records the rule of 2026-11-30, which this replaced; the workflow file is not on `work/next`.)
 
 

@@ -14,6 +14,9 @@
 #   eval/scorecards/real-claude-opus-5-5-<time>.md and .json   the score, the model use per case and in all (one per run)
 #   eval/recordings/                                    every answer, so it can be replayed and re-scored for free
 #   docs/runs/real-eval-<date>.log                      everything it printed
+# One heavy job on the whole Mac at a time (the owner's rule): this script waits for the shared slot, then runs inside it.
+W="$HOME/Desktop/Claude Projects/OpenJetty-work/heavy-slots/run-heavy.sh"
+if [ -z "$READER_IN_SLOT" ] && [ -f "$W" ]; then READER_IN_SLOT=1 exec zsh "$W" reader-eval nice -n 10 sh "$0" "$@"; fi
 cd "$(dirname "$0")/.." || exit 1
 [ -n "$ANTHROPIC_API_KEY" ] || grep -q '^ANTHROPIC_API_KEY=.' .env 2>/dev/null || { echo "No key: set ANTHROPIC_API_KEY or put it in .env."; exit 2; }
 mkdir -p docs/runs

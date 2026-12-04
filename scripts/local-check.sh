@@ -3,6 +3,9 @@
 # installed from the lock file, with no key: the checks of `npm run ci`, the advisories, and the documented quick start.
 #   sh scripts/local-check.sh
 # One job at a time, nice 19, a 4 GB heap at most.
+# One heavy job on the whole Mac at a time (the owner's rule): this script waits for the shared slot, then runs inside it.
+W="$HOME/Desktop/Claude Projects/OpenJetty-work/heavy-slots/run-heavy.sh"
+if [ -z "$READER_IN_SLOT" ] && [ -f "$W" ]; then READER_IN_SLOT=1 exec zsh "$W" reader-check nice -n 10 sh "$0" "$@"; fi
 cd "$(dirname "$0")/.." || exit 1
 here=$(pwd)
 work=$(mktemp -d) || exit 1
