@@ -58,6 +58,7 @@ const ROWS_HELD = 10_000;
 function mappedRows(schema: Schema, map: ColumnMap, pages: Page[], fileName: string) {
   const got = openByMap(schema, map, pages, fileName);
   if ("why" in got) throw new Error(`The column map could not read "${fileName}": ${got.why}.`);
+  const made = got.rows;
   const rowFlags: string[] = [];
   const report = (flags: string[]) =>
     readReport(
@@ -73,8 +74,7 @@ function mappedRows(schema: Schema, map: ColumnMap, pages: Page[], fileName: str
     );
   function* checked(): Generator<Row> {
     let line = 0;
-    for (const o of got.rows as Iterable<Record<string, unknown>>)
-      yield storedRow(schema, o, `${ROWS_FILE} line ${++line}`, rowFlags);
+    for (const o of made) yield storedRow(schema, o, `${ROWS_FILE} line ${++line}`, rowFlags);
   }
   const rows = checked();
   const first = rows.next();
@@ -182,24 +182,26 @@ export async function readOne(store: Store, given: Model, input: ReadInput): Pro
     const mapped = map ? mappedRows(input.schema, map, pages, name) : null;
     const mapMs = Date.now() - tMap;
     // Or extract, the loop inside it, then the fallback.
-    const got = mapped ? null : await extract({
-      schema: input.schema,
-      model: given,
-      fileName: name,
-      bytes,
-      pages,
-      fingerprint,
-      summary: summarizeSheets(name, text),
-      noText: scanned,
-      signal,
-      onStep,
-      cache: {
-        get: (f) => store.cachedParser(f, input.schema, headingKey),
-        keep: (f, program, hit) => {
-          store.keepParser(f, input.schema, program, hit, headingKey);
-        },
-      },
-    });
+    const got = mapped
+      ? null
+      : await extract({
+          schema: input.schema,
+          model: given,
+          fileName: name,
+          bytes,
+          pages,
+          fingerprint,
+          summary: summarizeSheets(name, text),
+          noText: scanned,
+          signal,
+          onStep,
+          cache: {
+            get: (f) => store.cachedParser(f, input.schema, headingKey),
+            keep: (f, program, hit) => {
+              store.keepParser(f, input.schema, program, hit, headingKey);
+            },
+          },
+        });
     // What the file itself has to say (a hidden sheet, a merge down a column, a formula with no result) comes first.
     const flags = [...(fileNotes ?? []), ...(got?.flags ?? [])];
     if (schemaChanged.length)

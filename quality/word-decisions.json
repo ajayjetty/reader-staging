@@ -360,7 +360,12 @@
       "why": "Columns of a text table set apart by two or more spaces."
     },
     {
-      "text": "norm(x).startsWith(`${norm(sh.label)}:`)",
+      "text": "heads.indexOf(w)",
+      "kind": "users-words",
+      "why": "The place of a heading the user's map names, among the headings the file prints."
+    },
+    {
+      "text": "norm(x).startsWith(`${norm(a.sh.label)}:`)",
       "kind": "users-words",
       "why": "A value the user's map says is stated once for the whole file, found by the label the map names."
     },
@@ -637,9 +642,9 @@
   ],
   "src/rowCells.ts": [
     {
-      "text": "/\\r?\\n/",
+      "text": "text.indexOf(\"\\n\", from)",
       "kind": "format",
-      "why": "CSV lines, and the shape of a figure: currency sign, thousands separators, a percent sign."
+      "why": "Where a line ends: the next line feed. CSV lines, and the shape of a figure: currency sign, thousands separators, a percent sign."
     },
     {
       "text": "/[$\\s]/g",

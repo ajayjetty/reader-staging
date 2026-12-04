@@ -57,7 +57,7 @@
     ],
     "src/mapread.ts": [
       {
-        "text": "return { rows: [], notes: [], why: `the map's keyPattern \"${map.keyPattern}\" is not a pattern that can be used",
+        "text": "return { why: `the map's keyPattern \"${map.keyPattern}\" is not a pattern that can be used` };",
         "kind": "returns-failure",
         "why": "A keyPattern that is not a usable pattern returns a typed {why}; the read fails with that sentence."
       }

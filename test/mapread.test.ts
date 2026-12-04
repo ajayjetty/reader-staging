@@ -632,8 +632,9 @@ test("nothing is assumed or cut quietly: a unit taken from the field is said, an
   );
 });
 
-test("task 046: a large CSV is read in a small, fixed heap, its rows never all held; every row is stored and the result still gives them", () => {
-  // 60,000 rows in 80 MB of heap, in a process of its own. The reader that held every row ended here with no memory left.
+test("task 046: a large CSV is read in a small, fixed heap, its rows never all held; every row is stored", async () => {
+  // 60,000 rows in 80 MB of heap, in a process of its own; then what it stored is looked at from here.
+  const dataDir = tmp();
   const out = execFileSync(
     process.execPath,
     [
@@ -643,11 +644,33 @@ test("task 046: a large CSV is read in a small, fixed heap, its rows never all h
       "tsx",
       join(ROOT, "eval", "make", "large.mts"),
       "60000",
+      dataDir,
     ],
     { cwd: ROOT, encoding: "utf8", env: { ...process.env, NODE_OPTIONS: "" } },
   );
-  const got = JSON.parse(out) as { rows: number; stored: number; sum: number; want: number; twice: number };
-  assert.deepEqual([got.rows, got.stored, got.twice, got.sum], [60_001, 60_000, 1, got.want]);
+  const got = JSON.parse(out) as { status: string; stored: number; want: number };
+  assert.deepEqual([got.status, got.stored], ["saved", 60_000]);
+  const reader = await openReader({ dataDir, model: standInModel() });
+  const one = (sql: string) => Number((reader.store.db.prepare(sql).get() as { n: number }).n);
+  assert.equal(one("SELECT COUNT(*) AS n FROM readings"), 60_001);
+  assert.equal(one("SELECT COUNT(*) AS n FROM readings WHERE dup = 1"), 1);
+  assert.equal(Math.round(one("SELECT SUM(price) AS n FROM rows_large") * 100), got.want);
+  reader.close();
+});
+
+test("task 046: a read of more than 10,000 rows still gives every row in its result, in the file's order", async () => {
+  const schema = loadSchema("price_list");
+  const rows = Array.from({ length: 10_050 }, (_, i) => `K-${i},1.25`);
+  const reader = await openReader({ dataDir: tmp(), model: standInModel() });
+  const r = await reader.read({
+    file: { name: "many.csv", bytes: Buffer.from(`code,cost\n${rows.join("\n")}\n`) },
+    schema,
+    map: { schema: "price_list", columns: { sku: "code", unit_price: { heading: "cost", unit: "usd_per_each" } } },
+  });
+  assert.equal(r.status, "saved");
+  assert.equal(r.rows.length, 10_050);
+  assert.deepEqual([r.rows[0].cells.sku.value, r.rows[10_049].cells.sku.value], ["K-0", "K-10049"]);
+  reader.close();
 });
 
 test("task 046: a cell that opens a quote and never closes it costs one pass over the file, not one per line", () => {

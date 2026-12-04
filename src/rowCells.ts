@@ -41,7 +41,7 @@ export function splitRow(line: string, delimiter = ","): string[] {
 
 /** A text's lines, one at a time, each ended by a line feed (and, for a CSV, the carriage return before it). Pure. */
 export function* linesOf(text: string, carriageReturns = false): Generator<string> {
-  for (let from = 0; ; ) {
+  for (let from = 0; ;) {
     const at = text.indexOf("\n", from);
     if (at < 0) {
       yield text.slice(from);

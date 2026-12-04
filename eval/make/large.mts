@@ -1,8 +1,8 @@
 /**
  * A LARGE FILE, MEASURED (task 046): one made-up CSV of six columns read by column map into an empty store. It prints one
- * line of JSON: rows read and stored, whether every price agrees with what was written, time, and the most memory held. No model.
+ * line of JSON: rows kept, what the prices written add up to (in cents), time, and the most memory held. No model.
  *
- *   npx tsx eval/make/large.mts [rows]     (200000 unless given)
+ *   npx tsx eval/make/large.mts [rows] [data folder to keep]     (200000 rows unless given; a folder of its own, removed after)
  */
 import { closeSync, mkdtempSync, openSync, rmSync, writeSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -29,7 +29,8 @@ const cents = (i: number) => (i * 37) % 10_000;
 const path = join(dir, "large.csv");
 const out = openSync(path, "w");
 let want = 0;
-const line = (i: number) => `P-${i},Made-up part ${i},${(cents(i) / 100).toFixed(2)},${i % 9},2026-11-01,${i % 2 ? "Y" : "N"}\n`;
+const line = (i: number) =>
+  `P-${i},Made-up part ${i},${(cents(i) / 100).toFixed(2)},${i % 9},2026-11-01,${i % 2 ? "Y" : "N"}\n`;
 writeSync(out, "Code,What,Cost,Pack,Seen,Held\n");
 for (let i = 0; i < ROWS; i += 1000) {
   let part = "";
@@ -43,7 +44,7 @@ for (let i = 0; i < ROWS; i += 1000) {
 writeSync(out, line(0));
 closeSync(out);
 const before = process.resourceUsage().maxRSS;
-const reader = await openReader({ dataDir: join(dir, "data"), model: standInModel() });
+const reader = await openReader({ dataDir: process.argv[3] ?? join(dir, "data"), model: standInModel() });
 const t0 = Date.now();
 const r = await reader.read({
   file: path,
@@ -62,14 +63,10 @@ const r = await reader.read({
 });
 const ms = Date.now() - t0;
 const peak = process.resourceUsage().maxRSS;
-const one = (sql: string) => Number((reader.store.db.prepare(sql).get() as { n: number }).n);
 console.log(
   JSON.stringify({
     status: r.status,
-    rows: one("SELECT COUNT(*) AS n FROM readings"),
     stored: r.stored,
-    twice: one("SELECT COUNT(*) AS n FROM readings WHERE dup = 1"),
-    sum: Math.round(one("SELECT SUM(price) AS n FROM rows_large") * 100),
     want,
     ms,
     peakMb: Math.round(peak / 1024),
