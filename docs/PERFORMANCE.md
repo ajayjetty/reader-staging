@@ -2,7 +2,18 @@
 
 Only measured figures are on this page. Each says what was read, how, and on what. They are one machine's numbers (a laptop, macOS, Node 22.20), taken once each with other work running, so read them as the size of the thing, not as a benchmark.
 
-No figure here involves a model. What the real-model runs used is on their scorecards (`eval/scorecards/`); their speed has not been measured.
+Every figure but those in the next section is with no model.
+
+## With the real model (2026-12-04)
+
+The 49 made-up documents the retest read, one at a time, on `claude-opus-5-5`, each a layout read for the first time. Worked out from the recorded answers in `eval/recordings/`. Time is the model call; cost is an estimate at the prices listed on 2026-11-03.
+
+| | Median | 9 in 10 were within | Most |
+|---|---|---|---|
+| Time for one document | 55 s | 87 s | 170 s |
+| Cost for one document | $0.18 | $0.28 | $0.35 |
+
+One document (trap-10) made two calls, and the first ended before it reported its use, so its cost is short. These documents are short; a long one was not measured.
 
 ## A large CSV by column map (2026-12-04)
 

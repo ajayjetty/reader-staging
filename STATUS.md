@@ -37,7 +37,7 @@ Updated 2026-11-21. This file is kept current after every finished task, so that
 **Next:**
 
 1. The retest of 2026-12-04 is traced (`docs/GOLDEN-RUNS-2026-12.md`): 2,120 right, 22 kept as printed, 7 wrong, 6 missed, 0 invented. No document failed, so it did not exercise the dropped-document fix. One instruction changed after it (a unit is never supplied), unproven until a paid run.
-2. Finish task 046 on the branch `work/large-files` (`0ebb08a`): a column-map read takes one row at a time. Written, and **not tested or measured yet**.
+2. Task 046: large CSVs are done and measured (`docs/PERFORMANCE.md`). Left: a large workbook, which is still opened whole.
 3. The items under "Proposed next".
 
 **To resume:**
