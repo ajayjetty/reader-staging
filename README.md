@@ -389,3 +389,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 ## Licence
 
 MIT. See [LICENSE](LICENSE). What Reader installs, and each licence: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Contact
+
+Questions, issues or enterprise use: hello@openjetty.ai
