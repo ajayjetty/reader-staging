@@ -33,6 +33,13 @@ no separator, no spaces) or an ISO date `YYYY-MM-DD`. The cleaner is compared to
    baseline types is left as text. Pass: both hold.
 
 A file passes when checks 1 to 5 all pass.
+
+**Amendment, 2026-12-07, still before any data was opened** (from reading `src/clean.ts`, not the data): one cell can
+carry two change lines in sequence (form tidied, then the figure or date written plainly). Check 1 therefore reads the
+lines for a cell as a chain: the first `before` equals the source cell, each `after` equals the next `before`, and the
+last `after` equals the output cell. Check 1 compares against the files `reader clean` actually writes
+(`.clean.csv`, `.changes.csv`), not the in-memory result. Rows are matched to the source in order, without the
+cleaner's own row numbers. In the header, a ` ($)` or ` (%)` suffix naming the column's unit is allowed.
 File C is `.xls`, which the cleaner does not read by design. For C the check is: the cleaner refuses with a message
 naming the types it reads, and writes no output. Pass: both hold.
 
