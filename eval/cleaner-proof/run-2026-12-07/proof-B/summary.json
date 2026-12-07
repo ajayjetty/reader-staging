@@ -1,0 +1,42 @@
+{
+  "source": "/Users/ajayjetty/Desktop/Claude Projects/Correlate-Packs-data/raw-retail/online_retail_II.xlsx",
+  "headingRow": 1,
+  "sourceRows": 525462,
+  "outputRows": 525461,
+  "columns": 8,
+  "keptRows": 525461,
+  "droppedRows": 0,
+  "droppedRowNumbersFirst": [],
+  "changeLines": 28473,
+  "changeLinesByWhy": {
+    "spaces trimmed": 28427,
+    "a mark with no letter or digit, taken as empty": 46
+  },
+  "check1Mismatches": 0,
+  "check2Exceptions": 0,
+  "check3Exceptions": 0,
+  "baselineTypedColumns": 4,
+  "cleanerTypedColumns": 4,
+  "baselineColumnsLeftAsText": [],
+  "handSample": {
+    "kinds": 60,
+    "lettersInBefore": 28427,
+    "lettersSampled": 200
+  },
+  "columnTypes": {
+    "Invoice": "text",
+    "StockCode": "text",
+    "Description": "text",
+    "Quantity": "number",
+    "InvoiceDate": "date",
+    "Price": "number",
+    "Customer ID": "number",
+    "Country": "text"
+  },
+  "examples": {
+    "check1": [],
+    "check2": [],
+    "check3": []
+  },
+  "checkSeconds": 39.055
+}

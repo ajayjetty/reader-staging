@@ -47,3 +47,17 @@ Measured and reported, not pass or fail: rows, columns, change lines by kind, wa
 
 ### Results
 Not run yet.
+
+### Proof 1 results (run 2026-12-07 by the orchestrator, the lane's session being stuck on an approval prompt)
+
+Code at 7ed8c6b. One change was made after the rule and before this run: the column width is found by a loop (spreading 100k+ rows overflowed the stack), committed as found in the lane's worktree. Files: `eval/cleaner-proof/run-2026-12-07/`.
+
+| File | Rows | Change lines | Check 1 | Check 2 | Check 3 | Check 4 (hand read, 260 lines) | Check 5 | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| A, UK payment practices CSV | 117,177 | 76,829 | **Fail** | Fail (cascade from check 1) | Pass, 0 | Pass: 230 whitespace-only, 30 marks with no letter or digit taken as empty, 0 changes of meaning | Pass, 21 vs 21 | **Fail** |
+| B, UCI Online Retail II xlsx | 525,461 | 28,473 | Pass, 0 | Pass, 0 | Pass, 0 | Pass: 230 whitespace-only, 30 marks ("?") taken as empty, 0 changes of meaning | Pass, 4 vs 4 | **Pass** |
+| C, UCI credit card .xls | n/a | n/a | n/a | n/a | n/a | n/a | n/a | **Pass**: refused, "reads .xlsx, .xlsm, .csv, .tsv and .txt tables, not .xls", no output written |
+
+Why A fails: from source row 25 on, the written cell starts with an apostrophe (for example `'- Raise the issue...`), which guards a cell starting with `-` against being run as a spreadsheet formula. The guard is not on the change report, so check 1 cannot match the output row to its source, and every later row misaligns (117,154 unmatched). The guard itself is reasonable; leaving it off the report breaks "every change on the report".
+
+The cleaner typed the same number of columns as the baseline on both files (21 and 4): it is not worse, and on these files it adds no typing beyond the baseline. Peak memory per file: see `A.stderr`, `B.stderr`.

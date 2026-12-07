@@ -1,0 +1,19 @@
+The cleaner reads .xlsx, .xlsm, .csv, .tsv and .txt tables, not .xls.
+        0.16 real         0.20 user         0.03 sys
+           108658688  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+                8362  page reclaims
+                  30  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   4  signals received
+                 226  voluntary context switches
+                3141  involuntary context switches
+            22869576  instructions retired
+            10271371  cycles elapsed
+             1425744  peak memory footprint
