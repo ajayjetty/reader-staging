@@ -112,7 +112,9 @@ export function cleanTable(rows: string[][], opts: { headingRow?: number } = {})
       notes.push(
         `row ${i + 1} is above the headings (a title or a note) and is left out: "${rows[i].filter(Boolean).join(" | ")}"`,
       );
-  const width = Math.max(0, ...rows.slice(h).map((r) => r.length));
+  // A loop, not Math.max(...rows): spreading a sheet of 100k+ rows as arguments overflows the call stack.
+  let width = 0;
+  for (let i = h; i < rows.length; i++) width = Math.max(width, rows[i].length);
   const seen = new Map<string, number>();
   const heads = Array.from({ length: width }, (_, j) => {
     const printed = rows[h]?.[j] ?? "";
