@@ -21,7 +21,7 @@ Reader as a library developers build on: messy files (sheets, CSVs, text tables,
 
 1. Developer docs: install, the surface in `src/index.ts`, what code can rely on, errors and limits.
 2. More examples where a developer would need one.
-3. Decide with the controller whether the examples should hide Node's SQLite ExperimentalWarning that a developer sees today (a change to the examples or docs; not made yet).
+3. Done 2026-12-07: Node's SQLite ExperimentalWarning stays visible (the controller's decision); `docs/TOOLKIT.md` says why it appears and that the examples still work.
 4. The publish-standard files (README, METRICS, STATUS, TESTS, CHANGELOG) brought current for the toolkit in the same commits.
 
 ## How to run the tests

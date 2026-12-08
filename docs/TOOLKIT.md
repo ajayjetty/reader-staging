@@ -2,6 +2,8 @@
 
 Reader as a library to build on: messy files into typed rows, each value with its unit, basis, printed words, page and file. TypeScript, run as it is (no build step), Node 22.13 or newer. Every example below runs with no key and makes no call.
 
+Each run starts with Node's notice `ExperimentalWarning: SQLite is an experimental feature`: Reader keeps its rows in Node's built-in `node:sqlite`, which Node 22 still marks experimental. The notice is only a notice; the examples still work and their output follows it.
+
 ```bash
 npx tsx examples/toolkit/1-read-a-sheet.ts
 ```

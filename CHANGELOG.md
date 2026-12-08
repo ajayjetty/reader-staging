@@ -6,6 +6,8 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Changed in a way you may notice
 
+- `docs/TOOLKIT.md` says why every example first prints Node's experimental-SQLite notice, and that the examples still work.
+
 - The starter schema `equipment_readings` stores `measure` exactly as printed, its unit words included. New reads may have a different key from rows read before.
 
 - `mapModel` is no longer exported. `readByMap`, or a read with a `map`, does the same.
