@@ -144,3 +144,11 @@ test("task 13: reader clean writes the clean CSV and the report of changes, and 
   assert.match(w.stdout, /column "Net \$" is mostly figures, kept as text because of rows 9/);
   assert.match(w.stdout, /row 5 has one cell filled \("FASTENERS"\): perhaps a section name or a note; kept as a row/);
 });
+
+test("task 13: a sheet of 200,000 rows is cleaned without overflowing the call stack (found on a public 117,178-row CSV)", () => {
+  const rows = [["Id", "Amount"], ...Array.from({ length: 200_000 }, (_, i) => [String(i), `$${i}.50`])];
+  const c = cleanTable(rows);
+  assert.equal(c.rows.length, 200_000);
+  assert.equal(c.columns[1].type, "number");
+  assert.equal(c.columns[1].unit, "$");
+});

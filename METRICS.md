@@ -46,8 +46,6 @@ naming the types it reads, and writes no output. Pass: both hold.
 Measured and reported, not pass or fail: rows, columns, change lines by kind, wall time, peak memory.
 
 ### Results
-Not run yet.
-
 ### Proof 1 results (run 2026-12-07 by the orchestrator, the lane's session being stuck on an approval prompt)
 
 Code at 7ed8c6b. One change was made after the rule and before this run: the column width is found by a loop (spreading 100k+ rows overflowed the stack), committed as found in the lane's worktree. Files: `eval/cleaner-proof/run-2026-12-07/`.
