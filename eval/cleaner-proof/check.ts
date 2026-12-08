@@ -76,7 +76,9 @@ async function main() {
     let ok: boolean;
     if (!chain.length) ok = s === o;
     else {
-      ok = chain[0].before === s && chain[chain.length - 1].after === o;
+      // The report writes text in the CSV writer's encoding: a leading = + - or @ gets an apostrophe (Fix 2, declared first).
+      const enc = (x: string) => (/^[=+\-@]/.test(x) ? `'${x}` : x);
+      ok = (chain[0].before === s || chain[0].before === enc(s)) && chain[chain.length - 1].after === o;
       for (let i = 1; i < chain.length; i++) ok &&= chain[i].before === chain[i - 1].after;
     }
     if (ok && mark) for (const c of chain) c.used = true;
