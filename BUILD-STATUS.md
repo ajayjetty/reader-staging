@@ -1,4 +1,4 @@
-# Build 15: Collections
+# Collections
 
 Branch `build/b15-collections`, cut from Reader `work/next` at cec9c2f (12-05). Private repo. Follows `OpenJetty-work/builds/PUBLISH-STANDARD.md`.
 
@@ -15,20 +15,20 @@ Finds the invoices overdue on a day you give and drafts one reminder per custome
 | Item | State |
 |---|---|
 | Built | Yes, in Reader (`reader collections --as-of <day>`) |
-| Code test (no key) | `test/collections.test.ts`, on the made-up register in `examples/collections/`. Count not re-run on this branch yet. |
-| Real-data test | Not run. Next. |
-| AI (paid) test | Not run. None planned until the real-data check is done. |
+| Code test (no key) | `test/collections.test.ts`: 3 tests, 3 pass, 0 fail (12-07) |
+| Real-data test | **Passed 12-07** on BPI 2019, 93,445 invoice rows, rule written first. Log as it is: 0 overdue, no due day invented. With a stated 30-day test term: 14,347 overdue, 573 drafts, 0 missing, 0 extra, 0 figure mismatches. Details in `METRICS.md`. |
+| AI (paid) test | None needed: the register is read by column map, no model. |
 | Hand test | Not run. |
-| Sends anything | No. No send path exists. |
+| Sends anything | No. No send path exists; the run ended "Nothing was sent" with the network guard loaded. |
 
-## Next: real-data check on the BPI 2019 invoice log
-Data: `~/Desktop/Claude Projects/Correlate-Packs-data/raw-bpi2019/BPI_Challenge_2019.xes` (public purchase-to-pay event log).
-1. Write the pass rule in METRICS.md before any run.
-2. Convert the log's invoice events to the `invoices_due` register shape with a column map (no model). Only fields the log holds; nothing invented. Any field the log lacks (for example a due day) is stated as missing, not guessed.
-3. Run `reader collections` on a fixed as-of day through `run-heavy.sh`, one job, under the 60% CPU and memory limit.
-4. Record the measured result, pass or fail, in METRICS.md. Failures stay listed.
+## Limits of what the real-data test shows
+- The log has no due dates, so it cannot show which real invoices were late; the 30-day term is a test input.
+- The log is buyer-side (invoices received), so the vendor stands in as the party owed. Draft wording was not judged on it.
+
+## Next
+- A hand test: Ajay reads a few drafts from the made-up register and says whether the wording is right.
+- A seller-side invoice set with real due dates, if one is on file or Ajay names one.
 
 ## Only Ajay decides
 - Sending any reminder (never automatic).
-- Any paid real-model run (the controller brings him the cost).
 - Making this repo public.

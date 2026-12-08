@@ -37,5 +37,25 @@ The register goes through the real path: `reader read <register> --schema invoic
 - Existing code test on the made-up register: `test/collections.test.ts` (count recorded with the run).
 - Naive count: invoices recorded and not cleared on the as-of day, with no due day at all. Shows how many open invoices the term rule leaves out as not yet due.
 
-### Result
-Not run yet.
+### Result (run 12-07, commit with this file; no key, no model, $0)
+
+| Measure | Expected | Measured |
+|---|---|---|
+| Cases in the log | (public count 251,734) | 251,734 |
+| Invoices received by 2018-07-01 (register rows) | | 93,445 |
+| Open, not cleared, on 2018-07-01 (naive baseline, no due day) | | 28,754 |
+| **Arm A** overdue / drafts / rows given a due day | 0 / 0 / 0 | **0 / 0 / 0. PASS** |
+| **Arm B** overdue invoices | 14,347 | 14,347 |
+| Arm B missing / extra | 0 / 0 | 0 / 0 |
+| Arm B days late, due day, amount to the cent: mismatches | 0 | 0 / 0 / 0 |
+| Arm B drafts (distinct vendors), all "no address on file" | 573 | 573, 573 |
+| Arm B check-first list | 0 (no amount missing in the log) | 0 |
+| Sent | nothing | "Nothing was sent"; network guard loaded |
+| **Arm B** | | **PASS** |
+
+- Spot check against the raw log: cases 4507021564_00010 and 4507018095_00160, receipt day + 30 equals the due day in the draft, and each was cleared after 2018-07-01 (open on the as-of day). Both correct.
+- Of the 28,754 open invoices, the 30-day term counts 14,347 as overdue; the rest were received within 30 days of the as-of day.
+- Time on this Mac: register from the 728 MB log 10.3 s (107 MB peak memory); each arm's read 3.4 s, collections 1.7 s to 1.8 s.
+- Baseline code test: `test/collections.test.ts`, 3 tests, 3 pass, 0 fail.
+- What this proves: on 93,445 real invoice rows, the tool finds exactly the invoices its rule says are overdue, with every figure equal to the log, and invents no due day when none is on file. What it does not prove: which real invoices were late (the log has no terms), or that the reminder wording suits a buyer-side log.
+- How to rerun: `eval/collections-bpi2019/` (make_register.py, run.sh, compare.py), each through `run-heavy.sh`.
