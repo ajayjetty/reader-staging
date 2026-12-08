@@ -426,6 +426,19 @@ async function main(): Promise<void> {
       const { tableOfFile } = await import("./cleanFile");
       const table = await tableOfFile(file, flags.sheet);
       const c = cleanTable(table.rows, flags["heading-row"] ? { headingRow: Number(flags["heading-row"]) } : {});
+      // The CSV writer guards a cell a spreadsheet would run as a formula; that change goes on the report too.
+      const guarded = c.rows.flatMap((r) =>
+        r.values.flatMap((v, j) =>
+          typeof v === "string" && /^[=+\-@]/.test(v)
+            ? [{ row: r.source, column: c.columns[j].name, before: v, after: `'${v}`, why: "written as text so a spreadsheet does not run it as a formula" }]
+            : [],
+        ),
+      );
+      if (guarded.length) {
+        const all = [...c.changes.map((x, i) => ({ x, k: 0, i })), ...guarded.map((x, i) => ({ x, k: 1, i }))];
+        all.sort((a, b) => a.x.row - b.x.row || a.k - b.k || a.i - b.i);
+        c.changes = all.map((a) => a.x);
+      }
       const out = resolve(flags.out ?? ".");
       mkdirSync(out, { recursive: true });
       const base = join(out, basename(file).replace(/\.[^.]+$/, ""));
