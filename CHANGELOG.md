@@ -6,6 +6,8 @@ What changed, for a person who uses Reader. Newest first. Reader has had no rele
 
 ### Changed in a way you may notice
 
+- `reader collections` checked on a public log of 93,445 real invoice rows (BPI 2019): every overdue invoice found, every figure equal to the log, no due day invented. See `METRICS.md`; rerun from `eval/collections-bpi2019/`.
+
 - The starter schema `equipment_readings` stores `measure` exactly as printed, its unit words included. New reads may have a different key from rows read before.
 
 - `mapModel` is no longer exported. `readByMap`, or a read with a `map`, does the same.
