@@ -390,6 +390,20 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 MIT. See [LICENSE](LICENSE). What Reader installs, and each licence: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+## Learn more
+
+On openjetty.ai, by Ajay Jetty:
+
+- [How Reader works: architecture, example flow and every golden run](https://www.openjetty.ai/products/reader)
+- [File reader toolkit: Reader as a library (branch build/b19-reader-kit)](https://www.openjetty.ai/products/file-reader-toolkit)
+- [Data cleaner: messy sheets into typed columns (branch build/b13-data-cleaner)](https://www.openjetty.ai/products/data-cleaner)
+- [Collections: overdue invoices and drafted reminders (branch build/b15-collections)](https://www.openjetty.ai/products/collections)
+
+Blog posts:
+
+- [How Reader is built: messy files into typed rows, and nothing invented](https://www.openjetty.ai/blog/how-reader-is-built)
+- [Reader: messy files into clean rows, with units and source](https://www.openjetty.ai/blog/reader-messy-files-into-clean-rows)
+
 ## Contact
 
 Questions, issues or enterprise use: hello@openjetty.ai
