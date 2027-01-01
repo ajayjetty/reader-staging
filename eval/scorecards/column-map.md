@@ -60,7 +60,7 @@ Model: column map (no model). 24 documents, every one made up. How the score wor
 | inv-05 | saved | no | none | 1 | nothing |
 | inv-06 | saved | no | none | 1 | nothing |
 | inv-08 | saved | no | none | 2 | nothing |
-| inv-10 | saved | no | none | 1 | nothing |
+| inv-10 | saved | no | none | 3 | nothing |
 | pl-02 | saved | no | none | 5 | nothing |
 | pl-03 | saved | no | none | 1 | nothing |
 | pl-05 | saved | no | none | 1 | nothing |
@@ -68,9 +68,9 @@ Model: column map (no model). 24 documents, every one made up. How the score wor
 | pl-08 | saved | no | none | 1 | nothing |
 | pl-10 | saved | no | none | 1 | nothing |
 | trap-01 | saved | no | none | 1 | nothing |
-| trap-04 | saved | no | none | 1 | nothing |
+| trap-04 | saved | no | none | 2 | nothing |
 | trap-05 | saved | no | none | 1 | nothing |
-| trap-06 | saved | no | none | 1 | nothing |
+| trap-06 | saved | no | none | 3 | nothing |
 | trap-07 | saved | no | none | 2 | nothing |
 | trap-11 | saved | no | none | 1 | nothing |
 | trap-12 | saved | no | none | 2 | nothing |
