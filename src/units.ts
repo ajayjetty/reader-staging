@@ -46,6 +46,7 @@ export const UNIT_TABLE: Readonly<Record<string, { measure: Measure; base: numbe
   cubic_m: { measure: "volume", base: 1000 },
   // Weight (base: kilogram).
   kg: { measure: "weight", base: 1 },
+  g: { measure: "weight", base: 0.001 },
   lbs: { measure: "weight", base: 0.45359237 },
   tons: { measure: "weight", base: 907.18474 },
   tonnes: { measure: "weight", base: 1000 },

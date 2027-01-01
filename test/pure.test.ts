@@ -204,6 +204,7 @@ test("the report is read field by field and never refused", () => {
 
 test("units: one measure converts, two do not, parts add up, power needs its volts", () => {
   assert.deepEqual(convertUnit(3, "weeks", "days"), { value: 21 });
+  assert.deepEqual(convertUnit(500, "g", "kg"), { value: 0.5 });
   assert.deepEqual(convertUnit(1, "ft", "m"), { value: 0.3048 });
   assert.ok("why" in convertUnit(1, "ft", "kg"));
   assert.ok("why" in convertUnit(1, "furlongs", "m"));
