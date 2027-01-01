@@ -290,14 +290,23 @@ test("the instruction carries the schema's fields and the rules, in words (that 
 
 test("rows and sheets: quoted cells, number cells, and a count of every row by code", () => {
   assert.deepEqual(splitRow('a,"b, c",24\' 6" clear,"say ""hi"""'), ["a", "b, c", "24' 6\" clear", 'say "hi"']);
-  assert.deepEqual(["1,250", "$1.85", "12%", "-3", "555-0100", "TBD"].map(cellNumber), [
-    1250,
-    1.85,
-    12,
-    -3,
-    null,
-    null,
-  ]);
+  assert.deepEqual(
+    [
+      "1,250",
+      "$1.85",
+      "12%",
+      "-3",
+      "($4.25)",
+      "(1,250.50)",
+      "(0)",
+      "555-0100",
+      "TBD",
+      "(555) 0100",
+      "(4.25",
+      "(-4.25)",
+    ].map(cellNumber),
+    [1250, 1.85, 12, -3, -4.25, -1250.5, 0, null, null, null, null, null],
+  );
   const s = summarizeSheets("x.csv", "sku,kind,price\nA,bolt,1\nB,bolt,2\nC,nut,")!;
   assert.match(s, /3 rows under its first row/);
   assert.match(s, /kind: 3 of 3 rows have a value; bolt: 2, nut: 1/);
