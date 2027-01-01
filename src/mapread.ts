@@ -364,6 +364,7 @@ export function readByMap(
     norm,
   );
   const rows: unknown[] = [];
+  const badNumbers = new Map<string, { count: number; line: number; raw: string }>();
   let section: unknown;
   for (const l of lines.slice(start)) {
     if (!l.cells.some(Boolean)) continue;
@@ -412,7 +413,15 @@ export function readByMap(
     // Each value with its cell: the column's place and the line, which in a workbook is the sheet's own row.
     cols.forEach((c, i) => {
       const v = cellValue(c.f, c.col, l.cells[at[i]] ?? "", pageNo);
-      if (v !== undefined) row[c.field] = addressed ? { ...(v as object), cell: addressOf(at[i] + 1, l.line) } : v;
+      if (v !== undefined) {
+        row[c.field] = addressed ? { ...(v as object), cell: addressOf(at[i] + 1, l.line) } : v;
+        if ((c.f.type === "number" || c.f.type === "integer") && (v as { value: unknown }).value === null) {
+          const cur = badNumbers.get(c.field);
+          const raw = (v as { raw: string }).raw;
+          if (cur) cur.count += 1;
+          else badNumbers.set(c.field, { count: 1, line: l.line, raw });
+        }
+      }
     });
     if (map.counted)
       row[map.counted] = {
@@ -423,6 +432,11 @@ export function readByMap(
         page: pageNo,
       };
     rows.push(row);
+  }
+  for (const [field, { count, line, raw }] of badNumbers) {
+    notes.push(
+      `${field}: ${count} ${count === 1 ? "filled cell is not a number and is stored as none with its" : "filled cells are not numbers and are stored as none with their"} words kept (first: line ${line}, ${JSON.stringify(raw)})`,
+    );
   }
   // WHAT THE FILE STATES ABOUT ITS OWN TABLE, CHECKED AGAINST WHAT WAS READ. The line is found by the label the map gives; the
   // figure is the one in the field's own column on that line, or else the first figure after the label. A total is never

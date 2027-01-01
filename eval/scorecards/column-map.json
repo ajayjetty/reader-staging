@@ -250,7 +250,7 @@
    "said": "Finished inv-10-document.csv: 4 rows read, 4 kept; rows_invoice_lines now holds 21 rows.",
    "cacheHit": false,
    "fallbackPages": [],
-   "flags": 1,
+   "flags": 3,
    "score": {
     "right": 38,
     "keptRaw": 2,
@@ -442,7 +442,7 @@
    "said": "Finished trap-04-document.csv: 3 rows read, 3 kept; rows_price_list now holds 24 rows.",
    "cacheHit": false,
    "fallbackPages": [],
-   "flags": 1,
+   "flags": 2,
    "score": {
     "right": 22,
     "keptRaw": 2,
@@ -490,7 +490,7 @@
    "said": "Finished trap-06-document.txt: 3 rows read, 3 kept; rows_price_list now holds 30 rows.",
    "cacheHit": false,
    "fallbackPages": [],
-   "flags": 1,
+   "flags": 3,
    "score": {
     "right": 21,
     "keptRaw": 3,

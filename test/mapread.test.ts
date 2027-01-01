@@ -625,3 +625,30 @@ test("nothing is assumed or cut quietly: a unit taken from the field is said, an
     [long, "boxes of twelve as packed for the northern depot only", long],
   );
 });
+
+test("issue 4: filled number cells that cannot be read are flagged once per column, ignoring empty cells", () => {
+  const got = readByMap(
+    PARTS,
+    map({
+      columns: {
+        sku: "sku",
+        price: { heading: "price", unit: "usd_per_each" },
+        qty: "qty",
+      },
+    }),
+    one("sku,price,qty\nA-1,,TBD\nA-2,USD 99.95,10\nA-3,€12.00,\nA-4,5.00,20"),
+    "p.csv",
+  );
+  assert.ok(
+    got.notes.includes(
+      'price: 2 filled cells are not numbers and are stored as none with their words kept (first: line 3, "USD 99.95")',
+    ),
+    got.notes.join("\n"),
+  );
+  assert.ok(
+    got.notes.includes(
+      'qty: 1 filled cell is not a number and is stored as none with its words kept (first: line 2, "TBD")',
+    ),
+    got.notes.join("\n"),
+  );
+});
