@@ -98,10 +98,15 @@ export function rowsOf(text: string, delimiter = ","): string[][] {
  * word is not one (null). A format parse of the cell, never a reading of words. Pure.
  */
 export function cellNumber(cell: string | null | undefined): number | null {
-  const t = String(cell ?? "")
+  const raw = String(cell ?? "")
     .replace(/[$\s]/g, "")
     .replace(/%$/, "");
-  if (!/^-?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/.test(t)) return null;
+  const bracketed = raw.startsWith("(") && raw.endsWith(")");
+  const t = bracketed ? raw.slice(1, -1) : raw;
+  const pat = bracketed ? /^(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/ : /^-?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/;
+  if (!pat.test(t)) return null;
   const x = Number(t.replace(/,/g, ""));
-  return Number.isFinite(x) ? x : null;
+  if (!Number.isFinite(x)) return null;
+  if (x === 0) return 0;
+  return bracketed ? -x : x;
 }
