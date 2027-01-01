@@ -57,6 +57,12 @@ test("task 044: a cell is typed by its field and the map, or kept as words with 
     ],
     [2.2, "lbs", null, null],
   );
+  // When both unit and unitWords are set, a bare number takes unit while unit-word cells still use unitWords.
+  const both = { unit: "kg", unitWords: { g: "g", kg: "kg", lb: "lbs" } };
+  assert.deepEqual(
+    [v("weight", both, "2.5")!.value, v("weight", both, "2.5")!.unit, v("weight", both, "500 g")!.unit],
+    [2.5, "kg", "g"],
+  );
   assert.deepEqual(
     [
       v("stocked", { yes: ["Yes"], no: ["No"] }, "Yes")!.value,

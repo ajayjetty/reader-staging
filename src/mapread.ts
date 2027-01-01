@@ -198,7 +198,8 @@ export function cellValue(
     case "integer": {
       const whole = cellNumber(raw);
       // The field's own unit when it has one and the map names none: the user mapped this column to this field.
-      if (whole != null && !col.unitWords)
+      // When unitWords is also set, a bare number takes col.unit only if the map explicitly names unit.
+      if (whole != null && (!col.unitWords || col.unit))
         return of(whole, col.unit ?? f.unit ?? (f.units?.length === 1 ? f.units[0] : null));
       const m = /^(-?[$\d][\d,.]*)\s*(\S.*)$/.exec(raw);
       const n = m ? cellNumber(m[1]) : null;
